@@ -15,6 +15,10 @@ export class Sound{
   door(){this.burst(170,.7,.6,.17,'lowpass')}
   whistle(){for(let i=0;i<14;i++)this.tone(i%2?2350:2550,i*.045,.06,.09,'square')}
   cash(){this.tone(1320,0,.2);this.tone(1760,.09,.4)}
+  tick(v){this.burst(v?1900:1500,3,.10,.03)}
+  shutter(){this.burst(3200,1.2,.35,.05);setTimeout(()=>this.burst(2400,1.2,.3,.07),70)}
+  pump(){for(let i=0;i<9;i++)setTimeout(()=>this.burst(300+i*20,2,.22,.16),i*150)}
+  winch(){for(let i=0;i<16;i++)setTimeout(()=>this.burst(520,4,.16,.12),i*140)}
   stamp(){this.burst(140,.8,.7,.15,'lowpass')}
   pen(){for(let i=0;i<13;i++)setTimeout(()=>this.burst(3800,1.4,.07,.10),i*240)}
   siren(v){if(!this.a)return;if(v&&!this.s){const g=this.sgn=this.G(.07,this.m),o=this.O('sawtooth',760,g),l=this.O('sine',.42,this.G(320,o.frequency));this.s=[o,l]}else if(!v&&this.s){this.s.forEach(o=>o.stop());this.s=null}}

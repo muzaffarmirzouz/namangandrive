@@ -29,7 +29,8 @@ export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#
       if(mode=='stop'){q(aR[0],1.55+Math.sin(J.t*7)*.28);q(aR[1],.1);q(aL[0],.05);q(aL[1],.15)}
       else if(mode=='salute'){q(aR[0],2.2);q(aR[1],2.05);aR[0].rotation.x+=(-.55-aR[0].rotation.x)*k;q(aL[0],0);q(aL[1],0)}
       else if(mode=='write'){q(aL[0],.55);q(aL[1],1.15);q(aR[0],.62);q(aR[1],1.25+Math.sin(J.t*13)*.07)}
+      else if(mode=='photo'){q(aL[0],1.25);q(aL[1],.55);q(aR[0],1.25);q(aR[1],.55)}
       else if(mode=='wave'){q(aR[0],2.7);q(aR[1],.3+Math.sin(J.t*6)*.5);q(aL[0],br);q(aL[1],.1)}
       else{q(aL[0],br);q(aR[0],-br);q(aL[1],.14);q(aR[1],.14)}}
-    if(mode!='salute')aR[0].rotation.x+=(-.09-aR[0].rotation.x)*k;if(J.pad)J.pad.visible=mode=='write';if(J.baton)J.baton.visible=mode!='write'&&mode!='salute'};
+    if(mode!='salute')aR[0].rotation.x+=(-.09-aR[0].rotation.x)*k;if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=mode!='write'&&mode!='salute'&&mode!='photo'};
   J.pose('idle',0,1);return o}

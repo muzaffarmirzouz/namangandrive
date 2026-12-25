@@ -7,7 +7,11 @@
 <meta name="description" content="Namangan ko‘chalarida 3D haydash o‘yini: Yangi bozor, favvora maydoni va Afsonalar vodiysi. Bepul, brauzerda.">
 <link rel="canonical" href="https://namangandrive.uz/">
 <link rel="icon" href="icon.svg">
-<meta property="og:title" content="Namangan Drive"><meta property="og:description" content="Namangan ko‘chalarida 3D haydash o‘yini. Bepul, brauzerda."><meta property="og:url" content="https://namangandrive.uz/"><meta property="og:image" content="https://namangandrive.uz/og.jpg"><meta property="og:type" content="website">
+<meta property="og:title" content="Namangan Drive">
+<meta property="og:description" content="Namangan ko‘chalarida 3D haydash o‘yini. Bepul, brauzerda.">
+<meta property="og:url" content="https://namangandrive.uz/">
+<meta property="og:image" content="https://namangandrive.uz/og.jpg">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="Namangan Drive: a 3D browser driving game set on the real streets of Namangan around Yangi bozor, the railway station fountain roundabout and the Afsonalar vodiysi amusement park, with a ferris wheel, coaster and fountains. Garage of five invented cars. The player can also get out, walk, talk to people and ride the attractions. The player drives a sedan freely or works as a taxi driver, obeys traffic lights and the 60 km/h limit, and is stopped and fined by traffic police. Night, sunset and day scenes, minimap, traffic and pedestrians. In Uzbek; similar genre to city driving simulators.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +35,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #start{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(18px,4vw,56px);background:linear-gradient(90deg,rgba(9,11,22,.80),rgba(9,11,22,.30) 46%,transparent 66%)}
 .play #start{display:none}
 #start{justify-content:space-between;gap:24px}#start>div{width:min(430px,100%);flex:none}
-#gar{width:min(340px,100%);background:rgba(16,20,36,.80);border-radius:18px;padding:14px;text-align:center}.gr{display:flex;align-items:center;justify-content:space-between}.gr>div{flex:1}.gr button{width:48px;height:52px;font-size:34px;line-height:1;border-radius:12px;background:rgba(255,255,255,.12)}#cn{display:block;font-size:26px;font-weight:900;font-stretch:115%;line-height:1.1}#cs{font-size:14px;color:var(--mist)}#gar #cols{justify-content:center;margin-top:8px}
+#gar{width:min(340px,100%);background:rgba(16,20,36,.80);border-radius:18px;padding:14px;text-align:center}.gr{display:flex;align-items:center;justify-content:space-between}.gr>div{flex:1}.gr button{width:48px;height:52px;font-size:34px;line-height:1;border-radius:12px;background:rgba(255,255,255,.12)}#cn{display:block;font-size:26px;font-weight:900;font-stretch:115%;line-height:1.1}#cs{font-size:14px;color:var(--mist)}#ups{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ups button{min-height:48px;border-radius:11px;background:rgba(255,255,255,.12);font-size:13px;line-height:1.25;padding:4px}#ups b,#ups span{display:block}#ups button:disabled{opacity:.6;cursor:default}#ups .buy{grid-column:1/-1;background:var(--rose);font-weight:800;font-size:16px}#bal{display:block;font-size:14px;margin-top:9px;font-weight:700}#gar #cols{justify-content:center;margin-top:8px}
 #start h1{font-size:clamp(46px,min(7.2vw,10.5vh),88px);line-height:.88;font-weight:900;font-stretch:125%;letter-spacing:-.025em}
 #start p{margin:16px 0 22px;color:var(--mist);max-width:36ch}
 .modes{display:grid;gap:10px}
@@ -54,10 +58,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <p>Yangi bozor, favvora maydoni va Afsonalar vodiysi. Qoidaga rioya qiling, YPX kuzatib turibdi.</p>
 <div class="modes"><button id="b1">Haydash <span>erkin sayr</span></button><button id="b2">Taksi <span>yo‘lovchi tashib, pul ishlang</span></button></div>
 <div class="row"><div id="times" role="group" aria-label="Kun vaqti"><button data-t="tun">Tun</button><button data-t="kech">Shom</button><button data-t="kun">Kun</button></div><div id="pls" role="group" aria-label="Boshlash joyi"><button data-p="bozor">Yangi bozor</button><button data-p="fav">Favvora</button><button data-p="park">Afsonalar</button></div></div>
-<p class="note kb">W A S D yoki strelkalar: haydash. Bo‘sh joy: qo‘l tormozi. E: tushish va o‘tirish, Y: gaplashish. C: kamera, L: chiroq, H: signal, R: yo‘lga qaytish.</p>
+<p class="note kb">W A S D yoki strelkalar: haydash. Bo‘sh joy: qo‘l tormozi. E: tushish va o‘tirish, Y: gaplashish. C: kamera, L: chiroq, Z va B: burilish, X: avariya chirog‘i, H: signal, N: radio, R: yo‘lga qaytish.</p>
 <p class="note">Sinov versiyasi. Xarita: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap ishtirokchilari</a>. Bino ko‘rinishlari taxminiy, mashinalar va jarima summalari o‘yin uchun o‘ylab topilgan.</p>
 </div>
-<section id="gar" aria-label="Garaj"><div class="gr"><button id="cp" aria-label="Oldingi mashina">‹</button><div aria-live="polite"><b id="cn"></b><span id="cs"></span></div><button id="cx" aria-label="Keyingi mashina">›</button></div><div id="cols" role="group" aria-label="Mashina rangi"></div></section></main>
+<section id="gar" aria-label="Garaj"><div class="gr"><button id="cp" aria-label="Oldingi mashina">‹</button><div aria-live="polite"><b id="cn"></b><span id="cs"></span></div><button id="cx" aria-label="Keyingi mashina">›</button></div><div id="cols" role="group" aria-label="Mashina rangi"></div><div id="ups"></div><span id="bal"></span></section></main>
 
 <style>
 #hud{display:none}.play #hud{display:block}
@@ -75,17 +79,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #spdw small{font-size:16px;font-weight:700}
 #info{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:12px}
 #lim{width:48px;height:48px;border-radius:50%;background:#fff;color:#111;border:6px solid #d3151b;font-weight:900;display:grid;place-items:center;text-shadow:none;font-size:18px}
-#gear{font-weight:900;font-size:24px;width:24px}
+#dm{background:#8f2a14;border-radius:10px;padding:6px 11px;font-weight:700;font-size:14px;cursor:default;text-shadow:none}.fuel{display:grid;font-size:13px;font-weight:700;text-align:right;line-height:1.25;width:72px}.fuel i{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:2px 0;overflow:hidden}.fuel i b{display:block;height:100%;background:#ffd23f}.low{color:#ff8a7a}.low b{background:#ff4a3a!important}#ctl{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;padding:5px}#ctl button{width:50px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1.1}#ctl svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}#ctl [aria-pressed=true]{background:var(--rose)}.foot #ctl,.cine #ctl,.touch #ctl{display:none}#fl{inset:0;background:#fff;z-index:4;pointer-events:none;animation:fl .5s forwards}@keyframes fl{0%{opacity:.95}100%{opacity:0}}#fade{inset:0;background:#05060c;z-index:6;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}.tiny{font-size:13px;color:#6b6455;margin-top:8px}#gear{font-weight:900;font-size:24px;width:24px}
 #rb{width:150px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0 0 auto}#rpm{height:100%;background:var(--ink);transform-origin:0 0}
 #ban{left:50%;top:92px;transform:translateX(-50%);background:#c8102e;border-radius:14px;padding:12px 26px;text-align:center;animation:p 1s infinite alternate;width:max-content;max-width:90vw}#ban b{display:block;font-size:24px;font-weight:900;line-height:1.15}@keyframes p{to{background:#1846c4}}
-#toast{left:50%;bottom:34px;transform:translateX(-50%);padding:12px 20px;max-width:min(520px,calc(100vw - 40px));width:max-content;text-align:center;font-weight:600}
-#ac{left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(620px,calc(100vw - 24px))}#ac button{min-height:48px;padding:0 18px 0 10px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}#ac kbd{font:800 15px Archivo,Arial,sans-serif;background:var(--ink);color:#141829;border-radius:7px;min-width:28px;height:28px;display:grid;place-items:center}
+#toast{left:50%;bottom:98px;transform:translateX(-50%);padding:12px 20px;max-width:min(520px,calc(100vw - 40px));width:max-content;text-align:center;font-weight:600}
+#ac{left:50%;bottom:158px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(620px,calc(100vw - 24px))}#ac button{min-height:48px;padding:0 18px 0 10px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}#ac kbd{font:800 15px Archivo,Arial,sans-serif;background:var(--ink);color:#141829;border-radius:7px;min-width:28px;height:28px;display:grid;place-items:center}
 #say{left:50%;top:27%;transform:translateX(-50%);padding:13px 20px;max-width:min(430px,88vw);width:max-content;background:#f6f1e8;color:#1b1d28;border-radius:16px;font-size:17px}#say b{display:block;font-size:14px;color:#c8102e}
-#hint{left:50%;bottom:152px;transform:translateX(-50%);padding:9px 16px;font-size:14px;width:max-content;max-width:92vw}
+#hint{left:50%;bottom:218px;transform:translateX(-50%);padding:9px 16px;font-size:14px;width:max-content;max-width:92vw}
 .foot #spdw{display:none}.ride #mapw,.ride #osm{display:none}.touch #ac{bottom:158px}.touch #ac kbd,.touch #hint{display:none}.touch #ac button{padding:0 16px}
 .cine #ac,.cine #say,.cine #tr,.cine #mapw,.cine #spdw,.cine #goal,.cine #osm,.cine #pads{display:none}
 .cine::before,.cine::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#05060c;z-index:1}.cine::before{top:0}.cine::after{bottom:0}
-#dlg{z-index:3;right:clamp(14px,4vw,60px);bottom:11vh;width:min(410px,calc(100vw - 28px));padding:22px 24px;background:#f6f1e8;color:#1b1d28;border-radius:16px}
+#dlg #acts button{flex:1 1 auto}#dlg{z-index:3;right:clamp(14px,4vw,60px);bottom:11vh;width:min(410px,calc(100vw - 28px));padding:22px 24px;background:#f6f1e8;color:#1b1d28;border-radius:16px}
 #dlg h2{font-size:22px;font-weight:900;font-stretch:115%;margin-bottom:6px}#dlg ul{list-style:none;padding:0;margin:14px 0 0}#dlg li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #cfc7b8}#dlg li b{white-space:nowrap}
 #sumrow{border-top:2px solid #1b1d28;padding-top:9px;display:flex;justify-content:space-between;font-weight:700}#sum{font-size:21px;font-weight:900;color:#c8102e}
 #acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;min-height:48px;align-items:center}#acts button{min-height:48px;padding:0 17px;border-radius:12px;font-weight:700;background:#e2d9c8}#acts .main{background:#1b2a5c;color:#fff}#acts button:focus-visible{outline-color:#1b1d28}
@@ -95,15 +99,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pads button:active{background:rgba(255,255,255,.45)}
 [data-k=l]{left:18px;bottom:26px}[data-k=r]{left:104px;bottom:26px}[data-k=g]{right:18px;bottom:46px;height:104px!important;border-radius:28px!important}[data-k=b]{right:104px;bottom:26px}
 .touch #mapw{bottom:auto;top:108px;left:12px;width:118px}.touch #map{width:118px;height:118px}.touch #spdw{bottom:168px;right:20px}.touch #spd{font-size:54px}.touch #rb,.touch #lim{display:none}.touch #toast{bottom:150px}
-@media(max-width:600px){#goal{left:12px;top:12px;padding:9px 13px;max-width:46vw}#g1{font-size:15px}#tr{right:12px;top:12px;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}.touch #ban,#ban{top:128px}}
+@media(max-width:600px){#bc,#bm{display:none}.fuel{width:60px}#goal{left:12px;top:12px;padding:9px 13px;max-width:46vw}#g1{font-size:15px}#tr{right:12px;top:12px;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}.touch #ban,#ban{top:128px}}
 @media(max-height:480px){.touch #mapw{top:auto;bottom:112px}.touch #spdw{bottom:158px}}
+@media(max-width:600px){#bc,#bm{display:none!important}.touch #ac{bottom:285px}.touch #toast{bottom:345px}}
 </style>
 <div id="hud">
 <div id="goal" class="glass" hidden><b id="g1"></b><span id="g2"></span><span id="g3"></span></div>
-<div id="tr"><div class="glass mon"><span id="money"></span></div><button id="bc" class="glass">Kamera</button><button id="bm" class="glass" aria-pressed="false">Ovoz</button><button id="bp" class="glass">Pauza</button></div>
+<div id="tr"><div class="glass mon"><span id="money"></span></div><button id="rd" class="glass">Radio</button><button id="bc" class="glass">Kamera</button><button id="bm" class="glass" aria-pressed="false">Ovoz</button><button id="bp" class="glass">Pauza</button></div>
 <div id="mapw"><span id="street"></span><canvas id="map" aria-label="Mini xarita"></canvas></div><span id="osm">© OpenStreetMap</span>
-<div id="spdw"><div id="info"><span id="gear">N</span><span id="lim">60</span></div><span id="spd">0</span> <small>km/soat</small><div id="rb"><div id="rpm"></div></div></div>
+<div id="spdw"><div id="info"><button id="dm" hidden></button><span class="fuel"><span id="fut">100%</span><i><b id="fu"></b></i>Benzin</span><span id="gear">N</span><span id="lim">60</span></div><span id="spd">0</span> <small>km/soat</small><div id="rb"><div id="rpm"></div></div></div>
 <div id="pads"><button data-k="l">Chap</button><button data-k="r">O‘ng</button><button data-k="b">Tormoz</button><button data-k="g">Gaz</button></div>
+<div id="ctl" class="glass"><button id="tl" aria-label="Chapga burilish chirog‘i" title="Chapga burilish chirog‘i" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 4 12l7 7v-4h9V9h-9z"/></svg>Z</button><button id="th" aria-label="Avariya chirog‘i" title="Avariya chirog‘i" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 4 3 20h18zM12 10v4M12 17v.2"/></svg>X</button><button id="tr2" aria-label="O‘ngga burilish chirog‘i" title="O‘ngga burilish chirog‘i" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7v-4H4V9h9z"/></svg>B</button><button id="tb" aria-label="Faralar" title="Faralar" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 5c6 0 9 3 9 7s-3 7-9 7zM3 7h5M3 12h5M3 17h5"/></svg>L</button><button id="hn" aria-label="Signal" title="Signal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9zM18 9a4 4 0 0 1 0 6"/></svg>H</button></div><div id="fl" hidden></div><div id="fade"></div><input id="mf" type="file" accept="audio/*" multiple hidden>
 <div id="ac"><button id="act" class="glass" hidden><kbd>E</kbd><span></span></button><button id="tlk" class="glass" hidden><kbd>Y</kbd><span></span></button></div><div id="say" role="status" hidden></div><div id="hint" class="glass" hidden>W A S D: yurish. Shift: yugurish. Sichqonchani bosib suring: atrofga qarash.</div>
 <div id="ban" role="alert" hidden></div><div id="toast" class="glass" role="status" hidden></div>
 <section id="dlg" aria-label="YPX xodimi bilan suhbat" hidden></section>
