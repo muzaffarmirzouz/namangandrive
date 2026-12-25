@@ -2,6 +2,8 @@
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {std} from './util.js';
+import PM from './cars/person.js';
+import {geo} from './models.js';
 const mat=std({vertexColors:true,roughness:.8});
 const C=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
 const cap=(r,l,c,x,y,z,sx=1,sz=1)=>C(new T.CapsuleGeometry(r,l,5,12).scale(sx,1,sz).translate(x,y,z),c),sph=(r,c,x,y,z,a=1,b=1,d=1)=>C(new T.SphereGeometry(r,18,12).scale(a,b,d).translate(x,y,z),c),box=(w,h,d,c,x,y,z)=>C(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
@@ -22,6 +24,8 @@ export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#
   const pc=officer?'#1d3157':dress?skin:pants,leg=s=>{const a=add(o,[cap(.073,.30,pc,0,-.20,0)],0,.90,s*.085),f=add(a,[cap(.056,.30,pc,0,-.20,0),box(.25,.075,.09,'#0e0e10',.05,-.425,0)],0,-.42,0);return[a,f]};
   const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
   if(officer){const st=[];for(let i=0;i<6;i++)st.push(C(new T.CylinderGeometry(.017,.017,.085,8).translate(0,-.34-i*.085,0),i%2?'#f4f4f4':'#101010'));o.userData.baton=add(aR[1],st,0,0,0);o.userData.pad=add(aL[1],[box(.02,.24,.17,'#e8e4d8',.03,-.30,.04)],0,0,0);o.userData.pad.visible=false}
+  return rig(o,body,aL,aR,lL,lR)}
+function rig(o,body,aL,aR,lL,lR){
   const J=o.userData;J.t=Math.random()*9;
   J.pose=(mode,sp,dt)=>{J.t+=dt*(mode=='walk'?sp*4.1:1);const k=Math.min(1,dt*9),q=(h,x)=>h.rotation.z+=(x-h.rotation.z)*k,s=Math.sin(J.t),run=Math.min(1,sp/3.4);
     if(mode=='walk'){const A=.38+.34*run;q(lL[0],s*A);q(lR[0],-s*A);q(lL[1],-Math.max(0,-Math.cos(J.t))*(.7+run*.7));q(lR[1],-Math.max(0,Math.cos(J.t))*(.7+run*.7));q(aL[0],-s*A*.9);q(aR[0],s*A*.9);q(aL[1],.25+run);q(aR[1],.25+run);body.position.y=Math.abs(s)*.025;q(body,-.05-run*.08)}
@@ -34,3 +38,16 @@ export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#
       else{q(aL[0],br);q(aR[0],-br);q(aL[1],.14);q(aR[1],.14)}}
     if(mode!='salute')aR[0].rotation.x+=(-.09-aR[0].rotation.x)*k;if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=mode!='write'&&mode!='salute'&&mode!='photo'};
   J.pose('idle',0,1);return o}
+
+// O'yinchi qahramoni: tayyor model (CREDITS.md), kiyimi o'zgartirilgan; suyaklar shu yerda ulanadi
+export function makeHero(){
+  const o=new T.Group(),g=geo(PM,false),p=g.attributes.position,n=p.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const SH=[1.335,.165],A=.80,EL=.27,HP=[.84,.09],KN=.45,B=(x,y,z,par)=>{const b=new T.Bone();b.position.set(x,y,z);par?.add(b);return b};
+  // suyaklar: 0 tana, 1-2 chap qo'l, 3-4 o'ng qo'l, 5-6 chap oyoq, 7-8 o'ng oyoq
+  const root=B(0,0,0),arm=s=>{const a=B(0,SH[0],s*SH[1],root);a.rotation.x=-s*A;return[a,B(0,-EL,0,a)]},leg=s=>{const a=B(0,HP[0],s*HP[1],base);return[a,B(0,KN-HP[0],0,a)]};const base=new T.Group();const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
+  for(let i=0;i<n;i++){const y=p.getY(i),z=p.getZ(i),s=z<0?0:1,az=Math.abs(z),dy=SH[0]-y,dz=az-SH[1],d=dy*Math.cos(A)+dz*Math.sin(A),w=y>.72&&y<1.46?sm(.0,.10,d)*sm(.135,.185,az+Math.max(0,y-1.2)*.10):0,e=sm(EL-.05,EL+.05,d);const L=sm(.86,.74,y),k=sm(KN+.06,KN-.06,y);
+    const put=(a,b)=>{for(let j=0;j<4;j++){si[i*4+j]=a[j]||0;sw[i*4+j]=b[j]||0}};
+    if(w>0&&(az>.215||y>1.05))put([0,1+s*2,2+s*2],[1-w,w*(1-e),w*e]);else if(L>0&&az<.32)put([0,5+s*2,6+s*2],[1-L,L*(1-k),L*k]);else put([0],[1])}
+  g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
+  const m=new T.SkinnedMesh(g,std({vertexColors:true,roughness:.75}));m.castShadow=true;m.frustumCulled=false;o.add(base);base.add(root);base.add(m);o.updateMatrixWorld(true);m.bind(new T.Skeleton([root,...aL,...aR,...lL,...lR]),new T.Matrix4());
+  aL[0].rotation.x=.10;aR[0].rotation.x=-.10;return rig(o,root,aL,aR,lL,lR)}

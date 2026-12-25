@@ -7,7 +7,8 @@ import {ShaderPass} from './lib/ShaderPass.js';
 import {buildWorld,roads,R,at,near,inJ,project} from './world.js';
 import {makeCar,makeTow,dent,undent} from './car.js';
 import {Radio,STN} from './radio.js';
-import {makePerson} from './people.js';
+import {makePerson,makeHero} from './people.js';
+import {loadHi,hasHi} from './models.js';
 import {U,NL,clamp,lerp,sm,rng} from './util.js';
 import {Sound} from './sound.js';
 import {PARK,POOLS,RES,LOT} from './data.js';
@@ -48,11 +49,12 @@ function setTime(k){tm=TIMES[k]||TIMES.tun;save.time=k;const u=W.sky.material.un
 /* ---------- O'yinchi ---------- */
 const COLORS=[['Sadaf oq',0xf1f0ea],['Atirgul',0xb3123f],['Tun ko‘ki',0x12305f],['Qora marvarid',0x111215],['Anor',0x7c0f16],['Kumush',0x9aa1a8]];
 save.own??=[0];if(!save.own.includes(save.car|0))save.own.push(save.car|0);save.up??={};save.fuel??=100;save.dmg??=0;save.dm??={};
-const PRICE=[0,1500000,400000,600000,2500000],UPN=[['e','Dvigatel'],['b','Tormoz'],['t','Shina']],UPC=[150000,350000,700000];
+const PRICE=[0,1500000,400000,600000,2500000,900000,250000,1200000,2200000],UPN=[['e','Dvigatel'],['b','Tormoz'],['t','Shina']],UPC=[150000,350000,700000];
 const upg=k=>(save.up[save.car]||{})[k]||0;
 // Garaj: nomlari va shakllari o'zimizniki
-const GAR=[['sedan','Norin','Klassik sedan',109,185,6.0,49],['lux','Chortoq','Katta sedan',141,205,7.0,54],['hatch','Pop','Shahar xetchbeki',68,150,4.9,41],['van','Chust','Mikroavtobus',52,130,4.1,36],['suv','Zomin','Krossover',150,195,6.6,51]];
-let car,cu,CAR;function setCar(i){save.car=i;CAR=GAR[i];if(car)scene.remove(car);car=makeCar(CAR[0],COLORS[save.color][1],{hi:true});scene.add(car);cu=car.userData;try{fixN(car)}catch{}}setCar(clamp(save.car|0,0,GAR.length-1));
+const GAR=[['nexia2','Norin','Klassik sedan',109,185,6.0,51],['onix','Chortoq','Yangi sedan',132,200,7.0,55],['spark','Pop','Tyuning xetchbek',85,165,5.4,46],['damas','Chust','Mikroavtobus',52,130,4.1,36],['captiva','Zomin','Yo‘ltanlamas',167,190,6.7,53],['cobalt','Kosonsoy','Shahar sedani',106,180,5.8,50],['cielo','Uychi','Eski sedan',75,163,5.0,45],['dolphin','Mingbuloq','Yangi xetchbek',75,150,6.4,42],['equinox','Yangiqo‘rg‘on','Katta krossover',175,205,6.9,56]];
+await loadHi(GAR[clamp(save.car|0,0,8)][0]).catch(()=>{});
+let car,cu,CAR;function setCar(i){save.car=i;CAR=GAR[i];if(car)scene.remove(car);if(!hasHi(CAR[0]))loadHi(CAR[0]).then(()=>{if(CAR[0]==GAR[i][0]){const v=car.visible;setCar(i);car.visible=v;if(mode=='play')showDmg()}}).catch(()=>{});car=makeCar(CAR[0],COLORS[save.color][1],{hi:true});scene.add(car);cu=car.userData;try{fixN(car)}catch{}}setCar(clamp(save.car|0,0,GAR.length-1));
 const spot=new T.SpotLight(0xffecd2,0,85,.56,.75,1.35);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=.6;spot.shadow.camera.far=80;spot.shadow.bias=-.0008;spot.shadow.normalBias=.03;scene.add(spot,spot.target);
 const P={x:0,z:0,h:0,vx:0,vz:0,v:0,st:0,y:0,pitch:0,roll:0,gear:1,rpm:900,lights:true,blink:0,hb:false,spin:0};
 const place=(id,s,o,dir=1)=>{const p=at(R[id],s,o);P.x=p.x;P.z=p.z;P.h=Math.atan2(p.dz*dir,p.dx*dir);P.vx=P.vz=P.v=0;P.st=0};
@@ -78,8 +80,8 @@ for(const r of RT){const c=new T.CatmullRomCurve3(r.p.map(p=>new T.Vector3(p[0],
   r.vm=r.q.map((p,i)=>{const a=r.q[Math.max(0,i-3)],b=r.q[Math.min(m-1,i+3)],h1=Math.atan2(p.z-a.z,p.x-a.x),h2=Math.atan2(b.z-p.z,b.x-p.x);let d=Math.abs(h2-h1);d=Math.min(d,6.283-d);return clamp(Math.sqrt(2.6/(d/6+.001)),3.6,15)});for(let i=m-2;i>=0;i--)r.vm[i]=Math.min(r.vm[i],Math.sqrt(r.vm[i+1]**2+2*2.2*r.st));
   r.stops=[];for(const g of W.signals){const a=at(g.r,g.s);let hit=-1;for(let i=1;i<m;i++){const p=r.q[i];if((p.x-a.x)**2+(p.z-a.z)**2>200)continue;const u=r.q[i-1],f=((p.x-a.x)*a.dx+(p.z-a.z)*a.dz)*g.dir,f0=((u.x-a.x)*a.dx+(u.z-a.z)*a.dz)*g.dir,o=Math.abs((p.x-a.x)*-a.dz+(p.z-a.z)*a.dx);if(f0<0&&f>=0&&o<g.r.hw){hit=i;break}}if(hit>0)r.stops.push({s:hit*r.st,g})}
   r.at=s=>{const k=clamp(s/r.st,0,m-1.001),i=k|0,f=k-i,a=r.q[i],b=r.q[i+1];return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),i}}}
-const TC=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6,0x3f5a48],TY=['sedan','sedan','lux','lux','hatch','hatch','van','suv'];
-const cars=[];for(const[ri,r]of RT.entries())for(let i=0;i<Math.ceil(r.n*(touch?.6:1));i++){const ty=TY[rand()*TY.length|0],tx=rand()<.16&&(ty=='sedan'||ty=='lux'),m=makeCar(ty,tx?0xffc61a:TC[rand()*TC.length|0],{taxi:tx});scene.add(m);cars.push({r,s:(i+.2+rand()*.5)/r.n*r.len,v:9,m,ud:m.userData,vb:.86+rand()*.28,wait:0,x:0,z:0,h:0,len:m.userData.S.L})}
+const TC=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6,0x3f5a48],TY=['cobalt','cobalt','cobalt','nexia2','nexia2','cielo','cielo','spark','spark','damas','damas','captiva','equinox','dolphin'];
+const cars=[];for(const[ri,r]of RT.entries())for(let i=0;i<Math.ceil(r.n*(touch?.6:1));i++){const ty=TY[rand()*TY.length|0],tx=rand()<.16&&(ty=='cobalt'||ty=='nexia2'),m=makeCar(ty,tx?0xffc61a:TC[rand()*TC.length|0],{taxi:tx});scene.add(m);cars.push({r,s:(i+.2+rand()*.5)/r.n*r.len,v:9,m,ud:m.userData,vb:.86+rand()*.28,wait:0,x:0,z:0,h:0,len:m.userData.S.L})}
 const veh=[P,F,...cars];P.len=4.6;
 
 /* ---------- Piyodalar ---------- */
@@ -152,11 +154,11 @@ for(const[id,d]of[['cp',-1],['cx',1]])$(id).onclick=()=>{setCar((save.car+d+GAR.
 const plUI=()=>document.querySelectorAll('#pls button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==(save.place||'bozor')));plUI();$('pls').onclick=e=>{const b=e.target.closest('button');if(b){save.place=b.dataset.p;plUI();menuPos();store.set(save)}};
 $('times').onclick=e=>{const b=e.target.closest('button');if(b){setTime(b.dataset.t);P.lights=b.dataset.t!='kun';store.set(save)}};
 const spotAt=()=>save.place=='fav'?place('Y',R.Y.len-150,1.8):save.place=='park'?place('B',SB('B',-2215,-135),3.4):place('B',SB('B',-190,-49),3.4);
-function start(taxiOn){mode='play';J.on=taxiOn;document.body.classList.add('play');spotAt();P.lights=save.time!='kun';if(taxiOn){J.st='wait';J.t=.8;goal('Buyurtma qidirilmoqda','')}else{goal('Erkin haydash','Tezlik chegarasi 60 km/soat')}camSnap=true;save.imp=0;if(!save.own.includes(save.car)){setCar(save.last??save.own[0]);carUI()}save.last=save.car;undent(car);save.dmg=save.dm[save.car]||0;if(save.dmg>5){for(let i=0;i<3;i++)dent(car,cu.S.L/2,.55,(i-1)*.55,save.dmg*.0032)}setDmg(save.dmg);for(const q of cars)if(Math.hypot(q.x-P.x,q.z-P.z)<26)q.s=(q.s+70)%q.r.len;snd.start();if(save.radio&&save.radio<4)radio.set(save.radio);$('rd').textContent=save.radio&&save.radio<4?STN[save.radio][0]:'Radio';$('c').focus()}
+function start(taxiOn){mode='play';J.on=taxiOn;document.body.classList.add('play');spotAt();P.lights=save.time!='kun';if(taxiOn){J.st='wait';J.t=.8;goal('Buyurtma qidirilmoqda','')}else{goal('Erkin haydash','Tezlik chegarasi 60 km/soat')}camSnap=true;save.imp=0;if(!save.own.includes(save.car)){setCar(save.last??save.own[0]);carUI()}save.last=save.car;undent(car);save.dmg=save.dm[save.car]||0;showDmg();for(const q of cars)if(Math.hypot(q.x-P.x,q.z-P.z)<26)q.s=(q.s+70)%q.r.len;snd.start();if(save.radio&&save.radio<4)radio.set(save.radio);$('rd').textContent=save.radio&&save.radio<4?STN[save.radio][0]:'Radio';$('c').focus()}
 const radio=new Radio(snd);function radioNext(i){const k=i??((radio.i+1)%STN.length);radio.set(k);save.radio=k;$('rd').textContent=k?STN[k][0]:'Radio';if(k==4&&!radio.list.length){$('mf').click();toast('Qurilmangizdan qo‘shiq fayllarini tanlang. Ular hech qayerga yuklanmaydi.')}else toast(k?`${STN[k][0]}: ${STN[k][1]}`:'Radio o‘chirildi');store.set(save)}
 $('rd').onclick=()=>radioNext();$('mf').onchange=e=>{if(e.target.files.length){radio.files(e.target.files);radio.set(4)}};
 $('tl').onclick=()=>P.blk=P.blk<0?0:-1;$('tr2').onclick=()=>P.blk=P.blk>0?0:1;$('th').onclick=()=>P.haz=!P.haz;$('tb').onclick=()=>P.lights=!P.lights;{const h=$('hn');h.onpointerdown=()=>snd.horn(1);h.onpointerup=h.onpointerleave=()=>snd.horn(0)}
-$('b1').onclick=()=>start(false);$('b2').onclick=()=>start(true);
+$('crb').onclick=()=>$('crd').showModal();$('b1').onclick=()=>start(false);$('b2').onclick=()=>start(true);
 const pause=v=>{if(mode!='play')return;paused=v;$('pause').hidden=!v;snd.mute(v||muted);if(radio.i==4)v||muted?radio.el.pause():radio.el.play().catch(()=>{});if(v)$('res').focus();else $('c').focus()};let muted=false;
 $('bp').onclick=()=>pause(true);$('res').onclick=()=>pause(false);$('menu').onclick=()=>{pause(false);mode='menu';J.on=false;J.st='none';J.nav=[];mk.visible=rider.visible=false;goal('');document.body.classList.remove('play','cine');if(Y.st!='off'){snd.siren(0);resetPost(Y.post);Y.st='off';$('dlg').hidden=true;bannerOff()}if(F.ride)rideOff();if(F.on)getIn();$('say').hidden=true;if(D.st!='off')dtpEnd();menuPos();snd.stop();radio.set(0);carUI()};
 $('bm').onclick=()=>{muted=!muted;snd.mute(muted);$('bm').setAttribute('aria-pressed',muted)};$('bc').onclick=()=>{camMode=(camMode+1)%3};
@@ -190,7 +192,7 @@ function collide(){const c=Math.cos(P.h),s=Math.sin(P.h);for(const f of[1.35,-1.
     for(const q of posts){if(q.mode=='chase'||Math.abs(q.x-x)>6)continue;for(const g of[1.2,-1.2])hitCircle(x,z,.85,q.x+Math.cos(q.h)*g,q.z+Math.sin(q.h)*g,.85)}}}
 
 /* ---------- Piyoda yurish ---------- */
-const hero=makePerson({top:'#23465c',pants:'#1d2433',skin:SK[0]});hero.visible=false;scene.add(hero);
+const hero=makeHero();hero.visible=false;scene.add(hero);
 const NAMES=[['Zulfiya opa',52],['Jamshid',27],['Botir aka',44],['Nodira',31],['Sherzod',19],['Usta Karim',61],['Madina',24],['Ilhom aka',38],['Doniyor',22],['Oydin xola',58],['Rustam',33],['Aziza',28],['Hoji ota',70],['Kamola',35],['Bekzod',21],['Farrux aka',47],['Dilnoza',26],['Otabek',30]];
 const SAY=['Assalomu alaykum! Yaxshi yuribsizmi?','Afsonalar vodiysiga bordingizmi? Charxpalakdan butun shahar ko‘rinadi.','Ehtiyot bo‘ling, chorrahada YPX turibdi.','Yangi bozorda bugun non issiqqina ekan.','Kechqurun favvoralar oldi juda chiroyli bo‘ladi.','Namangan gullar shahri-da, uka!','Piyodaga yo‘l bering, zebrani unutmang.','Mashinangiz zo‘r ekan, haydab yuring!','Bolalarni karuselga olib boryapman.','Taksi qilsangiz, bozor tomonda yo‘lovchi ko‘p.','Osh tayyor bo‘lay dedi, shoshilyapman.','Oq yo‘l! Salomat bo‘ling.'];
 let act=null,tk=null,ov={p:new T.Vector3,up:new T.Vector3(0,1,0),yaw:0,pitch:0,dir:null},sayT=0;
@@ -221,7 +223,8 @@ let puT='';function prompts(){let a='',b='';if(F.ride)a='Tushish';else if(F.on){
 
 /* ---------- Zarar, benzin, garaj iqtisodi ---------- */
 let hitQ=null,hitT=0;P.blk=0;
-function setDmg(v){save.dmg=save.dm[save.car]=clamp(v,0,100);if(save.dmg>28)cu.crackMesh.visible=true;smoke.visible=save.dmg>42}
+function setDmg(v){save.dmg=save.dm[save.car]=clamp(v,0,100);if(save.dmg>28&&cu.crackMesh)cu.crackMesh.visible=true;smoke.visible=save.dmg>42}
+const showDmg=()=>{if(save.dmg>5)for(let i=0;i<3;i++)dent(car,cu.S.L/2,.55,(i-1)*.55,save.dmg*.0032);setDmg(save.dmg)};
 const smoke=(()=>{const n=90,g=new T.BufferGeometry(),k=new Float32Array(n*3),p=new Float32Array(n*3);for(let i=0;i<n;i++){k[i*3]=i/n;k[i*3+1]=Math.random()-.5;k[i*3+2]=Math.random()-.5}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('k',new T.BufferAttribute(k,3));
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:U.time,o:{value:new T.Vector3()},w:{value:new T.Vector3()},a:{value:.3},c:{value:.35},pr:{value:1}},vertexShader:'attribute vec3 k;uniform float time,pr;uniform vec3 o,w;varying float t;void main(){t=fract(time*.34+k.x);vec3 p=o+vec3(k.y*(.5+t*1.5),t*2.9,k.z*(.5+t*1.5))+w*t;p.x+=sin(time+k.x*40.)*t*.3;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(pr*(160.+620.*t)/-m.z,1.,260.);}',fragmentShader:'uniform float a,c;varying float t;void main(){float d=smoothstep(.5,.0,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(c),d*d*a*(1.-t)*smoothstep(0.,.08,t));}'});const s=new T.Points(g,m);s.frustumCulled=false;s.visible=false;s.renderOrder=9;scene.add(s);return s})();
 function onHit(i){const now=time;if(now-hitT<.28)return;hitT=now;const c=Math.cos(P.h),s=Math.sin(P.h),lx=-(hitN[0]*c+hitN[1]*s),lz=-(-hitN[0]*s+hitN[1]*c),t=Math.min(cu.S.L/2/Math.max(.01,Math.abs(lx)),cu.S.W/2/Math.max(.01,Math.abs(lz)));

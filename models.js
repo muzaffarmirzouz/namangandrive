@@ -1,0 +1,16 @@
+// Tayyor 3D modellar (mualliflari CREDITS.md faylida). cars/lo.js: oqim uchun yengil nusxalar, cars/<nom>.js: o'yinchi mashinasi.
+import * as T from 'three';
+import LO from './cars/lo.js';
+export const META=Object.fromEntries(Object.entries(LO).map(([k,v])=>[k,v.meta]));
+export const ALIAS={sedan:'nexia2',lux:'cobalt',hatch:'spark',van:'damas',suv:'equinox'};
+const HI={},raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,c1=new T.Color();
+export function geo(o,flat){const P=new Int16Array(raw(o.p)),Q=new Int8Array(raw(o.q)),C=o.c&&new Uint8Array(raw(o.c)),I=o.n<65536?new Uint16Array(raw(o.i)):new Uint32Array(raw(o.i)),g=new T.BufferGeometry(),n=flat?I.length:o.n,p=new Float32Array(n*3),q=new Float32Array(n*3),c=C&&new Float32Array(n*3);
+  for(let i=0;i<n;i++){const k=(flat?I[i]:i)*3;for(let j=0;j<3;j++){p[i*3+j]=P[k+j]/10000;q[i*3+j]=Q[k+j]/127}if(C){c1.setRGB(C[k]/255,C[k+1]/255,C[k+2]/255,o.lin?T.LinearSRGBColorSpace:T.SRGBColorSpace);c[i*3]=c1.r;c[i*3+1]=c1.g;c[i*3+2]=c1.b}}
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));if(C)g.setAttribute('color',new T.BufferAttribute(c,3));if(!flat)g.setIndex(new T.BufferAttribute(I,1));return g}
+export const hasHi=t=>!!HI[ALIAS[t]||t];
+export const loadHi=async t=>{t=ALIAS[t]||t;if(!HI[t])HI[t]=(await import(`./cars/${t}.js`)).default};
+export function model(t,hi){t=ALIAS[t]||t;const m=META[t];if(!m)return null;const src=hi&&HI[t]||LO[t].g,G={};for(const k in src)G[k]=geo(src[k],hi);
+  // old oyna: yoriqlar uchun qatlam; raqam uchun kuzov chetlari
+  let crack=null;if(hi&&G.glass){const p=G.glass.attributes.position.array,n=G.glass.attributes.normal.array,a=[],u=[];let y0=9,y1=0;for(let i=0;i<p.length;i+=9)if(n[i]>.25&&p[i]>-.1){for(let j=0;j<9;j+=3){a.push(p[i+j]+n[i+j]*.012,p[i+j+1]+n[i+j+1]*.012,p[i+j+2]);y0=Math.min(y0,p[i+j+1]);y1=Math.max(y1,p[i+j+1])}}for(let i=0;i<a.length;i+=3)u.push(a[i+2]/1.3+.5,(a[i+1]-y0)/(y1-y0));crack=new T.BufferGeometry();crack.setAttribute('position',new T.Float32BufferAttribute(a,3));crack.setAttribute('uv',new T.Float32BufferAttribute(u,2))}
+  const ex=(s,y)=>{let x=0;for(const k of['paint','dark']){const p=G[k].attributes.position.array;for(let i=0;i<p.length;i+=3)if(Math.abs(p[i+1]-y)<.09&&Math.abs(p[i+2])<.3)x=Math.max(x,p[i]*s)}return x||m.L/2};
+  return{model:1,meta:m,G,crack,S:{L:m.L,W:m.dz*2,wx:m.wx,r:m.r,R:m.r*1.2,wz:m.wz,gh:{y:m.H-.04}},px:[ex(1,m.py[0]),ex(-1,m.py[1])]}}
