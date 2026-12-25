@@ -1,0 +1,44 @@
+import * as T from 'three';
+export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+export function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
+export function tex(c,o={}){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
+
+/* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
+export class Buf{
+  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[]}
+  quad(a,b,c,d,n,uv,col,ex){const k=this.p.length/3;this.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++){this.n.push(...n);if(col)this.c.push(...col);if(ex)this.x.push(...ex)}this.u.push(...(uv||[0,0,1,0,1,1,0,1]));this.i.push(k,k+1,k+2,k,k+2,k+3)}
+  // burilgan quti: markaz x,z; pastki y; o'lcham; burchak
+  box(x,y,z,w,h,d,a,col,ex){const c=Math.cos(a),s=Math.sin(a),P=(u,v,t)=>[x+u*c+v*s,t,z-u*s+v*c],W=w/2,D=d/2,Y=y+h,N=(u,v)=>[u*c+v*s,0,-u*s+v*c];
+    const f=(a0,b0,len,n)=>this.quad(P(...a0,y),P(...b0,y),P(...b0,Y),P(...a0,Y),n,[0,0,len,0,len,h,0,h],col,ex);
+    f([-W,D],[W,D],w,N(0,1));f([W,D],[W,-D],d,N(1,0));f([W,-D],[-W,-D],w,N(0,-1));f([-W,-D],[-W,D],d,N(-1,0));
+    this.quad(P(-W,D,Y),P(W,D,Y),P(W,-D,Y),P(-W,-D,Y),[0,1,0],[0,0,w,0,w,d,0,d],col,ex&&[-1,ex[1],ex[2],ex[3]])}
+  geo(){const g=new T.BufferGeometry(),A=(n,a,s)=>a.length&&g.setAttribute(n,new T.Float32BufferAttribute(a,s));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('aB',this.x,4);g.setIndex(this.i);return g}
+}
+
+export const TL=460,tile=x=>Math.floor((x+2900)/TL);
+export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=this.m.get(k);if(!b)this.m.set(k,b=new Buf());return b}}
+
+/* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
+export const NL=14;
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-2800,-900)},ms:{value:new T.Vector2(3700,2200)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0}};
+export function lit(m,o={}){
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader='varying vec3 vWP;\n'+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.vMain||''));
+    let f=s.fragmentShader;
+    f=`varying vec3 vWP;uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec2 mm,ms;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
+    f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    {vec3 wn=inverseTransformDirection(normal,viewMatrix);
+     vec3 Lm=texture2D(lampMap,(vWP.xz+wn.xz*2.2-mm)/ms).rgb*lampOn;
+     float fall=1.-smoothstep(5.,13.,vWP.y);
+     reflectedLight.directDiffuse+=material.diffuseColor*Lm*fall*(${o.leaf?'.34*(1.-.045*vWP.y)':'.62+.38*wn.y'});
+     ${o.wet?`vec3 V=normalize(cameraPosition-vWP);float a=max(.02,roughnessFactor*roughnessFactor),a2=a*a;
+     for(int i=0;i<${NL};i++){vec3 l=sl[i]-vWP;float d2=dot(l,l);l*=inversesqrt(max(d2,.0001));vec3 h=l+V;h*=inversesqrt(max(dot(h,h),.0001));float nh=clamp(dot(wn,h),0.,1.),nl=max(dot(wn,l),0.);float q=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*q*q);float F=.04+.96*pow(clamp(1.-dot(V,h),0.,1.),5.);
+      reflectedLight.directSpecular+=sc[i]*min(D*F*nl/(4.*max(.06,wn.y*V.y)),3.6)*(1./(1.+d2*.0022))*lampOn;}`:''}}`);
+    if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
+    if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
+    if(o.emis)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+o.emis);
+    s.fragmentShader=f};
+  m.customProgramCacheKey=()=>JSON.stringify([o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain]);
+  return m}
+export const std=(p,o)=>lit(new T.MeshStandardMaterial(p),o);
