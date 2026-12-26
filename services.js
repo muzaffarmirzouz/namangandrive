@@ -3,6 +3,7 @@ import * as T from 'three';
 import {std,cv,tex} from './util.js';
 import {parkedCars} from './car.js';
 import {word} from './joylar.js';
+import {buildMoyka} from './moyka.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt}){
   const G=new T.Group();scene.add(G);W.zones=[];
@@ -36,14 +37,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       b.add(B(30,4,5),white,-4,2,-15.6);b.add(B(30.4,.5,5.4),gm,-4,4.1,-15.6);b.add(B(7,1.9,.1),W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8}),4,1.7,-13.06,0);b.col(-4,-15.6,15,2.5,4);const cy=[];for(let i=0;i<9;i++)for(const y of[.55,1.45,2.35])cy.push(new T.CylinderGeometry(.38,.38,3.4,12).rotateX(Math.PI/2).translate(16+i*.95,y,-15.4));b.add(mergeGeometries(cy),yl,0,0,0);b.col(20,-15.4,4.4,1.9,3);
       for(const q of[1,-1]){const t=sign('METAN  AVTOGAZ','#1665a8','#ffe04a',15,.84,46);b.add(t,0,-3,6,-.2+q*12.03,0);if(q<0)t.rotation.y=Math.PI}const p=sign('METAN\n1 m³\n5 200 so‘m','#ffffff','#1665a8',3,4.2,170);b.add(p,0,-27.5,5.4,15.2,0);const p2=p.clone();p2.rotation.y=Math.PI;b.add(p2,0,-27.5,5.4,14.92,0);b.add(B(3.3,4.6,.22),yl,-27.5,5.4,15.06);b.add(B(.4,3.3,.4),grey,-27.5,1.6,15.06);b.col(-27.5,15,.4,.4,4);
       for(const x of[-16,-3,10])lampAt(b,x,0,15);lampAt(b,24,8,14);lampAt(b,-24,8,12);W.metan={...s,L:b.L}}
-    else if(s.t=='serv'&&s.gta){b.floor(34,24,2);const blk=std({color:0x17191d,roughness:.5}),gr=std({color:0x1f6d55,roughness:.6,metalness:.2}),dirt=std({color:0x9a7f55,roughness:1});dirt.color.set(0x7a6748);
-      b.add(B(17,4.6,8),blk,-1,2.3,-6);b.add(B(17.6,.5,8.8),dark,-1,4.75,-6);b.add(B(9,3.9,8),white,-14,1.95,-6);b.add(B(9.2,.9,8.4),std({color:0xd9dadc,roughness:.6}),-14,3.7,-6);b.add(B(7.6,2.3,.1),lampM,-14,1.5,-1.95,0).material=W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8});b.col(-5.4,-6,13.2,4,5);
-      for(const x of[-6.4,-1,4.4]){b.add(B(4.6,3.5,.1),lampM,x,1.75,-1.94,0).material=W.bay??=new T.MeshStandardMaterial({color:0x26343d,roughness:.4,emissive:0xbfe3ff,emissiveIntensity:.35});for(const q of[-1,1])b.add(B(.2,3.7,.35),grey,x+q*2.4,1.85,-1.85)}
-      const t=word('',{w:12,h:1.55,em:1.7,bg:'#14161a',spans:[['AVTO ','#3f9bff'],['GTA ','#ffd21f'],['MOYKA','#3f9bff']]});signs.push(t.material);b.add(t,0,-1,5.75,-1.9,0);
-      const p=word('GTA',{w:2.2,h:1.3,bg:'#1b1c12',fg:'#ffd21f',em:1});signs.push(p.material);b.add(p,0,-11,2.6,9.6,0);const p2=p.clone();p2.rotation.y=Math.PI;b.add(p2,0,-11,2.6,9.44,0);b.add(B(2.4,3.2,.12),blk,-11,1.7,9.52);
-      const F=[];for(let i=0;i<34;i++)F.push(B(.2,3.3,.12).translate(8+i*.32,1.65,i%2?-1.9:-2));b.add(mergeGeometries(F),gr,0,0,0);b.col(13.4,-2,5.6,.3,3);
-      const hg=new T.SphereGeometry(1,26,12,0,6.2832,0,Math.PI/2),hp=hg.attributes.position;for(let i=0;i<hp.count;i++){const k=1+.16*Math.sin(hp.getX(i)*9+hp.getZ(i)*7);hp.setXYZ(i,hp.getX(i)*24*k,hp.getY(i)*9*k,hp.getZ(i)*8*k)}hg.computeVertexNormals();b.add(hg,dirt,4,-.2,-19);
-      for(const x of[-14,-6.4,-1,4.4])lampAt(b,x,1.5,9,[.9,.96,1]);lampAt(b,12,6,12)}
+    else if(s.t=='serv'&&s.gta)buildMoyka(W,s,b,{lampAt,signs});
     else if(s.t=='serv'){b.floor(30,24,2);b.add(B(24,6,8),white,0,3,-6);b.add(B(24.4,1.5,8.4),blue,0,6.4,-6);b.col(-10.6,-6,1.6,4,6);b.col(10.6,-6,1.6,4,6);b.col(-3.6,-6,.5,4,6);b.col(3.6,-6,.5,4,6);b.col(0,-10,12,.4,6);
       for(const x of[-7,0,7]){b.add(B(5.6,4.4,.1),dark,x,2.2,-1.94,0);b.add(B(5.2,4.1,.12),lampM,x,2.1,-1.9,0).material=W.bay??=new T.MeshStandardMaterial({color:0x26343d,roughness:.4,emissive:0xbfe3ff,emissiveIntensity:.35});b.add(B(.3,4.6,.5),x?grey:rose,x-2.8,2.3,-1.8)}
       const t=sign('SHAHAR SERVIS','#123f86','#ffffff',18,1.25,62);b.add(t,0,0,6.4,-1.76,0);for(const x of[-7,0,7])lampAt(b,x,1.5,9,[.86,.95,1]);

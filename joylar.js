@@ -20,7 +20,7 @@ export function monument(I,W,low){
   const t=W.tube=new T.MeshStandardMaterial({color:0x0b4aa8,transparent:true,opacity:.88,roughness:.12,metalness:.3,emissive:0x0f56d8,emissiveIntensity:.5,side:2});add('tube',t)}
 
 export function buildPlaces(W,{rand,bg,scene,near,asphalt,paver,lowQ}){
-  const G=W.places=new T.Group();scene.add(G);W.words=[];
+  const G=W.places=new T.Group();scene.add(G);W.words??=[];
   const col=(x,z,w,d,h,a=0)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
   const at=s=>{const g=new T.Group(),c=Math.cos(s.a),n=Math.sin(s.a);g.position.set(s.x,0,s.z);g.rotation.y=s.a;G.add(g);const L=(x,z)=>[s.x+x*c+z*n,s.z-x*n+z*c];return{g,L,add:(o,m,x=0,y=0,z=0,sh=1)=>{if(!o.isObject3D)o=new T.Mesh(o,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},b:(w,h,d,x,y,z,m,sh=1)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},
     col:(x,z,w,d,h)=>{const p=L(x,z);col(p[0],p[1],w,d,h,s.a)},lamp:(x,z,r,c=[1,.86,.66])=>{const p=L(x,z);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:5})},

@@ -26,6 +26,7 @@ export class Sound{
   burst(f,q,vol,len,ty){if(!this.a)return;const a=this.a,g=this.G(0,this.m),s=a.createBufferSource(),b=a.createBiquadFilter();s.buffer=this.nb;b.type=ty||'bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+len);s.start(0,Math.random());s.stop(a.currentTime+len)}
   tone(f,t0,len,vol=.12,ty='sine'){if(!this.a)return;const a=this.a,g=this.G(0,this.m),o=this.O(ty,f,g),t=a.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.stop(t+len+.03)}
   crash(k){this.burst(150,.6,.55*k,.30,'lowpass');this.burst(480,1.1,.34*k,.20);if(k>.3)this.burst(2600,.9,.16*k,.16)}
+  water(v){if(!this.a)return;if(!this.wa){if(!v)return;this.wa=this.G(0,this.m);this.N(3400,.5,this.wa);this.N(900,.6,this.G(.4,this.wa))}this.wa.gain.setTargetAtTime(v*.16,this.a.currentTime,.12)}
   door(){this.burst(170,.7,.6,.17,'lowpass')}
   whistle(){for(let i=0;i<14;i++)this.tone(i%2?2350:2550,i*.045,.06,.09,'square')}
   cash(){this.tone(1320,0,.2);this.tone(1760,.09,.4)}
