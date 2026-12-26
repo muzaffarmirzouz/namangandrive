@@ -14,6 +14,8 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Squid Game People", businessyuen: https://sketchfab.com/3d-models/squid-game-people-2b158ecbe1734d7e8da813795aef6682 (faqat odam shakli; kiyim rangi o'zgartirildi, raqam olib tashlandi)
 - "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
 - "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
+- "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar shu modeldan; kiyim va yuz rangi o'zgartirildi)
+- "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
 
 ## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
 
@@ -23,5 +25,9 @@ Quyidagi to'rtta model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosid
 - "2024 BYD Seal U", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247
 - "2025 BYD Seal 5 DM-i (Chazor King Destroyer 05)", Ddiaz Design: https://sketchfab.com/3d-models/2025-byd-seal-5-dm-i-chazor-king-destroyer-05-c3bdefa332384e95a9fd249d0abb25c3
 - "2022 BYD Song Plus EV", Ddiaz Design: https://sketchfab.com/3d-models/2022-byd-song-plus-ev-dbc8a20d557042c5be32dd60bf470ae1
+
+## Notijorat litsenziyali model (CC BY-NC 4.0)
+
+- "Police Office", neutralize: https://sketchfab.com/3d-models/police-office-7c513fe0d41a4dcb9eb0a33c09048bea (https://creativecommons.org/licenses/by-nc/4.0/; cars/xona.js: soddalashtirildi, bir qismi kesildi, ranglari o'zgartirildi). Faqat notijorat maqsadda.
 
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
