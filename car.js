@@ -1,4 +1,5 @@
 // Mashinalar: hammasi kod bilan chizilgan o'z modellarimiz. Old tomoni +x, o'ng tomoni +z.
+import {shut as shutD} from './eshik.js';
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {std,lit,clamp,sm,cv,tex} from './util.js';
@@ -122,15 +123,16 @@ export function makeTow(){
   const v3=new T.Vector3,u3=new T.Vector3,UP=new T.Vector3(0,1,0);const st={s:0,a:0};
   // platforma ustidagi balandlik (mahalliy x bo'yicha); undan tashqarida yer
   const surf=x=>{const c=Math.cos(st.a),k=(x-TOW.PX)/c,t0=TOW.T0-TOW.PX-st.s,t1=TOW.H-TOW.PX-st.s;return k<t0||k>t1?0:Math.max(0,TOW.Y+(x-TOW.PX)*Math.tan(st.a))};
-  g.userData={beacon:bl,ax,r:.405,st,surf,set(s,a){st.s=s;st.a=a;bed.position.x=-s;piv.rotation.z=a},winch(){const k=TOW.H-TOW.PX-.30-st.s;return[TOW.PX+Math.cos(st.a)*k-Math.sin(st.a)*.2,TOW.Y+Math.sin(st.a)*k+Math.cos(st.a)*.2]},
+  g.userData={type:'evak',body:cab,S:{W:2.03,dz:1.0},paint:yel,beacon:bl,ax,r:.405,st,surf,set(s,a){st.s=s;st.a=a;bed.position.x=-s;piv.rotation.z=a},winch(){const k=TOW.H-TOW.PX-.30-st.s;return[TOW.PX+Math.cos(st.a)*k-Math.sin(st.a)*.2,TOW.Y+Math.sin(st.a)*k+Math.cos(st.a)*.2]},
     ropeTo(x,y){if(x===null){rope.visible=false;return}const[a,b]=this.winch();rope.visible=true;v3.set(a,b,0);u3.set(x-a,y-b,0);const l=u3.length();rope.position.copy(v3);rope.scale.set(1,l,1);rope.quaternion.setFromUnitVectors(UP,u3.divideScalar(l||1))},
     lights(on,br,ind,rev){hm.emissiveIntensity=on?4:0;for(const x of gl)x.visible=on;tm.emissiveIntensity=br?4:on?1.2:.05;am.emissiveIntensity=ind?3.5:0}};
   return g}
 // Zarba: kuzov ezilishi
-export function dent(o,lx,ly,lz,k){const u=o.userData;if(!u.soft){u.soft=[];u.body.children.forEach(m=>{if(!m.geometry||Array.isArray(m.material))return;const n=m.geometry.attributes.position.count;if(m==u.crackMesh||n<60||m.material.map)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();u.soft.push([m,m.geometry,g]);m.geometry=g})}
+export {door,shut,doorAt,SLIDE} from './eshik.js';
+export function dent(o,lx,ly,lz,k){shutD(o);const u=o.userData;if(!u.soft){u.soft=[];u.body.children.forEach(m=>{if(!m.geometry||Array.isArray(m.material))return;const n=m.geometry.attributes.position.count;if(m==u.crackMesh||n<60||m.material.map)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();u.soft.push([m,m.geometry,g]);m.geometry=g})}
   const L=Math.hypot(lx,lz)||1,nx=-lx/L,nz=-lz/L,R=1.25;for(const[,,g]of u.soft){const p=g.attributes.position,a=p.array,N=g.attributes.normal.array;for(let i=0;i<a.length;i+=9){let t=false;for(let v=0;v<9;v+=3){const x=a[i+v],y=a[i+v+1],z=a[i+v+2],d=Math.hypot(x-lx,(y-ly)*.8,z-lz);if(d<R){const w=(1-d/R)**1.4*k*(.55+.75*Math.abs(Math.sin(x*6+y*8)*Math.cos(z*6.5+y*5)));a[i+v]+=nx*w;a[i+v+2]+=nz*w;a[i+v+1]+=Math.sin(x*7+z*6)*w*.2;t=true}}
       if(t){const ax=a[i+3]-a[i],ay=a[i+4]-a[i+1],az=a[i+5]-a[i+2],bx1=a[i+6]-a[i],by=a[i+7]-a[i+1],bz=a[i+8]-a[i+2];let X=ay*bz-az*by,Y=az*bx1-ax*bz,Z=ax*by-ay*bx1;const l=Math.hypot(X,Y,Z);if(l>1e-7)for(let v=0;v<9;v+=3){let q=[N[i+v]*.45+X/l*.55,N[i+v+1]*.45+Y/l*.55,N[i+v+2]*.45+Z/l*.55],m=Math.hypot(...q)||1;N[i+v]=q[0]/m;N[i+v+1]=q[1]/m;N[i+v+2]=q[2]/m}}}p.needsUpdate=true;g.attributes.normal.needsUpdate=true}}
-export function undent(o){const u=o.userData;if(u.soft){for(const[m,g0,g]of u.soft){m.geometry=g0;g.dispose()}u.soft=null}if(u.crackMesh)u.crackMesh.visible=false}
+export function undent(o){shutD(o);const u=o.userData;if(u.soft){for(const[m,g0,g]of u.soft){m.geometry=g0;g.dispose()}u.soft=null}if(u.crackMesh)u.crackMesh.visible=false}
 const axle=P=>P.ax??=mergeGeometries([-1,1].map(s=>{const g=P.W.wheel.clone();if(s<0)g.rotateY(Math.PI);return g.translate(0,0,s*P.S.wz)}));
 const four=P=>P.w4??=mergeGeometries(P.S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.W.wheel.clone();if(s<0)g.rotateY(Math.PI);return g.translate(w,P.S.r,s*P.S.wz)})));
 const BDG={seal5:[.80,.44,.10],songplus:[.93,.40,.085]};let BM;const bdgM=()=>BM??=(()=>{const f=std({map:tex(cv(256,56,g=>{g.fillStyle='#14171c';g.fillRect(0,0,256,56);g.strokeStyle='#c9ced3';g.lineWidth=5;g.strokeRect(3,3,250,50);g.fillStyle='#e6e9ec';g.font='800 36px Arial,sans-serif';g.textAlign='center';g.fillText('N D',128,41)}),{clamp:1}),roughness:.3,metalness:.4}),k=std({color:0x14171c,roughness:.4});return[f,k,k,k,k,k]})();
@@ -171,7 +173,7 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   const gl=[];for(const f of[1,-1])for(const s of[-1,1]){const m=new T.SpriteMaterial({map:glowTex,color:f>0?0xffe9c8:0xff2418,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false});const x=new T.Sprite(m);x.scale.setScalar(f>0?1.25:.75);if(mdl){const q=f>0?P.meta.head:P.meta.tail;x.position.set(q[0]+f*.12,q[1],s*q[2])}else x.position.set(f*(S.L/2+.05),(f>0?P.yf:P.yr)-.14,s*S.W*.37);x.userData.f=f;o.add(x);gl.push(x)}
   // burilish va avariya chiroqlari: to'rt burchakda, oldida ham orqasida ham
   const bk=[];for(const f of[1,-1])for(const s of[-1,1])for(const[z,c,op]of[[.95,0xff8a00,.9],[.26,0xffd08a,1]]){const b=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));b.scale.setScalar(z);if(mdl){const q=f>0?P.meta.head:P.meta.tail;b.position.set(f*Math.max(S.L/2+.05,Math.abs(q[0])+.1),q[1],s*Math.max(q[2],S.W*.32))}else b.position.set(f*(S.L/2+.08),(f>0?P.yf:P.yr)-.16,s*S.W*.43);b.userData.s=s;b.visible=false;b.renderOrder=7;o.add(b);bk.push(b)}
-  Object.assign(o.userData,{S,body,wheels,paint:pm,hm,tm,im,rm,beam,gl});
+  Object.assign(o.userData,{type,S,body,wheels,paint:pm,hm,tm,im,rm,beam,gl});
   o.userData.lights=(on,brake,blinkL,rev)=>{hm.emissiveIntensity=on?4.5:0;tm.emissiveIntensity=brake?5:on?1.3:.05;rm.emissiveIntensity=rev?2.5:0;const bb=blinkL===true?3:+blinkL||0;im.emissiveIntensity=bb==3?4:0;tm.emissive.setHex(bb==3?0xff7a00:0xff1410);if(bb==3)tm.emissiveIntensity=5.5;for(const b of bk)b.visible=!!(bb&(b.userData.s<0?1:2));beam.visible=on&&!hi;for(const g of gl){g.visible=on||(brake&&g.userData.f<0);g.material.opacity=g.userData.f>0?.5:brake?.75:.28}};
   return o}
 

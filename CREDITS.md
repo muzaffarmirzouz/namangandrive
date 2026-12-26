@@ -17,15 +17,21 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
 - "SAMAUTO Avtobus Uz otayo'l ISUZU SAZ HC 40", ItsDiyor: https://sketchfab.com/3d-models/samauto-avtobus-uz-otayol-isuzu-saz-hc-40-3265b28d8ab048ecbe10db29616f7c9c (cars/bus.js: soddalashtirildi, zavod yozuvi olib tashlandi, bo'yog'i o'zgartirildi)
 - "Gbus Bus Stop", sheba1998: https://sketchfab.com/3d-models/gbus-bus-stop-ba4808305d8544eca08c0dcffda79ef4 (cars/bekat.js: yozuvlari almashtirildi, bir qismi olib tashlandi)
+- "Brabus G900 Rocket Edition", Black Snow: https://sketchfab.com/3d-models/brabus-g900-rocket-edition-d760bc7f075345f3acf49c13c8fb3f1e (cars/g900.js: soddalashtirildi, belgi va yozuvlari olib tashlandi)
+- "Electric scooter", Res1n: https://sketchfab.com/3d-models/electric-scooter-8f69080a75264007b026d98c69cc963d (cars/skuter.js: soddalashtirildi, yozuvi olib tashlandi)
+- "Old Bicycle", Tidominer: https://sketchfab.com/3d-models/old-bicycle-17ab00cb733443a2b552a2b620a68087 (cars/velo.js: soddalashtirildi, qismlarga ajratildi)
+- "Iphone 14 Pro", mister dude: https://sketchfab.com/3d-models/iphone-14-pro-5cb0778041a34f09b409a38c687bb1d4 (cars/tel.js: soddalashtirildi, belgisi olib tashlandi)
 
 ## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
 
-Quyidagi to'rtta model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida ishlatilgan. Ulardan faqat notijorat maqsadda foydalanish mumkin; o'zgartirilgan nusxalari (cars/tang.js, sealu.js, seal5.js, songplus.js va cars/lo.js dagi yengil nusxalari) ham shu litsenziya bilan tarqatiladi. Soddalashtirildi, zavod belgilari olib tashlandi yoki yopildi. O'yinga reklama yoki pullik xizmat qo'shilsa, bu fayllar olib tashlanishi kerak.
+Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida ishlatilgan. Ulardan faqat notijorat maqsadda foydalanish mumkin; o'zgartirilgan nusxalari (cars/tang.js, sealu.js, seal5.js, songplus.js, x6.js, sparkn.js va cars/lo.js dagi yengil nusxalari) ham shu litsenziya bilan tarqatiladi. Soddalashtirildi, zavod belgilari olib tashlandi yoki yopildi. O'yinga reklama yoki pullik xizmat qo'shilsa, bu fayllar olib tashlanishi kerak.
 
 - "2024 BYD Tang", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-tang-0af7ffe7b3b64d7fb9e31d4f1bac10c1
 - "2024 BYD Seal U", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247
 - "2025 BYD Seal 5 DM-i (Chazor King Destroyer 05)", Ddiaz Design: https://sketchfab.com/3d-models/2025-byd-seal-5-dm-i-chazor-king-destroyer-05-c3bdefa332384e95a9fd249d0abb25c3
 - "2022 BYD Song Plus EV", Ddiaz Design: https://sketchfab.com/3d-models/2022-byd-song-plus-ev-dbc8a20d557042c5be32dd60bf470ae1
+- "2020 BMW X6 xDrive40i", Ddiaz Design: https://sketchfab.com/3d-models/2020-bmw-x6-xdrive40i-43b22440191d48b888f8f267d105b422
+- "2011 Chevrolet Spark 1.2 LT", Ddiaz Design: https://sketchfab.com/3d-models/2011-chevrolet-spark-12-lt-50773494a52741e5978dd06ae7f6a82e
 
 ## Notijorat litsenziyali model (CC BY-NC 4.0)
 
