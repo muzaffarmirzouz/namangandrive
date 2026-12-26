@@ -15,4 +15,13 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
 - "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
 
+## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
+
+Quyidagi to'rtta model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida ishlatilgan. Ulardan faqat notijorat maqsadda foydalanish mumkin; o'zgartirilgan nusxalari (cars/tang.js, sealu.js, seal5.js, songplus.js va cars/lo.js dagi yengil nusxalari) ham shu litsenziya bilan tarqatiladi. Soddalashtirildi, zavod belgilari olib tashlandi yoki yopildi. O'yinga reklama yoki pullik xizmat qo'shilsa, bu fayllar olib tashlanishi kerak.
+
+- "2024 BYD Tang", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-tang-0af7ffe7b3b64d7fb9e31d4f1bac10c1
+- "2024 BYD Seal U", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247
+- "2025 BYD Seal 5 DM-i (Chazor King Destroyer 05)", Ddiaz Design: https://sketchfab.com/3d-models/2025-byd-seal-5-dm-i-chazor-king-destroyer-05-c3bdefa332384e95a9fd249d0abb25c3
+- "2022 BYD Song Plus EV", Ddiaz Design: https://sketchfab.com/3d-models/2022-byd-song-plus-ev-dbc8a20d557042c5be32dd60bf470ae1
+
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
