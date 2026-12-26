@@ -35,12 +35,28 @@ export const LM=[
  {k:'ypx',x:-1446.5,y:-61.3,w:41.6,d:12.6,a:163.3,yard:1,n:'YO‘L HARAKATI XAVFSIZLIGI BOSHQARMASI'},
  // Amir Temur ko'chasi: to'yxona va uy-joy majmuasi
  {k:'toy',x:912,y:-702,w:43,d:32,a:21.8,yard:1,n:'SHODIYONA'},
- {k:'neo',x:1018,y:-705,w:78,d:76,a:16.5,yard:1,n:'NEO CLASSIC'}];
+ {k:'neo',x:1018,y:-705,w:78,d:76,a:16.5,yard:1,n:'NEO CLASSIC'},
+ // Islom Karimov ko'chasining aeroport tomoni
+ {k:'bino',x:-2822,y:-586,w:36,d:19,a:0,fl:3,s:'white',n:'DAVLATOBOD TUMANI HOKIMLIGI',por:4,flag:1,tx:1},
+ {k:'bino',x:-2691,y:-713,w:51,d:22,a:4,fl:3,s:'glass',n:'TRASTBANK'},
+ {k:'bino',x:-2990,y:-658,w:36,d:40,a:93,sh:1,fl:2,s:'cream',n:'KUTUBXONA',por:6},
+ {k:'bino',x:-3054,y:-659,w:27,d:26,a:96,sh:1,fl:2,s:'white',n:'FHDYO BO‘LIMI',por:4,flag:1},
+ {k:'bino',x:-3188,y:-800,w:44,d:23,a:7,fl:4,s:'hotel',n:'IMRAN PALACE HOTEL',can:1,tx:1},
+ {k:'bino',x:-3357,y:-840,w:50,d:40,a:102,sh:1,fl:5,s:'hotel',n:'TURKISTON MEHMONXONASI',can:1,tx:1},
+ {k:'bino',x:-3408,y:-848,w:44,d:44,a:92,sh:1,fl:2,s:'cream',n:'TURKISTON RESTORANI',por:6,tx:1},
+ {k:'bino',x:-3402,y:-736,w:39,d:30,a:106,sh:1,fl:2,s:'store',n:'KORZINKA',tx:1},
+ {k:'bino',x:-3970,y:-1174,w:117,d:48,a:175,fl:4,s:'white',n:'NAMANGAN DAVLAT TEXNIKA UNIVERSITETI',por:8,flag:1,tx:1},
+ {k:'bino',x:-4103,y:-1186,w:63,d:62,a:84,sh:1,fl:3,s:'cream',n:'AKADEMIK LITSEY №2',por:6},
+ {k:'bino',x:-4385,y:-1290,w:27,d:38,a:81,sh:1,fl:5,s:'hotel',n:'ISTIQLOL MEHMONXONASI',can:1,tx:1},
+ {k:'bino',x:-4660,y:-1259,w:47,d:43,a:81,sh:1,fl:6,s:'hotel',n:'S-NAMANGAN HOTEL',can:1,tx:1},
+ {k:'bino',x:-4681,y:-1153,w:20,d:30,a:81,sh:1,fl:4,s:'glass',n:'NBU BANK',flag:1,tx:1},
+ {k:'bino',x:-4735,y:-1241,w:66,d:40,a:173,fl:2,s:'glass',n:'AVTOSALON'},
+ {k:'bino',x:-4746,y:-1117,w:78,d:62,a:169,fl:2,s:'cream',n:'HILOL BAZMLAR SAROYI',por:8,tx:1}];
 const PI=Math.PI,nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
 // old tomonini eng yaqin yo'lga qaratadi
 export function planLM(rd){for(const l of LM){const a0=l.a*PI/180;let W=l.w,D=l.d,A=a0;if(l.sh){[W,D]=[D,W];A+=PI/2}const f=a=>rd(l.x+Math.sin(a)*(D/2),-l.y+Math.cos(a)*(D/2));let c=[A,A+PI];if(l.k=='madrasa'||l.k=='masjid')c.push(A+PI/2,A-PI/2);c=c.map(a=>[f(a),a]).sort((p,q)=>p[0]-q[0]);l.W=W;l.D=D;l.A=c[0][1];l.z=-l.y;l.road=c[0][0]}
   // boshqa binolar ustiga chiqmasligi uchun doiralar
-  const F=[];for(const l of LM){const n=Math.max(1,Math.ceil(l.W/l.D*1.2)),r=Math.min(l.W,l.D)/2+3,L=l.W>=l.D,len=(L?l.W:l.D)/2-r*.6,c=Math.cos(l.A),s=Math.sin(l.A),m=Math.max(1,Math.ceil(len/r*1.3));for(let i=-m;i<=m;i++){const u=L?i/m*len:0,v=L?0:i/m*len;F.push({x:l.x+u*c+v*s,z:l.z-u*s+v*c,r})}for(const u of l.W>40?[-.3,0,.3]:[0])for(const v of[7,18])if(v<Math.max(12,l.road))F.push({x:l.x+s*(l.D/2+v)+c*u*l.W,z:l.z+c*(l.D/2+v)-s*u*l.W,r:9});if(l.yard)for(let u=-l.W/2-4;u<=l.W/2+5;u+=14)for(let v=9;v<l.road-6;v+=14)F.push({x:l.x+s*(l.D/2+v)+c*u,z:l.z+c*(l.D/2+v)-s*u,r:9})}return F}
+  const F=[];for(const l of LM){const n=Math.max(1,Math.ceil(l.W/l.D*1.2)),r=Math.min(l.W,l.D)/2+3,L=l.W>=l.D,len=(L?l.W:l.D)/2-r*.6,c=Math.cos(l.A),s=Math.sin(l.A),m=Math.max(1,Math.ceil(len/r*1.3));for(let i=-m;i<=m;i++){const u=L?i/m*len:0,v=L?0:i/m*len;F.push({x:l.x+u*c+v*s,z:l.z-u*s+v*c,r})}for(const u of l.W>40?[-.3,0,.3]:[0])for(const v of[7,18])if(v<Math.max(12,l.road))F.push({x:l.x+s*(l.D/2+v)+c*u*l.W,z:l.z+c*(l.D/2+v)-s*u*l.W,r:9});if(l.tx)for(let v=8;v<l.road-3;v+=11)for(let u=-Math.min(24,l.W*.5);u<=Math.min(24,l.W*.5)+.1;u+=12)F.push({x:l.x+s*(l.D/2+v)+c*u,z:l.z+c*(l.D/2+v)-s*u,r:8});if(l.yard)for(let u=-l.W/2-4;u<=l.W/2+5;u+=14)for(let v=9;v<l.road-6;v+=14)F.push({x:l.x+s*(l.D/2+v)+c*u,z:l.z+c*(l.D/2+v)-s*u,r:9})}return F}
 const ST={cream:['#e3cf9f','#f4ecd8','#c79a5a'],white:['#e9e8e2','#ffffff','#b9c0c6'],hotel:['#eeeae2','#ffffff','#6d5a48'],store:['#dcd8cf','#f5f2ea','#8a4a34'],glass:['#dfe3e6','#f5f7f8','#5f7f96']};
 export function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.min(4096,n*cw),Y=f*ch,k=X/(n*cw),L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);l.scale(k,1);
   const C=cv(X,Y,g=>{g.scale(k,1);g.fillStyle=c[0];g.fillRect(0,0,n*cw,Y);for(let i=0;i<n*f*7;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.05)';g.fillRect(r()*n*cw,r()*Y,8+r()*40,3+r()*26)}
@@ -80,7 +96,7 @@ export function buildLM(W,{scene,paver,lowQ,rd}){const G=new T.Group();scene.add
     const steps=(sw,sd,z,h=.9)=>{for(let k=0;k<4;k++)P('step',box(sw+k*.5,h*(4-k)/4,sd+k*.7,0,0,z+sd/2+k*.35-.3))};
     const flag=(x,z,h)=>{P('steel',cyl(.05,.08,h,x,0,z,8));const f=new T.Mesh(new T.PlaneGeometry(2.6,1.5),flagM);f.position.set(x+1.35,h-.9,z);g.add(f)};
     const yard=(pw,pd)=>P('pave',uvW(new T.PlaneGeometry(pw,pd).rotateX(-PI/2).translate(0,.02,d/2+pd/2),4));
-    if(!l.yard&&l.road>8)yard(Math.min(w*.8,40),Math.min(12,l.road+6));for(const x of[-.3,0,.3])lamp(x*w,d/2+5);
+    if(!l.yard&&l.road>8)yard(Math.min(w*.8,40),l.tx?Math.max(8,l.road-3.6):Math.min(12,l.road+6));for(const x of[-.3,0,.3])lamp(x*w,d/2+5);
     // hovli: panjara, darvoza yo'lagi, maysa
     const zf=d/2+l.road-9.6,Q=(x,z)=>[l.x+x*c+z*s,l.z-x*s+z*c],fence=(x0,x1,ty,gaps)=>{const st=ty=='brick'?4.6:3.2;for(let x=x0;x<x1-.1;x+=st){if(gaps.some(([a,b])=>x+st>a&&x<b))continue;const m=x+st/2,[X,Z]=Q(m,zf);if(rd(X,Z)<4||W.bstops&&W.bstops.some(b=>Math.hypot(b.x-X,b.z-Z)<7))continue;if(ty=='brick'){P('redb',box(.5,1.25,.5,x,0,zf));P('stone',box(.62,.12,.62,x,1.25,zf));for(const y of[.3,1])P('iron',box(st,.05,.05,m,y,zf));for(let u=.4;u<st;u+=.36)P('iron',box(.03,.8,.03,x+u,.3,zf))}else{const k=ty=='orn'?'brown':'steel',H=ty=='orn'?2.3:1.9;P('stone',box(st,.35,.35,m,0,zf));P(k,box(.12,H+.25,.12,x,0,zf),box(st,.07,.06,m,.55,zf),box(st,.07,.06,m,H-.25,zf));for(let u=.28;u<st;u+=.28)P(k,box(.028,H-.35+(u/.28|0)%2*.18,.028,x+u,.35,zf))}col(m,zf,st,.4,1.3)}},
       path=(x,pw,z0,z1)=>P('pave',uvW(new T.PlaneGeometry(pw,z1-z0).rotateX(-PI/2).translate(x,.03,(z0+z1)/2),4)),lawn=(x0,x1,z0,z1)=>P('lawn',new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2).translate((x0+x1)/2,.015,(z0+z1)/2)),
