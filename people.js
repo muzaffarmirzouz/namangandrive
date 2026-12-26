@@ -25,7 +25,10 @@ function motion(J,mode,sp,dt){const G=J.G||BG,TH=G.TH,SHK=G.SHK,FT=G.FT,M=J.M??=
   let mn=9;for(const s of['L','R']){const a=c['h'+s]*RD,b=a-c['k'+s]*RD,f=b+c['a'+s]*RD,y=-TH*Math.cos(a)-SHK*Math.cos(b),x0=Math.sin(f),k0=Math.cos(f);mn=Math.min(mn,y-.055*x0-FT*k0,y+.19*x0-FT*k0)}
   c.py=-mn-(TH+SHK+FT)+(R>0?Math.abs(Math.sin(M.p*6.2832+.9))*.055*R*w:0);return c}
 const WK=new Set(['walk','hold','cuff','text','film','carry']);
-const DOF={film:(o,t)=>{o.sR=74+Math.sin(t*.9)*2;o.eR=46+Math.sin(t*.7)*2;o.bR=-3;o.hd=Math.sin(t*.23)*3;o.nod=-3},
+const DOF={type2:(o,t)=>{o.sL=36+Math.sin(t*9)*3;o.sR=36+Math.sin(t*11)*3;o.eL=o.eR=62;o.nod=-14;o.hd=0},point2:(o,t)=>{o.sR=84+Math.sin(t*1.3)*6;o.eR=16;o.bR=4;o.hd=0;o.nod=4},
+  prone:o=>{o.sL=o.sR=-30;o.eL=o.eR=0;o.cf=74;o.bL=o.bR=6;o.lean=-7;o.nod=4;o.hd=58;o.hL=o.hR=-2;o.kL=4;o.kR=9;o.aL=o.aR=-52;o.roll=o.yaw=o.tw=o.sx=0},
+  kneel:(o,t)=>{o.hL=82;o.kL=84;o.aL=2;o.hR=4;o.kR=92;o.aR=-34;o.sL=46+Math.sin(t*5)*3;o.sR=52+Math.sin(t*6)*4;o.eL=22;o.eR=18;o.bL=o.bR=-2;o.lean=-32;o.nod=-14;o.hd=0;o.roll=o.yaw=o.tw=o.sx=0},
+  sign:o=>{o.sL=o.sR=34;o.eL=o.eR=84;o.bL=o.bR=-12;o.hd=0;o.nod=0;o.roll=o.yaw=o.tw=o.sx=0},film:(o,t)=>{o.sR=74+Math.sin(t*.9)*2;o.eR=46+Math.sin(t*.7)*2;o.bR=-3;o.hd=Math.sin(t*.23)*3;o.nod=-3},
   film2:(o,t)=>{o.sL=62+Math.sin(t*.8)*2;o.eL=58;o.sR=62+Math.sin(t*.8)*2;o.eR=58;o.bL=-9;o.bR=-9;o.hd=0;o.nod=-3},
   text:o=>{o.sR=32;o.eR=92;o.bR=-3;o.nod=-24;o.hd=0},
   point:(o,t)=>{o.sR=78+Math.sin(t*2)*3;o.eR=8;o.bR=6;o.hd=0},
@@ -76,7 +79,7 @@ function poser(J,b,HY){const G=J.G||BG,R=RD,sa=Math.sin(G.A*R),ca=Math.cos(G.A*R
       b(S+'Shoulder').rotation.set(k*.06*(G.A/90),k*c['s'+s]*R*-.10,0);b(S+'Arm').rotation.set(k*(G.A-c['b'+s]+(G.b||0))*R,0,c['s'+s]*R);if(c.cf>1)b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(k,0,0),c.cf*R);else b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(0,k*sa,ca),c['e'+s]*R);b(S+'Hand').rotation.set(k*.12,0,0)}
     b('Spine').rotation.set(-c.roll*.55*R,c.tw*.35*R,c.lean*.5*R);b('Spine1').rotation.set(-c.roll*.4*R,c.tw*.4*R,c.lean*.3*R);b('Spine2').rotation.set(-c.roll*.1*R,c.tw*.35*R,c.lean*.2*R);b('Neck').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.4)*R,c.nod*.4*R-c.lean*.3*R);b('Head').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.6)*R,c.nod*.6*R-c.lean*.4*R);
     if(J.tel){const v=J.tel.visible=TP.has(mode)||mode=='walk'&&!!J.tc;if(v){const L=mode=='film2',h=b('RightHand');J.root.updateWorldMatrix(true,false);for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])b(n).updateMatrix();TM.identity();for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])TM.multiply(b(n).matrix);TV.set(0,0,.085).applyMatrix4(TM);const t=J.tel;t.position.copy(TV);t.rotation.order='YXZ';if(L){t.position.z=0;t.position.y+=.03;t.position.x+=.02;t.rotation.set(0,-Math.PI/2,Math.PI/2)}else if(mode=='film'){t.position.y+=.045;t.rotation.set(-.05,-Math.PI/2,0)}else if(mode=='text'){t.position.y+=.03;t.rotation.set(-.85,-Math.PI/2,0)}else if(mode=='phone')t.rotation.set(0,Math.PI,.35);else t.rotation.set(0,0,0)}}
-    if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=!J.nb&&!/write|salute|photo|sit|type|phone|hold/.test(mode)}}
+    if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=!J.nb&&!/write|salute|photo|sit|type|phone|hold|kneel/.test(mode)}}
 // old tomoni +x
 export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#17120f',dress=0,hat=0,hero=0,officer=0,vest=1,scale=0}={}){
   const o=new T.Group(),tint=new T.Color(skin);tint.r=Math.min(1.12,tint.r/.60);tint.g=Math.min(1.12,tint.g/.36);tint.b=Math.min(1.12,tint.b/.24);const sk='#'+tint.clone().multiplyScalar(.92).getHexString();
