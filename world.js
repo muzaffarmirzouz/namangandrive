@@ -6,6 +6,7 @@ import {buildPark} from './park.js';
 import {buildStation} from './vokzal.js';
 import {buildServices} from './services.js';
 import {buildPlaces} from './joylar.js';
+import {buildJunctions,JFIX} from './chorraha.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 
 /* ---------- Yo'l chiziqlari ---------- */
@@ -28,7 +29,7 @@ export const project=(r,x,z)=>{let b=1e9,k=0;r.pts.forEach((p,i)=>{const d=(p.x-
 const noise=(g,w,h,n,a,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;g.fillStyle=`rgba(${v},${v},${v},${a})`;g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}};
 function asphaltTex(){const r=rng(4);const c=cv(1024,1024,(g,w,h)=>{g.fillStyle='#4b4c4f';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){const x=r()*w,y=r()*h,R=60+r()*200,gr=g.createRadialGradient(x,y,0,x,y,R);const d=r()<.5;gr.addColorStop(0,d?'rgba(20,20,24,.16)':'rgba(130,130,130,.09)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}noise(g,w,h,90000,.10,r);
   g.strokeStyle='rgba(12,12,14,.65)';for(let i=0;i<9;i++){g.lineWidth=1+r()*2;g.beginPath();let x=r()*w,y=r()*h;g.moveTo(x,y);for(let k=0;k<14;k++)g.lineTo(x+=(r()-.5)*60,y+=r()*38);g.stroke()}
-  for(let i=0;i<3;i++){g.fillStyle='rgba(22,22,25,.45)';g.fillRect(r()*w,r()*h,70+r()*130,110+r()*170)}});
+  for(let i=0;i<3;i++){g.fillStyle='rgba(22,22,25,.20)';g.fillRect(r()*w,r()*h,70+r()*130,110+r()*170)}});
   const n=cv(512,512,(g,w,h)=>{const im=g.createImageData(w,h),H=new Float32Array(w*h);for(let i=0;i<H.length;i++)H[i]=r();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=(a,b)=>H[((y+b+h)%h)*w+(x+a+w)%w],i=(y*w+x)*4;im.data[i]=128+(q(-1,0)-q(1,0))*46;im.data[i+1]=128+(q(0,-1)-q(0,1))*46;im.data[i+2]=255;im.data[i+3]=255}g.putImageData(im,0,0)});
   return[tex(c),tex(n,{linear:1})]}
 const paverTex=()=>{const r=rng(8);return tex(cv(512,512,(g,w,h)=>{const n=16,s=w/n;for(let y=0;y<n*2;y++)for(let x=0;x<n;x++){const v=128+r()*30|0;g.fillStyle=r()<.13?`rgb(${v+16},${v-14},${v-26})`:`rgb(${v+6},${v+2},${v-4})`;g.fillRect(x*s+(y%2?s/2:0),y*s/2,s-1.6,s/2-1.6);if(y%2&&x==n-1)g.fillRect(-s/2,y*s/2,s-1.6,s/2-1.6)}noise(g,w,h,16000,.07,r)}))};
@@ -90,7 +91,7 @@ export function buildWorld(scene,lowQ){
   W.nope=(x,z,m)=>inPoly(RES,x,z)||inPoly(LOT,x,z)||railD(x,z)<m||Math.hypot(x-374,z-896)<44||Math.hypot(x-256,z-864)<48;
   {const pk=(id,q,d)=>{const r=R[id],a=at(r,q,r.hw+4+d);return{x:a.x,z:a.z,a:Math.atan2(a.dz,-a.dx)}},fx=W.fx={mosque:{x:-1500,z:848,a:Math.atan2(76,-129),r:62},dostlik:{...pk('A',S('A',-205,-38),9),r:17},namcity:{...pk('K',S('K',62,160),16),r:30},gate:{x:-1955,z:308,a:Math.PI+.12,r:30},mall:{x:-1893,z:268,a:Math.PI-.55+1.1,r:36},hill:{x:-1985,z:-142,a:.15,r:52},hot:[]};{const m=fx.mosque;fx.plaza={x:m.x+Math.sin(m.a)*84,z:m.z+Math.cos(m.a)*84,r:50}}
    for(let i=0;i<72&&fx.hot.length<4;i++){const a=i/72*6.283+2.2,d=82+(i%3)*5,x=374+Math.cos(a)*d,z=896+Math.sin(a)*d;let ok=railD(x,z)>30&&Math.hypot(x-259,z-858)>62&&!fx.hot.some(h=>Math.hypot(h.x-x,h.z-z)<52);const fa=Math.atan2(374-x,896-z),c=Math.cos(fa),n=Math.sin(fa);for(let u=-20;u<=20&&ok;u+=8)for(let v=-10;v<=18;v+=7)if(near(x+u*c+v*n,z-u*n+v*c).d<4)ok=false;if(ok)fx.hot.push({x,z,a:fa,r:26})}
-   W.fix=[fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...fx.hot]}
+   W.fix=[fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...fx.hot,...JFIX]}
   W.show=p=>[[W.fx.dostlik,15],[W.fx.namcity,27]].some(([f,r])=>Math.hypot(f.x-p.x,f.z-p.z)<r+6)||W.sites.some(q=>q.gta&&Math.hypot(q.x-p.x,q.z-p.z)<24);
   const addB=(x,z,w,d,a,far)=>{if(W.fix.some(f=>{const dx=f.x-x,dz=f.z-z,c=Math.cos(a),s=Math.sin(a);return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-w/2),Math.max(0,Math.abs(dx*s+dz*c)-d/2))<f.r-2}))return;const B=tB.at(x),PL=tP.at(x),RF=tR.at(x);const hx=w/2,hd=d/2,A=w*d,rr=rand();
     // yo'l ustiga chiqib qolgan burchaklarni qisqartirish
@@ -174,7 +175,7 @@ export function buildWorld(scene,lowQ){
    G.position.set(-119,0,-34);G.rotation.y=Math.PI/2-.18;scene.add(G);const a=G.rotation.y;for(const s of[-1,1])W.cols.push({x:-119+s*13*Math.cos(a),z:-34-s*13*Math.sin(a),w:6.6,d:1.6,c:Math.cos(a),s:Math.sin(a),h:9});for(const o of W.cols.slice(-2))for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=(Math.floor(o.x/30)+i)*999+Math.floor(o.z/30)+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}
    for(const s of[-1,1])W.lamps.push({x:-108+s*3,z:-36+s*11,c:[1,.75,.42],r:20,hide:1,y:5},{x:-135-s*12,z:-40+s*22,c:[1,.8,.5],r:22,hide:1,y:5})}
 
-  buildPark(W,{near,rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});buildServices(W,{rand,bg,scene,asphalt:aT});buildPlaces(W,{rand,bg,scene,near,asphalt:aT,paver:paverTex(),lowQ});buildStation(W,{rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});
+  buildPark(W,{near,rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});buildServices(W,{rand,bg,scene,asphalt:aT});buildPlaces(W,{rand,bg,scene,near,asphalt:aT,paver:paverTex(),lowQ});buildStation(W,{rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});buildJunctions(W,{scene,near,at,R,project,bg,lowQ});
   /* ---------- Ko'cha chiroqlari ---------- */
   const wm=[1,.64,.32],cw=[1,.86,.68];
   for(const r of roads){const two=r.w>12||r.one;let k=0;for(let s=14;s<r.len-6;s+=two?33:38){for(const sd of r.one?[1]:two?[-1,1]:[k%2?-1:1]){const o=sd*(r.hw+.9),p=at(r,s+(sd<0?16:0),o);if(near(p.x,p.z,r.id).d<.4||inJ(p.x,p.z,-1))continue;const c=r.one?cw:wm;W.lamps.push({x:p.x-p.dz*-sd*2.6,z:p.z+p.dx*-sd*2.6,px:p.x,pz:p.z,a:Math.atan2(-(p.dx*-sd),-p.dz*-sd),c,r:19,y:8.6})}k++}}
