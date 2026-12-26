@@ -11,10 +11,9 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "2024 BYD Dolphin Mini", tonielpro520: https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d
 - "Chevrolet Captiva All Terr.", Alien1974555: https://sketchfab.com/3d-models/chevrolet-captiva-all-terr-808a6ae1778c466fab6da5f0a43d5a31
 - "Chevrolet Equinox RS", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de
-- "Squid Game People", businessyuen: https://sketchfab.com/3d-models/squid-game-people-2b158ecbe1734d7e8da813795aef6682 (faqat odam shakli; kiyim rangi o'zgartirildi, raqam olib tashlandi)
 - "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
 - "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
-- "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar shu modeldan; kiyim va yuz rangi o'zgartirildi)
+- "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar va qahramon shu modeldan; kiyim va yuz rangi o'zgartirildi)
 - "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
 
 ## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
@@ -32,6 +31,6 @@ Quyidagi to'rtta model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosid
 
 ## O'zimiz yasagan modellar
 
-- cars/gentra.js, cars/matiz.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
+- cars/gentra.js, cars/matiz.js, cars/evak.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
 
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {std,lit,clamp,sm,cv,tex} from './util.js';
 
-import {model,hasHi} from './models.js';
+import {model,hasHi,hiGeo} from './models.js';
 const curve=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const [a,b]=[pts[i],pts[i+1]];return a[1]+(b[1]-a[1])*sm(a[0],b[0],x)};
 export const SPECS={
  sedan:{L:4.48,W:1.70,wx:[1.36,-1.24],r:.315,R:.385,top:[[-2.24,.90],[-2.0,.985],[-1.2,1.0],[.9,.95],[1.5,.88],[2.05,.76],[2.24,.68]],gh:{f0:1.0,f1:.28,r0:-1.62,r1:-.98,y:1.43,in:.19},win:[[.10,.40],[.44,.74],[.78,.93]]},
@@ -96,8 +96,36 @@ const beamTex=tex(cv(256,128,(g,w,h)=>{const im=g.createImageData(w,h);for(let y
 const plate=t=>new T.MeshStandardMaterial({map:tex(cv(256,56,(g,w,h)=>{g.fillStyle='#f4f5f2';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#111';g.font='700 38px Arial,sans-serif';g.textBaseline='middle';g.fillText('50',14,30);g.fillRect(64,4,3,h-8);g.fillText(t,80,30)}),{clamp:1}),roughness:.5});
 
 let ckT;const crackTex=()=>ckT??=tex(cv(512,256,(g,w,h)=>{const cx=210,cy=120;g.strokeStyle='rgba(235,245,250,.9)';for(let i=0;i<22;i++){let a=i/22*6.283+Math.random()*.2,x=cx,y=cy;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);const n=3+Math.random()*4;for(let k=0;k<n;k++){a+=(Math.random()-.5)*.5;x+=Math.cos(a)*(12+k*9);y+=Math.sin(a)*(12+k*9);g.lineTo(x,y)}g.stroke()}for(const r of[14,30,52]){g.lineWidth=1.2;g.beginPath();for(let i=0;i<=22;i++){const a=i/22*6.283,q=r*(.8+Math.random()*.4);g[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}g.stroke()}}),{clamp:1});
-// Evakuator: kabina va platforma
-export function makeTow(){const tw=[];const o=makeCar('van',0xf4b400,{}),g=new T.Group(),M1=std({color:0x2a2e35,roughness:.6}),Y1=std({color:0xf4b400,roughness:.4});o.scale.set(1.22,1.22,1.22);g.add(o);o.position.x=4.6;const a=(w,h,d,x,y,z,m)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q)};a(6.6,.22,2.3,-1.1,.92,0,M1);a(6.6,.16,.1,-1.1,1.1,1.12,Y1);a(6.6,.16,.1,-1.1,1.1,-1.12,Y1);a(.2,1.3,2.3,2.2,1.6,0,Y1);a(6.4,.3,.9,-1,.68,0,M1);for(const x of[-3,-1.9])for(const s of[-1,1]){const w=new T.Mesh(mergeGeometries([new T.CylinderGeometry(.4,.4,.26,18).rotateX(Math.PI/2),new T.BoxGeometry(.5,.09,.29),new T.BoxGeometry(.09,.5,.29)]),M.tire);w.position.set(x,.4,s*.95);g.add(w);tw.push(w)}const l=new T.MeshStandardMaterial({color:0x7a4a00,emissive:0xff9a00,emissiveIntensity:3});const b=new T.Mesh(new T.BoxGeometry(.3,.2,1.2),l);b.position.set(4.3,2.5,0);g.add(b);g.userData={beacon:l,van:o,tw};return g}
+// Evakuator: kabina, suriladigan va qiyalanadigan platforma, chig'ir arqoni. Mahalliy o'q: old +x, platforma orqada.
+const TXT='EVAKUATOR XIZMATI 24/7',towSign=(w,h,bg,fg,fs)=>std({map:tex(cv(1024,Math.round(1024*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let f=fs;do{g.font=`900 ${f}px "Arial Black",Arial,sans-serif`;f-=2}while(g.measureText(TXT).width>W*.94);g.fillText(TXT,W/2,H*.54)}),{clamp:1}),roughness:.45});
+export const TOW={PX:-3.0,Y:1.0,T0:-3.9,H:1.9,SL:2.7};
+export function makeTow(){
+  const g=new T.Group(),G=hiGeo('evak'),yel=std({color:0xf4b400,roughness:.32,metalness:.15}),stl=std({color:0x3a3f46,roughness:.5,metalness:.5}),dk=std({color:0x15171a,roughness:.7}),al=std({map:tex(cv(256,256,(q,W)=>{q.fillStyle='#8d9298';q.fillRect(0,0,W,W);for(let y=0;y<8;y++)for(let x=0;x<8;x++){q.save();q.translate(x*32+16,y*32+16);q.rotate((x+y)%2?.785:-.785);q.fillStyle='#c3c8cd';q.fillRect(-9,-3,18,5);q.fillStyle='#6f747a';q.fillRect(-9,2,18,2);q.restore()}})),roughness:.42,metalness:.45});al.map.repeat.set(7,2.6);
+  const add=(ge,m,p=g)=>{const o=new T.Mesh(ge,m);o.castShadow=o.receiveShadow=true;p.add(o);return o},hm=new T.MeshStandardMaterial({color:0xcfd6dd,emissive:0xfff0d8,emissiveIntensity:0,roughness:.1}),tm=new T.MeshStandardMaterial({color:0x7d0a0c,emissive:0xff1410,emissiveIntensity:0,roughness:.2}),am=new T.MeshStandardMaterial({color:0xb35a10,emissive:0xff8a00,emissiveIntensity:0,roughness:.3}),cab=new T.Group();cab.position.x=3.15;g.add(cab);
+  if(G){add(G.paint,yel,cab);add(G.dark,M.vdark,cab);add(G.glass,M.glass,cab);add(G.head,hm,cab);add(G.ind,am,cab)}else add(bx(1.7,1.8,1.95,0,1.35,0),yel,cab);
+  // rama va g'ildiraklar
+  add(mergeGeometries([bx(6.3,.18,.12,-.7,.66,.42),bx(6.3,.18,.12,-.7,.66,-.42),bx(.12,.14,.9,-3.8,.66,0),bx(.12,.14,.9,-1.2,.66,0),bx(.12,.14,.9,1.2,.66,0),bx(.9,.42,.34,.95,.62,.78),bx(.5,.34,.34,.05,.60,-.78),bx(.14,.10,2.0,-3.78,.50,0),bx(.10,.24,.10,-3.75,.56,.7),bx(.10,.24,.10,-3.75,.56,-.7),bx(.30,.14,.94,-3.0,.80,0)]),stl);
+  for(const q of[-1,1]){add(bx(1.05,.05,.52,-1.9,.92,q*.78),dk);add(bx(.05,.12,.34,-3.86,.52,q*.78),tm)}
+  const ax=[],W=G?G.wheel:null,wh=(x,z)=>{const a=new T.Group();for(const s of[-1,1])for(const k of z){const w=new T.Mesh(W||new T.CylinderGeometry(.405,.405,.23,20).rotateX(Math.PI/2),W?M.vwheel:M.tire);w.castShadow=true;w.position.z=s*k;if(s<0)w.rotation.y=Math.PI;a.add(w)}a.position.set(x,.405,0);g.add(a);ax.push(a)};wh(3.06,[.84]);wh(-1.9,[.88,.64]);
+  // platforma: old bitta boshi, ikki yon borti, tili
+  const piv=new T.Group();piv.position.set(TOW.PX,TOW.Y,0);g.add(piv);const bed=new T.Group();piv.add(bed);const L=TOW.H-TOW.T0,cx=(TOW.H+TOW.T0)/2-TOW.PX;
+  add(bx(L,.05,2.14,cx,-.025,0),al,bed);add(mergeGeometries([bx(L-.1,.12,.10,cx,-.11,.55),bx(L-.1,.12,.10,cx,-.11,-.55),...[0,1,2,3,4,5].map(k=>bx(.07,.07,2.1,TOW.T0-TOW.PX+.5+k*.95,-.085,0))]),stl,bed);
+  for(const q of[-1,1]){add(bx(L-.3,.30,.05,cx+.1,-.02,q*1.10),yel,bed);const t=add(new T.PlaneGeometry(L-.5,.27),towSign(L-.5,.27,'#f4b400','#14161a',60),bed);t.position.set(cx+.1,-.02,q*1.129);if(q<0)t.rotation.y=Math.PI;for(let k=0;k<5;k++)add(bx(.09,.05,.02,TOW.T0-TOW.PX+.35+k*1.25,-.21,q*1.10),am,bed)}
+  add(mergeGeometries([bx(.07,1.0,.08,TOW.H-TOW.PX-.04,.5,.98),bx(.07,1.0,.08,TOW.H-TOW.PX-.04,.5,-.98),bx(.07,.08,2.04,TOW.H-TOW.PX-.04,1.0,0),bx(.05,.05,2.0,TOW.H-TOW.PX-.04,.52,0)]),yel,bed);
+  add(new T.CylinderGeometry(.12,.12,.55,16).rotateX(Math.PI/2).translate(TOW.H-TOW.PX-.30,.15,0),stl,bed);add(bx(.34,.10,.72,TOW.H-TOW.PX-.30,.04,0),dk,bed);
+  const sb=add(new T.PlaneGeometry(1.9,.36),towSign(1.9,.36,'#14161a','#ffd21f',90),bed);sb.position.set(TOW.H-TOW.PX-.085,.77,0);sb.rotation.y=-Math.PI/2;add(bx(.02,.38,1.92,TOW.H-TOW.PX-.065,.77,0),dk,bed);
+  const cs=add(new T.PlaneGeometry(1.5,.20),towSign(1.5,.20,'#14161a','#ffd21f',70),cab);cs.position.set(.505,2.36,0);cs.rotation.y=Math.PI/2;add(bx(.05,.22,1.54,.475,2.36,0),dk,cab);
+  const bl=new T.MeshStandardMaterial({color:0x8a4a00,emissive:0xc25a00,emissiveIntensity:2,roughness:.2});add(bx(.24,.05,1.24,.25,2.275,0),dk,cab);for(const q of[-1,1])add(new T.CapsuleGeometry(.055,.40,4,12).rotateX(Math.PI/2).scale(1.6,1,1).translate(.25,2.34,q*.33),bl,cab);
+  const rope=add(new T.CylinderGeometry(.012,.012,1,6).translate(0,.5,0),dk);rope.visible=false;
+  const sh=new T.Mesh(new T.PlaneGeometry(10.2,3.3),shMat);sh.rotation.x=-Math.PI/2;sh.position.set(-.05,.012,0);sh.renderOrder=5;g.add(sh);
+  const gl=[];for(const q of[-1,1]){const x=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffe9c8,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));x.scale.setScalar(1.3);x.position.set(4.15,.82,q*.6);x.visible=false;g.add(x);gl.push(x)}
+  const v3=new T.Vector3,u3=new T.Vector3,UP=new T.Vector3(0,1,0);const st={s:0,a:0};
+  // platforma ustidagi balandlik (mahalliy x bo'yicha); undan tashqarida yer
+  const surf=x=>{const c=Math.cos(st.a),k=(x-TOW.PX)/c,t0=TOW.T0-TOW.PX-st.s,t1=TOW.H-TOW.PX-st.s;return k<t0||k>t1?0:Math.max(0,TOW.Y+(x-TOW.PX)*Math.tan(st.a))};
+  g.userData={beacon:bl,ax,r:.405,st,surf,set(s,a){st.s=s;st.a=a;bed.position.x=-s;piv.rotation.z=a},winch(){const k=TOW.H-TOW.PX-.30-st.s;return[TOW.PX+Math.cos(st.a)*k-Math.sin(st.a)*.2,TOW.Y+Math.sin(st.a)*k+Math.cos(st.a)*.2]},
+    ropeTo(x,y){if(x===null){rope.visible=false;return}const[a,b]=this.winch();rope.visible=true;v3.set(a,b,0);u3.set(x-a,y-b,0);const l=u3.length();rope.position.copy(v3);rope.scale.set(1,l,1);rope.quaternion.setFromUnitVectors(UP,u3.divideScalar(l||1))},
+    lights(on,br,ind,rev){hm.emissiveIntensity=on?4:0;for(const x of gl)x.visible=on;tm.emissiveIntensity=br?4:on?1.2:.05;am.emissiveIntensity=ind?3.5:0}};
+  return g}
 // Zarba: kuzov ezilishi
 export function dent(o,lx,ly,lz,k){const u=o.userData;if(!u.soft){u.soft=[];u.body.children.forEach(m=>{const n=m.geometry.attributes.position.count;if(m==u.crackMesh||n<60||m.material.map)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();u.soft.push([m,m.geometry,g]);m.geometry=g})}
   const L=Math.hypot(lx,lz)||1,nx=-lx/L,nz=-lz/L,R=1.25;for(const[,,g]of u.soft){const p=g.attributes.position,a=p.array,N=g.attributes.normal.array;for(let i=0;i<a.length;i+=9){let t=false;for(let v=0;v<9;v+=3){const x=a[i+v],y=a[i+v+1],z=a[i+v+2],d=Math.hypot(x-lx,(y-ly)*.8,z-lz);if(d<R){const w=(1-d/R)**1.4*k*(.55+.75*Math.abs(Math.sin(x*6+y*8)*Math.cos(z*6.5+y*5)));a[i+v]+=nx*w;a[i+v+2]+=nz*w;a[i+v+1]+=Math.sin(x*7+z*6)*w*.2;t=true}}
