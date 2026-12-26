@@ -40,8 +40,9 @@ function rig(o,body,aL,aR,lL,lR){
   J.pose('idle',0,1);return o}
 
 // O'yinchi qahramoni: tayyor model (CREDITS.md), kiyimi o'zgartirilgan; suyaklar shu yerda ulanadi
+let HG;
 export function makeHero(){
-  const o=new T.Group(),g=geo(PM,false),p=g.attributes.position,n=p.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const o=new T.Group(),g=HG?.clone()||(HG=geo(PM,false)).clone(),p=g.attributes.position,n=p.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const SH=[1.335,.165],A=.80,EL=.27,HP=[.84,.09],KN=.45,B=(x,y,z,par)=>{const b=new T.Bone();b.position.set(x,y,z);par?.add(b);return b};
   // suyaklar: 0 tana, 1-2 chap qo'l, 3-4 o'ng qo'l, 5-6 chap oyoq, 7-8 o'ng oyoq
   const root=B(0,0,0),arm=s=>{const a=B(0,SH[0],s*SH[1],root);a.rotation.x=-s*A;return[a,B(0,-EL,0,a)]},leg=s=>{const a=B(0,HP[0],s*HP[1],base);return[a,B(0,KN-HP[0],0,a)]};const base=new T.Group();const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);

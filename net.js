@@ -1,0 +1,45 @@
+// Birga o'ynash: boshqa o'yinchilar mashinasi, piyodasi va yaqindan eshitiladigan ovoz
+import * as T from 'three';
+import {makeCar} from './car.js';
+import {makeHero} from './people.js';
+import {SERVER} from './sozlama.js';
+const Q=new URLSearchParams(location.search),URL_=(location.hostname=='localhost'&&Q.get('srv'))||SERVER;
+const lerpA=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
+const enc=x=>{x=Math.max(-1,Math.min(1,x));const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x)*32767|0)+132,e=7;for(let m=0x4000;!(v&m)&&e>0;m>>=1)e--;return~(s|e<<4|v>>e+3&15)&255};
+const DEC=new Float32Array(256).map((_,i)=>{i=~i&255;const e=i>>4&7,v=((i&15)<<3)+132<<e;return(i&0x80?-(v-132):v-132)/32768});
+function tag(){const c=document.createElement('canvas');c.width=320;c.height=72;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true,fog:false}));s.scale.set(2.7,.6,1);s.renderOrder=20;let k='';
+  s.userData.set=(n,talk)=>{const q=n+talk;if(q==k)return;k=q;const g=c.getContext('2d');g.clearRect(0,0,320,72);g.font='800 34px Archivo,Arial,sans-serif';const w=Math.min(300,g.measureText(n).width+34+(talk?38:0)),x=(320-w)/2;g.fillStyle=talk?'rgba(22,130,80,.92)':'rgba(16,20,36,.78)';g.beginPath();g.roundRect(x,10,w,52,16);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+17,38,w-34-(talk?38:0));if(talk){const X=x+w-42;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};return s}
+
+export class Net{
+  constructor({scene,setObj,types,colors,snd,ui,toast}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast});this.pl=new Map();this.on=false;this.online=0;this.muted=new Set();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_}
+  join(name){if(!this.enabled)return;this.name=name;this.want=true;if(!this.ws)this.open();else if(this.on)this.hello()}
+  leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
+  hello(){this.ws.send(JSON.stringify({t:'in',n:this.name,r:Q.get('xona')||''}))}
+  open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>{this.retry=0;this.hello()};ws.onerror=()=>{};
+    ws.onclose=()=>{if(this.ws!=ws)return;const was=this.on;this.ws=null;this.on=false;this.clear();this.ui();if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
+    ws.onmessage=e=>{if(typeof e.data!='string')return this.voice(new Uint8Array(e.data));let m;try{m=JSON.parse(e.data)}catch{return}
+      if(m.t=='hi'){this.id=m.id;this.on=true;this.off=m.now-performance.now();for(const id of this.muted)ws.send(JSON.stringify({t:'m',id,on:1}));this.ui()}else if(m.t=='w')this.world(m)}}
+  fail(){clearTimeout(this.rt);this.rt=setTimeout(()=>this.want&&!this.ws&&this.open(),Math.min(30000,2000*2**this.retry++))}
+  clock(){return this.on?(performance.now()+this.off)/1000:null}
+  clear(){for(const p of this.pl.values())this.drop(p);this.pl.clear();this.online=0}
+  drop(p){this.scene.remove(p.tag);p.tag.material.map.dispose();p.tag.material.dispose();if(p.car)this.scene.remove(p.car);if(p.man)this.scene.remove(p.man);p.g?.disconnect()}
+  world(m){const now=performance.now(),seen=new Set();this.off+=(m.now-now-this.off)*.05;const c0=this.online+'/'+this.pl.size;this.online=m.c;
+    for(const[id,n,x,z,h,v,foot,ty,co,li,st,y,talk]of m.l){seen.add(id);let p=this.pl.get(id);if(!p){p={id,b:[],tag:tag(),x,z,h};this.scene.add(p.tag);this.pl.set(id,p);if(Math.hypot(x-(this.mx??x),z-(this.mz??z))<160)this.toast(`${n} yaqiningizda`)}p.n=n;p.b.push({t:now,x,z,h,v,foot,ty,co,li,st,y});if(p.b.length>12)p.b.shift();p.talk=talk}
+    for(const[id,p]of this.pl)if(!seen.has(id)){this.drop(p);this.pl.delete(id)}if(c0!=this.online+'/'+this.pl.size)this.ui()}
+  send(s){const now=performance.now();if(!this.on||now-this.seq<95||this.ws.readyState!=1||this.ws.bufferedAmount>40000)return;this.seq=now;s.push(now-this.talkT<350?1:0);this.ws.send(JSON.stringify({t:'s',s:s.map(v=>Math.round(v*1000)/1000)}))}
+  update(dt,me,night,blink){this.mx=me.x;this.mz=me.z;const t=performance.now()-170;
+    for(const p of this.pl.values()){const B=p.b;let a=B[0],b=B[B.length-1];for(let i=B.length-1;i>0;i--)if(B[i-1].t<=t){a=B[i-1];b=B[i];break}
+      let k=b.t>a.t?(t-a.t)/(b.t-a.t):1;const jump=Math.hypot(a.x-b.x,a.z-b.z)>25;k=jump?1:Math.max(0,Math.min(1.6,k));p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;p.h=lerpA(a.h,b.h,k);p.v=b.v;const y=a.y+(b.y-a.y)*Math.min(1,k),d=Math.hypot(p.x-me.x,p.z-me.z);
+      if(b.foot){if(p.car)p.car.visible=false;if(!p.man){p.man=makeHero();this.scene.add(p.man)}p.man.visible=d<220;this.setObj(p.man,p.x,y,p.z,p.h);p.man.userData.pose(Math.abs(b.v)>.25?'walk':'idle',Math.abs(b.v),dt)}
+      else{const key=b.ty+'/'+b.co;if(p.key!=key){if(p.car)this.scene.remove(p.car);p.key=key;p.car=makeCar(this.types[b.ty]||'cobalt',this.colors[b.co]??0xffffff,{route:this.types[b.ty]=='damas'?'4':''});p.car.position.set(p.x,y,p.z);this.scene.add(p.car)}if(p.man)p.man.visible=false;p.car.visible=true;this.setObj(p.car,p.x,y,p.z,p.h);const L=b.li;p.car.userData.lights(!!(L&1),!!(L&2),blink?(L&4?true:L&8?1:L&16?2:0):0,L&32?1:0)}
+      p.tag.visible=d<140;p.tag.position.set(p.x,y+(b.foot?2.15:2.35),p.z);const s=Math.max(1,Math.min(3.2,d/14));p.tag.scale.set(2.7*s,.6*s,1);p.tag.userData.set(p.n,p.talk&&!this.muted.has(p.id)?1:0);
+      if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=this.muted.has(p.id)?0:f*f*1.7}}}
+  mute(id,on){on?this.muted.add(id):this.muted.delete(id);if(this.on)this.ws.send(JSON.stringify({t:'m',id,on:on?1:0}));this.ui()}
+  voice(u){const a=this.snd.a,p=this.pl.get(u[0]|u[1]<<8);if(!a||!p||this.muted.has(p.id))return;const n=u.length-2,b=a.createBuffer(1,n,16000),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=DEC[u[i+2]];if(!p.g){p.g=a.createGain();p.g.gain.value=0;p.g.connect(this.vm??=(()=>{const c=a.createDynamicsCompressor();c.connect(a.destination);return c})())}
+    const s=a.createBufferSource();s.buffer=b;s.connect(p.g);const now=a.currentTime;if(!p.at||p.at<now)p.at=now+.12;if(p.at>now+.6)return;s.start(p.at);p.at+=b.duration}
+  async mic(on){if(!on){this.st?.getTracks().forEach(t=>t.stop());this.st=null;this.src?.disconnect();this.wk?.disconnect();this.wk=this.src=null;this.live=false;this.ui();return}
+    if(!this.on){this.toast('Avval onlayn aloqa ulanishi kerak');return}if(!navigator.mediaDevices?.getUserMedia){this.toast('Mikrofon faqat https manzilda ishlaydi');return}
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(!this.on){st.getTracks().forEach(t=>t.stop());return}this.st=st;const a=this.snd.a;await a.audioWorklet.addModule('./mikrofon.js');this.src=a.createMediaStreamSource(st);this.wk=new AudioWorkletNode(a,'mik',{numberOfOutputs:0});this.src.connect(this.wk);
+      this.wk.port.onmessage=e=>{if(!this.on||this.ws.readyState!=1||this.ws.bufferedAmount>30000)return;const f=e.data,u=new Uint8Array(f.length);for(let i=0;i<f.length;i++)u[i]=enc(f[i]);this.talkT=performance.now();this.ws.send(u)};this.live=true;this.toast('Mikrofon yoqildi. Yaqiningizdagi hamma o‘yinchilar eshitadi.')}
+    catch(e){this.st?.getTracks().forEach(t=>t.stop());this.st=null;this.toast(e.name=='NotAllowedError'?'Mikrofonga ruxsat berilmadi':'Mikrofonni yoqib bo‘lmadi')}this.ui()}
+}
