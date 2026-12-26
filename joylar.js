@@ -42,7 +42,7 @@ export function buildPlaces(W,{rand,bg,scene,near,asphalt,paver,lowQ}){
    P.col(0,1,23,33,30);P.col(0,0,42,20,14);
    // archa va gulzorlar, turargoh
    const cs=[],tr=[];for(let i=-6;i<=6;i++)for(const z of[46,72]){if(Math.abs(i)<2)continue;cs.push(new T.ConeGeometry(1.1,5.4,9).translate(i*9,3.2,z));tr.push(new T.CylinderGeometry(.14,.18,.8,6).translate(i*9,.4,z))}P.add(mm(cs),std({color:0x2f5234,roughness:1}));P.add(mm(tr),std({color:0x5a4632,roughness:1}));
-   const L=[];for(let i=-18;i<=18;i++)if(rand()<.5){const p=P.L(i*3.2,99);L.push({t:['sedan','lux','van','hatch'][rand()*4|0],x:p[0],z:p[1],h:-s.a+Math.PI/2,c:rand()});P.col(i*3.2,99,.95,2.2,1.5)}G.add(parkedCars(L));
+   const L=[];for(let i=-18;i<=18;i++)if(rand()<.5){const p=P.L(i*3.2,99);L.push({t:['sedan','lux','van','hatch','gentra','matiz'][rand()*6|0],x:p[0],z:p[1],h:-s.a+Math.PI/2,c:rand()});P.col(i*3.2,99,.95,2.2,1.5)}G.add(parkedCars(L));
    W.keep.push([s.x,s.z,80]);const q=P.L(0,110);W.keep.push([q[0],q[1],45])}
 
   /* ---- Do'stlik savdo sanoat majmuasi darvozasi ---- */

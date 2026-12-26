@@ -49,13 +49,13 @@ function setTime(k){tm=TIMES[k]||TIMES.tun;save.time=k;const u=W.sky.material.un
 
 /* ---------- O'yinchi ---------- */
 const COLORS=[['Sadaf oq',0xf1f0ea],['Atirgul',0xb3123f],['Tun ko‘ki',0x12305f],['Qora marvarid',0x111215],['Anor',0x7c0f16],['Kumush',0x9aa1a8]];
-save.own??=[0];if(!save.own.includes(save.car|0))save.own.push(save.car|0);save.up??={};save.fuel??=100;save.dmg??=0;save.dm??={};
-const PRICE=[0,1500000,400000,600000,2500000,900000,250000,1200000,2200000,2700000,2400000,2600000,3900000],UPN=[['e','Dvigatel'],['b','Tormoz'],['t','Shina']],UPC=[150000,350000,700000];
-const MASS={nexia2:1100,onix:1085,spark:950,damas:810,captiva:1750,cobalt:1120,cielo:1000,dolphin:1230,equinox:1560,sealu:2020,seal5:1620,songplus:1930,tang:2420};
+if(!save.mz){save.mz=1;if(save.own){if(!save.own.includes(14))save.own.push(14)}else save.own=save.rides||save.fines||save.car!==undefined?[save.car|0,14]:[14];save.car=save.last=14}save.own??=[14];if(!save.own.includes(save.car|0))save.car=save.own.includes(save.last)?save.last:save.own[0];save.up??={};save.fuel??=100;save.dmg??=0;save.dm??={};
+const PRICE=[600000,1500000,400000,600000,2500000,900000,250000,1200000,2200000,2700000,2400000,2600000,3900000,1900000,150000],UPN=[['e','Dvigatel'],['b','Tormoz'],['t','Shina']],UPC=[150000,350000,700000];
+const MASS={nexia2:1100,onix:1085,spark:950,damas:810,captiva:1750,cobalt:1120,cielo:1000,dolphin:1230,equinox:1560,sealu:2020,seal5:1620,songplus:1930,tang:2420,gentra:1190,matiz:795};
 const upg=k=>(save.up[save.car]||{})[k]||0;
 // Garaj: nomlari va shakllari o'zimizniki
-const GAR=[['nexia2','Norin','Klassik sedan',109,185,6.0,51],['onix','Chortoq','Yangi sedan',132,200,7.0,55],['spark','Pop','Tyuning xetchbek',85,165,5.4,46],['damas','Chust','Mikroavtobus',52,130,4.1,36],['captiva','Zomin','Yo‘ltanlamas',167,190,6.7,53],['cobalt','Kosonsoy','Shahar sedani',106,180,5.8,50],['cielo','Uychi','Eski sedan',75,163,5.0,45],['dolphin','Mingbuloq','Yangi xetchbek',75,150,6.4,42],['equinox','Yangiqo‘rg‘on','Katta krossover',175,205,6.9,56],['sealu','To‘raqo‘rg‘on','Elektr krossover',218,175,7,49],['seal5','Haqqulobod','Gibrid sedan',212,185,7,51],['songplus','Chodak','Elektr krossover',204,175,7,49],['tang','Uchqo‘rg‘on','Elektr, to‘rt g‘ildirak',380,190,7,53]],EVS=new Set(['dolphin','sealu','songplus','tang']),isEV=()=>EVS.has(CAR[0]);
-await loadHi(GAR[clamp(save.car|0,0,12)][0]).catch(()=>{});
+const GAR=[['nexia2','Norin','Klassik sedan',109,185,6.0,51],['onix','Chortoq','Yangi sedan',132,200,7.0,55],['spark','Pop','Tyuning xetchbek',85,165,5.4,46],['damas','Chust','Mikroavtobus',52,130,4.1,36],['captiva','Zomin','Yo‘ltanlamas',167,190,6.7,53],['cobalt','Kosonsoy','Shahar sedani',106,180,5.8,50],['cielo','Uychi','Eski sedan',75,163,5.0,45],['dolphin','Mingbuloq','Yangi xetchbek',75,150,6.4,42],['equinox','Yangiqo‘rg‘on','Katta krossover',175,205,6.9,56],['sealu','To‘raqo‘rg‘on','Elektr krossover',218,175,7,49],['seal5','Haqqulobod','Gibrid sedan',212,185,7,51],['songplus','Chodak','Elektr krossover',204,175,7,49],['tang','Uchqo‘rg‘on','Elektr, to‘rt g‘ildirak',380,190,7,53],['gentra','Davlatobod','Qulay sedan',107,180,5.8,50],['matiz','Toshbuloq','Kichkina shahar mashinasi',51,144,4,40]],EVS=new Set(['dolphin','sealu','songplus','tang']),isEV=()=>EVS.has(CAR[0]);
+await loadHi(GAR[clamp(save.car|0,0,14)][0]).catch(()=>{});await loadHi('gentra').catch(()=>{});
 let car,cu,CAR;function setCar(i){save.car=i;CAR=GAR[i];if(car)scene.remove(car);if(!hasHi(CAR[0]))loadHi(CAR[0]).then(()=>{if(CAR[0]==GAR[i][0]){const v=car.visible;setCar(i);car.visible=v;if(mode=='play')showDmg()}}).catch(()=>{});car=makeCar(CAR[0],COLORS[save.color][1],{route:CAR[0]=='damas'?'4':'',hi:true});scene.add(car);cu=car.userData;try{fixN(car)}catch{}}setCar(clamp(save.car|0,0,GAR.length-1));
 const spot=new T.SpotLight(0xffecd2,0,85,.56,.75,1.35);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=.6;spot.shadow.camera.far=80;spot.shadow.bias=-.0008;spot.shadow.normalBias=.03;scene.add(spot,spot.target);
 const P={x:0,z:0,h:0,vx:0,vz:0,v:0,st:0,y:0,pitch:0,roll:0,gear:1,rpm:900,lights:true,blink:0,hb:false,spin:0};
@@ -86,7 +86,7 @@ for(const r of RT){const c=new T.CatmullRomCurve3(r.p.map(p=>new T.Vector3(p[0],
   r.vm=r.q.map((p,i)=>{const a=r.q[Math.max(0,i-3)],b=r.q[Math.min(m-1,i+3)],h1=Math.atan2(p.z-a.z,p.x-a.x),h2=Math.atan2(b.z-p.z,b.x-p.x);let d=Math.abs(h2-h1);d=Math.min(d,6.283-d);return clamp(Math.sqrt(2.6/(d/6+.001)),3.6,15)});for(let i=m-2;i>=0;i--)r.vm[i]=Math.min(r.vm[i],Math.sqrt(r.vm[i+1]**2+2*2.2*r.st));
   r.stops=[];for(const g of W.signals){const a=at(g.r,g.s);let hit=-1;for(let i=1;i<m;i++){const p=r.q[i];if((p.x-a.x)**2+(p.z-a.z)**2>200)continue;const u=r.q[i-1],f=((p.x-a.x)*a.dx+(p.z-a.z)*a.dz)*g.dir,f0=((u.x-a.x)*a.dx+(u.z-a.z)*a.dz)*g.dir,o=Math.abs((p.x-a.x)*-a.dz+(p.z-a.z)*a.dx);if(f0<0&&f>=0&&o<g.r.hw){hit=i;break}}if(hit>0)r.stops.push({s:hit*r.st,g})}
   r.at=s=>{const k=clamp(s/r.st,0,m-1.001),i=k|0,f=k-i,a=r.q[i],b=r.q[i+1];return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),i,e:lerp(a.e,b.e,f)}}}
-const TC=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6,0x3f5a48],TY=['cobalt','cobalt','cobalt','nexia2','nexia2','cielo','cielo','spark','spark','damas','damas','damas','damas','damas','captiva','equinox','dolphin','sealu','seal5','songplus','tang'];
+const TC=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6,0x3f5a48],TY=['cobalt','cobalt','cobalt','gentra','gentra','gentra','matiz','matiz','matiz','nexia2','nexia2','cielo','cielo','spark','spark','damas','damas','damas','damas','damas','captiva','equinox','dolphin','sealu','seal5','songplus','tang'];
 const cars=[];for(const[ri,r]of RT.entries())for(let i=0;i<Math.ceil(r.n*(touch?.6:1));i++){const ty=TY[rand()*TY.length|0],tx=rand()<.16&&(ty=='cobalt'||ty=='nexia2'),dm=ty=='damas',m=makeCar(ty,tx?0xffc61a:dm&&rand()<.8?0xf2f2ee:TC[rand()*TC.length|0],{taxi:tx,route:dm?'4':''});scene.add(m);cars.push({r,s:(i+.2+rand()*.5)/r.n*r.len,v:9,m,ud:m.userData,vb:dm?1.04+rand()*.2:.86+rand()*.28,dam:dm,tx,nx:(dm?6:tx?20:50)+rand()*(dm?22:120),wait:0,x:0,z:0,h:0,len:m.userData.S.L})}
 const veh=[P,F,...cars];P.len=4.6;
 
@@ -96,7 +96,7 @@ function spawnPed(p,first){if(!p.m.userData.o0)p.m.userData.o0=1;if(rand()<.4&&z
 
 /* ---------- YPX ---------- */
 const RADAR=[0,1,3,5,6,7,10,11,13],flashTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.25,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
-const posts=[['B',SB('B',128,-54)],['A',SB('A',-190,-37)],['K',250],['O',250],['M',170],['B',SB('B',-1330,-38)],['A',SB('A',-1750,95)],['H',330],['U',330],['I',90],['Q',120],['ME',700],['UW',1010],['AW',500]].map(([id,s],pi)=>{const r=R[id],a=at(r,s,r.hw+1.35),b=at(r,s-9,r.hw+1.9),h=Math.atan2(b.dz,b.dx),pc=makeCar('sedan',0xf4f5f3,{police:true}),of=makePerson({officer:1,skin:SK[1]});scene.add(pc,of);
+const posts=[['B',SB('B',128,-54)],['A',SB('A',-190,-37)],['K',250],['O',250],['M',170],['B',SB('B',-1330,-38)],['A',SB('A',-1750,95)],['H',330],['U',330],['I',90],['Q',120],['ME',700],['UW',1010],['AW',500]].map(([id,s],pi)=>{const r=R[id],a=at(r,s,r.hw+1.35),b=at(r,s-9,r.hw+1.9),h=Math.atan2(b.dz,b.dx),pc=makeCar('gentra',0xf4f5f3,{police:true}),of=makePerson({officer:1,skin:SK[1]});scene.add(pc,of);
   const o={r,s,home:{x:a.x,z:a.z,h:Math.atan2(a.dz,a.dx)+Math.PI},carHome:{x:b.x,z:b.z,h},pc,of,x:b.x,z:b.z,h,ox:a.x,oz:a.z,oh:Math.atan2(a.dz,a.dx)+Math.PI,mode:'idle',dx:a.dx,dz:a.dz};
   if(RADAR.includes(pi)){const q=at(r,s-1.6,r.hw+1.25),m=o.rd=makeRadar();m.position.set(q.x,.17,q.z);m.rotation.y=-(Math.atan2(a.dz,a.dx)+Math.PI);scene.add(m)}return o});
 function makeRadar(){const g=new T.Group(),M=(c,r=.6,k=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:k}),add=(ge,m,x=0,y=0,z=0)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o},blk=M(0x14161a,.5,.4),box=M(0x5a6b80,.45,.3);
@@ -232,8 +232,8 @@ $('act').onclick=()=>action();$('tlk').onclick=()=>talk();
 function foot(dt){sayT-=dt;if(sayT<0)$('say').hidden=true;
   if(!F.on){act=tk=null;return}
   if(F.ride){F.rt-=dt;if(F.rt<0)rideOff();else F.ride.view(ov);return}
-  const f=(keys.KeyW||keys.ArrowUp||inp.g?1:0)-(keys.KeyS||keys.ArrowDown||inp.b?1:0),r=(keys.KeyD||keys.ArrowRight||inp.r?1:0)-(keys.KeyA||keys.ArrowLeft||inp.l?1:0),mv=f||r,run=keys.ShiftLeft||keys.ShiftRight||(touch&&f>0);
-  F.v+=((mv&&!paused?(run?5.2:1.9):0)-F.v)*Math.min(1,dt*9);if(mv){const w=F.cy+Math.atan2(r,f);let d=w-F.h;d=Math.atan2(Math.sin(d),Math.cos(d));F.h+=d*Math.min(1,dt*10)}
+  const f=(keys.KeyW||keys.ArrowUp||inp.g?1:0)-(keys.KeyS||keys.ArrowDown||inp.b?1:0),r=(keys.KeyD||keys.ArrowRight||inp.r?1:0)-(keys.KeyA||keys.ArrowLeft||inp.l?1:0),mv=f||r,run=keys.ShiftLeft||keys.ShiftRight||(touch&&f>0&&F.wt>1.6);F.wt=mv?(F.wt||0)+dt:0;
+  F.v+=((mv&&!paused?(run?4.7:1.45):0)-F.v)*Math.min(1,dt*(run?4.5:6));if(mv){const w=F.cy+Math.atan2(r,f);let d=w-F.h;d=Math.atan2(Math.sin(d),Math.cos(d));F.h+=d*Math.min(1,dt*7)}
   F.lt=(F.lt||0)-dt;if(mv&&F.lt<0&&!drag&&f>=0){let d=F.h-F.cy;d=Math.atan2(Math.sin(d),Math.cos(d));F.cy+=d*Math.min(1,dt*1.7)}
   F.x+=Math.cos(F.h)*F.v*dt;F.z+=Math.sin(F.h)*F.v*dt;
   const push=(x,z,q)=>{const dx=F.x-x,dz=F.z-z,d=Math.hypot(dx,dz);if(d<q&&d>.001){F.x=x+dx/d*q;F.z=z+dz/d*q}};
@@ -282,7 +282,7 @@ function carAct(){if(F.on||Math.abs(P.v)>1||D.st!='off')return null;for(const z 
   if(save.dmg>=100)return{t:'Evakuator chaqirish',f:()=>{D.q=null;D.plan='serv';D.st='tow';D.t=0;towStart()}};return null}
 
 /* ---------- Avariya: YPX, tez yordam, evakuator ---------- */
-const D={st:'off',t:0,cool:0,q:null,k:0},dpc=makeCar('sedan',0xf4f5f3,{police:true}),dof=makePerson({officer:1,skin:SK[1]}),amb=makeCar('van',0xf6f7f8,{amb:true}),med=makePerson({top:'#d7edf0',pants:'#1f5f73',skin:SK[0]}),tow=makeTow();for(const o of[dpc,dof,amb,med,tow]){o.visible=false;scene.add(o)}
+const D={st:'off',t:0,cool:0,q:null,k:0},dpc=makeCar('gentra',0xf4f5f3,{police:true}),dof=makePerson({officer:1,skin:SK[1]}),amb=makeCar('van',0xf6f7f8,{amb:true}),med=makePerson({top:'#d7edf0',pants:'#1f5f73',skin:SK[0]}),tow=makeTow();for(const o of[dpc,dof,amb,med,tow]){o.visible=false;scene.add(o)}
 const Lp=(f,r)=>[P.x+Math.cos(P.h)*f-Math.sin(P.h)*r,P.z+Math.sin(P.h)*f+Math.cos(P.h)*r],flash=()=>{$('fl').hidden=false;$('fl').style.animation='none';void $('fl').offsetWidth;$('fl').style.animation='';snd.shutter()};
 const panel=(h,p,body,btns)=>{$('dlg').innerHTML=`<h2></h2><p></p>${body||''}<div id="acts"></div>`;$('dlg').children[0].textContent=h;$('dlg').children[1].textContent=p;btns.forEach(([t,f,m],i)=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=f;$('acts').append(b)});$('dlg').hidden=false};
 const cine=v=>document.body.classList.toggle('cine',v);
@@ -308,7 +308,7 @@ function dtp(dt){D.cool-=dt;pedHit();qTick(dt);if(D.st=='off')return;D.t+=dt;con
   else if(D.st=='tow'){const o=D.from,c=Math.cos(o.h),s=Math.sin(o.h),at2=f=>[o.x+c*f,o.z+s*f],t=D.t;const f=t<2.2?40-(40-8.6)*(1-(1-t/2.2)**2):t<5.2?8.6:8.6+(t-5.2)**2*3.4,[x,z]=at2(f);setObj(tow,x,.01,z,o.h);tow.userData.beacon.emissiveIntensity=k<.5?7:.6;tow.userData.van.userData.lights(U.night.value>0,t<5.2,k<.5,t<2.2);
     if(t>2.6){const u=sm(2.6,4.9,t),g=f-1.2,cf=t<5.2?lerp(0,g,u):g,[cx,cz]=at2(cf);D.carry=[cx,1.03*sm(.35,.8,u),cz,o.h,Math.sin(Math.PI*clamp((u-.3)/.6,0,1))*.16];if(!D.w1){D.w1=1;snd.winch()}}if(dof.visible){const[ox,oz]=[o.x+c*-1-s*-3.4,o.z+s*-1+c*-3.4];setObj(dof,ox,.01,oz,o.h+Math.PI/2);dof.userData.pose('write',0,dt)}
     if(t>7.6&&!D.w2){D.w2=1;toYard();setTimeout(()=>{D.w1=D.w2=0},900)}}}
-if(W.mil)for(const[x,z]of W.mil.cars){const q=makeCar('sedan',0xf4f5f3,{police:true});scene.add(q);setObj(q,x,.02,z,W.mil.h);q.userData.lights?.(false,false,0,0);const k=(x/20|0)+','+(z/20|0);for(const e of[-1.4,0,1.4])(hash.get(k)||hash.set(k,[]).get(k)).push([x+Math.cos(W.mil.h)*e,z+Math.sin(W.mil.h)*e,.95])}
+if(W.mil)for(const[x,z]of W.mil.cars){const q=makeCar('gentra',0xf4f5f3,{police:true});scene.add(q);setObj(q,x,.02,z,W.mil.h);q.userData.lights?.(false,false,0,0);const k=(x/20|0)+','+(z/20|0);for(const e of[-1.4,0,1.4])(hash.get(k)||hash.set(k,[]).get(k)).push([x+Math.cos(W.mil.h)*e,z+Math.sin(W.mil.h)*e,.95])}
 /* ---------- Piyodani urib yuborish: tez yordam, militsiya, bo'lim ---------- */
 const Q={st:'',t:0,p:null,n:0,fled:0},OF={on:false,st:'',t:0};let OP=null,OX=null;
 const offLoad=()=>OP??=import('./militsiya.js').then(m=>m.office(touch)).then(o=>{for(const k in o.men){o.G.add(o.men[k]);o.men[k].visible=true}return OX=o}).catch(e=>{console.warn(e);OP=null});

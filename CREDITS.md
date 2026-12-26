@@ -30,4 +30,8 @@ Quyidagi to'rtta model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosid
 
 - "Police Office", neutralize: https://sketchfab.com/3d-models/police-office-7c513fe0d41a4dcb9eb0a33c09048bea (https://creativecommons.org/licenses/by-nc/4.0/; cars/xona.js: soddalashtirildi, bir qismi kesildi, ranglari o'zgartirildi). Faqat notijorat maqsadda.
 
+## O'zimiz yasagan modellar
+
+- cars/gentra.js, cars/matiz.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
+
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.

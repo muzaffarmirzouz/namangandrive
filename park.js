@@ -33,9 +33,9 @@ export function buildPark(W,{near,rand,bg,scene,paver,lowQ,asphalt}){
   /* avtoturargoh: chizmasi ochiq xaritadan */
   {const am=std({map:asphalt,roughness:.8,color:0xb9bac0},{wet:1});am.polygonOffset=true;am.polygonOffsetFactor=1.5;am.polygonOffsetUnits=1.5;const o=poly(LOT,am,-.017),u=o.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/2,u.getY(i)/2);
    poly([-1872,-222,-1812,-216,-1806,-236,-1866,-240],am,-.016);poly([-2158,-160,-2120,-112,-2138,-84,-2156,-96],am,-.016);
-   const ux=.68,uy=.733,vx=.733,vy=-.68,L=[],ty=['sedan','lux','hatch','van','suv'],lines=new Buf,inn=(x,y)=>[[0,0],[6,0],[-6,0],[0,6],[0,-6]].every(d=>W.inPoly(LOT,x+d[0],-(y+d[1]))),dm=lowQ?.05:.10;
+   const ux=.68,uy=.733,vx=.733,vy=-.68,L=[],ty=['sedan','lux','hatch','van','suv','gentra','matiz'],lines=new Buf,inn=(x,y)=>[[0,0],[6,0],[-6,0],[0,6],[0,-6]].every(d=>W.inPoly(LOT,x+d[0],-(y+d[1]))),dm=lowQ?.05:.10;
    for(let v=-170;v<170;v+=18.5)for(let q=-150;q<150;q+=2.75)for(const s of[-1,1]){const x=-2010+ux*q+vx*(v+s*3.5),y=-190+uy*q+vy*(v+s*3.5);if(!inn(x,y))continue;const p=(a,b)=>[x+ux*a+vx*b,-.003,-(y+uy*a+vy*b)];lines.quad(p(1.36,-2.5),p(1.36,2.5),p(1.47,2.5),p(1.47,-2.5),[0,1,0]);
-     if(rand()<dm){L.push({t:ty[rand()*5|0],x,z:-y,h:Math.atan2(-vy*s,vx*s)+(rand()<.3?Math.PI:0),c:rand()});col(x,-y,2.2,.85,1.5,-Math.atan2(-vy,vx))}else if(s>0&&(q*4|0)%7==0){const a=x-vx*3.5,b=y-vy*3.5;if(Math.hypot(a+1955,b+300)>44)W.moreTrees.push([a,-b,rand()<.5?0:2,.45+rand()*.2])}
+     if(rand()<dm){L.push({t:ty[rand()*7|0],x,z:-y,h:Math.atan2(-vy*s,vx*s)+(rand()<.3?Math.PI:0),c:rand()});col(x,-y,2.2,.85,1.5,-Math.atan2(-vy,vx))}else if(s>0&&(q*4|0)%7==0){const a=x-vx*3.5,b=y-vy*3.5;if(Math.hypot(a+1955,b+300)>44)W.moreTrees.push([a,-b,rand()<.5?0:2,.45+rand()*.2])}
      if(s>0&&Math.round((q+150)/2.75)%8==2){W.lamps.push({x:x-vx*3.5,z:-(y-vy*3.5),c:[1,.84,.62],r:18,hide:1,y:5});PL.push([x-vx*3.5,-(y-vy*3.5)])}}
    const lm=std({color:0xd9d9d2,roughness:.6,side:2});lm.polygonOffset=true;lm.polygonOffsetFactor=-2;lm.polygonOffsetUnits=-2;add(lines.geo(),lm,0,0,0,G,0);G.add(parkedCars(L))}
   /* suv ombori */

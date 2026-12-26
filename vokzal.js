@@ -36,7 +36,7 @@ export function buildStation(W,{rand,bg,scene,paver,lowQ,asphalt}){
    col(259,858,29,9,9,a);const c=Math.cos(a),s=Math.sin(a);for(const u of[-24,-12,0,12,24])W.lamps.push({x:259+u*c+13*s,z:858-u*s+13*c,c:[1,.78,.5],r:15,hide:1,y:5});
    // oldidagi maydon
    const p=add(new T.PlaneGeometry(92,15).rotateX(-Math.PI/2),pave,259+17*s,-.012,858+17*c,G,0);p.rotation.y=a;const u=p.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*23,u.getY(i)*3.7);pave.polygonOffset=true;pave.polygonOffsetFactor=1;pave.polygonOffsetUnits=1;
-   const L=[];for(let i=0;i<16;i++)if(rand()<.75){const q=-42+i*5.4,x=259+q*c+20.5*s,z=858-q*s+20.5*c;L.push({t:['sedan','lux','hatch','van'][rand()*4|0],x,z,h:-a+(rand()<.5?0:Math.PI),c:rand()});col(x,z,2.2,.85,1.5,a)}G.add(parkedCars(L))}
+   const L=[];for(let i=0;i<16;i++)if(rand()<.75){const q=-42+i*5.4,x=259+q*c+20.5*s,z=858-q*s+20.5*c;L.push({t:['sedan','lux','hatch','van','gentra','matiz'][rand()*6|0],x,z,h:-a+(rand()<.5?0:Math.PI),c:rand()});col(x,z,2.2,.85,1.5,a)}G.add(parkedCars(L))}
   /* ---- Temir yo'l, platforma, poyezd ---- */
   {const v=[];for(let i=0;i<RAIL.length;i+=2)v.push(new T.Vector3(RAIL[i],0,-RAIL[i+1]));const c=new T.CatmullRomCurve3(v,false,'centripetal'),L=c.getLength(),n=Math.round(L/6),p=c.getSpacedPoints(n),bal=new Buf,rl=[],sl=[],nr=p.map((q,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(n,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);return[(b.x-a.x)/l,(b.z-a.z)/l]}),P=(i,o,y)=>[p[i].x-nr[i][1]*o,y,p[i].z+nr[i][0]*o];
    for(let i=0;i<n;i++)bal.quad(P(i,8,0),P(i+1,8,0),P(i+1,-9,0),P(i,-9,0),[0,1,0],[4,i,4,i+1,0,i+1,0,i]);const bm=std({color:0x6f675c,roughness:1,map:asphalt});bm.polygonOffset=true;bm.polygonOffsetFactor=.5;add(bal.geo(),bm,0,.02,0,G,0);
