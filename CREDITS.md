@@ -15,6 +15,8 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
 - "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar va qahramon shu modeldan; kiyim va yuz rangi o'zgartirildi)
 - "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
+- "SAMAUTO Avtobus Uz otayo'l ISUZU SAZ HC 40", ItsDiyor: https://sketchfab.com/3d-models/samauto-avtobus-uz-otayol-isuzu-saz-hc-40-3265b28d8ab048ecbe10db29616f7c9c (cars/bus.js: soddalashtirildi, zavod yozuvi olib tashlandi, bo'yog'i o'zgartirildi)
+- "Gbus Bus Stop", sheba1998: https://sketchfab.com/3d-models/gbus-bus-stop-ba4808305d8544eca08c0dcffda79ef4 (cars/bekat.js: yozuvlari almashtirildi, bir qismi olib tashlandi)
 
 ## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
 
