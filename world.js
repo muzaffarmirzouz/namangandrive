@@ -64,16 +64,23 @@ const grassTex=()=>{const r=rng(5);return tex(cv(1024,1024,(g,w,h)=>{g.fillStyle
 const groundTex=()=>{const r=rng(6);return tex(cv(1024,1024,(g,w,h)=>{g.fillStyle='#77705f';g.fillRect(0,0,w,h);for(let i=0;i<150;i++){const x=r()*w,y=r()*h,R=40+r()*140,gr=g.createRadialGradient(x,y,0,x,y,R),q=r();gr.addColorStop(0,q<.42?'rgba(74,84,44,.42)':q<.7?'rgba(120,112,98,.4)':'rgba(60,54,44,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}noise(g,w,h,60000,.09,r)}))};
 
 import {planStops,buildStops} from './avtobus.js';
+const BX0=-1960,BX1=-604,BRD=(r,x)=>(r.id=='A'||r.id=='B')&&x>BX0&&x<BX1,rand0=i=>(Math.sin(i*127.1)*43758.5453%1+1)%1;
 export function buildWorld(scene,lowQ){
   const rand=rng(77),W={moreTrees:[],keep:[],cols:[],lamps:[],signals:[],roads};
   const [aT,aN]=asphaltTex();
   /* Asfalt, bordyur, yo'lka, chiziqlar */
   const asp=new Buf,walk=new Buf,curb=new Buf,conc=new Buf,my=new Buf,grass=new Buf,med=new Buf,mk=new Buf,up=[0,1,0];
   const strip=(B,r,o1,o2,y,i,sc=8)=>{const a=r.pts[i],b=r.pts[i+1],f=(p,o)=>[p.x-p.dz*o,y+(p.e||0),p.z+p.dx*o];B.quad(f(a,o2),f(b,o2),f(b,o1),f(a,o1),up,[o2/sc,a.s/sc,o2/sc,b.s/sc,o1/sc,b.s/sc,o1/sc,a.s/sc])};
+  // Islom Karimov ko'chasining g'arbiy qismi: o'rtada tor beton bordyur, ikki yonida asfalt
+  const bgap=(r,i)=>{const o=r.id=='A'?R.B:R.A,p=r.pts[i],q=project(o,p.x-p.dz*-r.hw,p.z+p.dx*-r.hw);return Math.max(0,Math.abs(q.o)-o.hw)},bb=new Buf,ZX=-1200,BC=W.brdC=[];W.brd=(x,z)=>{if(x<BX0||x>BX1)return false;const n=near(x,z);return !!n.r&&(n.r.id=='A'||n.r.id=='B')&&n.d>-.2&&project(n.r,x,z).o<0};
+  const brd=(r,i)=>{const p=r.pts[i],q=r.pts[i+1],g0=bgap(r,i),g1=bgap(r,i+1),h=r.hw,F=(k,o,y)=>[k.x+k.dz*o,y,k.z-k.dx*o];asp.quad(F(p,h,0),F(q,h,0),F(q,h+g1/2+.05,0),F(p,h+g0/2+.05,0),up,[-h/8,p.s/8,-h/8,q.s/8,-(h+g1/2)/8,q.s/8,-(h+g0/2)/8,p.s/8]);if(r.id!='A')return;
+    if(Math.abs((p.x+q.x)/2-ZX)<3.2)return;const c0=h+g0/2,c1=h+g1/2,H=.36,a=.46,b=.36,nx=p.dz,nz=-p.dx,u0=p.s/3,u1=q.s/3;bb.quad(F(p,c0-b,H),F(q,c1-b,H),F(q,c1+b,H),F(p,c0+b,H),up,[u0,.35,u1,.35,u1,.65,u0,.65]);bb.quad(F(p,c0-a,0),F(q,c1-a,0),F(q,c1-b,H),F(p,c0-b,H),[-nx,0,-nz],[u0,0,u1,0,u1,.3,u0,.3]);bb.quad(F(q,c1+a,0),F(p,c0+a,0),F(p,c0+b,H),F(q,c1+b,H),[nx,0,nz],[u1,0,u0,0,u0,.3,u1,.3]);
+    for(const[k,c,x]of[[p,c0,p.x+2.6],[q,c1,q.x-2.6]])if(!BRD(r,x)||Math.abs(x-ZX)<3.2&&Math.abs(k.x-ZX)<5.7)bb.quad(F(k,c-a,0),F(k,c+a,0),F(k,c+b,H),F(k,c-b,H),[k==p?-k.dx:k.dx,0,k==p?-k.dz:k.dz],[0,0,.3,0,.3,.3,0,.3]);
+    const M0=F(p,c0,0),M1=F(q,c1,0),L=Math.hypot(M1[0]-M0[0],M1[2]-M0[2]);BC.push({x:(M0[0]+M1[0])/2,z:(M0[2]+M1[2])/2,w:L/2+.05,d:.44,c:(M1[0]-M0[0])/L,s:-(M1[2]-M0[2])/L,h:.36,lo:1})};
   const LKR=roads.filter(r=>r.lk);W.lkNear=(m,r,s)=>LKR.some(k=>k.pts.some(q=>{const x=q.x-m.x,z=q.z-m.z,o=(-x*m.dz+z*m.dx)*s;return Math.abs(x*m.dx+z*m.dz)<3&&o>0&&o<r.hw+4.2+k.hw&&Math.abs((q.e||0)-(m.e||0))<1.5}));
   for(const r of roads){const N=r.pts.length-1,h=r.hw;
     for(let i=0;i<N;i++){strip(asp,r,-h,h,.0,i);const m=at(r,r.pts[i].s+r.step/2);
-      for(const s of r.lk?[]:[-1,1]){const inner=r.one&&s<0,w=inner?(r.el&&(m.e||0)>.02?1.35:2.5):3.4,hi=(m.e||0)>2.4,mo=s*(h+w/2),x=m.x-m.dz*mo,z=m.z+m.dx*mo;
+      for(const s of r.lk?[]:[-1,1]){if(BRD(r,m.x)&&s<0){brd(r,i);continue}const inner=r.one&&s<0,w=inner?(r.el&&(m.e||0)>.02?1.35:2.5):3.4,hi=(m.e||0)>2.4,mo=s*(h+w/2),x=m.x-m.dz*mo,z=m.z+m.dx*mo;
         if(!hi&&(near(x,z,r.id).d<(inner?.2:.6)||near(m.x-m.dz*s*(h+.3),m.z+m.dx*s*(h+.3),r.id).d<.4)||r.el&&W.lkNear(m,r,s))continue;
         const p=r.pts[i],q=r.pts[i+1],f=(k,o,y)=>[k.x-k.dz*o*s,y+(k.e||0),k.z+k.dx*o*s],o=h,top=.17;
         strip(curb,r,...(s>0?[h,h+.30]:[-h-.30,-h]),top,i,2);
@@ -83,7 +90,7 @@ export function buildWorld(scene,lowQ){
       if(!r.lk&&!(m.e>.05))for(const s of r.one?[1]:[-1,1]){const o=h+6.1,x=m.x-m.dz*s*o,z=m.z+m.dx*s*o;if(near(x,z,r.id).d>4.5&&near(x,z).d>3.4)strip(grass,r,...(s>0?[h+3.4,h+8.8]:[-h-8.8,-h-3.4]),.03,i,4)}
       // chiziqlar
       if(r.lk){strip(mk,r,-h+.2,-h+.33,.012,i);strip(mk,r,h-.33,h-.2,.012,i);continue}const free=(m.e>2.4||r.id[0]=='C'&&near(m.x,m.z,r.id).r?.el||near(m.x,m.z,r.id).d>-.5)&&!inJ(m.x,m.z,2);if(!free)continue;const line=(o,w)=>strip(mk,r,o-w/2,o+w/2,.004,i),yl=(o,w)=>strip(my,r,o-w/2,o+w/2,.004,i),dash=i%4<2;
-      if(r.one)yl(-h+.35,.15);else line(-h+.35,.13);line(h-.35,.13);
+      if(BRD(r,m.x)){const g=bgap(r,i);if(g>1.6)yl(-h-g/2+.85,.14);else yl(-h+.3,.14)}else if(r.one)yl(-h+.35,.15);else line(-h+.35,.13);line(h-.35,.13);
       if(r.one&&r.lanes==2)dash&&line(0,.14);else if(r.one){for(const o of[-1.7,1.7])dash&&line(o,.14)}else if(r.lanes==4){if('OKQ'.includes(r.id)){yl(-.62,.15);yl(.62,.15)}else{line(-.16,.12);line(.16,.12)}for(const o of[-h/2,h/2])dash&&line(o,.14)}else dash&&line(0,.14)}}
   for(const j of J){const n=40;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,f=t=>[j.x+Math.cos(t)*j.r,-.004,j.z+Math.sin(t)*j.r];const c=[j.x,-.004,j.z],A=f(a),B=f(b);asp.quad(B,A,c,c,up,[B[0]/8,B[2]/8,A[0]/8,A[2]/8,c[0]/8,c[2]/8,c[0]/8,c[2]/8])}}
   // zebra va to'xtash chizig'i
@@ -103,7 +110,7 @@ export function buildWorld(scene,lowQ){
       if('OKQ'.includes(r.id)&&!inJ(m.x,m.z,5)&&!zeb.some(([q,s])=>{if(q!=r)return false;const a=at(r,s,0);return Math.hypot(a.x-m.x,a.z-m.z)<Math.hypot(r.pts[i+1].x-r.pts[i].x,r.pts[i+1].z-r.pts[i].z)/2+2})&&near(m.x,m.z,r.id).d>5){const p=r.pts[i],q=r.pts[i+1],f=(k,o,y)=>[k.x-k.dz*o,y,k.z+k.dx*o];{strip(conc,r,-.24,.24,.36,i,4);for(const s of[-1,1]){const l=Math.hypot(.36,.17),n=[-p.dz*s*.36/l,.17/l,p.dx*s*.36/l],a=[f(p,s*.41,0),f(q,s*.41,0),f(q,s*.24,.36),f(p,s*.24,.36)],u0=p.s/4,u1=q.s/4,U=s>0?[.62,u0,.62,u1,.5,u1,.5,u0]:[.62,u1,.62,u0,.5,u0,.5,u1];s>0?conc.quad(...a,n,U):conc.quad(a[1],a[0],a[3],a[2],n,U)}}W.med=1}
   }
   const cT=tex(cv(512,512,(g,w,h)=>{const r=rng(12);g.fillStyle='#a3a6a7';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=135+r()*60|0;g.fillStyle=`rgba(${c},${c+2},${c+3},.35)`;g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}for(let i=0;i<26;i++){g.fillStyle=`rgba(${196+r()*30|0},${150+r()*20|0},${60+r()*30|0},${.18+r()*.35})`;const x=r()*w,y=r()*h;for(let k=0;k<14;k++)g.fillRect(x+r()*34-17,y+r()*46-23,3+r()*13,2+r()*9)}g.strokeStyle='rgba(60,60,62,.55)';g.lineWidth=3;for(const y of[2,258]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}));mesh(conc,po(std({map:cT,roughness:.9}),0),0,1);
-  mesh(walk,po(std({map:paverTex(),roughness:.72},{wet:1}),0));mesh(curb,std({map:curbTex(),roughness:.86}));mesh(med,po(std({map:medTex(),roughness:.88}),0),0,1);mesh(grass,std({map:grassTex(),roughness:1}));
+  mesh(walk,po(std({map:paverTex(),roughness:.72},{wet:1}),0));mesh(curb,std({map:curbTex(),roughness:.86}));mesh(bb,std({map:tex(cv(512,256,(g,w,h)=>{g.fillStyle='#c9c6be';g.fillRect(0,0,w,h);noise(g,w,h,9000,.07,rng(91));for(let i=0;i<26;i++){g.fillStyle='rgba(70,62,52,.10)';g.fillRect(rand0(i)*w,rand0(i+40)*h,20+rand0(i+9)*70,5+rand0(i+3)*22)}g.fillStyle='rgba(30,28,26,.8)';g.fillRect(0,0,6,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(6,0,5,h)})),roughness:.85,side:2}),0,1);mesh(med,po(std({map:medTex(),roughness:.88}),0),0,1);mesh(grass,std({map:grassTex(),roughness:1}));
   const gT=groundTex();gT.repeat.set(172,76);const gr=new T.Mesh(new T.PlaneGeometry(8600,3800),po(std({map:gT,roughness:.95}),3));gr.rotation.x=-Math.PI/2;gr.position.set(650,-.03,350);gr.receiveShadow=true;scene.add(gr);
 
   // bozor oldi maydoni
@@ -142,7 +149,7 @@ export function buildWorld(scene,lowQ){
     if((st==1||st==2)&&!far){const c=Math.cos(a),s=Math.sin(a);for(let i=0;i<big/7;i++){const L=w>=d,u=(rand()-.5)*big*.9,q=rand()<.5?-1:1,f=1+(rand()*(fl-1)|0);if(fl<2)break;const U2=L?u:q*(w/2+.18),V=L?q*(d/2+.18):u;PL.box(x+U2*c+V*s,f*fh+.45,z-U2*s+V*c,L?.8:.34,.55,L?.34:.8,a,[.86,.86,.84])}}
     W.cols.push({x,z,w:w/2,d:d/2,c:Math.cos(a),s:Math.sin(a),h});const o=W.cols[W.cols.length-1];o.st=st;const R0=Math.hypot(w,d)/2;for(let i=Math.floor((x-R0)/30);i<=(x+R0)/30;i++)for(let j=Math.floor((z-R0)/30);j<=(z+R0)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}
     if((st==2||st==3)&&dr<26&&n.r)signs.push({x,z,w,d,a,fh,st,r:n.r,i:n.i})};
-  W.soyD=(x,z)=>{if(x<3150)return 1e9;let m=1e9;for(let i=0;i+3<SOY.length;i+=2){const ax=SOY[i],ay=-SOY[i+1],bx=SOY[i+2]-ax,by=-SOY[i+3]-ay,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-ay)*by)/(bx*bx+by*by)));m=Math.min(m,Math.hypot(x-ax-t*bx,z-ay-t*by))}return m};W.bAdd=o=>{const r=Math.hypot(o.w,o.d);W.cols.push(o);for(let i=Math.floor((o.x-r)/30);i<=(o.x+r)/30;i++)for(let j=Math.floor((o.z-r)/30);j<=(o.z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};W.bNear=(x,z)=>bg.get(Math.floor(x/30)*999+Math.floor(z/30))||[];
+  W.soyD=(x,z)=>{if(x<3150)return 1e9;let m=1e9;for(let i=0;i+3<SOY.length;i+=2){const ax=SOY[i],ay=-SOY[i+1],bx=SOY[i+2]-ax,by=-SOY[i+3]-ay,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-ay)*by)/(bx*bx+by*by)));m=Math.min(m,Math.hypot(x-ax-t*bx,z-ay-t*by))}return m};W.bAdd=o=>{const r=Math.hypot(o.w,o.d);W.cols.push(o);for(let i=Math.floor((o.x-r)/30);i<=(o.x+r)/30;i++)for(let j=Math.floor((o.z-r)/30);j<=(o.z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};for(const o of W.brdC)W.bAdd(o);W.bNear=(x,z)=>bg.get(Math.floor(x/30)*999+Math.floor(z/30))||[];
   for(const[x,y,w,d,a]of BLD)addB(x,-y,w,d,a*Math.PI/180);for(const[x,y,w,d,a]of PBLD)addB(x,-y,w,d,a*Math.PI/180);
   // yoqilg'i, servis va jarima maydoni uchun bo'sh joylar
   W.sites=[];const freeS=(x,z)=>!W.bNear(x,z).some(c=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+1.5&&Math.abs(dx*c.s+dz*c.c)<c.d+1.5});
