@@ -58,18 +58,6 @@ export function buildPlaces(W,{rand,bg,scene,near,asphalt,paver,lowQ}){
    const g1=std({color:0x1f6a45,roughness:.7}),cl=[0xc9403a,0x2f6fb5,0xe2a72e];b(7,3,4,-12.5,0,4,g1);P.col(-12.5,4,3.6,2.2,3);for(let i=0;i<3;i++){b(2.6,.12,2.4,-8.4+i*0,3-.02*i,9-i*2.7,std({color:cl[i],roughness:.8}));for(const q of[-1,1])b(.07,3,.07,-8.4+q*1.2,0,8-i*2.7,steel);b(2.2,.9,1.2,-8.4,0,9-i*2.7,white)}
    P.lamp(0,3,16);P.lamp(0,-6,14)}
 
-  /* ---- Namcity Games ---- */
-  {const P=at(W.fx.namcity),b=P.b,W0=44,D=18;P.floor(W0+6,8,0,D/2+3.5,pav,4);
-   b(W0,2.9,D,0,0,0,black);b(W0,10.6,D,0,2.9,0,stone);b(W0+1.2,1,D+1.4,0,7.7,0,stone);b(W0+.6,.5,D+.8,0,6.9,0,white);b(W0+1.8,.9,D+2,0,13.3,0,stone);b(W0-6,3.4,D-5,0,14.2,-1,std({color:0x7b3a34,roughness:.8}));
-   const gl=[],pil=[],n=8;for(let i=0;i<n;i++){const x=-W0/2+(i+.5)*W0/n;gl.push(new T.BoxGeometry(3.7,3.6,.1).translate(x,5.1,D/2+.06),new T.BoxGeometry(2.2,3.2,.1).translate(x-1.25,10.7,D/2+.06),new T.BoxGeometry(2.2,3.2,.1).translate(x+1.25,10.7,D/2+.06))}for(let i=0;i<=n;i++){const x=-W0/2+i*W0/n;pil.push(new T.BoxGeometry(.8,4.2,.5).translate(x,5,D/2+.2),new T.BoxGeometry(.6,4.4,.35).translate(x,11,D/2+.15),new T.BoxGeometry(1.05,.5,.7).translate(x,7.2,D/2+.25))}P.add(mm(gl),glassN);P.add(mm(pil),stone);
-   for(const q of[1,-1])for(const z of[-4,4])P.b(.1,3.4,4,q*(W0/2+.06),4,z,glassN,0);
-   b(16,2.5,.25,-7,.25,D/2+.2,black);P.word('',{w:14.5,h:1.9,em:1.6,spans:[['NAMCITY ','#ff2b2b'],['GAMES','#2f8cff']]},-7,1.6,D/2+.36);
-   for(let i=0;i<4;i++){const x=-W0/2+(i*2+1)*W0/n+0,t=tex(cv(128,512,g=>{g.fillStyle='#ffe600';g.fillRect(0,0,128,512);g.fillStyle='#111';g.fillRect(0,0,128,74);g.fillStyle='#ffe600';g.font='900 54px Arial,sans-serif';g.textAlign='center';g.fillText('NG',64,56);g.fillStyle='#111';g.font='900 52px Arial,sans-serif';[...'NAMCITY'].forEach((c,k)=>g.fillText(c,64,126+k*48));g.fillRect(0,440,128,72);g.fillStyle='#fff';g.font='800 32px Arial,sans-serif';g.fillText('GAMES',64,487)}),{clamp:1}),m=new T.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.7,side:2});m.userData.em=.7;W.words.push(m);P.add(new T.PlaneGeometry(.95,3.8),m,x,4.4,D/2+1.0);b(1.1,.06,.7,x,6.35,D/2+.75,steel)}
-   const rl=[];for(let y=.5;y<1.3;y+=.26)rl.push(new T.CylinderGeometry(.025,.025,W0-9,5).rotateZ(Math.PI/2).translate(-4.5,y,D/2+5.6));for(let i=0;i<=14;i++)rl.push(new T.CylinderGeometry(.03,.03,1.25,5).translate(-W0/2+i*2.5,.62,D/2+5.6));P.add(mm(rl),steel);
-   // burchakdagi ustunli zina
-   for(const x of[W0/2+1.5,W0/2+6])P.add(new T.CylinderGeometry(.5,.55,6.4,14),stone,x,3.2,D/2-1);b(8,.9,7,W0/2+4,6.4,D/2-4,stone);for(let i=0;i<8;i++)b(6,.36*(8-i),.5,W0/2+4,0,D/2-3.5+i*.5,white);
-   P.col(0,0,W0/2,D/2,14);P.col(W0/2+4,D/2-3,4,3.5,3);for(const x of[-18,-7,4,15])P.lamp(x,D/2+4,12,[1,.9,.72]);P.lamp(-7,D/2+5,14,[1,.55,.6])}
-
   /* ---- Afsonalar vodiysi kirish qismi ---- */
   {const P=at(W.fx.gate),b=P.b,R=15;P.floor(70,40,0,4,pav,4,.004);
    const f=r=>(u,v)=>{const a=Math.PI*(.04+.92*u);return[-Math.cos(a)*r,Math.sin(a)*r*.86,(v-.5)*15]};P.add(lattice(f(R),f(R-1.1),16,6,.075),steel);
