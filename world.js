@@ -12,7 +12,7 @@ import {buildPlaces} from './joylar.js';
 import {buildJunctions,JFIX} from './chorraha.js';
 import {planLM,buildLM} from './mashhur.js';
 import {OSMB} from './bino_data.js';
-import {buildSardoba,SPOLY} from './sardoba.js';
+import {buildSardoba,SPOLY,TOW} from './sardoba.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 
 /* ---------- Yo'l chiziqlari ---------- */
@@ -93,7 +93,7 @@ export function buildWorld(scene,lowQ){
   const sig=(id,x,y,dir,ph,g)=>{const s=S(id,x,y);zebra(id,s,dir);W.signals.push({r:R[id],s:s-dir*3.4,dir,ph,g})};
   sig('A',30,-2,1,0,0);sig('B',-52,-19,1,0,0);sig('O',-74,51,-1,1,0);sig('K',2,96,-1,2,0);
   sig('A',-530,-97,1,0,1);sig('B',-586,-118,1,0,1);sig('T',-554,-134,-1,1,1);
-  sig('ME',3012,-526,1,0,3);sig('UW',3112,-499,1,0,3);sig('ME',2380,-478,1,0,4);sig('MW',2470,-429,1,0,4);sig('A',-2022,52,1,0,2);sig('B',-2104,-15,1,0,2);sig('G',-2028,-2,1,1,2);zebra('H',S('H',-2030,-22),[]);zebra('B',S('B',-1200,-76),[]);zebra('A',S('A',-1200,-59),[]);zebra('D',S('D',-985,-535),[]);
+  sig('ME',3012,-526,1,0,3);sig('UW',3112,-499,1,0,3);sig('ME',2380,-478,1,0,4);sig('MW',2470,-429,1,0,4);sig('SE',2226,-1633,1,0,5);sig('ND',2285,-1570,1,1,5);sig('QN',2267,-1671,1,2,5);sig('A',-2022,52,1,0,2);sig('B',-2104,-15,1,0,2);sig('G',-2028,-2,1,1,2);zebra('H',S('H',-2030,-22),[]);zebra('B',S('B',-1200,-76),[]);zebra('A',S('A',-1200,-59),[]);zebra('D',S('D',-985,-535),[]);
   zebra('B',S('B',214,-133),[]);zebra('A',S('A',214,-112),[]);zebra('M',S('M',615,-37),[]);zebra('K',S('K',330,440),[]);zebra('O',S('O',-330,280),[]);zebra('SE',S('SE',2104,-1637),[]);zebra('SW',S('SW',2104,-1624),[]);zebra('Q',S('Q',552,-1381),[]);zebra('ND',S('ND',2205,-1262),[]);
   const mesh=(B,m,ro,cast)=>{const o=new T.Mesh(B.geo?B.geo():B,m);o.receiveShadow=true;o.castShadow=!!cast;if(ro)o.renderOrder=ro;scene.add(o);return o};
   const po=(m,f)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=f;return m};
@@ -120,8 +120,8 @@ export function buildWorld(scene,lowQ){
   W.nope=(x,z,m)=>inPoly(RES,x,z)||inPoly(LOT,x,z)||railD(x,z)<m||Math.hypot(x-374,z-896)<44||Math.hypot(x-256,z-864)<48;
   {const pk=(id,q,d)=>{const r=R[id],a=at(r,q,r.hw+4+d);return{x:a.x,z:a.z,a:Math.atan2(a.dz,-a.dx)}},fx=W.fx={mosque:{x:-1500,z:848,a:Math.atan2(76,-129),r:62},dostlik:{...pk('A',S('A',-205,-38),9),r:17},namcity:{...pk('K',S('K',62,160),16),r:30},gate:{x:-1955,z:308,a:Math.PI+.12,r:30},mall:{x:-1893,z:268,a:Math.PI-.55+1.1,r:36},hill:{x:-1985,z:-142,a:.15,r:52},hot:[]};{const m=fx.mosque;fx.plaza={x:m.x+Math.sin(m.a)*84,z:m.z+Math.cos(m.a)*84,r:50}}
    for(let i=0;i<72&&fx.hot.length<4;i++){const a=i/72*6.283+2.2,d=82+(i%3)*5,x=374+Math.cos(a)*d,z=896+Math.sin(a)*d;let ok=railD(x,z)>30&&Math.hypot(x-362,z-811)>50&&Math.hypot(x-259,z-858)>62&&!fx.hot.some(h=>Math.hypot(h.x-x,h.z-z)<52);const fa=Math.atan2(374-x,896-z),c=Math.cos(fa),n=Math.sin(fa);for(let u=-20;u<=20&&ok;u+=8)for(let v=-10;v<=18;v+=7)if(near(x+u*c+v*n,z-u*n+v*c).d<4)ok=false;if(ok)fx.hot.push({x,z,a:fa,r:26})}
-   W.fix=[fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...fx.hot,...JFIX,...planLM(rdist),...[-26,-9,9,26].map(u=>({x:HOTEL.x+u*Math.cos(HOTEL.a),z:HOTEL.z-u*Math.sin(HOTEL.a),r:13}))]}
-  W.show=p=>Math.abs(p.x-2079)<18&&Math.abs(p.z-1652)<14||p.x>2212&&p.x<2252&&p.z>1636&&p.z<1662||[[W.fx.dostlik,15],[W.fx.namcity,27]].some(([f,r])=>Math.hypot(f.x-p.x,f.z-p.z)<r+6)||W.sites.some(q=>q.gta&&Math.hypot(q.x-p.x,q.z-p.z)<24);
+   W.fix=[fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...fx.hot,...JFIX,...planLM(rdist),{x:TOW.x,z:-TOW.y,r:14},{x:TOW.x-12,z:-TOW.y+11,r:12},{x:TOW.x+12,z:-TOW.y-11,r:12},{x:TOW.x-13,z:-TOW.y-13,r:13},{x:TOW.x-22,z:-TOW.y-2,r:11},...[-26,-9,9,26].map(u=>({x:HOTEL.x+u*Math.cos(HOTEL.a),z:HOTEL.z-u*Math.sin(HOTEL.a),r:13}))]}
+  W.show=p=>p.x>2204&&p.x<2240&&p.z>1676&&p.z<1749||[[W.fx.dostlik,15],[W.fx.namcity,27]].some(([f,r])=>Math.hypot(f.x-p.x,f.z-p.z)<r+6)||W.sites.some(q=>q.gta&&Math.hypot(q.x-p.x,q.z-p.z)<24);
   const addB=(x,z,w,d,a,far,kd=0,lv=0)=>{if(W.fix.some(f=>{const dx=f.x-x,dz=f.z-z,c=Math.cos(a),s=Math.sin(a);return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-w/2),Math.max(0,Math.abs(dx*s+dz*c)-d/2))<f.r-2}))return;const B=tB.at(x),PL=tP.at(x),RF=tR.at(x);const hx=w/2,hd=d/2,A=w*d,rr=rand();
     // yo'l ustiga chiqib qolgan burchaklarni qisqartirish
     for(let k=0;k<10;k++){let hit=false;const c=Math.cos(a),s=Math.sin(a);for(let u=-1;u<=1;u+=.25)for(const[p,q]of[[u,-1],[u,1],[-1,u],[1,u]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;if(near(X,Z).d<3.6)hit=true}if(!hit)break;w*=.9;d*=.9;if(k==9)return}
@@ -153,7 +153,7 @@ export function buildWorld(scene,lowQ){
    for(const[x,y,w,d,a,k,l]of OSMB){const z=-y,r=Math.max(w,d)/2,n={d:rdist(x,z)};if(inPark(x,z)||w*d<26||n.d>(lowQ?75:175)||W.nope(x,z,9)||Math.hypot(x+119,z+34)<r+22||nearB(x,z,r*.7+5)||W.sites.some(s=>Math.hypot(x-s.x,z-s.z)<20+r*.8)||hit(x,z,w,d,a))continue;addB(x,z,w,d,a,n.d>70,k,l)}
    const bad=(x,z,m)=>inPoly(SPOLY,x,z)||inPoly(SPOLY,x,z-7)||inPark(x,z)||inBoz(x,z)||W.nope(x,z,m)||W.soyD(x,z)<15||Math.hypot(x+130,z+40)<48||W.show({x,z})||W.sites.some(s=>Math.hypot(x-s.x,z-s.z)<29)||W.fix.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+3);
    // yo'l bo'yidagi bo'sh oraliqlar: do'kon va uylar qatori
-   const MJ=new Set(['A','B','O','K','M','AE','AW','ME','MW','UE','UW','NN','X','Y','U','V','Q','I','CO','SE','SW','NO','ND']);
+   const MJ=new Set(['A','B','O','K','M','AE','AW','ME','MW','UE','UW','NN','X','Y','U','V','Q','I','CO','SE','SW','NO','ND','QS','QN']);
    for(const r of roads){if(r.lk||r.id=='Z')continue;for(const sd of r.one?[1]:[-1,1])for(let s=14;s<r.len-14;){const w=10+rand()*12,d=8+rand()*4.5,p=at(r,s+w/2,sd*(r.hw+8.3+d/2)),a=Math.atan2(-p.dz,p.dx);let ok=rand()<.9&&p.e<.03&&!bad(p.x,p.z,15)&&!inJ(p.x,p.z,9)&&!nearB(p.x,p.z,w*.6+6)&&!hit(p.x,p.z,w+2,d+2,a);if(ok)for(const u of[-1,0,1])for(const v of[-1,1])if(near(p.x+p.dx*u*w/2-p.dz*v*d/2,p.z+p.dz*u*w/2+p.dx*v*d/2).d<6.5)ok=false;
      if(!ok){s+=5;continue}addB(p.x,p.z,w,d,a,0,rand()<(MJ.has(r.id)?.6:.2)?3:1,rand()<.6?1:2);s+=w+1.5+rand()*5}}
    // orqa qatorlar: xaritada bo'sh qolgan joylar
@@ -220,7 +220,7 @@ export function buildWorld(scene,lowQ){
   buildPark(W,{near,rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});buildServices(W,{rand,bg,scene,asphalt:aT});buildPlaces(W,{rand,bg,scene,near,asphalt:aT,paver:paverTex(),lowQ});buildStation(W,{rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});buildJunctions(W,{scene,near,at,R,project,bg,lowQ});buildChorsu(W,{scene,near,at,R,roads,bg,lowQ,mk:W.asphalt});
   /* ---------- Ko'cha chiroqlari ---------- */
   const wm=[1,.64,.32],cw=[1,.86,.68];
-  for(const r of roads){const two=r.w>12||r.one;let k=0;for(let s=14;s<r.len-6;s+=two?33:38){for(const sd of r.one?[1]:two?[-1,1]:[k%2?-1:1]){const o=sd*(r.hw+.9),p=at(r,s+(sd<0?16:0),o);if(!(p.e>2.4)&&near(p.x,p.z,r.id).d<.4||inJ(p.x,p.z,-1)||Math.abs(p.x-2079)<11&&Math.abs(p.z-1648)<9||r.lk&&(k++,1))continue;const c=r.one?cw:wm;W.lamps.push({e:p.e||0,x:p.x-p.dz*-sd*2.6,z:p.z+p.dx*-sd*2.6,px:p.x,pz:p.z,a:Math.atan2(-(p.dx*-sd),-p.dz*-sd),c,r:19,y:8.6})}k++}}
+  for(const r of roads){const two=r.w>12||r.one;let k=0;for(let s=14;s<r.len-6;s+=two?33:38){for(const sd of r.one?[1]:two?[-1,1]:[k%2?-1:1]){const o=sd*(r.hw+.9),p=at(r,s+(sd<0?16:0),o);if(!(p.e>2.4)&&near(p.x,p.z,r.id).d<.4||inJ(p.x,p.z,-1)||Math.abs(p.x-2216)<14&&Math.abs(p.z-1730)<12||r.lk&&(k++,1))continue;const c=r.one?cw:wm;W.lamps.push({e:p.e||0,x:p.x-p.dz*-sd*2.6,z:p.z+p.dx*-sd*2.6,px:p.x,pz:p.z,a:Math.atan2(-(p.dx*-sd),-p.dz*-sd),c,r:19,y:8.6})}k++}}
   for(const[x,y]of[[-16,28],[8,-2],[-30,-22],[-58,14],[-557,-88],[-540,-122]]){W.lamps.push({x,z:-y,c:cw,r:24,hide:1,y:9})}
   buildSardoba(W,{scene,paver:paverTex(),lowQ});buildLM(W,{scene,paver:paverTex(),lowQ,rd:rdist});buildStops(W,scene);const pl=W.lamps.filter(l=>!l.hide),pole=mergeGeometries([new T.CylinderGeometry(.072,.115,7.7,10).translate(0,3.85,0),new T.TubeGeometry(new T.CatmullRomCurve3([[0,7.6],[.04,8.3],[.40,8.80],[1.2,8.98],[2.45,8.87]].map(([x,y])=>new T.Vector3(x,y,0))),16,.050,7),new T.BoxGeometry(.82,.10,.27).rotateZ(-.05).translate(2.74,8.82,0)]),lbase=mergeGeometries([new T.CylinderGeometry(.15,.25,.92,8).translate(0,.52,0),new T.CylinderGeometry(.28,.31,.12,8).translate(0,.06,0),new T.CylinderGeometry(.165,.165,.06,10).translate(0,1.0,0)]);
   const im=(g,m,n,c)=>{const o=new T.InstancedMesh(g,m,n);o.castShadow=!!c;o.frustumCulled=false;scene.add(o);return o},M4=new T.Matrix4,Q=new T.Quaternion,E=new T.Euler,V=new T.Vector3,V2=new T.Vector3;
@@ -267,7 +267,7 @@ export function buildWorld(scene,lowQ){
     const add=(ge,m,x,y,z)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);G.add(o);return o};add(new T.CylinderGeometry(.08,.11,6.2,10),poleM,0,3.1,0).castShadow=true;const al=Math.min(h*(r.one?1.25:.75),7);add(new T.CylinderGeometry(.05,.07,al,8).rotateX(Math.PI/2),poleM,0,6,-al/2);
     g.heads=[];for(const[z,y]of[[0,3.1],[-al+.3,5.9],[-al*.5,5.9]]){add(new T.BoxGeometry(.24,1.02,.36),boxM,-.05,y,z);const L=[0xff2a1c,0xffb01c,0x25ff7a].map((c,i)=>{const m=new T.MeshStandardMaterial({color:0x111111,emissive:c,emissiveIntensity:0});const o=add(disc,m,-.18,y+.31-i*.31,z);o.rotation.y=-Math.PI/2;return m});const nm=new T.MeshBasicMaterial({map:nums[0],color:0x25ff7a});add(new T.BoxGeometry(.2,.42,.42),boxM,-.05,y+.76,z);const t=add(new T.PlaneGeometry(.38,.38),nm,-.16,y+.76,z);t.rotation.y=-Math.PI/2;g.heads.push({L,nm})}
     const gs=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));gs.scale.setScalar(1.5);gs.position.set(-.4,5.9,-al*.5);G.add(gs);g.glow=gs;g.pos=new T.Vector3(p.x+(-al*.5)*Math.sin(a),5.9,p.z+(-al*.5)*Math.cos(a));scene.add(G)}
-  const COL=[new T.Color(1,.12,.06),new T.Color(1,.62,.08),new T.Color(.1,1,.42)],HEX=[0xff2a1c,0xffb01c,0x25ff7a],PH=[[20,15,13],[24,13],[22,15],[24,10],[26,9]];
+  const COL=[new T.Color(1,.12,.06),new T.Color(1,.62,.08),new T.Color(.1,1,.42)],HEX=[0xff2a1c,0xffb01c,0x25ff7a],PH=[[20,15,13],[24,13],[22,15],[24,10],[26,9],[17,16,15]];
   W.updateSignals=t=>{for(const g of W.signals){const P=PH[g.g],tot=P.reduce((a,b)=>a+b+4,0);let q=t%tot,k=0;while(q>=P[k]+4){q-=P[k]+4;k++}let st,left;if(k==g.ph){st=q<P[k]?2:q<P[k]+3?1:0;left=q<P[k]?P[k]-q:P[k]+3-q}else{st=0;left=0;let j=k,a=P[k]+4-q;for(j=(k+1)%P.length;j!=g.ph;j=(j+1)%P.length)a+=P[j]+4;left=a}
     g.state=st;const c=HEX[st];for(const h of g.heads){h.L.forEach((m,i)=>m.emissiveIntensity=i==(st)?5:.03);const n=Math.min(29,Math.ceil(left));if(h.nm.map!=nums[n])h.nm.map=nums[n];h.nm.color.setHex(c)}g.glow.material.color.setHex(c);g.col=COL[st]}};
   // heads tartibi: 0 qizil,1 sariq,2 yashil = holat raqami bilan bir xil
