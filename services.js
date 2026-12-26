@@ -2,6 +2,8 @@
 import * as T from 'three';
 import {std,cv,tex} from './util.js';
 import {parkedCars} from './car.js';
+import {word} from './joylar.js';
+import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt}){
   const G=new T.Group();scene.add(G);W.zones=[];
   const col=(x,z,w,d,h,a)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
@@ -13,7 +15,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
     add:(geo,m,x,y,z,sh=1)=>{const o=geo.isMesh?geo:new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},col:(x,z,w,d,h)=>{const p=[s.x+x*c+z*n,s.z-x*n+z*c];col(p[0],p[1],w,d,h,s.a)},floor:(w,d,dz=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),am),u=o.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/8,u.getY(i)*d/8);o.position.set(0,.012,dz);o.receiveShadow=true;g.add(o)}}};
   const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
   const lampAt=(b,x,z,r,c=[1,.93,.8])=>{const p=b.L(x,z);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:5})};
-  for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:'GTA Avtomoyka va servis',yard:'Jarima maydoni'}[s.t]});
+  {const q=W.sites.filter(s=>s.t=='serv').pop();if(q)q.gta=1}for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni'}[s.t]});
     if(s.t=='fuel'){b.floor(30,24,2);b.add(B(18,.9,10),white,0,5.6,1);b.add(B(18.2,.34,10.2),rose,0,5.35,1);for(const x of[-6,6])for(const z of[-2.4,4.4]){b.add(B(.42,5.2,.42),grey,x,2.6,z);b.col(x,z,.3,.3,5)}
       for(const x of[-5,0,5])for(const z of[-1,3])b.add(B(1.7,.05,.8),lampM,x,5.14,z,0);
       for(const x of[-4,4]){b.add(B(1.1,.2,6.4),white,x,.1,1);for(const z of[-.8,2.8]){b.add(B(.8,1.75,.55),white,x,1.05,z);b.add(B(.62,.42,.58),dark,x,1.5,z);b.add(B(.82,.22,.57),rose,x,.5,z)}b.col(x,1,.6,3.2,2)}
@@ -21,9 +23,17 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       for(const q of[1,-1]){const t=sign('NUR BENZIN','#c3174c','#fff',7,.8,88);b.add(t,0,0,5.66,1+q*5.14,0);if(q<0)t.rotation.y=Math.PI}
       const p=sign('NUR\nAI-92 10 500\nAI-95 13 200','#fbfaf5','#8f0f38',2.4,3.4,150);b.add(p,0,12.5,4.4,10.4,0);b.add(B(2.6,3.6,.2),rose,12.5,4.4,10.28);b.add(B(.3,2.8,.3),grey,12.5,1.4,10.28);
       lampAt(b,0,1,17);lampAt(b,0,-4,11)}
+    else if(s.t=='serv'&&s.gta){b.floor(34,24,2);const blk=std({color:0x17191d,roughness:.5}),gr=std({color:0x1f6d55,roughness:.6,metalness:.2}),dirt=std({color:0x9a7f55,roughness:1});dirt.color.set(0x7a6748);
+      b.add(B(17,4.6,8),blk,-1,2.3,-6);b.add(B(17.6,.5,8.8),dark,-1,4.75,-6);b.add(B(9,3.9,8),white,-14,1.95,-6);b.add(B(9.2,.9,8.4),std({color:0xd9dadc,roughness:.6}),-14,3.7,-6);b.add(B(7.6,2.3,.1),lampM,-14,1.5,-1.95,0).material=W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8});b.col(-5.4,-6,13.2,4,5);
+      for(const x of[-6.4,-1,4.4]){b.add(B(4.6,3.5,.1),lampM,x,1.75,-1.94,0).material=W.bay??=new T.MeshStandardMaterial({color:0x26343d,roughness:.4,emissive:0xbfe3ff,emissiveIntensity:.35});for(const q of[-1,1])b.add(B(.2,3.7,.35),grey,x+q*2.4,1.85,-1.85)}
+      const t=word('',{w:12,h:1.55,em:1.7,bg:'#14161a',spans:[['AVTO ','#3f9bff'],['GTA ','#ffd21f'],['MOYKA','#3f9bff']]});signs.push(t.material);b.add(t,0,-1,5.75,-1.9,0);
+      const p=word('GTA',{w:2.2,h:1.3,bg:'#1b1c12',fg:'#ffd21f',em:1});signs.push(p.material);b.add(p,0,-11,2.6,9.6,0);const p2=p.clone();p2.rotation.y=Math.PI;b.add(p2,0,-11,2.6,9.44,0);b.add(B(2.4,3.2,.12),blk,-11,1.7,9.52);
+      const F=[];for(let i=0;i<34;i++)F.push(B(.2,3.3,.12).translate(8+i*.32,1.65,i%2?-1.9:-2));b.add(mergeGeometries(F),gr,0,0,0);b.col(13.4,-2,5.6,.3,3);
+      const hg=new T.SphereGeometry(1,26,12,0,6.2832,0,Math.PI/2),hp=hg.attributes.position;for(let i=0;i<hp.count;i++){const k=1+.16*Math.sin(hp.getX(i)*9+hp.getZ(i)*7);hp.setXYZ(i,hp.getX(i)*24*k,hp.getY(i)*9*k,hp.getZ(i)*8*k)}hg.computeVertexNormals();b.add(hg,dirt,4,-.2,-19);
+      for(const x of[-14,-6.4,-1,4.4])lampAt(b,x,1.5,9,[.9,.96,1]);lampAt(b,12,6,12)}
     else if(s.t=='serv'){b.floor(30,24,2);b.add(B(24,6,8),white,0,3,-6);b.add(B(24.4,1.5,8.4),blue,0,6.4,-6);b.col(-10.6,-6,1.6,4,6);b.col(10.6,-6,1.6,4,6);b.col(-3.6,-6,.5,4,6);b.col(3.6,-6,.5,4,6);b.col(0,-10,12,.4,6);
       for(const x of[-7,0,7]){b.add(B(5.6,4.4,.1),dark,x,2.2,-1.94,0);b.add(B(5.2,4.1,.12),lampM,x,2.1,-1.9,0).material=W.bay??=new T.MeshStandardMaterial({color:0x26343d,roughness:.4,emissive:0xbfe3ff,emissiveIntensity:.35});b.add(B(.3,4.6,.5),x?grey:rose,x-2.8,2.3,-1.8)}
-      const t=sign('GTA AVTOMOYKA  •  SERVIS','#123f86','#ffffff',18,1.25,62);b.add(t,0,0,6.4,-1.76,0);for(const x of[-7,0,7])lampAt(b,x,1.5,9,[.86,.95,1]);
+      const t=sign('SHAHAR SERVIS','#123f86','#ffffff',18,1.25,62);b.add(t,0,0,6.4,-1.76,0);for(const x of[-7,0,7])lampAt(b,x,1.5,9,[.86,.95,1]);
       for(const[i,x]of[-1.9,1.9].entries()){const r=new T.Mesh(new T.CylinderGeometry(.75,.75,3.4,18),i?blue:rose);b.add(r,0,7+x,1.8,-1.2)}}
     else{b.floor(34,26,0);for(let i=-17;i<=17;i+=3.4)for(const z of[-13,13]){if(z>0&&Math.abs(i)<5)continue;b.add(B(.09,2.2,.09),grey,i,1.1,z)}for(const z of[-13,13])for(const y of[.5,1.25,2]){if(z<0)b.add(B(34,.06,.05),grey,0,y,z);else for(const q of[-1,1])b.add(B(12,.06,.05),grey,q*11,y,z)}for(const x of[-17,17]){for(const y of[.5,1.25,2])b.add(B(.05,.06,26),grey,x,y,0);for(let z=-13;z<=13;z+=3.7)b.add(B(.09,2.2,.09),grey,x,1.1,z)}
       b.col(0,-13,17,.2,2);b.col(-17,0,.2,13,2);b.col(17,0,.2,13,2);b.col(-11,13,6,.2,2);b.col(11,13,6,.2,2);

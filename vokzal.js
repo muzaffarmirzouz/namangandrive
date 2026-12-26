@@ -3,6 +3,7 @@ import * as T from 'three';
 import {RAIL} from './data.js';
 import {Buf,U,std,cv,tex,rng} from './util.js';
 import {fountain} from './park.js';
+import {monument} from './joylar.js';
 import {parkedCars} from './car.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export const FX=374,FZ=896;
@@ -15,14 +16,12 @@ export function buildStation(W,{rand,bg,scene,paver,lowQ,asphalt}){
   const I=new T.Group();I.position.set(FX,0,FZ);G.add(I);
   add(new T.CylinderGeometry(24.6,24.9,.34,72),stone,0,.17,0,I);add(new T.CylinderGeometry(24.2,24.2,.06,72),grass,0,.35,0,I);
   const pth=[];for(let i=0;i<6;i++)pth.push(new T.BoxGeometry(1.5,.05,13).translate(0,0,17.2).rotateY(i/6*6.283));add(mergeGeometries([new T.RingGeometry(9.6,12.6,64).rotateX(-Math.PI/2).toNonIndexed(),...pth.map(g=>g.toNonIndexed())]),pave,0,.40,0,I,0);
-  const f=fountain(9.4,9,lowQ,{core:0,ring:36});f.position.y=.3;I.add(f);W.waters.push(f.userData.water);
-  // uchta ustun-favvora (nomiga mos) va o'rtada gul
-  for(let i=0;i<3;i++){const a=i/3*6.283+.5,j=fountain(1.9,8.5,lowQ,{core:1,ring:0,bowl:1});j.position.set(Math.cos(a)*5.4,.55,Math.sin(a)*5.4);I.add(j);W.waters.push(j.userData.water)}
-  const stem=[],gm=std({color:0x2f7d4a,roughness:.45,metalness:.2});stem.push(new T.CylinderGeometry(.34,.62,10,20).translate(0,5.4,0));for(let i=0;i<3;i++)stem.push(new T.SphereGeometry(1,20,12).scale(.32,2.3,.95).translate(0,2,0).rotateZ(-.62).translate(.35,2.6,0).rotateY(i/3*6.283+1.5));add(mergeGeometries(stem),gm,0,0,0,I);
-  const petal=(w,h,b)=>{const g=new T.PlaneGeometry(1,1,10,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=p.getY(i)+.5,wd=w*Math.pow(Math.sin(Math.PI*(.10+.82*v)),.75)*(v>.82?1-(v-.82)*2.1:1),out=.35+b*Math.sin(v*2.15)*1.0-(v>.75?(v-.75)*b*1.3:0);p.setXYZ(i,out-u*u*.28*w,h*v,u*wd)}g.computeVertexNormals();return g};
-  const pm=W.petal=std({color:0xd81b52,roughness:.35,side:2,emissive:0xff1f5e,emissiveIntensity:.3}),pt=[];for(let i=0;i<6;i++)pt.push(petal(1.25,4.4,1.5).rotateY(i/6*6.283));for(let i=0;i<5;i++)pt.push(petal(.95,3.8,.85).rotateY(i/5*6.283+.4));add(mergeGeometries(pt),pm,0,10.2,0,I);add(new T.SphereGeometry(.8,20,14).scale(1,1.7,1),gold,0,11.8,0,I);
-  // gulzor bo'laklari
-  {const n=lowQ?1500:4200,M=new T.Matrix4,o=new T.InstancedMesh(new T.SphereGeometry(.21,6,4),std({roughness:.75}),n),c=new T.Color,P=[['#e11d62','#ff7aa8'],['#ffd23f','#ff9f1c'],['#f7f1ff','#c9b6ff']];let k=0;for(let i=0;i<n*4&&k<n;i++){const a=rand()*6.283,r=13.2+rand()*10.4,s=a/6.283*6,q=s%1,d=Math.min(q,1-q)*r*1.047;if(d<1.05)continue;M.makeTranslation(Math.sin(a)*r,.45+rand()*.1,Math.cos(a)*r);o.setMatrixAt(k,M);const p=P[(s|0)%3];o.setColorAt(k,c.set(p[(r>15.5&&r<18)||(r>20.5)?1:0]));k++}o.count=k;I.add(o)}
+  monument(I,W,lowQ);
+  const f=fountain(11.2,9,lowQ,{core:0,ring:40});f.position.y=1.35;f.children[0].visible=false;I.add(f);W.waters.push(f.userData.water);const j0=fountain(3.4,7,lowQ,{core:1,ring:0,bowl:1});j0.position.y=1.4;j0.children[0].visible=false;I.add(j0);W.waters.push(j0.userData.water);
+  // gulzor: chekkada qizil gullar, ichkarida pushti halqa, shakl berilgan archalar
+  {const n=lowQ?1700:4600,M=new T.Matrix4,o=new T.InstancedMesh(new T.ConeGeometry(.17,.62,5).translate(0,.3,0),std({roughness:.85}),n),c=new T.Color,Q=new T.Quaternion,E=new T.Euler,V=new T.Vector3,S=new T.Vector3;let k=0;for(let i=0;i<n*5&&k<n;i++){const a=rand()*6.283,z=rand(),r=z<.62?22.0+rand()*1.9:z<.82?14.9+rand()*.9:16+rand()*5.6,s=a/6.283*6,q=s%1,d=Math.min(q,1-q)*r*1.047;if(d<1.05)continue;if(z>=.82&&Math.sin(a*6)*Math.cos(r)<.35)continue;const h=.7+rand()*.7;M.compose(V.set(Math.sin(a)*r,.36,Math.cos(a)*r),Q.setFromEuler(E.set((rand()-.5)*.4,rand()*6,(rand()-.5)*.4)),S.set(1,h,1));o.setMatrixAt(k,M);o.setColorAt(k,c.set(z<.62?(rand()<.5?'#a8202c':'#c8433a'):z<.82?(rand()<.5?'#e58fae':'#f3c4cf'):(rand()<.5?'#d8b52f':'#7d8f2c')));k++}o.count=k;I.add(o);
+   const tp=[],bs=[];for(let i=0;i<12;i++){const a=(i+.5)/12*6.283,r=17.6+(i%3)*1.5,x=Math.sin(a)*r,z=Math.cos(a)*r;if(i%2==0)for(let j=0;j<30;j++){const t=j/30,b=t*15,q=.62*(1-t)+.12;tp.push(new T.IcosahedronGeometry(.42*(1-t*.6),0).translate(x+Math.cos(b)*q,.6+t*3.9,z+Math.sin(b)*q))}for(let k2=0;k2<2;k2++)bs.push(new T.IcosahedronGeometry(.75+k2*.2,2).scale(1,.85,1).translate(x+1.9+k2*1.6,.9,z-1.4+k2))}
+   add(mergeGeometries(tp),std({color:0x4d6b52,roughness:1}),0,0,0,I);add(mergeGeometries(bs),std({color:0x5d7a2a,roughness:1}),0,0,0,I)}
   col(FX,FZ,17.6,17.6,.9);col(FX,FZ,17.6,17.6,.9,Math.PI/4);
   for(let i=0;i<6;i++){const a=i/6*6.283;W.lamps.push({x:FX+Math.cos(a)*15,z:FZ+Math.sin(a)*15,c:i%2?[1,.55,.72]:[1,.8,.55],r:15,hide:1,y:5})}
   /* ---- Vokzal binosi: joyi va o'lchami xaritadan ---- */

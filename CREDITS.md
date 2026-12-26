@@ -12,5 +12,7 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Chevrolet Captiva All Terr.", Alien1974555: https://sketchfab.com/3d-models/chevrolet-captiva-all-terr-808a6ae1778c466fab6da5f0a43d5a31
 - "Chevrolet Equinox RS", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de
 - "Squid Game People", businessyuen: https://sketchfab.com/3d-models/squid-game-people-2b158ecbe1734d7e8da813795aef6682 (faqat odam shakli; kiyim rangi o'zgartirildi, raqam olib tashlandi)
+- "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
+- "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
 
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
