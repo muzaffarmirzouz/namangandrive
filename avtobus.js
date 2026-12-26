@@ -2,7 +2,7 @@
 import * as T from 'three';
 import BUS from './cars/bus.js';
 import BK from './cars/bekat.js';
-import {std,cv,tex} from './util.js';
+import {std0 as std,cv,tex} from './util.js';
 import {glowTex} from './car.js';
 const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,c1=new T.Color();
 const G=o=>{if(!o)return null;const P=new Int16Array(raw(o.p)),Q=new Int8Array(raw(o.q)),C=o.c&&new Uint8Array(raw(o.c)),I=raw(o.i),g=new T.BufferGeometry(),p=Float32Array.from(P,v=>v/5000),q=Float32Array.from(Q,v=>v/127);for(let i=0;i<q.length;i+=3)if(q[i]**2+q[i+1]**2+q[i+2]**2<.01)q[i+1]=1;g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));if(C){const k=new Float32Array(C.length);for(let i=0;i<C.length;i+=3){c1.setRGB(C[i]/255,C[i+1]/255,C[i+2]/255,T.SRGBColorSpace);k[i]=c1.r;k[i+1]=c1.g;k[i+2]=c1.b}g.setAttribute('color',new T.BufferAttribute(k,3))}g.setIndex(new T.BufferAttribute(o.n<65536?new Uint16Array(I):new Uint32Array(I),1));return g};

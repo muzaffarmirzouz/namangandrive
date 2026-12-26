@@ -1,7 +1,7 @@
 // Eshiklar: kuzov geometriyasi eshik choklari bo'yicha qirqiladi, bo'lak oshiq-moshiqda aylanadi (damasning orqa eshigi suriladi).
 // Mahalliy o'q: old +x, o'ng +z. Kalitlar: FL FR RL RR
 import * as T from 'three';
-import {std} from './util.js';
+import {std0 as std} from './util.js';
 import {ALIAS} from './models.js';
 // xF old chok, y0 osti, b oyna osti, [xt,yt] old ustunning tepasi, xB o'rta ustun, xR orqa eshikning oxiri
 const D={gentra:[.93,.27,1.02,.25,1.38,-.07,-.80],matiz:[.80,.28,1.02,.28,1.41,.02,-.82],cobalt:[.95,.30,.95,.22,1.36,-.15,-.86],nexia2:[.95,.27,.87,.27,1.33,-.25,-.88],cielo:[.93,.33,.92,.27,1.38,-.17,-.85],spark:[.68,.33,.93,.12,1.45,-.38,-1.0],sparkn:[.65,.30,.95,.12,1.43,-.42,-1.0],onix:[.93,.30,.98,.2,1.41,-.12,-.85],damas:[1.28,.66,1.25,1.0,1.70,.38,-.68,.42,1.74],captiva:[.88,.55,1.2,.2,1.62,-.2,-.95],equinox:[.88,.5,1.12,.12,1.61,-.18,-.93],dolphin:[.80,.38,1.08,.2,1.46,-.25,-.88],sealu:[.93,.5,1.2,.12,1.6,-.2,-.93],seal5:[.95,.3,1.02,.2,1.42,-.2,-.95],songplus:[.95,.48,1.2,.12,1.62,-.18,-.95],tang:[.92,.46,1.18,.12,1.6,-.18,-.9],x6:[.95,.4,1.18,.12,1.6,-.22,-.98],g900:[.72,.58,1.18,.5,1.76,-.22,-.95],evak:[.42,.72,1.27,.25,2.06,-.40,-.41]};

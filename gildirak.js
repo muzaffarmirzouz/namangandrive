@@ -1,6 +1,6 @@
 // Telefon, elektr skuter va velosiped (mualliflari CREDITS.md faylida)
 import * as T from 'three';
-import {std} from './util.js';
+import {std0 as std} from './util.js';
 import {geo} from './models.js';
 import TEL from './cars/tel.js';import SK from './cars/skuter.js';import VE from './cars/velo.js';
 const mm=std({vertexColors:true,roughness:.45,metalness:.3,side:2}),scr=new T.MeshBasicMaterial({color:0x9fd0ff}),G={},g2=(k,o)=>G[k]??=geo(o).scale(2,2,2);

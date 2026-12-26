@@ -21,12 +21,12 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
-export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-2800,-900)},ms:{value:new T.Vector2(6900,2800)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0}};
-export function lit(m,o={}){
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-2800,-900)},ms:{value:new T.Vector2(6900,2800)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)}};
+export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader='varying vec3 vWP;\n'+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.vMain||''));
     let f=s.fragmentShader;
-    f=`varying vec3 vWP;uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec2 mm,ms;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
+    f=`varying vec3 vWP;uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
     f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     {vec3 wn=inverseTransformDirection(normal,viewMatrix);
      vec3 Lm=texture2D(lampMap,(vWP.xz+wn.xz*2.2-mm)/ms).rgb*lampOn;
@@ -35,10 +35,19 @@ export function lit(m,o={}){
      ${o.wet?`vec3 V=normalize(cameraPosition-vWP);float a=max(.02,roughnessFactor*roughnessFactor),a2=a*a;
      for(int i=0;i<${NL};i++){vec3 l=sl[i]-vWP;float d2=dot(l,l);l*=inversesqrt(max(d2,.0001));vec3 h=l+V;h*=inversesqrt(max(dot(h,h),.0001));float nh=clamp(dot(wn,h),0.,1.),nl=max(dot(wn,l),0.);float q=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*q*q);float F=.04+.96*pow(clamp(1.-dot(V,h),0.,1.),5.);
       reflectedLight.directSpecular+=sc[i]*min(D*F*nl/(4.*max(.06,wn.y*V.y)),3.6)*(1./(1.+d2*.0022))*lampOn;}`:''}}`);
+    if(!o.ns){const N='float fh_(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float fn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh_(i),fh_(i+vec2(1,0)),f.x),mix(fh_(i+vec2(0,1)),fh_(i+vec2(1,1)),f.x),f.y);}\n';
+      f=f.replace('void main() {',N+'void main() {').replace('#include <roughnessmap_fragment>',`{${o.leaf?`float h=fh_(floor(vWP.xz/11.)+3.),h2=fn_(vWP.xz*2.3+vWP.y*1.7),lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+        ${o.ev?'':`vec3 au=h<.3?vec3(1.35,.62,.10):h<.62?vec3(1.45,1.0,.14):h<.8?vec3(1.05,.26,.10):vec3(.85,.80,.22);diffuseColor.rgb=mix(diffuseColor.rgb,au*lu*2.3*(.7+.6*h2),fasl.y*(.72+.28*h2));
+        vec3 sp=h>.62?mix(vec3(1.,.74,.82),vec3(1.,.95,.95),step(.8,h))*(.62+.5*h2):diffuseColor.rgb*vec3(1.35,1.45,1.0);diffuseColor.rgb=mix(diffuseColor.rgb,sp,fasl.z*(h>.62?step(.28,h2):1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.080,.062),fasl.x);`}
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93),fasl.x*smoothstep(.45,.75,h2)*${o.ev?'.62':'.55'});`:`${o.gr?'diffuseColor.rgb*=mix(vec3(1.),vec3(1.25,.95,.55),fasl.y)*mix(vec3(1.),vec3(.88,1.28,.72),fasl.z);':''}
+        if(fasl.x>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),up=nl>1e-9?n.y/nl:0.,q=fn_(vWP.xz*.55)*.55+fn_(vWP.xz*2.1)*.30+fn_(vWP.xz*7.)*.15;float k=smoothstep(.55,.86,up)*fasl.x*${o.sn!==undefined?`smoothstep(${(1-o.sn*.62).toFixed(2)},${(1.12-o.sn*.62).toFixed(2)},q+.18)`:'smoothstep(.05,.22,q)'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88)*(.88+.16*q),k*.94);}`}}
+      #include <roughnessmap_fragment>`)}
     if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
     if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
     if(o.emis)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+o.emis);
     s.fragmentShader=f};
-  m.customProgramCacheKey=()=>JSON.stringify([o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain]);
+  m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain]);
   return m}
 export const std=(p,o)=>lit(new T.MeshStandardMaterial(p),o);
+// qor yog'maydigan (mashina, odam) sirtlar
+export const lit0=(m,o)=>lit(m,{...o,ns:1}),std0=(p,o)=>lit(new T.MeshStandardMaterial(p),{...o,ns:1});

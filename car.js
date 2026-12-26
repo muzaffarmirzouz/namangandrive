@@ -2,7 +2,7 @@
 import {shut as shutD} from './eshik.js';
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-import {std,lit,clamp,sm,cv,tex} from './util.js';
+import {std0 as std,lit0 as lit,clamp,sm,cv,tex} from './util.js';
 
 import {model,hasHi,hiGeo} from './models.js';
 const curve=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const [a,b]=[pts[i],pts[i+1]];return a[1]+(b[1]-a[1])*sm(a[0],b[0],x)};

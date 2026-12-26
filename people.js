@@ -1,7 +1,7 @@
 // Odamlar: oddiy piyodalar va YPX xodimi (rasmiy belgilarsiz, o'yin uchun o'ylab topilgan)
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-import {std} from './util.js';
+import {std0 as std} from './util.js';
 import {telefon} from './gildirak.js';
 import OD from './cars/odam.js';
 const mat=std({vertexColors:true,roughness:.8});
