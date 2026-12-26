@@ -33,7 +33,7 @@ export function planLM(rd){for(const l of LM){const a0=l.a*PI/180;let W=l.w,D=l.
   // boshqa binolar ustiga chiqmasligi uchun doiralar
   const F=[];for(const l of LM){const n=Math.max(1,Math.ceil(l.W/l.D*1.2)),r=Math.min(l.W,l.D)/2+3,L=l.W>=l.D,len=(L?l.W:l.D)/2-r*.6,c=Math.cos(l.A),s=Math.sin(l.A),m=Math.max(1,Math.ceil(len/r*1.3));for(let i=-m;i<=m;i++){const u=L?i/m*len:0,v=L?0:i/m*len;F.push({x:l.x+u*c+v*s,z:l.z-u*s+v*c,r})}for(const u of l.W>40?[-.3,0,.3]:[0])for(const v of[7,18])if(v<Math.max(12,l.road))F.push({x:l.x+s*(l.D/2+v)+c*u*l.W,z:l.z+c*(l.D/2+v)-s*u*l.W,r:9})}return F}
 const ST={cream:['#e3cf9f','#f4ecd8','#c79a5a'],white:['#e9e8e2','#ffffff','#b9c0c6'],hotel:['#eeeae2','#ffffff','#6d5a48'],store:['#dcd8cf','#f5f2ea','#8a4a34'],glass:['#dfe3e6','#f5f7f8','#5f7f96']};
-function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.min(4096,n*cw),Y=f*ch,k=X/(n*cw),L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);l.scale(k,1);
+export function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.min(4096,n*cw),Y=f*ch,k=X/(n*cw),L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);l.scale(k,1);
   const C=cv(X,Y,g=>{g.scale(k,1);g.fillStyle=c[0];g.fillRect(0,0,n*cw,Y);for(let i=0;i<n*f*7;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.05)';g.fillRect(r()*n*cw,r()*Y,8+r()*40,3+r()*26)}
     for(let j=0;j<f;j++)for(let i=0;i<n;i++){const x=i*cw,y=j*ch,gr=j==f-1,gl=s=='glass'&&i%5!=0,wx=x+(gl?5:s=='store'?10:24),ww=cw-2*(wx-x),wy=y+(gl?8:22),wh=gl?88:gr?72:62,arc=s=='cream'&&j==0&&f>2;
       if(gr&&s!='glass'){g.fillStyle='rgba(120,95,70,.16)';g.fillRect(x,y,cw,ch)}
