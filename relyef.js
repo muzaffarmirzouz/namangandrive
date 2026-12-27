@@ -12,6 +12,10 @@ export const demC=(x,y)=>{const u=Math.min(DN-1.001,Math.max(0,(x-DEM.x0)/DEM.s)
 // chizish va hisob uchun bitta uchburchakli to'r
 export function TH(x,z){const u=Math.min(NX-1.001,Math.max(0,(x-OX)/C)),v=Math.min(NZ-1.001,Math.max(0,(z-OZ)/C)),i=u|0,j=v|0,a=u-i,b=v-j,n=j*NX+i;return a+b<1?H[n]+(H[n+1]-H[n])*a+(H[n+NX]-H[n])*b:H[n+NX+1]+(H[n+NX]-H[n+NX+1])*(1-a)+(H[n+1]-H[n+NX+1])*(1-b)}
 export const TB=B0;
+// tunnel (o'tish joyi) chuqurligi: yer shu yerda pastga tushadi, ko'prik esa deyarli tekis qoladi
+const DP=new Float32Array(NX*NZ);
+export function setDip(f){for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)DP[j*NX+i]=f(OX+i*C,OZ+j*C)}
+export function dipAt(x,z){const u=Math.min(NX-1.001,Math.max(0,(x-OX)/C)),v=Math.min(NZ-1.001,Math.max(0,(z-OZ)/C)),i=u|0,j=v|0,a=u-i,b=v-j,n=j*NX+i;return a+b<1?DP[n]+(DP[n+1]-DP[n])*a+(DP[n+NX]-DP[n])*b:DP[n+NX+1]+(DP[n+NX]-DP[n+NX+1])*(1-a)+(DP[n+1]-DP[n+NX+1])*(1-b)}
 export function planRelyef(roads,fine,flats){
   const S=new Float64Array(NX*NZ),Wt=new Float64Array(NX*NZ),src=(x,y)=>{const q=fine(x,y);return q?q[0]*q[1]+demC(x,y)*(1-q[1]):demC(x,y)};
   for(const r of roads){const n=Math.max(2,Math.round(r.len/25)),e=[],P=[];for(let k=0;k<=n;k++){const p=r.pts[Math.min(r.pts.length-1,Math.round(k/n*(r.pts.length-1)))];P.push(p);e.push(src(p.x,-p.z))}
@@ -24,6 +28,7 @@ export function planRelyef(roads,fine,flats){
   const T2=new Float32Array(H.length);for(let q=0;q<3;q++){for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)T2[j*NX+i]=(H[j*NX+Math.max(0,i-1)]+2*H[j*NX+i]+H[j*NX+Math.min(NX-1,i+1)])/4;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)H[j*NX+i]=(T2[Math.max(0,j-1)*NX+i]+2*T2[j*NX+i]+T2[Math.min(NZ-1,j+1)*NX+i])/4}
   // maydon, suv va inshootlar ostini tekislash
   for(const f of flats){let s=0,n=0;const R=Math.max(f.r,45);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const d=f.in?0:Math.hypot(OX+i*C-f.x,OZ+j*C-f.z);if(f.in?f.in(OX+i*C,OZ+j*C):d<R){s+=H[j*NX+i];n++}}if(!n)continue;const m=s/n;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=OX+i*C,z=OZ+j*C,k=f.in?1-st(f.ds(x,z)/70):1-st((Math.hypot(x-f.x,z-f.z)-R)/80);if(k>0)H[j*NX+i]+=(m-H[j*NX+i])*k}}
+  for(let k=0;k<H.length;k++)H[k]-=DP[k];
   HS.tx.value.needsUpdate=true}
 
 /* ---- Shader: hamma sirt, soya, nuqta va yozuvlar birdek ko'tariladi ---- */
