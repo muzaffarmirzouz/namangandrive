@@ -2,7 +2,7 @@
 import {shut as shutD} from './eshik.js';
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-import {std0 as std,lit0 as lit,clamp,sm,cv,tex} from './util.js';
+import {U,std0 as std,lit0 as lit,clamp,sm,cv,tex} from './util.js';
 
 import {model,hasHi,hiGeo} from './models.js';
 const curve=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const [a,b]=[pts[i],pts[i+1]];return a[1]+(b[1]-a[1])*sm(a[0],b[0],x)};
@@ -171,10 +171,12 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   const sh=new T.Mesh(new T.PlaneGeometry(S.L*1.28,S.W*1.62),shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=5;o.add(sh);
   const beam=new T.Mesh(new T.PlaneGeometry(22,11),new T.MeshBasicMaterial({map:beamTex,color:0xffe3bb,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));beam.rotation.x=-Math.PI/2;beam.position.set(S.L/2+10.4,.03,0);beam.renderOrder=6;o.add(beam);
   const gl=[];for(const f of[1,-1])for(const s of[-1,1]){const m=new T.SpriteMaterial({map:glowTex,color:f>0?0xffe9c8:0xff2418,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false});const x=new T.Sprite(m);x.scale.setScalar(f>0?1.25:.75);if(mdl){const q=f>0?P.meta.head:P.meta.tail;x.position.set(q[0]+f*.12,q[1],s*q[2])}else x.position.set(f*(S.L/2+.05),(f>0?P.yf:P.yr)-.14,s*S.W*.37);x.userData.f=f;o.add(x);gl.push(x)}
+  // orqa chiroqlarning asfaltdagi qizil shu'lasi
+  let rg=null;if(hi){rg=new T.Mesh(new T.PlaneGeometry(3.6,3.4),new T.MeshBasicMaterial({map:glowTex,color:0xff2015,transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));rg.rotation.x=-Math.PI/2;rg.position.set(-S.L/2-.45,.03,0);rg.renderOrder=6;rg.visible=false;o.add(rg)}
   // burilish va avariya chiroqlari: to'rt burchakda, oldida ham orqasida ham
   const bk=[];for(const f of[1,-1])for(const s of[-1,1])for(const[z,c,op]of[[.95,0xff8a00,.9],[.26,0xffd08a,1]]){const b=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));b.scale.setScalar(z);if(mdl){const q=f>0?P.meta.head:P.meta.tail;b.position.set(f*Math.max(S.L/2+.05,Math.abs(q[0])+.1),q[1],s*Math.max(q[2],S.W*.32))}else b.position.set(f*(S.L/2+.08),(f>0?P.yf:P.yr)-.16,s*S.W*.43);b.userData.s=s;b.visible=false;b.renderOrder=7;o.add(b);bk.push(b)}
   Object.assign(o.userData,{type,S,body,wheels,paint:pm,hm,tm,im,rm,beam,gl});
-  o.userData.lights=(on,brake,blinkL,rev)=>{hm.emissiveIntensity=on?4.5:0;tm.emissiveIntensity=brake?5:on?1.3:.05;rm.emissiveIntensity=rev?2.5:0;const bb=blinkL===true?3:+blinkL||0;im.emissiveIntensity=bb==3?4:0;tm.emissive.setHex(bb==3?0xff7a00:0xff1410);if(bb==3)tm.emissiveIntensity=5.5;for(const b of bk)b.visible=!!(bb&(b.userData.s<0?1:2));beam.visible=on&&!hi;for(const g of gl){g.visible=on||(brake&&g.userData.f<0);g.material.opacity=g.userData.f>0?.5:brake?.75:.28}};
+  o.userData.lights=(on,brake,blinkL,rev)=>{hm.emissiveIntensity=on?4.5:0;tm.emissiveIntensity=brake?5:on?1.3:.05;rm.emissiveIntensity=rev?2.5:0;const bb=blinkL===true?3:+blinkL||0;im.emissiveIntensity=bb==3?4:0;tm.emissive.setHex(bb==3?0xff7a00:0xff1410);if(bb==3)tm.emissiveIntensity=5.5;for(const b of bk)b.visible=!!(bb&(b.userData.s<0?1:2));beam.visible=on&&!hi;for(const g of gl){g.visible=on||(brake&&g.userData.f<0);g.material.opacity=g.userData.f>0?.5:brake?.85:.42;if(g.userData.f<0)g.scale.setScalar(brake?1.35:1.05)}if(rg){const n=U.night.value>0;rg.visible=n&&on||!!brake;rg.material.opacity=n?(brake?.30:.13):.08}};
   return o}
 
 // Turargohdagi mashinalar: har bir tur bitta chizishda
