@@ -15,7 +15,8 @@ import {BOG,buildBog} from './bog.js';
 import {OSMB} from './bino_data.js';
 import {AB} from './aero_data.js';
 import {planAero,buildAero} from './aeroport.js';
-import {planAdir,buildAdir} from './adir.js';
+import {planAdir,buildAdir,demF} from './adir.js';
+import {planRelyef,GRID} from './relyef.js';
 import {planNamcity,buildNamcity} from './namcity.js';
 import {buildRadars} from './radar.js';
 import {buildYangiYil} from './yangiyil.js';
@@ -122,7 +123,7 @@ export function buildWorld(scene,lowQ){
   }
   const cT=tex(cv(512,512,(g,w,h)=>{const r=rng(12);g.fillStyle='#a3a6a7';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=135+r()*60|0;g.fillStyle=`rgba(${c},${c+2},${c+3},.35)`;g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}for(let i=0;i<26;i++){g.fillStyle=`rgba(${196+r()*30|0},${150+r()*20|0},${60+r()*30|0},${.18+r()*.35})`;const x=r()*w,y=r()*h;for(let k=0;k<14;k++)g.fillRect(x+r()*34-17,y+r()*46-23,3+r()*13,2+r()*9)}g.strokeStyle='rgba(60,60,62,.55)';g.lineWidth=3;for(const y of[2,258]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}));mesh(conc,po(std({map:cT,roughness:.9}),0),0,1);
   mesh(walk,po(std({map:paverTex(),roughness:.72},{wet:1,sn:.8}),0));mesh(curb,std({map:curbTex(),roughness:.86}));mesh(bb,std({map:tex(cv(512,256,(g,w,h)=>{g.fillStyle='#c9c6be';g.fillRect(0,0,w,h);noise(g,w,h,9000,.07,rng(91));for(let i=0;i<26;i++){g.fillStyle='rgba(70,62,52,.10)';g.fillRect(rand0(i)*w,rand0(i+40)*h,20+rand0(i+9)*70,5+rand0(i+3)*22)}g.fillStyle='rgba(30,28,26,.8)';g.fillRect(0,0,6,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(6,0,5,h)})),roughness:.85,side:2}),0,1);mesh(med,po(std({map:medTex(),roughness:.88}),0),0,1);mesh(grass,std({map:grassTex(),roughness:1},{gr:1}));
-  const gT=groundTex();gT.repeat.set(252,100);const gr=new T.Mesh(new T.PlaneGeometry(12600,5000),po(std({map:gT,roughness:.95},{gr:1}),3));gr.rotation.x=-Math.PI/2;gr.position.set(-1350,-.03,950);gr.receiveShadow=true;scene.add(gr);
+  const gT=groundTex();gT.repeat.set(252,100);const gr=new T.Mesh(new T.PlaneGeometry((GRID.NX-1)*GRID.C,(GRID.NZ-1)*GRID.C,GRID.NX-1,GRID.NZ-1),po(std({map:gT,roughness:.95},{gr:1}),3));gr.rotation.x=-Math.PI/2;gr.position.set(GRID.OX+(GRID.NX-1)*GRID.C/2,-.03,GRID.OZ+(GRID.NZ-1)*GRID.C/2);gr.receiveShadow=true;scene.add(gr);
 
   // bozor oldi maydoni
   {const pz=[[-45,-22],[-95,-68],[-126,-94],[-136,-72],[-128,-12],[-128,14],[-50,0]],sh=new T.Shape(pz.map(p=>new T.Vector2(p[0],-p[1]))),g=new T.ShapeGeometry(sh);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/4,u.getY(i)/4);g.rotateX(-Math.PI/2);mesh(g,po(std({map:paverTex(),roughness:.7},{wet:1}),2)).position.y=-.012;
@@ -140,6 +141,8 @@ export function buildWorld(scene,lowQ){
    for(let i=0;i<72&&fx.hot.length<4;i++){const a=i/72*6.283+2.2,d=82+(i%3)*5,x=374+Math.cos(a)*d,z=896+Math.sin(a)*d;let ok=railD(x,z)>30&&Math.hypot(x-362,z-811)>50&&Math.hypot(x-259,z-858)>62&&!fx.hot.some(h=>Math.hypot(h.x-x,h.z-z)<52);const fa=Math.atan2(374-x,896-z),c=Math.cos(fa),n=Math.sin(fa);for(let u=-20;u<=20&&ok;u+=8)for(let v=-10;v<=18;v+=7)if(near(x+u*c+v*n,z-u*n+v*c).d<4)ok=false;if(ok)fx.hot.push({x,z,a:fa,r:26})}
    const NCP=planNamcity({R,at});W.bare=NCP.bare;W.B0=S('B',-2578,-565);W.aero=planAero({R,at,S});W.bare.push(...W.aero.bare);W.fix=[...W.aero.fix,...NCP.fix,...(()=>{const r=R.GN,s=S('GN',-2648,661),f=(u,o,q)=>{const a=at(r,s+u,o);return{x:a.x,z:a.z,r:q}};W.villa=f(6,-(r.hw+13),1);return[f(0,r.hw+16,19),f(-14,r.hw+20,12),f(14,r.hw+20,12),f(24,r.hw+22,14),f(-24,r.hw+22,14),f(6,-(r.hw+13),17),f(-14,-(r.hw+17),15),f(26,-(r.hw+17),15)]})(),fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...[-34,-20,-6,8,22,36].flatMap(k=>{const r=R.GL,q=S('GL',-1334,-1012);return[13,27].map(o=>{const a=at(r,q+k,r.hw+o);return{x:a.x,z:a.z,r:13}})}),...BOG.fix,...fx.hot,...JFIX,...planLM(rdist),{x:TOW.x,z:-TOW.y,r:14},{x:TOW.x-12,z:-TOW.y+11,r:12},{x:TOW.x+12,z:-TOW.y-11,r:12},{x:TOW.x-13,z:-TOW.y-13,r:13},{x:TOW.x-22,z:-TOW.y-2,r:11},...[-26,-9,9,26].map(u=>({x:HOTEL.x+u*Math.cos(HOTEL.a),z:HOTEL.z-u*Math.sin(HOTEL.a),r:13}))]}
   W.show=p=>p.x>2204&&p.x<2240&&p.z>1676&&p.z<1749||[[W.fx.dostlik,15],[W.fx.namcity,27]].some(([f,r])=>Math.hypot(f.x-p.x,f.z-p.z)<r+6)||W.sites.some(q=>q.gta&&Math.hypot(q.x-p.x,q.z-p.z)<24);
+  {const sg=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i+=2){const k=(i+2)%P.length,ax=P[i],az=-P[i+1],bx=P[k]-ax,bz=-P[k+1]-az,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz)));m=Math.min(m,Math.hypot(x-ax-t*bx,z-az-t*bz))}return m};
+   planRelyef(roads,demF,[{in:(x,z)=>inPoly(RES,x,z),ds:(x,z)=>inPoly(RES,x,z)?0:sg(RES,x,z)},{x:374,z:896,r:46},{x:-3757,z:960,r:45},{x:-3965,z:838,r:120},{x:-5600,z:2640,r:150},{x:-1692,z:-177,r:50},{x:-3547,z:1023,r:45},{x:-4681,z:1153,r:45},{x:-1955,z:300,r:45}])}
   planAdir(W,{roads,skip:JFIX});
   const addB=(x,z,w,d,a,far,kd=0,lv=0)=>{if(W.fix.some(f=>{const dx=f.x-x,dz=f.z-z,c=Math.cos(a),s=Math.sin(a);return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-w/2),Math.max(0,Math.abs(dx*s+dz*c)-d/2))<f.r-2}))return;const hy=W.hillMin(x,z,w,d,a),lf=q=>hy?{box:(x,y,...r)=>q.box(x,y+hy,...r),quad:(a,b,c,d,...r)=>q.quad(...[a,b,c,d].map(p=>[p[0],p[1]+hy,p[2]]),...r)}:q,B=lf(tB.at(x)),PL=lf(tP.at(x)),RF=lf(tR.at(x));const hx=w/2,hd=d/2,A=w*d,rr=rand();
     // yo'l ustiga chiqib qolgan burchaklarni qisqartirish

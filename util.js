@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {HS} from './relyef.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 export function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
@@ -21,18 +22,18 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
-export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-6000,-900)},ms:{value:new T.Vector2(10100,3700)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)}};
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-6000,-900)},ms:{value:new T.Vector2(10100,3700)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc};
 export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
     let f=s.fragmentShader;
-    f=`varying vec3 vWP;${o.leaf?'varying float vTr;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
+    f=`varying vec3 vWP;${o.leaf?'varying float vTr;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform float hc;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
     f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     {vec3 wn=inverseTransformDirection(normal,viewMatrix);
      vec3 Lm=texture2D(lampMap,(vWP.xz+wn.xz*2.2-mm)/ms).rgb*lampOn;
      float fall=1.-smoothstep(5.,13.,vWP.y);
      reflectedLight.directDiffuse+=material.diffuseColor*Lm*fall*(${o.leaf?'.34*(1.-.045*vWP.y)':'.62+.38*wn.y'});
-     ${o.wet?`vec3 V=normalize(cameraPosition-vWP);float a=max(.02,roughnessFactor*roughnessFactor),a2=a*a;
+     ${o.wet?`vec3 V=normalize(cameraPosition-vec3(0.,hc,0.)-vWP);float a=max(.02,roughnessFactor*roughnessFactor),a2=a*a;
      for(int i=0;i<${NL};i++){vec3 l=sl[i]-vWP;float d2=dot(l,l);l*=inversesqrt(max(d2,.0001));vec3 h=l+V;h*=inversesqrt(max(dot(h,h),.0001));float nh=clamp(dot(wn,h),0.,1.),nl=max(dot(wn,l),0.);float q=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*q*q);float F=.04+.96*pow(clamp(1.-dot(V,h),0.,1.),5.);
       reflectedLight.directSpecular+=sc[i]*min(D*F*nl/(4.*max(.06,wn.y*V.y)),3.6)*(1./(1.+d2*.0022))*lampOn;}`:''}}`);
     if(!o.ns){const N='float fh_(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float fn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh_(i),fh_(i+vec2(1,0)),f.x),mix(fh_(i+vec2(0,1)),fh_(i+vec2(1,1)),f.x),f.y);}\n';
