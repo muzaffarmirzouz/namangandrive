@@ -3,6 +3,7 @@ import * as T from 'three';
 import {std,rng} from './util.js';
 import {RES} from './data.js';
 import {TH,TB} from './relyef.js';
+import {mahK} from './mahalla.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const E=`504 510 514 522 522 524 518 518 522 532 546 546 549 549 549 550 549 547 547 538 532 532 533 547 555 555 555 552
 501 505 508 512 512 514 515 515 526 543 545 545 546 548 548 548 547 547 547 543 530 530 537 547 548 548 547 546
@@ -26,9 +27,9 @@ const h2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floo
 const segD=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i+=2){const k=(i+2)%P.length,ax=P[i],az=-P[i+1],bx=P[k]-ax,bz=-P[k+1]-az,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz)));m=Math.min(m,Math.hypot(x-ax-t*bx,z-az-t*bz))}return m},inS=(P,x,z)=>{let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const a=-P[i+1],b=-P[j+1];if(a>z!=b>z&&x<(P[j]-P[i])*(z-a)/(b-a)+P[i])c=!c}return c};
 export function planAdir(W,{roads,skip}){
   const RD=roads.flatMap(r=>r.pts.filter((p,i)=>i%4==0&&p.x>X0-120&&p.x<X1+120&&p.z>Z0-120&&p.z<Z1+120).map(p=>[p.x,p.z,r.hw])),fx=W.fix.filter(f=>!skip.includes(f)&&Math.hypot(f.x-W.fx.hill.x,f.z-W.fx.hill.z)>14&&f.x>X0-60&&f.x<X1+60&&f.z>Z0-60&&f.z<Z1+60),H=new Float32Array(NX*NZ);
-  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*G,z=Z0+j*G;if(W.inPark(x,z)||inS(RES,x,z))continue;
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*G,z=Z0+j*G;if(W.inPark(x,z)||inS(RES,x,z))continue;const mk=mahK(x,z);if(mk<=0)continue;
     let d=1e9;for(const[a,b,hw]of RD)d=Math.min(d,Math.hypot(a-x,b-z)-hw);if(d<9)continue;
-    let k=sm(8,33,d)*sm(3,34,segD(RES,x,z))*sm(0,70,Math.min(x-X0,X1-x,z-Z0,Z1-z));for(const f of fx){if(k<=0)break;k*=sm(f.r+1,f.r+26,Math.hypot(f.x-x,f.z-z))}if(k<=0)continue;
+    let k=sm(8,33,d)*sm(3,34,segD(RES,x,z))*sm(0,70,Math.min(x-X0,X1-x,z-Z0,Z1-z));for(const f of fx){if(k<=0)break;k*=sm(f.r+1,f.r+26,Math.hypot(f.x-x,f.z-z))}k*=mk;if(k<=0)continue;
     const rel=Math.min(21,(dem(x,-z)-TB-TH(x,z))*.8+2.6);if(rel>0)H[j*NX+i]=Math.max(0,(rel+(fb(x/38,z/38)-.45)*Math.min(5,rel*.7))*k)}
   const hy=(x,z)=>{const u=(x-X0)/G,v=(z-Z0)/G;if(u<0||v<0||u>=NX-1||v>=NZ-1)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=j*NX+i;return a+b<1?H[n]+(H[n+1]-H[n])*a+(H[n+NX]-H[n])*b:H[n+NX+1]+(H[n+NX]-H[n+NX+1])*(1-a)+(H[n+1]-H[n+NX+1])*(1-b)};
   W.hill=hy;W.hillMin=(x,z,w,d,a)=>{if(x<X0||x>X1||z<Z0||z>Z1)return 0;const c=Math.cos(a),s=Math.sin(a);let m=1e9;for(const u of[-.5,0,.5])for(const v of[-.5,0,.5])m=Math.min(m,hy(x+u*w*c+v*d*s,z-u*w*s+v*d*c));return Math.max(0,m-.05)};W.hillG=H;W.fx.hill.y=Math.max(0,Math.min(...[0,1,2,3,4,5,6,7].map(k=>hy(W.fx.hill.x+Math.cos(k*.785)*30,W.fx.hill.z+Math.sin(k*.785)*30)))-1.5)}

@@ -1,6 +1,6 @@
 // Asosiy chorrahalar: Islom Karimov / Kosonsoy / Oromgox va Islom Karimov / G'irvonsoy. Hammasi o'zimiz chizgan, o'xshatma.
 import * as T from 'three';
-import {std,cv,tex,rng} from './util.js';
+import {lcv,std,cv,tex,rng} from './util.js';
 import {word} from './joylar.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
@@ -16,8 +16,8 @@ export const JB=[
 export const JFIX=[...JB.flatMap(b=>[-1,-.33,.33,1].map(k=>({x:b.x+Math.cos(b.a)*k*(b.w/2-5),z:b.z-Math.sin(b.a)*k*(b.w/2-5),r:15}))),{x:-2086,z:-88,r:20},{x:-2122,z:-62,r:14},{x:-2102,z:-42,r:15},{x:-2066,z:-62,r:20}];
 
 const ST={tower:['#e9dfc8','#cbb994','#fff8e8'],red:['#c9a66a','#8e3a2a','#efe2c0'],grey:['#b9b3a7','#8f8a80','#e6e2d8'],yel:['#d9c184','#b99c5c','#efe3bd'],pale:['#d8d2c2','#aaa492','#f1ede2']};
-function facade(k,n,f,seed){const c=ST[k],r=rng(seed),cw=64,ch=80,X=n*cw,Y=f*ch,L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);
-  const C=cv(X,Y,g=>{g.fillStyle=c[0];g.fillRect(0,0,X,Y);for(let i=0;i<X*Y/900;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.035)':'rgba(255,255,255,.04)';g.fillRect(r()*X,r()*Y,3+r()*26,2+r()*20)}
+function facade(k,n,f,seed){const c=ST[k],r=rng(seed),cw=64,ch=80,X=n*cw,Y=f*ch,L=lcv(X,Y);
+  const C=cv(X,Y,g=>{const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);g.fillStyle=c[0];g.fillRect(0,0,X,Y);for(let i=0;i<X*Y/900;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.035)':'rgba(255,255,255,.04)';g.fillRect(r()*X,r()*Y,3+r()*26,2+r()*20)}
     for(let i=0;i<n;i++)for(let j=0;j<f;j++){const x=i*cw,y=j*ch,gr=j==f-1;
       if(k=='red'&&(i>>1)%2){g.fillStyle=c[1];g.fillRect(x,y,cw,ch)}if(k=='grey'&&i%3==1){g.fillStyle=c[1];g.fillRect(x,y,cw,ch)}
       if(gr){g.fillStyle='#22282e';g.fillRect(x+3,y+14,cw-6,ch-14);g.fillStyle=['#a33124','#1d5f8c','#2f6b3c','#c08a22','#333'][(i*7+seed)%5];g.fillRect(x+3,y+4,cw-6,13);g.fillStyle='rgba(180,205,220,.25)';g.fillRect(x+6,y+22,cw-14,30);if(r()<.6){l.fillStyle='#ffd9a0';l.fillRect(x+6,y+22,cw-14,38)}continue}
@@ -27,7 +27,7 @@ function facade(k,n,f,seed){const c=ST[k],r=rng(seed),cw=64,ch=80,X=n*cw,Y=f*ch,
       if(bal){g.fillStyle=c[1];g.fillRect(wx-4,wy+wh-16,ww+8,20);g.fillStyle='rgba(0,0,0,.2)';for(let q=0;q<ww;q+=7)g.fillRect(wx+q,wy+wh-13,2,14)}else if(r()<.22){g.fillStyle='#d9dbdb';g.fillRect(x+cw-17,wy+30,14,11);g.fillStyle='#777';g.beginPath();g.arc(x+cw-10,wy+35.5,4,0,7);g.fill()}
       if(r()<.35){l.fillStyle=['#ffd08a','#ffe2b0','#cfe0ff'][r()*3|0];l.fillRect(wx,wy+3,ww,wh-3)}
       g.fillStyle='rgba(0,0,0,.13)';g.fillRect(x,y+ch-3,cw,3)}});
-  const m=std({map:tex(C,{clamp:1}),roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{clamp:1}),emissiveIntensity:0});return m}
+  const m=std({map:tex(C,{clamp:1}),roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{clamp:1,dep:C}),emissiveIntensity:0});return m}
 
 export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
   const G=new T.Group();scene.add(G);W.jwin=[];

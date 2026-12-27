@@ -2,8 +2,19 @@ import * as T from 'three';
 import {HS} from './relyef.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-export function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
-export function tex(c,o={}){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
+/* Telefonda xotira tejash: rasm faqat kerak bo'lganda (videokartaga yuborilayotganda) chiziladi, yarim o'lchamda, so'ng darhol bo'shatiladi */
+export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').matches;
+export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB||f&&/ImageData/.test(f+'')?1:w*h>=400000?.42:w*h>=131072?.6:1}
+  getContext(){if(!this.c){const c=this.c=document.createElement('canvas');c.width=Math.max(1,Math.round(this.width*this.s));c.height=Math.max(1,Math.round(this.height*this.s))}const g=this.c.getContext('2d');g.setTransform(c0(this.c.width/this.width),0,0,c0(this.c.height/this.height),0,0);return g}
+  real(){if(!this.done){this.done=1;if(this.f){const g=this.getContext();g.save();this.f(g,this.width,this.height);g.restore()}else if(this.dep&&!this.c){const d=this.dep.lz===1?this.dep:this.dep.lzc;if(d){d.done=0;d.real()}}}return this.c||ST1}
+  free(){if(this.c){this.c.width=this.c.height=0;this.c=null}this.done=0}}
+const c0=x=>x,ST1=typeof document!='undefined'?document.createElement('canvas'):null;if(ST1)ST1.width=ST1.height=1;
+// asosiy rasm bilan birga chiziladigan juft rasm (tungi oyna yorug'ligi)
+export const lcv=(w,h)=>new Lz(w,h);
+// hali videokartaga o'tmagan rasmlar: menyuda birma-bir tayyorlab qo'yiladi (faqat kompyuterda)
+export const LZT=[];
+export function cv(w,h,f){return new Lz(w,h,f)}
+export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.lz){if(o.dep&&!c.f)c.dep=o.dep;Object.defineProperty(t.source,'data',{get(){return c.real()},set(){}});t.lzc=c;LZT.push(t);t.onUpdate=()=>c.free()}t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=MOB?4:8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
 
 /* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
 export class Buf{
@@ -14,7 +25,7 @@ export class Buf{
     const f=(a0,b0,len,n)=>this.quad(P(...a0,y),P(...b0,y),P(...b0,Y),P(...a0,Y),n,[0,0,len,0,len,h,0,h],col,ex);
     f([-W,D],[W,D],w,N(0,1));f([W,D],[W,-D],d,N(1,0));f([W,-D],[-W,-D],w,N(0,-1));f([-W,-D],[-W,D],d,N(-1,0));
     this.quad(P(-W,D,Y),P(W,D,Y),P(W,-D,Y),P(-W,-D,Y),[0,1,0],[0,0,w,0,w,d,0,d],col,ex&&[-1,ex[1],ex[2],ex[3]])}
-  geo(){const g=new T.BufferGeometry(),A=(n,a,s)=>a.length&&g.setAttribute(n,new T.Float32BufferAttribute(a,s));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('aB',this.x,4);g.setIndex(this.i);return g}
+  geo(){const g=new T.BufferGeometry(),A=(n,a,s)=>a.length&&g.setAttribute(n,new T.Float32BufferAttribute(a,s));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('aB',this.x,4);g.setIndex(this.i);this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[];return g}
 }
 
 export const TL=460,tile=x=>Math.floor((x+2900)/TL);

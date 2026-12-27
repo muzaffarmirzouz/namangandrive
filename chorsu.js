@@ -1,6 +1,6 @@
 // Chorsu: ko'prik, Namangansoy, "Chorsu" mehmonxonasi. O'xshatma, hammasi o'zimiz chizgan.
 import * as T from 'three';
-import {std,cv,tex,rng} from './util.js';
+import {std,cv,lcv,tex,rng} from './util.js';
 import {word} from './joylar.js';
 import {SOY,HOTEL} from './chorsu_data.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
@@ -41,9 +41,9 @@ export function buildChorsu(W,{scene,near,at,R,roads,bg,lowQ}){
    const w=new T.BufferGeometry();w.setAttribute('position',new T.Float32BufferAttribute(wt,3));w.setIndex(wi);w.computeVertexNormals();mesh(w,W.poolMat2=new T.MeshStandardMaterial({color:0x3f6468,roughness:.12,metalness:.35,side:2}),0)}
   /* "Chorsu" mehmonxonasi: sariq devor, yarim doira o'yiqli oq ayvonlar */
   {const H=HOTEL,g=new T.Group();g.position.set(H.x,0,H.z);g.rotation.y=H.a+Math.PI;G.add(g);const add=(ge,m,sh=1)=>{const o=new T.Mesh(ge,m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},w=H.w,d=H.d-3,f0=4.4,fh=3.15,nf=5,h=f0+nf*fh,n=20,bw=w/n;
-   const wall=std({color:0xd9962c,roughness:.8}),wh=std({color:0xeeeae0,roughness:.7}),L=document.createElement('canvas');L.width=1280;L.height=512;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,1280,512);
-   const wt=tex(cv(1280,512,c=>{const r=rng(8);c.fillStyle='#d8952b';c.fillRect(0,0,1280,512);for(let i=0;i<n;i++)for(let j=0;j<nf;j++){const x=i*64+9,y=j*102.4+16;c.fillStyle='#5d4630';c.fillRect(x-3,y-3,52,70);c.fillStyle=r()<.5?'#26313a':'#323d45';c.fillRect(x,y,46,64);c.fillStyle='#8a6a48';c.fillRect(x+21,y,4,64);if(r()<.35){c.fillStyle='rgba(235,225,205,.5)';c.fillRect(x+2,y+3,18,58)}if(r()<.4){l.fillStyle=['#ffd08a','#ffe2b0'][r()*2|0];l.fillRect(x,y,46,64)}}}),{clamp:1});
-   const wm=std({map:wt,roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{clamp:1}),emissiveIntensity:0});W.jwin.push(wm);const bb=new T.BoxGeometry(w,nf*fh,d).translate(0,f0+nf*fh/2,0);add(bb,[wall,wall,wh,wh,wm,wm]);
+   const wall=std({color:0xd9962c,roughness:.8}),wh=std({color:0xeeeae0,roughness:.7}),L=lcv(1280,512);
+   const wt=tex(cv(1280,512,c=>{const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,1280,512);const r=rng(8);c.fillStyle='#d8952b';c.fillRect(0,0,1280,512);for(let i=0;i<n;i++)for(let j=0;j<nf;j++){const x=i*64+9,y=j*102.4+16;c.fillStyle='#5d4630';c.fillRect(x-3,y-3,52,70);c.fillStyle=r()<.5?'#26313a':'#323d45';c.fillRect(x,y,46,64);c.fillStyle='#8a6a48';c.fillRect(x+21,y,4,64);if(r()<.35){c.fillStyle='rgba(235,225,205,.5)';c.fillRect(x+2,y+3,18,58)}if(r()<.4){l.fillStyle=['#ffd08a','#ffe2b0'][r()*2|0];l.fillRect(x,y,46,64)}}}),{clamp:1});
+   const wm=std({map:wt,roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{clamp:1,dep:wt}),emissiveIntensity:0});W.jwin.push(wm);const bb=new T.BoxGeometry(w,nf*fh,d).translate(0,f0+nf*fh/2,0);add(bb,[wall,wall,wh,wh,wm,wm]);
    // birinchi qavat do'konlari
    const N1=['DORIXONA','SARTAROSHXONA','TELEFON USTASI','CHOYXONA','NON','GULLAR','KAFE','OPTIKA'],gm=std({map:tex(cv(2048,128,c=>{c.fillStyle='#b8ab92';c.fillRect(0,0,2048,128);N1.forEach((t,i)=>{const x=i*256;c.fillStyle='#1d262d';c.fillRect(x+10,44,236,84);c.fillStyle='rgba(170,200,215,.3)';c.fillRect(x+18,52,104,70);c.fillStyle=['#1c4fa0','#8a1f3a','#24282e','#1d6b45','#b8681a','#7a2f86','#0f6f7f','#2c3a9a'][i];c.fillRect(x+6,8,244,32);c.fillStyle='#fff';c.font='800 21px Arial,sans-serif';c.textAlign='center';c.fillText(t,x+128,31)})}),{clamp:1}),roughness:.5});add(new T.BoxGeometry(w,f0,d+.6).translate(0,f0/2,0),[wall,wall,wh,wh,gm,gm]);
    const S=new T.Shape(),hw=bw/2;S.moveTo(-hw,0);S.lineTo(hw,0);S.lineTo(hw,fh);S.lineTo(hw-.26,fh);S.lineTo(hw-.26,1.62);S.absarc(0,1.62,hw-.26,0,-Math.PI,true);S.lineTo(-hw+.26,fh);S.lineTo(-hw,fh);S.lineTo(-hw,0);const pg=new T.ExtrudeGeometry(S,{depth:.28,bevelEnabled:false,curveSegments:14});

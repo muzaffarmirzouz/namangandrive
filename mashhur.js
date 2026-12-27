@@ -1,6 +1,6 @@
 // Namanganning taniqli binolari. O'rni va o'lchami OpenStreetMap bo'yicha, ko'rinishi o'zimiz chizgan o'xshatma.
 import * as T from 'three';
-import {std,cv,tex,rng} from './util.js';
+import {std,cv,lcv,tex,rng} from './util.js';
 import {word} from './joylar.js';
 import {parkedCars} from './car.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
@@ -62,8 +62,8 @@ export function planLM(rd){for(const l of LM){const a0=l.a*PI/180;let W=l.w,D=l.
   // boshqa binolar ustiga chiqmasligi uchun doiralar
   const F=[];for(const l of LM){const n=Math.max(1,Math.ceil(l.W/l.D*1.2)),r=Math.min(l.W,l.D)/2+3,L=l.W>=l.D,len=(L?l.W:l.D)/2-r*.6,c=Math.cos(l.A),s=Math.sin(l.A),m=Math.max(1,Math.ceil(len/r*1.3));for(let i=-m;i<=m;i++){const u=L?i/m*len:0,v=L?0:i/m*len;F.push({x:l.x+u*c+v*s,z:l.z-u*s+v*c,r})}for(const u of l.W>40?[-.3,0,.3]:[0])for(const v of[7,18])if(v<Math.max(12,l.road))F.push({x:l.x+s*(l.D/2+v)+c*u*l.W,z:l.z+c*(l.D/2+v)-s*u*l.W,r:9});if(l.tx)for(let v=8;v<l.road-3;v+=11)for(let u=-Math.min(24,l.W*.5);u<=Math.min(24,l.W*.5)+.1;u+=12)F.push({x:l.x+s*(l.D/2+v)+c*u,z:l.z+c*(l.D/2+v)-s*u,r:8});if(l.yard)for(let u=-l.W/2-4;u<=l.W/2+5;u+=14)for(let v=9;v<l.road-6;v+=14)F.push({x:l.x+s*(l.D/2+v)+c*u,z:l.z+c*(l.D/2+v)-s*u,r:9})}return F}
 const ST={cream:['#e3cf9f','#f4ecd8','#c79a5a'],white:['#e9e8e2','#ffffff','#b9c0c6'],hotel:['#eeeae2','#ffffff','#6d5a48'],store:['#dcd8cf','#f5f2ea','#8a4a34'],glass:['#dfe3e6','#f5f7f8','#5f7f96']};
-export function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.min(4096,n*cw),Y=f*ch,k=X/(n*cw),L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);l.scale(k,1);
-  const C=cv(X,Y,g=>{g.scale(k,1);g.fillStyle=c[0];g.fillRect(0,0,n*cw,Y);for(let i=0;i<n*f*7;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.05)';g.fillRect(r()*n*cw,r()*Y,8+r()*40,3+r()*26)}
+export function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.min(4096,n*cw),Y=f*ch,k=X/(n*cw),L=lcv(X,Y);
+  const C=cv(X,Y,g=>{const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);l.scale(k,1);g.scale(k,1);g.fillStyle=c[0];g.fillRect(0,0,n*cw,Y);for(let i=0;i<n*f*7;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.05)';g.fillRect(r()*n*cw,r()*Y,8+r()*40,3+r()*26)}
     for(let j=0;j<f;j++)for(let i=0;i<n;i++){const x=i*cw,y=j*ch,gr=j==f-1,gl=s=='glass'&&i%5!=0,wx=x+(gl?5:s=='store'?10:24),ww=cw-2*(wx-x),wy=y+(gl?8:22),wh=gl?88:gr?72:62,arc=s=='cream'&&j==0&&f>2;
       if(gr&&s!='glass'){g.fillStyle='rgba(120,95,70,.16)';g.fillRect(x,y,cw,ch)}
       const P=(m,h)=>{g.beginPath();if(arc){g.moveTo(wx-m,wy+h);g.lineTo(wx-m,wy+ww/2);g.arc(wx+ww/2,wy+ww/2,ww/2+m,PI,0);g.lineTo(wx+ww+m,wy+h)}else g.rect(wx-m,wy-m,ww+2*m,h+m);g.closePath();g.fill()};
@@ -72,15 +72,15 @@ export function fac(s,n,f,seed){const c=ST[s],r=rng(seed),cw=96,ch=104,X=Math.mi
       if(!gl){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(wx-6,wy+wh+5,ww+12,4);g.fillStyle=c[1];g.fillRect(x,y,9,ch);g.fillStyle='rgba(0,0,0,.10)';g.fillRect(x+9,y,3,ch)}
       if(r()<(gr?.7:.3)){l.fillStyle=['#ffd49a','#ffe7c2','#d5e4ff'][r()*3|0];l.fillRect(wx,wy+(arc?ww*.4:2),ww,wh-(arc?ww*.4:2));l.fillStyle='#000';l.fillRect(wx+ww/2-2,wy,4,wh)}
       g.fillStyle=s=='glass'?c[2]:c[1];g.fillRect(x,y,cw,gl?8:7);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x,y+(gl?8:7),cw,3)}});
-  return std({map:tex(C,{clamp:1}),roughness:s=='glass'?.35:.75,emissive:0xffffff,emissiveMap:tex(L,{clamp:1}),emissiveIntensity:0})}
+  return std({map:tex(C,{clamp:1}),roughness:s=='glass'?.35:.75,emissive:0xffffff,emissiveMap:tex(L,{clamp:1,dep:C}),emissiveIntensity:0})}
 // takrorlanadigan fasad: 8 ustun, 4 qavat
-function facR(s,seed){const c={univ:['#d6d3c9','#eceae3','#5b6a74'],neo:['#e6dcc6','#f6f0e2','#2a3138'],yot:['#e4d9ba','#f4efdf','#6f7a80'],tug:['#e2d9ca','#f3ece0','#4b5e70']}[s],r=rng(seed),n=8,f=4,cw=112,ch=112,X=n*cw,Y=f*ch,L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillRect(0,0,X,Y);
-  const C=cv(X,Y,g=>{g.fillStyle=c[0];g.fillRect(0,0,X,Y);for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.028)':'rgba(255,255,255,.05)';g.fillRect(r()*X,r()*Y,10+r()*50,3+r()*20)}
+function facR(s,seed){const c={univ:['#d6d3c9','#eceae3','#5b6a74'],neo:['#e6dcc6','#f6f0e2','#2a3138'],yot:['#e4d9ba','#f4efdf','#6f7a80'],tug:['#e2d9ca','#f3ece0','#4b5e70']}[s],r=rng(seed),n=8,f=4,cw=112,ch=112,X=n*cw,Y=f*ch,L=lcv(X,Y);
+  const C=cv(X,Y,g=>{const l=L.getContext('2d');l.fillRect(0,0,X,Y);g.fillStyle=c[0];g.fillRect(0,0,X,Y);for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.028)':'rgba(255,255,255,.05)';g.fillRect(r()*X,r()*Y,10+r()*50,3+r()*20)}
     for(let j=0;j<f;j++)for(let i=0;i<n;i++){const x=i*cw,y=j*ch,ww=s=='tug'?44:s=='neo'?56:s=='univ'?82:72,wh=s=='tug'?66:s=='neo'?70:50,wx=x+(cw-ww)/2,wy=y+26;g.fillStyle=c[1];g.fillRect(wx-5,wy-5,ww+10,wh+10);const q=g.createLinearGradient(0,wy,0,wy+wh);q.addColorStop(0,c[2]);q.addColorStop(1,'#1e2830');g.fillStyle=q;g.fillRect(wx,wy,ww,wh);
       if(s=='yot'||r()<.4){g.fillStyle='rgba(236,230,214,.55)';g.fillRect(wx+2,wy+2,ww*.32,wh-4);g.fillRect(wx+ww*.66,wy+2,ww*.32,wh-4)}g.fillStyle=c[1];const p=s=='tug'||s=='neo'?2:3;for(let k=1;k<p;k++)g.fillRect(wx+ww*k/p-2,wy,4,wh);g.fillRect(wx,wy+wh*.3,ww,3);g.fillStyle='rgba(0,0,0,.20)';g.fillRect(wx-6,wy+wh+5,ww+12,4);
       if(s=='univ'){g.fillStyle='rgba(0,0,0,.10)';g.fillRect(x,y,3,ch);g.fillRect(x,y,cw,3)}if(s=='yot'){g.fillStyle='rgba(120,100,70,.10)';g.fillRect(x,y+ch-3,cw,3)}
       if(r()<.36){l.fillStyle=['#ffd49a','#ffe7c2','#dfe9ff'][r()*3|0];l.fillRect(wx,wy,ww,wh);l.fillStyle='#000';for(let k=1;k<p;k++)l.fillRect(wx+ww*k/p-2,wy,4,wh)}}});
-  return std({map:tex(C),roughness:.8,emissive:0xffffff,emissiveMap:tex(L),emissiveIntensity:0})}
+  return std({map:tex(C),roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{dep:C}),emissiveIntensity:0})}
 // to'rt devor (tomi alohida)
 const walls4=(w,h,d,x,y,z,fl,cw=3.6)=>mergeGeometries([[w,0,d/2,0],[w,0,-d/2,PI],[d,w/2,0,PI/2],[d,-w/2,0,-PI/2]].map(([L,X,Z,a])=>{const g=new T.PlaneGeometry(L,h),u=g.attributes.uv,n=Math.max(1,Math.round(L/cw));for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*n/8,u.getY(i)*fl/4);return nq(g.rotateY(a).translate(x+X,y+h/2,z+Z))}));
 const brick=()=>{const r=rng(71);return tex(cv(512,512,g=>{g.fillStyle='#a98a62';g.fillRect(0,0,512,512);for(let y=0;y<32;y++)for(let x=-1;x<16;x++){const v=r()*34-17;g.fillStyle=`rgb(${200+v|0},${168+v|0},${122+v*.8|0})`;g.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}}))};

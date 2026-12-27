@@ -2,6 +2,7 @@ import * as T from 'three';
 import {ROADS as RD1,JUNC as JN1,BLD as BD1,BOZOR,PBLD,PARK,RES,LOT,RAIL} from './data.js';
 import {ROADS2,BLD2,JUNC2,HX,DIP,SOY,HOTEL} from './chorsu_data.js';
 import {buildChorsu} from './chorsu.js';
+import {mahalla,orchard} from './mahalla.js';
 import {planYon,buildYon} from './chorsu_yon.js';
 const ROADS=[...RD1,...ROADS2],JUNC=[...JN1,...JUNC2],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
 import {Buf,Tiles,tile,U,lit,std,cv,tex,rng,lerp,clamp,sm} from './util.js';
@@ -152,7 +153,7 @@ export function buildWorld(scene,lowQ){
     // yo'l ustiga chiqib qolgan burchaklarni qisqartirish
     for(let k=0;k<10;k++){let hit=false;const c=Math.cos(a),s=Math.sin(a);for(let u=-1;u<=1;u+=.25)for(const[p,q]of[[u,-1],[u,1],[-1,u],[1,u]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;if(near(X,Z).d<3.6)hit=true}if(!hit)break;w*=.9;d*=.9;if(k==9)return}
     const boz=inBoz(x,z),slim=Math.max(w,d)/Math.min(w,d),big=Math.max(w,d);const n=near(x,z),dr=n.d-Math.min(w,d)/2;
-    let st,fl;if(boz){st=3;fl=1}else if(big>36&&Math.min(w,d)>9&&Math.min(w,d)<20&&slim>2.4){st=1;fl=rr<.6?4:5}else if(dr<16&&A>150){st=2;fl=A>700?3:rr<.55?2:1}else if(A>900){st=2;fl=2}else{st=0;fl=1}if(inPark(x,z)){st=2;fl=A>2500?3:rr<.5?2:1}if(!boz&&kd){if(kd==2){st=1;fl=lv||4}else if(kd==5){st=2;fl=A>350?lv||(rr<.5?3:2):1}else if(kd==3||kd==4||kd==8||kd==9){st=2;fl=lv||(A>300?3:2)}else if(kd==6||kd==10){st=st==2?2:0;fl=1}}
+    let st,fl;if(boz){st=3;fl=1}else if(big>36&&Math.min(w,d)>9&&Math.min(w,d)<20&&slim>2.4){st=1;fl=rr<.6?4:5}else if(dr<16&&A>150){st=2;fl=A>700?3:rr<.55?2:1}else if(A>900){st=2;fl=2}else{st=0;fl=1}if(inPark(x,z)){st=2;fl=A>2500?3:rr<.5?2:1}if(!boz&&kd){if(kd==2){st=1;fl=lv||4}else if(kd==11){st=0;fl=2}else if(kd==5){st=2;fl=A>350?lv||(rr<.5?3:2):1}else if(kd==3||kd==4||kd==8||kd==9){st=2;fl=lv||(A>300?3:2)}else if(kd==6||kd==10){st=st==2?2:0;fl=1}}
     if(!boz&&Math.max(w,d)<6)return;const fh=st==2?3.9:st==3?4.2:st==1?3:3.5,h=fl*fh+(st==1?.7:st==2?.5:.2),seed=rand()*97,vr=st==2?(rr<.34?1:rr<.62?3:rr<.80&&fl>1?2:0):(rand()*4|0),col=st==0?(vr>2?[[.72,.46,.30],[.66,.40,.28]]:vr>1?[[.80,.64,.42],[.78,.60,.38]]:[[.80,.74,.60],[.66,.76,.78],[.84,.80,.72],[.78,.62,.48],[.70,.78,.64]])[rand()*(vr>1?2:5)|0]:pal[rand()*pal.length|0];
     B.box(x,-.1,z,w,h+.1,d,a,st==3?[.62,.60,.56]:st==2&&vr==1?[.80,.70,.54]:st==2&&vr==3?[.74,.56,.36]:col,[st+vr*.1,seed,fh,fl]);
     // bo'rtma bezaklar: ustun, belbog', karniz, poydevor
@@ -179,6 +180,7 @@ export function buildWorld(scene,lowQ){
   // mahallalar: xaritadagi haqiqiy uylar (OpenStreetMap)
   W.shops=[];W.houses=[];{const hit=(x,z,w,d,a)=>{const R0=Math.max(w,d)/2,S=new Set;for(let i=Math.floor((x-R0)/30);i<=(x+R0)/30;i++)for(let j=Math.floor((z-R0)/30);j<=(z+R0)/30;j++)for(const c of bg.get(i*999+j)||[])S.add(c);const c0=Math.cos(a),s0=Math.sin(a),K=[0,-.42,.42];for(const c of S){for(const u of K)for(const v of K){const X=x+u*w*c0+v*d*s0-c.x,Z=z-u*w*s0+v*d*c0-c.z;if(Math.abs(X*c.c-Z*c.s)<c.w&&Math.abs(X*c.s+Z*c.c)<c.d)return true;const U=u*c.w*2,V=v*c.d*2,X2=c.x+U*c.c+V*c.s-x,Z2=c.z-U*c.s+V*c.c-z;if(Math.abs(X2*c0-Z2*s0)<w/2&&Math.abs(X2*s0+Z2*c0)<d/2)return true}}return false};
    for(const[x,y,w,d,a,k,l]of[...OSMB,...AB]){const z=-y,r=Math.max(w,d)/2,n={d:rdist(x,z)};if(x==-2315&&y==58.5||inPark(x,z)||w*d<26||n.d>(lowQ?75:175)||W.nope(x,z,9)||Math.hypot(x+119,z+34)<r+22||nearB(x,z,r*.7+5)||W.sites.some(s=>Math.hypot(x-s.x,z-s.z)<20+r*.8)||hit(x,z,w,d,a))continue;addB(x,z,w,d,a,n.d>70,k,l)}
+   mahalla({add:addB,near,rand,low:lowQ,hit:(x,z,w,d,a)=>inPark(x,z)||W.nope(x,z,6)||W.sites.some(s=>Math.hypot(x-s.x,z-s.z)<24+w*.3)||nearB(x,z,9+w*.4)||W.fix.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+w*.35)||hit(x,z,w,d,a)});W.moreTrees.push(...orchard({near,rand,low:lowQ}));
    const bad=(x,z,m)=>inPoly(SPOLY,x,z)||inPoly(SPOLY,x,z-7)||inPark(x,z)||inBoz(x,z)||W.nope(x,z,m)||W.soyD(x,z)<15||Math.hypot(x+130,z+40)<48||W.show({x,z})||W.sites.some(s=>Math.hypot(x-s.x,z-s.z)<29)||W.fix.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+3);
    // yo'l bo'yidagi bo'sh oraliqlar: do'kon va uylar qatori
    const TOZA=new Set(['AR','GN','G']),toza=(x,z,n)=>n.r&&(n.r.id=='AR'||(n.r.id=='A'||n.r.id=='B'||n.r.id=='GN'||n.r.id=='G')&&x<-600&&(n.d<62||x<-2060&&x>-2620));// xaritada yo'l bo'yi bo'sh ko'chalar
@@ -276,7 +278,7 @@ export function buildWorld(scene,lowQ){
    const wd=std({color:0x8a4a22,roughness:.7}),ir=std({color:0x1d2022,roughness:.5,metalness:.5}),B2=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z),slats=mergeGeometries([0,1,2,3].map(i=>B2(1.7,.035,.095,0,.46,-.17+i*.115)).concat([0,1,2].map(i=>B2(1.7,.095,.03,0,.60+i*.125,.235+i*.035)))),legs=mergeGeometries([-.7,.7].flatMap(x=>[B2(.05,.46,.05,x,.23,-.16),B2(.05,.95,.05,x,.47,.23),B2(.05,.05,.46,x,.43,.03),B2(.05,.04,.40,x,.64,.0)])),bin=mergeGeometries([new T.CylinderGeometry(.19,.16,.55,12).translate(1.45,.42,.05),B2(.05,.75,.05,1.45,.37,.26),new T.CylinderGeometry(.205,.205,.04,12).translate(1.45,.70,.05)]);
    tiled(Bn,[[slats,wd,1],[legs,ir,1],[bin,ir,1]],(o,[x,z,a],j)=>{M4.compose(V.set(x,.165,z),Q.setFromEuler(E.set(0,a,0)),V2.set(1,1,1));o.setMatrixAt(j,M4)});W.bench=Bn}
   const LW=matchMedia('(pointer:coarse)').matches||lowQ?4096:6144,lm=cv(LW,Math.round(LW*3700/10400),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';const k=w/10400;for(const l of W.lamps){const x=(l.x+6000)*k,y=(l.z+900)*k,r=l.r*1.25*k,gr=g.createRadialGradient(x,y,0,x,y,r),c=a=>`rgba(${l.c.map(v=>v*255|0)},${a})`;gr.addColorStop(0,c(.62));gr.addColorStop(.3,c(.40));gr.addColorStop(.62,c(.13));gr.addColorStop(1,c(0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
-  const lt=new T.CanvasTexture(lm);lt.flipY=false;lt.colorSpace=T.NoColorSpace;U.lampMap.value=lt;
+  const lt=lm.lz?tex(lm,{linear:1,clamp:1}):new T.CanvasTexture(lm);lt.flipY=false;lt.colorSpace=T.NoColorSpace;U.lampMap.value=lt;
 
   /* ---------- Daraxtlar ---------- */
   const lf=tex(cv(256,256,(g,w,h)=>{const r=rng(3);for(let i=0;i<150;i++){const a=r()*6.283,d=Math.sqrt(r())*104,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,k=r();g.save();g.translate(x,y);g.rotate(r()*6.3);g.fillStyle=`rgb(${46+k*62|0},${72+k*66|0},${22+k*26|0})`;g.beginPath();g.ellipse(0,0,11+r()*8,4.5+r()*4,0,0,7);g.fill();g.restore()}}),{clamp:1});
