@@ -1,0 +1,24 @@
+name: Ovoz kalitini tekshirish
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ovoz-tekshir.yml']
+permissions:
+  contents: read
+jobs:
+  tekshir:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          K: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ -z "$K" ]; then echo "NATIJA: sir topilmadi"; exit 1; fi
+          A=https://api.elevenlabs.io/v1
+          c() { curl -s -o "$1" -w '%{http_code}' -H "xi-api-key: $K" "$2"; }
+          echo "NATIJA voices: $(c v.json "$A/voices")"
+          jq -r 'if .voices then "soni: \(.voices|length)" else .detail end' v.json
+          echo "NATIJA models: $(c m.json "$A/models")"
+          jq -r 'if type=="array" then .[]|select(.can_do_text_to_speech)|"\(.model_id) uz=\([.languages[]?.language_id]|any(.=="uz" or .=="uzb"))" else .detail end' m.json
+          echo "NATIJA kutubxona uz: $(c s.json "$A/shared-voices?language=uz&page_size=30")"
+          jq -r 'if .voices then .voices[]|"\(.voice_id) | \(.name) | \(.gender) | \(.age) | \(.use_case) | free=\(.free_users_allowed)" else .detail end' s.json
