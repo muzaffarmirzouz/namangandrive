@@ -1,0 +1,127 @@
+// O'yindagi barcha gaplar: kim aytadi (rol) va nima deydi. Ovoz fayllari shu ro'yxatdan yaratiladi (yasa/ovoz.mjs).
+// Suhbatlardagi voqealar o'yin shahriga oid, haqiqiy xabarlar emas.
+const hash=s=>{let h=0x811c9dc5,g=0x1b873593;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=Math.imul(g^c,2246822519)>>>0;g^=g>>>13}return h.toString(36)+(g>>>0).toString(36).slice(0,4)};
+export const ALL=new Map();
+// k: ovoz ohangi uchun ko'rsatma, ekranda ko'rinmaydi
+const L=(r,t,k='')=>{const o={r,t,k,id:r+'-'+hash(r+'|'+k+'|'+t)};ALL.set(o.id,o);return o};
+const M=(r,a,k)=>a.map(t=>L(r,t,k));
+/* ---- YPX xodimlari (ko'chada): har inspektorning ovozi har xil ---- */
+export const YPX=['ypx1','ypx2'].map((r,i)=>({
+ toxta:M(r,[['Haydovchi! Mashinani chetga oling va to‘xtating!','Oldinda to‘xtang! O‘ng tomonga oling!'][i]],'loud'),
+ salom:L(r,['Assalomu alaykum, haydovchi! Yo‘l-patrul xizmati. Hujjatlaringizni ko‘rsating.','Assalomu alaykum! Yo‘l harakati xavfsizligi xodimiman. Guvohnoma va texpasportni bering.'][i]),
+ speed:L(r,['Tezlikni oshirdingiz. Shahar ichida oltmishdan tez yurish mumkin emas.','Radar tezligingiz yuqori ekanini ko‘rsatdi. Bu yerda chegara oltmish kilometr.'][i]),
+ red:L(r,['Siz qizil chiroqda o‘tib ketdingiz. Bu juda xavfli!','Svetofor qizil edi, siz esa to‘xtamadingiz.'][i]),
+ wrong:L(r,['Siz qarama-qarshi yo‘nalishda yurdingiz. Odamlarning hayotini xavf ostiga qo‘ydingiz!','Bu yerda qarama-qarshi harakat taqiqlangan. Belgini ko‘rmadingizmi?'][i]),
+ yoz:L(r,['Yaxshi. Hozir bayonnoma yozaman.','Tushunarli. Bayonnomani rasmiylashtiramiz.'][i]),
+ yoq:L(r,['Uzringiz qabul, lekin qoida hammaga bir xil. Bayonnoma yozishga majburman.','Sizni tushunaman, biroq qonun hammaga teng. Jarima to‘laysiz.'][i]),
+ kech:L(r,['Mayli, bu safar ogohlantirish bilan cheklanamiz. Tezlikka rioya qiling, oq yo‘l!','Bo‘pti, birinchi va oxirgi marta kechiraman. Ehtiyot bo‘lib haydang!'][i]),
+ oqyol:L(r,['Mana hujjatlaringiz. Qoidalarga rioya qiling, oq yo‘l!','Rasmiylashtirildi. Boshqa qoida buzmang, yaxshi boring!'][i])}));
+export const MEN={salom:L('men','Vaalaykum assalom. Mana, marhamat.'),uzr:L('men','Uzr, aka, e’tibor bermay qolibman. Bir safar kechiring.'),rozi:L('men','Roziman, ayb o‘zimda. Yozavering.'),rahmat:L('men','Rahmat, aka! Boshqa takrorlanmaydi.')};
+/* ---- Quvish: ratsiya ---- */
+export const RAT={
+ bosh:[[L('rat1','Barcha ekipajlarga! Haydovchi to‘xtash talabiga bo‘ysunmadi, quvyapman!'),L('rat2','Markaz tushundi. Yaqin ekipajlar, yordamga chiqing!')],[L('rat3','Markaz, markaz! Mashina qochib ketyapti, ortidan ketyapman!'),L('rat2','Qabul qilindi. Uni yo‘qotmang!')]],
+ yana:[L('rat1','Ikkinchi ekipaj ham quvishga qo‘shildi.'),L('rat3','O‘ttiz birinchi yetib keldi, chap tomondan kiraman.'),L('rat1','Yana bir ekipaj keldi. Yo‘lini to‘samiz!')],
+ tez:[L('rat3','Juda tez ketyapti, yuzdan oshdi! Ehtiyot bo‘linglar, yo‘lda odam ko‘p!'),L('rat1','Tezligi juda baland! Piyodalarni ogohlantiring!')],
+ oddiy:[L('rat1','Oldimda ketyapti, masofa ellik metr.'),L('rat3','Qatorlar orasidan o‘tyapti, ushlab turibman!'),L('rat2','Markaz so‘rayapti: hozir qayerdasizlar?'),L('rat1','Keyingi chorrahada yo‘lini to‘samiz.'),L('rat3','To‘xtaydigan ko‘rinmaydi. Davom etamiz!')],
+ joy:{chorsu:L('rat1','Chorsu tomonga burildi! Chorsudagi ekipaj, kutib oling!'),bozor:L('rat3','Yangi bozor oldidan o‘tyapti, odam juda gavjum!'),park:L('rat1','Afsonalar vodiysi yonidan o‘tdi, tezligini pasaytirmayapti!'),aero:L('rat3','Aeroport tomonga qarab ketyapti!'),sardoba:L('rat1','Sardoba bozori tomonga ketdi!')},
+ kor:[L('rat3','Ko‘zdan yo‘qotdim! Kim ko‘rib turibdi?'),L('rat2','Hamma ko‘chalarni tekshiring, uzoqqa ketolmaydi!')],
+ yot:L('rat1','Diqqat! Yo‘lda odam jarohatlandi! Zudlik bilan tez yordam yuboring!'),
+ tutdi:[L('rat1','Mashina to‘xtadi! O‘rab oling, qo‘lga olamiz!'),L('rat3','Bo‘ldi, to‘xtatdik! Hech kim yaqinlashmasin!')],
+ qochdi:L('rat2','Uni yo‘qotdik. Mashina raqami bor, kameradan topamiz.'),
+ karnay:M('ypx1',['Haydovchi! Darhol to‘xtang! Qochishdan foyda yo‘q!','Oxirgi marta ogohlantiraman! Mashinani to‘xtating!'],'loud')};
+/* ---- Qo'lga olish va militsiyaxona: qo'pol muomala ---- */
+export const QOL={tush:L('ypx1','Mashinadan tush! Qo‘lingni ko‘rsat!','loud'),yot:L('ypx1','Yerga yot! Qimirlama!','loud'),tur:L('ypx1','Tur o‘rningdan. Bo‘limga ketdik!','rude'),tushing:L('ypx2','Mashinadan tushing. Biz bilan bo‘limga borasiz.')};
+export const IIB={
+ yur:[L('terg','Yur, yur! Tezroq qadam tashla!','rude'),L('terg','Mana bu yerda boshqacha gaplashamiz sen bilan!','rude')],
+ foto:[L('nav1','Devorga tur! Kameraga qara, qimirlama!','rude'),L('nav1','Endi yoningga buril! Tez bo‘l!','rude')],
+ ask:[L('terg','O‘tir! Ko‘zimga qarab gapir: nega to‘xtash talabiga bo‘ysunmading?','rude'),L('terg','Shuncha odamning hayotini xavf ostiga qo‘yding! Buni tushunasanmi o‘zi?','rude'),L('terg','Xo‘sh, endi seni nima qilaylik? O‘zing ayt!','rude')],
+ jav:[[L('men','Qo‘rqib ketdim, aka.'),L('men','Juda shoshayotgan edim.'),L('men','Signalni ko‘rmay qoldim.')],[L('men','Ha, tushundim. Ayb o‘zimda.'),L('men','Hech kimga zarar yetmadi-ku.')],[L('men','Jarimasini to‘layman, aka.'),L('men','Sizlar bilasizlar.')]],
+ rad:[L('terg','Bahonangni o‘zingga ol! Hammasi bayonnomaga yoziladi.','rude'),L('terg','Tushungan bo‘lsang, yaxshi. Boshqa takrorlanmasin!','rude'),L('terg','Bugun yetmadi, ertaga yetadi! Miyangga quyib ol buni!','rude'),L('terg','Unda gapni qisqa qilamiz.','rude')],
+ uzr:L('terg','Hammadan uzr so‘ra! Shundan keyin gaplashamiz.','rude'),men:L('men','Hammadan chin dildan uzr so‘rayman. Endi qoidaga doim rioya qilaman!'),
+ imzo:L('terg','Mana bu yerga imzo qo‘y. Jarimani to‘la-da, ko‘zimdan yo‘qol!','rude'),
+ ped:L('terg','Odamni urib yuboribsan! Yaxshiyamki, tirik qolgan. Yozganlarimni o‘qi va imzo chek!','rude'),qoch:L('terg','Yerda yotgan odamni tashlab qochding-a! Uyalmaysanmi? Buning uchun ikki barobar javob berasan!','rude'),
+ bor:L('nav1','Bo‘ldi, ozodsan. Yana shu yerga tushsang, bunaqa oson qutulmaysan!','rude')};
+/* ---- Avariya ---- */
+export const AVA={
+ ular:[L('odr','Hoy, nima qilyapsiz! Yo‘lga qaramaysizmi?','angry'),L('odr','Eh, mashinamni rasvo qildingiz-ku!','angry')],kech:L('odr','Uzr, aka, tormoz berishga ulgurmadim. Ayb menda.'),
+ men:L('men','Uzr, birodar. O‘zingiz sog‘misiz? Hozir hal qilamiz.'),menb:L('men','Orqadan urdingiz-ku, birodar! Masofa saqlash kerak edi.'),
+ t102:L('men','Allo, bir yuz ikkimi? Avariya bo‘ldi, xodim yuboring.'),j102:L('mark','Tushundim. Ekipaj yo‘lga chiqdi, joyingizdan qimirlamang.'),
+ t103:L('men','Allo, tez yordammi? Avariya bo‘ldi, tezroq keling!'),j103:L('mark','Tez yordam yo‘lga chiqdi, kutib turing.'),
+ ypx:L('ypx2','Assalomu alaykum. Hamma sog‘-omonmi? Mashinalarni joyidan qimirlatmang, suratga olaman.'),
+ ayb:L('ypx2','Hujjatlarni tekshirdim. Bu avariyada siz aybdorsiz, jarima yoziladi.'),aybb:L('ypx2','Hujjatlarni tekshirdim. Aybdor boshqa haydovchi, u sizga zararni qoplab beradi.'),yard:L('ypx2','Mashinangiz yura olmaydi. Evakuator chaqirdim, jarima maydoniga olib boradi.'),
+ med:L('med','Tinchlaning, hozir hammangizni ko‘rib chiqamiz.'),medok:L('med','Tekshirib chiqdik, hammangiz sog‘-omonsiz. Endi avariyani rasmiylashtiring.'),kel:L('odr','Mayli, kelishdik. Ehtiyot bo‘lib yuring, birodar.')};
+export const EVA={sal:[L('eva','Assalomu alaykum. Mashinani hozir ohista yuklaymiz, chetroqqa turing.'),L('eva','Yaxshimisiz? Xavotir olmang, mashinangizni avaylab ortaman.')],ilg:L('eva','Ilgakni taqdim, tortyapman. Orqada turmang!'),bol:L('eva','Bo‘ldi, mahkamladim. Jarima maydoniga olib ketdik.'),bols:L('eva','Bo‘ldi, mahkamladim. Ustaxonaga olib boraman.')};
+export const URD={guvoh:[L('ayol1','Voy! Odam urib yubordi! Tez yordam chaqiringlar!','scared'),L('yigit2','Hoy, to‘xta! Odam urib yubording!','angry')],men:L('men','Aka, eshityapsizmi? Qimirlamang, hozir tez yordam chaqiraman.','scared'),t:L('men','Allo, tez yordammi? Odam urilib ketdi, hushida. Tezroq keling!','scared'),
+ med:L('med','Chetga turing. Hushida ekan, oyog‘i lat yegan. Shifoxonaga olib ketamiz.'),ypx:L('ypx2','Bu mashinani siz haydayotganmidingiz? Bayonnoma uchun bo‘limga borasiz.')};
+/* ---- Jarima maydoni ---- */
+export const MAY={qarz:L('bud','Mashinangiz shu yerda. Avval qarzni to‘lang, keyin ruxsatnoma beraman.'),vaqt:L('bud','Bir soat o‘tibdi. Mashinangizni to‘lovsiz olib ketishingiz mumkin.'),ol:L('bud','Mana ruxsatnoma. Mashinangizni olib ketavering.'),
+ tan:[L('men','Allo, assalomu alaykum, aka! Mashinam jarima maydoniga tushib qoldi.'),L('men','Rahmat, aka. Telefonni xodimga beryapman.'),L('bud','Xo‘p bo‘ladi, tushundim. Hozir chiqarib beramiz.'),L('bud','Mana ruxsatnoma, mashinangizni olib ketavering.')],oxir:L('tan','Bu oxirgisi, boshqa qo‘ng‘iroq qilma!')};
+/* ---- Ko'chadagi odamlar: [erkaklar], [ayollar] ovozlari bo'yicha ---- */
+const PD=(r,say,bor,yoq)=>({r,say:M(r,say),bor:M(r,bor),yoq:M(r,yoq)});
+export const ODAM={e:[
+ PD('yigit1',['Assalomu alaykum! Yaxshi yuribsizmi?','Mashinangiz zo‘r ekan, haydab yuring!','Taksi qilsangiz, bozor tomonda yo‘lovchi ko‘p.'],['Mayli, aka, shuni oling. Mashinangizni olib chiqing.'],['Uzr, yonimda pul yo‘q edi.']),
+ PD('yigit2',['Ehtiyot bo‘ling, chorrahada yo‘l-patrul xodimi turibdi.','Osh tayyor bo‘lay dedi, shoshilyapman.','Internet judayam tezlashib ketibdi, ko‘chada ham kino ko‘rsa bo‘ladi.'],['Hammaning boshiga tushadi. Mana, yordam bo‘lsin.'],['O‘zim ham oylik kutib yuribman, birodar.']),
+ PD('amaki',['Namangan gullar shahri-da, o‘g‘lim!','Yangi bozorda bugun non issiqqina ekan.','Oq yo‘l! Salomat bo‘ling.'],['Savob bo‘lsin, o‘g‘lim, oling. Endi qoidaga rioya qiling.'],['Kecha ham bittasi so‘ragandi. Uzr, bolam.'])],
+ a:[PD('ayol1',['Bolalarni karuselga olib boryapman.','Piyodaga yo‘l bering, zebrani unutmang.','Kechqurun favvoralar oldi juda chiroyli bo‘ladi.'],['Mayli, shuni oling, yordam bo‘lsin.'],['Shoshib turibman, kechiring.']),
+ PD('ayol2',['Afsonalar vodiysiga bordingizmi? Charxpalakdan butun shahar ko‘rinadi.','Vaalaykum assalom! Ob-havo juda yaxshi-a bugun?','Bozordan gul olib kelyapman, juda arzon ekan.'],['Mana, oling. Ehtiyot bo‘lib haydang endi.'],['Uzr, hamyonim uyda qolibdi.'])]};
+export const QAYTA=ODAM.e.concat(ODAM.a).reduce((o,p)=>(o[p.r]=L(p.r,'Hozirgina so‘radingiz-ku!'),o),{});
+/* ---- O'zingiz taksi bo'lganda: yo'lovchilar ---- */
+export const YOLOV={e:[L('yigit1','Assalomu alaykum! Tezroq bora qolaylik, kechikyapman.'),L('amaki','O‘g‘lim, sekin yuring, shoshilmaymiz.'),L('yigit2','Yaxshimisiz? Shu manzilga olib boring.'),L('yigit1','Bozordan keyin uyga ketyapman, charchab ketdim.')],
+ gap:[L('yigit1','Yo‘llar ancha ravon bo‘lib qolibdi-a?'),L('yigit2','Telefonimda film ko‘rib ketyapman, internet uchyapti!'),L('amaki','Yaxshi haydar ekansiz, barakalla.')],ava:L('yigit2','Hozirgina Namanganliklar uz kanalida ko‘rdim, yaqin joyda avariya bo‘libdi. Ehtiyot bo‘ling.'),tash:[L('yigit1','Rahmat, aka! Pulni telefonga o‘tkazdim.'),L('amaki','Rahmat, o‘g‘lim. Yo‘lingiz ochiq bo‘lsin!')]};
+/* ---- Taksi haydovchilari ---- */
+export const OPR={sal:L('mark2','Assalomu alaykum, taksi xizmati. Qayerga borasiz?'),yol:L('mark2','Mashina yo‘lga chiqdi. Yo‘l chetida kutib turing.'),men:L('men','Allo, taksi kerak edi. Tezroq yuborsangiz.')};
+const S=(t,k)=>L('men',t,k);
+const TX=(r,o)=>{const H=(t,k)=>L(r,t,k);return o(H)};
+export const TAX=[
+ TX('tx1',H=>({r:'tx1',salom:[[H('Assalomu alaykum! Joylashib oldingizmi? Kamarni taqib qo‘ying.'),S('Vaalaykum assalom! Ha, ketdik.')]],
+  yangi:[
+   [S('Aka, shaharda nima yangiliklar?'),H('Yangilik ko‘p! Afsonalar vodiysida yangi attraksionlar ishga tushibdi, akvaparkda navbat ketib qoldi.'),S('Rostdanmi? Dam olish kuni bolalarni olib boraman.'),H('Ertaroq boring, kechqurun odam juda ko‘payadi.')],
+   [H('Shahrimiz kundan kunga o‘zgaryapti. Yo‘llar kengaydi, Chorsuda ko‘prik qurildi.'),S('Ha, tirbandlik ham ancha kamayibdi.'),H('Ilgari shu yerda yarim soat turib qolardik!')]],
+  net:[[H('Internetni ko‘ring, qanday tez bo‘lib ketdi! Ilgari bitta rasm yarim soatda ochilardi.'),S('To‘g‘ri, hozir hamma ish telefonda.'),H('Buyurtma ham, to‘lov ham, xarita ham telefonda. Qayerdan qayerga keldik-a!')]],
+  ish:[[S('Taksida ko‘pdan beri ishlaysizmi?'),H('O‘n ikki yil bo‘ldi. Shaharning har bir ko‘chasini yoddan bilaman.')]],
+  shahar:[[S('Namanganda qayerni aylansam bo‘ladi?'),H('Afsonalar vodiysiga boring. Charxpalakka chiqsangiz, butun shahar kaftdek ko‘rinadi.')]],
+  futbol:[[S('Futbol ko‘rasizmi, aka?'),H('Ko‘raman-da! Navbahor o‘ynasa, ishni ham tashlab ketaman.')]],
+  ava:[[H('Eshitdingizmi? Boya shu atrofda avariya bo‘libdi. Telegramda Namanganliklar uz kanaliga chiqibdi.'),S('Ha, xabarim bor. O‘sha mashinada o‘zim edim…'),H('Yo‘g‘-e! Xudo saqlabdi. Video ostida odamlar ming xil izoh yozib tashlabdi.')]],
+  quv:[[H('Namanganliklar uz kanalida video ko‘rdim: bitta haydovchi yo‘l-patruldan qochib, butun shaharni aylantiribdi!'),S('Ha, shunaqalar ham bor ekan-a…'),H('Baribir ushlashadi. Hamma joyda kamera!')]],
+  urd:[[H('Kanalda yozishibdi: kimdir zebra oldida piyodani urib yuboribdi. Yaxshiyamki, odam tirik ekan.'),S('Juda yomon bo‘libdi. Sekin haydash kerak ekan.')]],
+  moy:[[H('GTA Avtomoykagami? Reklamasini Namanganliklar kanalida ko‘rdim. Pushti ko‘pikda yuvib berisharkan!'),S('Ha, qahvasi ham bor ekan.')]],
+  piyoda:M('tx1',['Piyodaga yo‘l beramiz, shoshilmaymiz.','Zebra-da, o‘tib olishsin.']),aylan:M('tx1',['Mashinani yo‘l o‘rtasiga qo‘yib ketibdi-ya. Aylanib o‘tamiz.']),qizil:M('tx1',['Qizil yondi, kutamiz.']),qosh:H('Yo‘l zerikarli bo‘lmasin, qo‘shiq qo‘yaymi?'),qoy:[H('Zo‘r tanlov! O‘zim ham shuni eshitaman.')],jim:H('Xo‘p, bemalol dam oling.'),yetdik:[H('Mana, yetib keldik. Yaxshi boring!'),S('Rahmat, aka! Yaxshi haydar ekansiz.')]})),
+ TX('tx2',H=>({r:'tx2',salom:[[H('Keling, aka, o‘tiring! Bir zumda yetkazib qo‘yaman.'),S('Salom! Sekinroq haydasangiz ham bo‘ladi.')]],
+  yangi:[
+   [S('Shaharda nima gaplar?'),H('Namcity Gamesda joy topilmayapti! Yoshlar navbat kutib o‘ynayapti, kompyuterlari juda zo‘r ekan.'),S('Men ham borib ko‘raman.'),H('Avvaldan telefon qilib boring, joy band qilib qo‘yishadi.')],
+   [H('Svetoforlarning hammasiga radar qo‘yishibdi. Oltmishdan oshsangiz, darrov jarima keladi.'),S('To‘g‘ri qilishibdi, piyodalarga xavfsiz.'),H('Shuning uchun men ham sekin yuradigan bo‘ldim!')]],
+  net:[[S('Telefoningiz internetga yaxshi ulanarkan-a?'),H('Besh ji keldi, aka! Bitta kino bir daqiqada yuklanadi. Kechqurun navbatda turib serial ko‘raman.'),S('Ha, internet juda tez rivojlanyapti.')]],
+  ish:[[S('Ishlar qalay?'),H('Shukr, yomon emas. Ertalab bozor, kechqurun park tomon. Ilova orqali buyurtma yog‘ilib turibdi.')]],
+  shahar:[[S('Osh qayerda yaxshi?'),H('Oshxona ko‘p, lekin uydagi oshga yetadigani yo‘q!'),S('Bu gapingizga qo‘shilaman!')]],
+  futbol:[[S('Navbahor o‘yinini ko‘rdingizmi?'),H('Stadionda edim! Tomog‘im bitib qoldi, shunaqa baqirdik.')]],
+  ava:[[H('Aka, hozirgina avariya bo‘libdi! Namanganliklar uz telegram kanalida videosi turibdi, qarang.'),S('Bilaman, o‘sha mening mashinam edi.'),H('Voy, jiddiymisiz? Mashhur bo‘lib ketibsiz-ku, aka!')]],
+  quv:[[H('Kanalda ko‘rdingizmi? Beshta patrul bitta mashinani quvibdi, xuddi kinodagidek!'),S('Ko‘rmabman… Kim ekan o‘sha?'),H('Yuzini yopib qo‘yishibdi, lekin ovozi sizga o‘xsharkan!')]],
+  urd:[[H('Aka, sekin yurganim yaxshi. Hozir kanalda yozishdi, bitta odamni mashina urib yuboribdi.'),S('Ha, tezlik yaxshilikka olib bormaydi.')]],
+  moy:[[H('Shu moykaning reklamasi Namanganliklar kanaliga chiqdi! O‘zim ham yuvdirmoqchi edim.'),S('Birga yuvdiramiz unda.')]],
+  piyoda:M('tx2',['O‘ting, o‘ting, bemalol!','Avval piyoda, keyin biz.']),aylan:M('tx2',['Bu kimning mashinasi ekan? Yonidan o‘tamiz.']),qizil:M('tx2',['Eh, qizilga tushdik. Bir nafas olamiz.']),qosh:H('Aka, musiqa qo‘yaymi? Kayfiyat ko‘tariladi!'),qoy:[H('Mana, qo‘ydim! Ovozi yaxshimi?')],jim:H('Xo‘p, aka, jim ketamiz.'),yetdik:[H('Yetib keldik, aka! Besh yulduz qo‘yib qo‘ying.'),S('Albatta! Rahmat, omad sizga.')]})),
+ TX('tx3',H=>({r:'tx3',salom:[[H('Assalomu alaykum, xush kelibsiz. Yo‘limiz bexatar bo‘lsin.'),S('Rahmat, aka. Bemalol haydayvering.')]],
+  yangi:[
+   [S('Yangiliklardan gapiring, aka.'),H('Aeroportni ta’mirlab, kengaytirishibdi. Endi chet eldan ham to‘g‘ri uchib kelishyapti.'),S('Demak, mehmonlar ko‘payadi.'),H('Mehmonxonalar ham shuning uchun birin-ketin ochilyapti-da.')],
+   [H('Chorsu tomonda yangi bog‘ ochilibdi, favvoralari ham bor. Kechalari juda fayzli.'),S('Oilam bilan borib ko‘raman.')]],
+  net:[[H('Nabiram qishloqda turib, chet eldagi o‘qituvchidan dars oladi. Internet yetib borgan-da!'),S('Zo‘r-ku! Ilgari bunaqa imkoniyat yo‘q edi.'),H('Ha, bolam, zamon tez o‘zgaryapti. Faqat undan foydali narsaga foydalanish kerak.')]],
+  ish:[[S('Charchamaysizmi, aka?'),H('Yaxshi yo‘lovchi chiqsa, charchoq bilinmaydi. Mana, siz bilan gaplashib ketyapmiz-da.')]],
+  shahar:[[S('Shahar ancha o‘zgaribdi-a?'),H('Juda o‘zgardi. Lekin gullar shahri degan nomi o‘zgarmadi. Bahorda ko‘ring, hamma yoq gul!')]],
+  futbol:[[S('Bolalar futbolga qiziqadimi?'),H('Kenjam darvozabon bo‘laman deydi. Kiyimini har kuni yuvamiz!')]],
+  ava:[[H('Boya avariya bo‘lgan ekan. Namanganliklar uz telegram kanali darrov yozibdi, xabar juda tez tarqaladi endi.'),S('Ha, men ham o‘sha yerda edim.'),H('Omon qolganingizga shukr qiling, bolam. Mashina topiladi, jon topilmaydi.')]],
+  quv:[[H('Bitta haydovchi patruldan qochibdi. Kanalda videosi bor, butun shahar gapiryapti.'),S('Nima bo‘libdi unga?'),H('Nima bo‘lardi, qonundan qochib qutulib bo‘lmaydi.')]],
+  urd:[[H('Kanalda o‘qidim, bir piyodani mashina urib yuboribdi. Shuning uchun zebrada doim to‘xtayman.'),S('To‘g‘ri qilasiz, aka.')]],
+  moy:[[H('Avtomoykagami? Namanganliklar kanalida reklamasini ko‘rib, o‘zim ham bordim. Yap-yangidek qilib berishdi.'),S('Unda to‘g‘ri tanlabman.')]],
+  piyoda:M('tx3',['Zebrada doim to‘xtayman. Besh soniya kutsam, dunyo to‘xtab qolmaydi.','O‘tib olsin, bolasi bor ekan.']),aylan:M('tx3',['Yo‘lni to‘sib qo‘yibdi. Sekin yonidan o‘tamiz.']),qizil:M('tx3',['Svetofor-da, bolam. Sabr qilamiz.']),qosh:H('Radioni qo‘yaymi, yoki shunday gaplashib ketamizmi?'),qoy:[H('Yaxshi kuy. Yo‘l ham qisqaradi.')],jim:H('Mayli, bolam, dam oling.'),yetdik:[H('Yetib keldik. Salomat bo‘ling, bolam.'),S('Rahmat, aka! Sog‘ bo‘ling.')]}))];
+export const JIM=S('Aka, biroz jim ketsak, boshim og‘rib turibdi.'),QOSH=S('Aka, bitta yaxshi qo‘shiq qo‘yib bering.');
+/* ---- Navigator ---- */
+const N=t=>L('nav',t);
+export const NAV={o:[N('Hozir o‘ngga buriling.'),N('Yuz metrdan keyin o‘ngga buriling.'),N('Uch yuz metrdan keyin o‘ngga buriling.')],c:[N('Hozir chapga buriling.'),N('Yuz metrdan keyin chapga buriling.'),N('Uch yuz metrdan keyin chapga buriling.')],u:[N('Hozir orqaga qayriling.'),N('Yuz metrdan keyin orqaga qayriling.'),N('Uch yuz metrdan keyin orqaga qayriling.')],
+ bosh:N('Yo‘nalish tuzildi. Yo‘ldagi strelka bo‘yicha yuring.'),qayta:N('Yo‘nalish qayta tuzildi.'),togri:N('To‘g‘riga yuring.'),yaqin:N('Manzilga yaqin qoldi.'),yetdi:N('Manzilga yetib keldingiz.'),orqa:N('Imkon bo‘lishi bilan orqaga qayriling.'),
+ qarshi:N('Diqqat! Siz qarama-qarshi yo‘nalishda ketyapsiz. Buning uchun jarima bor!'),kam:N('Oldinda kamera. Tezlikni pasaytiring.'),yoq:N('Yoqilg‘i kam qoldi.'),piy:N('Ehtiyot bo‘ling, oldinda piyoda bor!')};
+/* ---- Moyka, klub, shoxobcha ---- */
+export const MOY={sal:L('yuv','Xush kelibsiz! Kutish zalida dam oling, qahva tayyor.'),tay:L('yuv','Aka, mashinangiz tayyor! Yap-yangidek bo‘ldi.'),zor:L('men','Zo‘r yuvar ekansizlar! Mashinam yarqirab ketdi.'),rah:L('yuv','Rahmat, aka! Yana keling, oq yo‘l!'),
+ kut:[[L('mij','Assalomu alaykum. Men taksistman, shu moykaning reklamasini Namanganliklar kanalidan ko‘rib keldim.'),L('men','Vaalaykum assalom. Men ham o‘sha yerdan bildim. Yoqdimi?'),L('mij','Juda zo‘r! Mashina toza bo‘lsa, yo‘lovchi ham xursand.')]]};
+export const KLB={band:[L('adm','Assalomu alaykum! Telefonda band qilgandingiz-a? Joyingiz tayyor.'),L('men','Vaalaykum assalom! Ha, o‘sha men. Rahmat!')],sal:[L('adm','Assalomu alaykum! Namcity Games klubiga xush kelibsiz!'),L('men','Vaalaykum assalom! Menga bitta kompyuter kerak edi.'),L('adm','Hozir hammasi band, aka. Biroz kutib turasiz, bo‘shasa aytaman.'),L('men','Mayli, unda xonalarni bir aylanib chiqaman.')],
+ hali:L('adm','Hali bo‘shamadi, yana ozgina kuting. Bardan qahva-choy olib turing.'),tol:L('adm','To‘lov qilingan, birinchi zaldagi uchinchi kompyuter sizniki.'),och:L('adm','Ochib berdim. Birinchi zal, uchinchi kompyuter. Yaxshi o‘yin!'),bosh:L('adm','Aka, birinchi zaldan joy bo‘shadi! Kassaga keling.'),bar:L('bar','Mana, marhamat. Yoqimli ishtaha!'),tel:L('men','Allo, Namcity Gamesmi? Bitta kompyuter band qilmoqchi edim, eshik oldidaman.'),
+ bye:[[L('men','Zo‘r ekan kompyuterlar! Juda tez ishlaydi, kreslolari ham qulay ekan.'),L('men','Klubingiz zo‘r ekan, lekin bugun joy yo‘q ekan.')],L('adm','Rahmat, aka! Yoqqanidan xursandmiz.'),L('men','Raqamingizni ayting, yozib olay. Bu safar avvaldan band qilib kelamiz.'),L('adm','Yozing: to‘qson to‘qqiz, olti yuz to‘qson bir, to‘qson bir, to‘qson bir.'),L('men','Yozib oldim! Xonalar ham juda chiroyli ekan, do‘stlarim bilan kelaman.'),L('adm','Albatta, kutib qolamiz. Oq yo‘l!')]};
+export const YOQ={ben:L('shox','Bak to‘ldi. Oq yo‘l!'),met:L('shox','Ballon to‘ldi, haydayvering. Oq yo‘l!'),kam:L('shox','Pulingizga yetganicha quydim.'),usta:L('usta','Mashinangiz tayyor. Yangidek yuradi, ehtiyot qiling!')};

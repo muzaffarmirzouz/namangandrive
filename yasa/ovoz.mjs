@@ -1,0 +1,16 @@
+// gaplar.js ro'yxatidagi yangi gaplarni ElevenLabs orqali ovozga aylantiradi. Kalit faqat GitHub Secrets'da.
+import fs from 'node:fs';import{execFileSync as ex}from'node:child_process';
+const K=process.env.ELEVENLABS_API_KEY;if(!K)throw new Error('kalit yo‘q');
+fs.copyFileSync('gaplar.js','/tmp/gaplar.mjs');const{ALL}=await import('/tmp/gaplar.mjs');
+const V={ypx1:'9TwIsobDB8LwfbmaVTlt',ypx2:'cfWx14ZbaEUT4BjIA5tH',men:'Mr8H1TFJYJ6b9qiOCDfH',rat1:'1xZ621W54CwGT3dITE48',rat2:'b63rH61Ny1LpEnqZDAql',rat3:'SH7UDtqTNoER2PkENSQ6',terg:'bDJQcOh7Vzvk2j8eRgfy',nav1:'tsHbvXAh0M61xzsgDqlk',odr:'BvU4zSojYIQElGEUzxTw',mark:'AgD9yC0DyOI1g9AP3l45',mark2:'dQR1p9Ft6NUixxE7xn1l',med:'AEQaBDmO9Yc9cZZjYgvW',eva:'kOL3PirU3cCbPSBBjW5n',
+ ayol1:'dQR1p9Ft6NUixxE7xn1l',ayol2:'AgD9yC0DyOI1g9AP3l45',yigit1:'lfURk3CpW1Pit4p2rQoL',yigit2:'xYNr7ASOv9x4zO9QtMy8',amaki:'tsHbvXAh0M61xzsgDqlk',bud:'Ylbe36Z5KbFjBDEAnXRR',tan:'b63rH61Ny1LpEnqZDAql',tx1:'IluxroSWBqNzncj4b13Q',tx2:'tQBN3grEhnGrrqn0n2Rw',tx3:'mTxt5JXLmTu461tUrTvK',nav:'Znb7CeSYbTJwksl1vVJz',yuv:'YY4lM0ZOtdbkftmYYnIQ',mij:'YLpRHzXiynpFVbph1aWm',adm:'xrpEtydi1ZmspNmYkdHD',bar:'K4yaC3hBfIy17HlJidmN',shox:'v4cqTf6wc2CXwA2tR7TF',usta:'kOL3PirU3cCbPSBBjW5n'};
+const TG={loud:'[shouting] ',rude:'[angry] ',angry:'[angry] ',scared:'[panicked] '};
+fs.mkdirSync('ovoz',{recursive:true});const L=[...ALL.values()],yo=L.filter(o=>!fs.existsSync(`ovoz/${o.id}.mp3`));let cost=0,bad=0;console.log('jami',L.length,'yangi',yo.length);
+const one=async o=>{for(let n=0;n<5;n++){const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${V[o.r]}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':K,'content-type':'application/json'},body:JSON.stringify({text:(TG[o.k]||'')+o.t,model_id:'eleven_v4',language_code:'uz',voice_settings:{stability:o.k?.4:.5,speed:o.r.startsWith('rat')?1.08:o.r=='tx3'||o.r=='amaki'?.95:1}})});
+  if(r.ok){cost+=+r.headers.get('character-cost')||0;fs.writeFileSync(`/tmp/${o.id}.mp3`,Buffer.from(await r.arrayBuffer()));
+   ex('ffmpeg',['-v','error','-y','-i',`/tmp/${o.id}.mp3`,'-af','silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-1.5:LRA=9','-ar','44100','-ac','1','-b:a','48k','-map_metadata','-1',`ovoz/${o.id}.mp3`]);return}
+  const e=(await r.text()).slice(0,300);console.log(o.id,r.status,e);if(r.status==401||r.status==402||/quota/.test(e)){bad=99;return}await new Promise(q=>setTimeout(q,1500*(n+1)))}bad++};
+let i=0;await Promise.all([0,1,2,3].map(async()=>{while(i<yo.length&&bad<9)await one(yo[i++])}));
+const ids=new Set(L.map(o=>o.id));for(const f of fs.readdirSync('ovoz'))if(f.endsWith('.mp3')&&!ids.has(f.slice(0,-4)))fs.unlinkSync('ovoz/'+f);
+const D={};for(const o of L){const f=`ovoz/${o.id}.mp3`;if(!fs.existsSync(f))continue;const d=+ex('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',f]).toString();D[o.id]=+d.toFixed(2);const c=o.t.length/d;if(c<8||c>23)console.log('SHUBHA',o.id,d.toFixed(1)+'s',c.toFixed(1),o.t)}
+fs.writeFileSync('ovoz/royxat.js','// Tayyor ovozlar va davomiyligi (soniya)\nexport default '+JSON.stringify(D)+';\n');console.log('tayyor',Object.keys(D).length,'kredit',cost,'xato',bad);
