@@ -3,6 +3,7 @@ import * as T from 'three';
 import {HW} from './relyef.js';
 import {std,std0,cv,tex,rng,clamp,lerp,sm} from './util.js';
 import {word} from './joylar.js';
+import {MOY} from './gaplar.js';
 import {parkedCars} from './car.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal')g.deleteAttribute(k);return g};
@@ -125,12 +126,12 @@ export function makeWash(G){
     // o'yinchi mashinasi yuvilmoqda
     if(X.hold)return;dt*=X.fast?3.5:1;X.t+=dt;const c=G.car(),r0=P.h;sit(dt);
     if(X.st=='in'){const u=sm(0,3.4,X.t),z=8.5+(BAY[1]-8.5)*u,[x,y]=L(BAY[0],z),d=Math.hypot(x-P.x,y-P.z);P.x=x;P.z=y;P.h=bh;P.spin-=d<3?d/c.userData.S.r:0;const[i,k]=L(1.4,-3.2);wp??=[i,k,0];turnTo(wp,Hd(1,.6),dt);setObj(wk,wp[0],.03,wp[1],wp[2]);wk.visible=true;lance.visible=mitt.visible=false;wk.userData.pose('wave',0,dt);if(X.t>3.9){X.st='out';X.t=0;getOut();document.body.classList.remove('foot');$('hint').hidden=true;X.h=[F.x,F.z,F.h];openDoor(c,'FL',1,2)}}
-    else if(X.st=='out'){if(X.t<1.15){const w=seat(hero,c,P,'FL',1-sm(.3,1.1,X.t),dt,.6);X.h=[w[0],w[1],P.h-1];X.k=0}else if(X.k<HP.length){if(X.k==1&&!X.sd){X.sd=1;say('Yuvuvchi','Xush kelibsiz! Kutish zalida dam oling, qahva tayyor.',4)}if(walk(hero,HP[X.k],2.0,dt,X.k>2?.07:.04))X.k++}else{X.st='cof';X.t=0}}
+    else if(X.st=='out'){if(X.t<1.15){const w=seat(hero,c,P,'FL',1-sm(.3,1.1,X.t),dt,.6);X.h=[w[0],w[1],P.h-1];X.k=0}else if(X.k<HP.length){if(X.k==1&&!X.sd){X.sd=1;G.OV.pre(MOY);G.gapir([MOY.sal])}if(walk(hero,HP[X.k],2.0,dt,X.k>2?.07:.04))X.k++}else{X.st='cof';X.t=0}}
     else if(X.st=='cof'){turnTo(X.h,Hd(-1,0),dt);setObj(hero,X.h[0],.07,X.h[1],X.h[2]);hero.userData.pose('beg',0,dt);if(X.t>1.6&&!cup.visible){cup.visible=true;snd.pump?.()}if(X.t>3.4){X.st='go';X.t=0}}
     else if(X.st=='go'){const[a,b]=X.k==HP.length?[-6.35,-4.0]:HS;if(walk(hero,X.k==HP.length?[-6.3,-3.9]:[-6.3,-6.2],1.5,dt,.07)){if(X.k==HP.length)X.k++;else{X.st='wait';X.t=0}}}
-    else if(X.st=='wait'){const u=sm(0,.8,X.t),[x,z]=L(lerp(-6.3,HS[0],u),HS[1]);X.h[0]=x;X.h[1]=z;turnTo(X.h,Hd(1,0),dt,8);setObj(hero,x,.05,z,X.h[2]);hero.userData.pose(X.t>.4?'coffee':'idle',0,dt);if(X.w>=TOT&&X.t>7){X.st='up';X.t=0;X.k=0;say('Yuvuvchi','Aka, mashinangiz tayyor! Yap-yangidek bo‘ldi.',4)}}
-    else if(X.st=='up'){const R=[[-6.2,-4],[-4,-2.15],[-1.9,-2.15],[1.9,-2.9]];cup.visible=X.k<1;if(X.t<.9){setObj(hero,X.h[0],.06,X.h[1],X.h[2]);hero.userData.pose('idle',0,dt)}else if(X.k<R.length){if(walk(hero,R[X.k],1.7,dt,X.k<2?.07:.04))X.k++}else{X.st='rahmat';X.t=0;save.dirt=0;G.stamp();say('Siz','Zo‘r yuvar ekansizlar! Mashinam yarqirab ketdi.',4)}}
-    else if(X.st=='rahmat'){turnTo(X.h,Math.atan2(wp[1]-X.h[1],wp[0]-X.h[0]),dt);setObj(hero,X.h[0],.04,X.h[1],X.h[2]);hero.userData.pose(X.t<2.6?'beg':'idle',0,dt);if(X.t>3.2&&!X.r2){X.r2=1;say('Yuvuvchi','Rahmat, aka! Yana keling, oq yo‘l!',3)}if(X.t>5.4){X.st='sit';X.t=0;X.k=0}}
+    else if(X.st=='wait'){const u=sm(0,.8,X.t),[x,z]=L(lerp(-6.3,HS[0],u),HS[1]);X.h[0]=x;X.h[1]=z;turnTo(X.h,Hd(1,0),dt,8);setObj(hero,x,.05,z,X.h[2]);hero.userData.pose(X.t>.4?'coffee':'idle',0,dt);if(X.t>1.6&&!X.kt){X.kt=1;G.gapir(MOY.kut[0],{g:.35})}if(X.w>=TOT&&X.t>7&&!G.gapda()){X.st='up';X.t=0;X.k=0;G.gapir([MOY.tay])}}
+    else if(X.st=='up'){const R=[[-6.2,-4],[-4,-2.15],[-1.9,-2.15],[1.9,-2.9]];cup.visible=X.k<1;if(X.t<.9){setObj(hero,X.h[0],.06,X.h[1],X.h[2]);hero.userData.pose('idle',0,dt)}else if(X.k<R.length){if(walk(hero,R[X.k],1.7,dt,X.k<2?.07:.04))X.k++}else{X.st='rahmat';X.t=0;save.dirt=0;G.stamp();G.gapir([MOY.zor])}}
+    else if(X.st=='rahmat'){turnTo(X.h,Math.atan2(wp[1]-X.h[1],wp[0]-X.h[0]),dt);setObj(hero,X.h[0],.04,X.h[1],X.h[2]);hero.userData.pose(X.t<2.6?'beg':'idle',0,dt);if(X.t>3.2&&!X.r2){X.r2=1;G.gapir([MOY.rah])}if(X.t>5.4){X.st='sit';X.t=0;X.k=0}}
     else if(X.st=='sit'){const[lx,lz,sd]=doorAt(c,'FL'),C=Math.cos(P.h),S=Math.sin(P.h),f=lx-.4,r=lz+sd*.62;if(!X.k){openDoor(c,'FL');if(goTo(hero,X.h,P.x+C*f-S*r,P.z+S*f+C*r,1.8,dt,'walk',.04)||X.t>6){X.k=1;X.t=0}}else{seat(hero,c,P,'FL',sm(.1,1,X.t),dt,.62);if(X.t>1.15){X.st='back';X.t=0;hero.visible=false;openDoor(c,'FL',0)}}}
     else if(X.st=='back'){const u=sm(0,1,Math.max(0,X.t-.6)/5.2),d=u*(4-BAY[1]+7.85),a=Math.max(0,d-(4-BAY[1]))/5,[x,z]=L(a?11-5*Math.cos(a):BAY[0],a?4+5*Math.sin(a):BAY[1]+d);P.spin+=Math.hypot(x-P.x,z-P.z)/c.userData.S.r;P.x=x;P.z=z;P.h=Hd(-Math.sin(a),-Math.cos(a));if(X.t>6)return end(1)}
     // yuvish: qahramon zaldan chiqqach boshlanadi
@@ -138,7 +139,7 @@ export function makeWash(G){
     else if(X.w>=TOT){const[x,z]=L(3.4,-1.5);lance.visible=mitt.visible=false;if(X.wh||goTo(wk,wp,x,z,1.6,dt,'walk',.03)){X.wh=1;turnTo(wp,X.st=='back'?Hd(.9,1):X.st=='rahmat'||X.st=='sit'?Math.atan2(X.h[1]-wp[1],X.h[0]-wp[0]):Hd(-1,-.2),dt);setObj(wk,wp[0],.03,wp[1],wp[2]);wk.userData.pose(X.st=='sit'||X.st=='back'||X.st=='rahmat'&&X.t>3?'wave':'idle',0,dt)}}
     F.x=X.h?X.h[0]:F.x;F.z=X.h?X.h[1]:F.z};
   function sit(dt){const[x,z]=L(-8.55,-1.72);cl.visible=true;setObj(cl,x,.06,z,Hd(0,-1));cl.userData.pose('sitel',0,dt)}
-  function end(ok){X.on=false;X.st='';X.wh=X.pf=X.r2=X.sd=0;X.busy=1;X.bye=ok?5:0;cup.visible=jet.visible=false;foam?.off();foam=null;snd.water?.(0);cine(false);document.body.classList.remove('wash');hero.rotation.set(0,0,0);openDoor(G.car(),'FL',0);if(F.on)getIn();G.done();if(ok)toast('Mashina top-toza! Oq yo‘l!')}
+  function end(ok){X.on=false;X.st='';X.wh=X.pf=X.r2=X.sd=X.kt=0;X.busy=1;X.bye=ok?5:0;cup.visible=jet.visible=false;foam?.off();foam=null;snd.water?.(0);cine(false);document.body.classList.remove('wash');hero.rotation.set(0,0,0);openDoor(G.car(),'FL',0);if(F.on)getIn();G.done();if(ok)toast('Mashina top-toza! Oq yo‘l!')}
   X.end=()=>{if(X.on){save.dirt=0;end(0)}};
   // kamera: kirish, zal, kutish xonasi ichidan
   const cam=(p,y,q,yy,f)=>{const a=L(...p),b=L(...q);G.view(a[0],y,a[1],b[0],yy,b[1],f)},SH=[v=>cam([-9.3,-7.9],1.75,[1.5,-5.3],.95,66+v),v=>cam([-.4,-1.3],1.72,[6.3,-5.6],.85,62+v),v=>cam([-4.0,-4.9],1.32,[-7.1,-6.4],.98,46+v),v=>cam([.3,-9.2],2.1,[6.2,-4.2],.65,60+v)];

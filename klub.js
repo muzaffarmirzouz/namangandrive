@@ -1,4 +1,5 @@
 // Namcity Games ichi: egasining 360° suratlariga qarab yasalgan. Alohida sahna, yorug'lik cho'qqilarga oldindan hisoblangan.
+import {KLB} from './gaplar.js';
 import * as T from 'three';
 import {std0,cv,tex,rng,clamp,lerp,sm,U} from './util.js';
 import {makePerson,bodyMat} from './people.js';
@@ -176,47 +177,48 @@ export function makeClub(D){
   const hand=hero.userData.bones.find(b=>b.name=='RightHand'),IT={cup:[new T.CylinderGeometry(.036,.028,.09,14),'#f4f1ea'],can:[new T.CylinderGeometry(.032,.032,.125,14),'#c81e2a'],btl:[new T.CylinderGeometry(.03,.034,.2,12),'#9fd8f0'],bag:[new T.BoxGeometry(.12,.2,.05),'#f2b01e'],bar:[new T.BoxGeometry(.04,.15,.015),'#5a2a1a'],hot:[new T.CapsuleGeometry(.026,.12,4,10),'#d08a3a'],lav:[new T.CapsuleGeometry(.032,.15,4,10),'#e9cf9f']},hm=new T.Mesh(IT.cup[0],std0({color:0xffffff,roughness:.45}));hm.position.set(.035,.01,.09);hm.visible=false;hand.add(hm);
   // telefon oynasi: raqamni yozib olish
   const tel=document.createElement('div');tel.id='ntel';tel.hidden=true;tel.style.cssText='position:fixed;z-index:3;width:min(240px,62vw);padding:18px;border-radius:26px;background:#f5f5f7;color:#15161c;border:7px solid #15161c;text-align:center;font:600 15px Archivo,Arial,sans-serif';tel.innerHTML='<span>Yangi kontakt</span><b style="display:block;font-size:19px;font-weight:900;margin:8px 0 2px">Namcity Games</b><b id="ntn" style="display:block;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;min-height:38px"></b><span id="nts" style="display:block;margin-top:8px;padding:10px;border-radius:12px;background:#16804f;color:#fff;visibility:hidden">Saqlandi</span>';document.getElementById('hud').append(tel);
-  let q=[],sayT=0;const talk=(...l)=>{for(const e of l)q.push(e)},goal=(a,b)=>{$('goal').hidden=false;$('g1').textContent=a;$('g2').textContent=b;$('g3').textContent=''};
+  let q=[],sayT=0;const talk=(...l)=>{for(const e of l)q.push(e)},{gapir,gapda,jim,OV}=D,goal=(a,b)=>{$('goal').hidden=false;$('g1').textContent=a;$('g2').textContent=b;$('g3').textContent=''};
   const room=(x,z)=>{for(const k in RM)if(inR(k,x,z,.08))return k;return X.rm||'lobby'};
   const solid=(x,z,r,h)=>{for(const c of K.cols)if(c[4]>h&&x>c[0]-r&&x<c[1]+r&&z>c[2]-r&&z<c[3]+r)return c;return null};
   X.enter=booked=>{X.on=true;X.st=booked?'free':'full';X.t=0;X.vis=new Set;X.played=0;X.left=0;X.lv=booked?2:0;X.bye=0;X.item=null;X.sip=0;hm.visible=false;q=[];sayT=0;Object.assign(C,{x:0,z:7.0,h:-Math.PI/2,v:0});F.cy=-Math.PI/2;F.lt=0;X.snap=1;K.S.environment=scene.environment;K.S.environmentIntensity=.25;rpass.scene=K.S;ren.toneMappingExposure=1;K.S.add(hero);hero.visible=true;hero.rotation.set(0,0,0);document.body.classList.add('klub');lv.visible=!booked;lv.w=[sx,sz,sh];lv.i=0;
-    if(booked)talk(['Admin','Assalomu alaykum! Telefonda zakaz qilgandingiz-a? Joyingiz tayyor.',4],['Siz','Vaalaykum assalom! Ha, o‘sha men. Rahmat!',3]);else talk(['Admin','Assalomu alaykum! Namcity Games klubiga xush kelibsiz!',3.4],['Siz','Vaalaykum assalom! Menga bitta kompyuter kerak edi.',3.2],['Admin','Hozir hammasi band, aka. Biroz kutib turasiz, bo‘shasa aytaman.',4],['Siz','Mayli, unda xonalarni bir aylanib chiqaman.',3]);X.step(.016)};
+    OV.pre(KLB);talk(...(booked?KLB.band:KLB.sal));X.step(.016)};
   X.end=()=>{if(!X.on)return;X.on=false;q=[];tel.hidden=true;$('say').hidden=true;$('dlg').hidden=true;hm.visible=false;scr.visible=mark.visible=false;rpass.scene=scene;ren.toneMappingExposure=D.exp();scene.add(hero);document.body.classList.remove('klub','kplay','cine');D.out()};
   const close=()=>{$('dlg').hidden=true;$('c').focus()};
-  function desk(){if(X.st=='full'){if(!q.length)talk(['Admin','Hali bo‘shamadi, yana ozgina kuting. Bardan qahva-choy olib turing.',3.6]);X.t+=12;return}
-    if(X.st=='paid'){if(!q.length)talk(['Admin','To‘lov qilingan, 1-zaldagi 3-kompyuter sizniki.',3]);return}
-    const buy=n=>[`${n} soat|${fmt(n*HOUR)} so‘m`,()=>{if(save.money<n*HOUR)return toast('Pul yetmaydi. Taksi qilib ishlab, keyin keling.');money(-n*HOUR);snd.cash();close();X.left+=n*60;X.st='paid';talk(['Admin',`${n} soatga ochib berdim. 1-zal, 3-kompyuter. Yaxshi o‘yin!`,3.6])},n==1];
+  function desk(){if(X.st=='full'){if(!q.length)talk(KLB.hali);X.t+=12;return}
+    if(X.st=='paid'){if(!q.length)talk(KLB.tol);return}
+    const buy=n=>[`${n} soat|${fmt(n*HOUR)} so‘m`,()=>{if(save.money<n*HOUR)return toast('Pul yetmaydi. Taksi qilib ishlab, keyin keling.');money(-n*HOUR);snd.cash();close();X.left+=n*60;X.st='paid';talk(KLB.och)},n==1];
     panel('Kassa','Bir soat 16 000 so‘m. Necha soat o‘ynaysiz?',`<p class="tiny">O‘yinda 1 soat 1 daqiqaga teng. Hisobingiz: ${fmt(save.money)} so‘m</p>`,[buy(1),buy(2),buy(3),['Yopish',close]]);$('dlg').classList.add('tx')}
-  function barMenu(){panel('Bar','Nima olasiz?',`<p class="tiny">Hisobingiz: ${fmt(save.money)} so‘m</p>`,[...MENU.map(m=>[`${m[0]}|${fmt(m[1])} so‘m`,()=>{if(save.money<m[1])return toast('Pul yetmaydi.');money(-m[1]);snd.cash();close();const[g,c]=IT[m[2]];hm.geometry=g;hm.material.color.set(m[3]||c);hm.visible=true;X.item={n:m[0],u:3,eat:!/cup|can|btl/.test(m[2])};X.sip=0;talk(['Barmen',`Mana, ${m[0].toLowerCase()}. Yoqimli ishtaha!`,2.6])}]),['Yopish',close]]);$('dlg').classList.add('tx')}
+  function barMenu(){panel('Bar','Nima olasiz?',`<p class="tiny">Hisobingiz: ${fmt(save.money)} so‘m</p>`,[...MENU.map(m=>[`${m[0]}|${fmt(m[1])} so‘m`,()=>{if(save.money<m[1])return toast('Pul yetmaydi.');money(-m[1]);snd.cash();close();const[g,c]=IT[m[2]];hm.geometry=g;hm.material.color.set(m[3]||c);hm.visible=true;X.item={n:m[0],u:3,eat:!/cup|can|btl/.test(m[2])};X.sip=0;talk(KLB.bar)}]),['Yopish',close]]);$('dlg').classList.add('tx')}
   const sip=()=>{if(X.sip>0||!X.item)return;X.sip=2.6;snd.burst(700,2,.08,.2)};
   function sit(){X.st='play';X.pt=0;X.sat=0;GM.new();scr.visible=true;hm.visible=false;X.cy=F.cy;document.body.classList.add('kplay');toast(document.body.classList.contains('touch')?'Jostik: yurish va burilish. Ekranni surish: nishon. Tugma: otish':'W A S D: yurish va burilish, sichqoncha bilan surish: nishon, bo‘sh joy yoki E: otish')}
   function stand(over){scr.visible=false;hm.visible=!!X.item;document.body.classList.remove('kplay');X.st=over?'free':'paid';X.played=1;Object.assign(C,{x:sx-.62,z:sz+.42,h:Math.PI,v:0});F.cy=Math.PI*.75;X.snap=1;if(over)talk(['Siz','Zo‘r ekan kompyuterlar! O‘yin umuman qotmayapti.',3.4])}
   function over(){X.st='over';const more=save.money>=HOUR;panel('Vaqt tugadi',`Natija: ${GM.sc} ta robot. Yana o‘ynaysizmi?`,'',[...(more?[['Yana 1 soat, 16 000 so‘m',()=>{money(-HOUR);snd.cash();close();X.left=60;X.st='play'},1]]:[]),['Yetar, turaman',()=>{close();stand(1)}]])}
   /* chiqish: maqtov va raqam yozib olish */
-  function leave(){q=[];sayT=0;$('say').hidden=true;if(save.ncTel&&!X.played||X.said)return out();X.st0=X.st;X.st='bye';X.bt=0;X.bk=-1;X.item=null;hm.visible=false;document.body.classList.add('cine');hero.userData.giveTel()}
+  function leave(){q=[];jim();sayT=0;$('say').hidden=true;if(save.ncTel&&!X.played||X.said)return out();X.st0=X.st;X.st='bye';X.bt=0;X.bk=-1;X.item=null;hm.visible=false;document.body.classList.add('cine');hero.userData.giveTel()}
   function out(){if(X.sh)return;X.sh=1;$('fade').classList.add('on');setTimeout(()=>{X.sh=0;X.end();$('fade').classList.remove('on')},600)}
-  const BYE=()=>[[0,'Siz',X.played?'Zo‘r ekan kompyuterlar! Juda tez ishlaydi, kreslolari ham qulay ekan.':'Klubingiz zo‘r ekan, lekin bugun joy yo‘q ekan.',3.6],[3.8,'Admin','Rahmat, aka! Yoqqanidan xursandmiz.',2.6],[6.6,'Siz','Nomeringizni ayting, yozib olay. Bu safar avvaldan zakaz qilib kelamiz.',4.2],[11,'Admin',`Yozing: ${TEL}.`,4.4],[15.8,'Siz','Yozib oldim! Xonalar ham juda chiroyli ekan, do‘stlarim bilan kelaman.',3.8],[19.8,'Admin','Albatta, kutib qolamiz. Oq yo‘l!',2.8]];
+  // gaplar ovoz davomiyligiga qarab ketma-ket boshlanadi
+  const BYE=()=>{const l=[KLB.bye[0][X.played?0:1],...KLB.bye.slice(1)];let t=0;return l.map(g=>{const r=[t,g];t+=OV.len(g)+.4;return r})};
   const mv=(m,w,x,z,v,dt)=>{const dx=x-w[0],dz=z-w[1],d=Math.hypot(dx,dz);if(d<.06)return true;const k=Math.min(d,v*dt),h=Math.atan2(dz,dx);w[0]+=dx/d*k;w[1]+=dz/d*k;w[2]+=Math.atan2(Math.sin(h-w[2]),Math.cos(h-w[2]))*Math.min(1,dt*9);set(m,w[0],w[1],w[2]);m.userData.pose('walk',v,dt);return false};
   let tk=0,di=0;const cp=new T.Vector3,ct=new T.Vector3,CP=new T.Vector3,CT=new T.Vector3;
   X.step=dt=>{X.t+=dt;const pt=innerWidth<innerHeight,dlg=!$('dlg').hidden;let fov=pt?74:62;
     if((tk+=dt)>.085){const d=K.ds[di++%3];d.step(tk*3);d.tx.needsUpdate=true;tk=0}
     // gap-so'z navbati
-    if((sayT-=dt)<=0){if(q.length&&!dlg){const e=q.shift();say(e[0],e[1],e[2]);sayT=e[2]+.25}else if(X.st!='bye')$('say').hidden=true}
+    if(q.length&&!dlg&&!gapda())gapir([q.shift()]);if((sayT-=dt)<=0&&OV.ok())$('say').hidden=true;
     const rm=X.rm=room(C.x,C.z);if(X.st!='play'&&!X.vis.has(rm)){X.vis.add(rm);if(rm!='lobby'&&rm!='P'&&rm!='V')toast(RM[rm].n+(X.st=='full'?': hammasi band':''))}
     // joy bo'shashi
     const seen=[...X.vis].filter(k=>k!='lobby').length;if(X.st=='full'&&!X.lv&&X.t>24&&(seen>2||X.t>80)){X.lv=1;lv.w=[sx-.62,sz+.42,Math.PI];lv.i=0}
-    if(X.lv==0){set(lv,sx,sz,sh);lv.userData.pose('type',0,dt)}else if(X.lv==1){const R=[[-4.2,sz+.6],[-4.22,-.9],[-4.22,.8],[-1.9,1.9],[-.5,6.4],[-.3,7.8]];if(mv(lv,lv.w,...R[lv.i],1.45,dt)&&++lv.i>=R.length){X.lv=2;lv.visible=false}if(lv.i==3&&X.st=='full'){X.st='free';snd.tone(880,0,.15);snd.tone(1175,.14,.3);talk(['Admin','Aka, 1-zaldan joy bo‘shadi! Kassaga keling, soati 16 000 so‘m.',4.2])}}
+    if(X.lv==0){set(lv,sx,sz,sh);lv.userData.pose('type',0,dt)}else if(X.lv==1){const R=[[-4.2,sz+.6],[-4.22,-.9],[-4.22,.8],[-1.9,1.9],[-.5,6.4],[-.3,7.8]];if(mv(lv,lv.w,...R[lv.i],1.45,dt)&&++lv.i>=R.length){X.lv=2;lv.visible=false}if(lv.i==3&&X.st=='full'){X.st='free';snd.tone(880,0,.15);snd.tone(1175,.14,.3);talk(KLB.bosh)}}
     K.people(rm,SEAT);
     set(adm,-5.35,3.55,Math.abs(C.x+3)<2.4&&C.z<5.4&&C.z>1.6?Math.atan2(C.z-3.55,C.x+5.35):.25);adm.userData.pose(X.st=='bye'?'idle':'type',0,dt);set(bar,-5.5,5.9+Math.sin(X.t*.2)*.3,0);bar.userData.pose('idle',0,dt);set(wt,5.4,.55,1.2);wt.userData.pose('text',0,dt);
     X.act=X.b=null;
     if(X.st=='play'){X.pt+=dt;X.left-=dt;if(X.left<=0){X.left=0;over()}
       const js=Math.hypot(inp.jx||0,inp.jy||0)>.12,f=js?clamp(-(inp.jy||0)*1.3,-1,1):(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=js?inp.jx||0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),tn=(X.cy-F.cy)*.6;X.cy=F.cy;const m=Math.ceil(X.left);GM.step(dt,f,r,tn,keys.Space||X.fire,snd,`Qoldi ${m}:00`);X.fire=0;gt.needsUpdate=true;X.act={t:'Otish',f:()=>X.fire=1};X.b={t:'Turish',f:()=>stand(0)}}
     if(X.st=='play'||X.st=='over'){hero.visible=false;const a=cam.aspect,d=.62,c=Math.cos(sh),n=Math.sin(sh),e=1.0165-d;fov=Math.atan(Math.max(.357/2/(d*(pt?.8:.74)),.635/2/(d*a*.97)))*360/Math.PI;CP.set(sx+c*e,pt?.97:1.075,sz+n*e+OZ);CT.set(sx+c*1.0165,pt?.97:1.075,sz+n*1.0165+OZ);cam.position.copy(CP);cam.up.set(0,1,0);cam.lookAt(CT);if(cam.fov!=fov){cam.fov=fov;cam.updateProjectionMatrix()}goal(`Kompyuterda, natija: ${GM.sc}`,`Vaqtingiz: ${Math.ceil(X.left)} daqiqa`);return}
-    if(X.st=='bye'){X.bt+=dt;const L=BYE(),w=C.w??=[C.x,C.z,C.h],t=X.bt;for(let i=0;i<L.length;i++)if(t>=L[i][0]&&X.bk<i){X.bk=i;say(L[i][1],L[i][2],9);if(i==3){tel.hidden=false;X.tn=0}if(i==5)tel.hidden=true}
-      const ar=mv(hero,w,-3.2,3.6,1.7,dt)||X.ar;if(ar&&t<22.6){X.ar=1;w[2]+=Math.atan2(Math.sin(Math.PI-w[2]),Math.cos(Math.PI-w[2]))*Math.min(1,dt*7);set(hero,w[0],w[1],w[2]);hero.userData.pose(t>7.5&&t<15.6?'text':t<3.6||t>15.8&&t<19?'beg':'idle',0,dt)}
-      if(!tel.hidden){const n=Math.min(TEL.length,Math.floor((t-11.6)/.27));if(n>X.tn){X.tn=n;snd.tone(900+n*30,0,.05,.05)}$('ntn').textContent=TEL.slice(0,Math.max(0,n));$('nts').style.visibility=n>=TEL.length?'visible':'hidden'}
-      if(t>22.6&&!X.sh){X.said=1;save.ncTel=1;store(save);out()}
-      X.b=null;X.act={t:'O‘tkazib yuborish',f:()=>{X.bt=Math.max(X.bt,22.7);tel.hidden=true}};const s=t>11&&t<15.7;cp.set(...(s?[-2.45,1.62,2.75]:pt?[-1.7,1.7,1.3]:[-2.1,1.62,1.75]));ct.set(...(s?[-3.6,1.2,3.75]:[-4.1,1.25,3.6]));cp.z+=OZ;ct.z+=OZ;cam.position.copy(cp);cam.up.set(0,1,0);cam.lookAt(ct);fov=pt?64:46;if(cam.fov!=fov){cam.fov=fov;cam.updateProjectionMatrix()}goal('Namcity Games','');return}
+    if(X.st=='bye'){X.bt+=dt;const L=BYE(),T3=L[3][0],T4=L[4][0],TE=L[5][0]+OV.len(L[5][1])+.3,w=C.w??=[C.x,C.z,C.h],t=X.bt;for(let i=0;i<L.length;i++)if(t>=L[i][0]&&X.bk<i){X.bk=i;gapir([L[i][1]],{add:1});if(i==3){tel.hidden=false;X.tn=0}if(i==5)tel.hidden=true}
+      const ar=mv(hero,w,-3.2,3.6,1.7,dt)||X.ar;if(ar&&t<TE){X.ar=1;w[2]+=Math.atan2(Math.sin(Math.PI-w[2]),Math.cos(Math.PI-w[2]))*Math.min(1,dt*7);set(hero,w[0],w[1],w[2]);hero.userData.pose(t>T3-3&&t<T4?'text':t<L[1][0]||t>T4&&t<L[5][0]?'beg':'idle',0,dt)}
+      if(!tel.hidden){const n=Math.min(TEL.length,Math.floor((t-T3-.6)/.36));if(n>X.tn){X.tn=n;snd.tone(900+n*30,0,.05,.05)}$('ntn').textContent=TEL.slice(0,Math.max(0,n));$('nts').style.visibility=n>=TEL.length?'visible':'hidden'}
+      if(t>TE&&!X.sh){X.said=1;save.ncTel=1;store(save);out()}
+      X.b=null;X.act={t:'O‘tkazib yuborish',f:()=>{X.bt=Math.max(X.bt,TE+.1),jim();tel.hidden=true}};const s=t>T3&&t<T4;cp.set(...(s?[-2.45,1.62,2.75]:pt?[-1.7,1.7,1.3]:[-2.1,1.62,1.75]));ct.set(...(s?[-3.6,1.2,3.75]:[-4.1,1.25,3.6]));cp.z+=OZ;ct.z+=OZ;cam.position.copy(cp);cam.up.set(0,1,0);cam.lookAt(ct);fov=pt?64:46;if(cam.fov!=fov){cam.fov=fov;cam.updateProjectionMatrix()}goal('Namcity Games','');return}
     C.w=null;X.ar=0;
     /* yurish */
     const jm=Math.hypot(inp.jx||0,inp.jy||0),js=jm>.12,f=js?-(inp.jy||0):(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=js?inp.jx||0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mvg=(f||r)&&!dlg,run=keys.ShiftLeft||keys.ShiftRight||js&&jm>.9;

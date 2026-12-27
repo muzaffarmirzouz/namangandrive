@@ -19,4 +19,4 @@ jobs:
         run: node yasa/ovoz.mjs
       - run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add ovoz; git diff --cached --quiet || (git commit -qm "Ovozlar yangilandi" && git pull -q --rebase && git push -q)
+          git add ovoz yasa; git diff --cached --quiet || (git commit -qm "Ovozlar yangilandi" && git pull -q --rebase && git push -q)

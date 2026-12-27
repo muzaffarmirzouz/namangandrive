@@ -44,3 +44,6 @@ Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
 
 - Relyef (butun shahar): Copernicus DEM GLO-90, (c) DLR/Airbus, Copernicus dasturi (EU/ESA); Open-Meteo Elevation API orqali olingan (CC BY 4.0), silliqlangan.
+
+- Ovozlar: ElevenLabs (Eleven v4) sun'iy ovozlari, matnlari loyiha uchun yozilgan. Suhbatlardagi voqealar o'yin ichida to'qilgan, haqiqiy xabarlar emas.
+- Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.

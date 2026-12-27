@@ -1,6 +1,6 @@
 // Barcha tovushlar brauzerning o'zida hosil qilinadi
 export class Sound{
-  start(){if(this.a){this.a.resume();this.eng.gain.value=1;return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=this.a=new A();this.m=a.createGain();this.m.gain.value=this.mt?0:.55;this.m.connect(a.destination);
+  start(){if(this.a){this.a.resume();this.eng.gain.value=1;return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=this.a=new A();this.m=a.createGain();this.m.gain.value=this.mt?0:.55;this.m.connect(a.destination);this.mus=a.createGain();this.mus.connect(this.m);
     const nb=this.nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const G=(v,to)=>{const g=a.createGain();g.gain.value=v;g.connect(to);return g},O=(t,f,to)=>{const o=a.createOscillator();o.type=t;o.frequency.value=f;o.connect(to);o.start();return o},N=(f,q,to,ty='bandpass')=>{const s=a.createBufferSource();s.buffer=nb;s.loop=true;const b=a.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(to);s.start();return b};this.G=G;this.O=O;this.N=N;
     this.pan=()=>{const p=a.createStereoPanner?a.createStereoPanner():a.createGain();return p};

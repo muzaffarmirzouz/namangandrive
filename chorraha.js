@@ -30,7 +30,7 @@ function facade(k,n,f,seed){const c=ST[k],r=rng(seed),cw=64,ch=80,X=n*cw,Y=f*ch,
   const m=std({map:tex(C,{clamp:1}),roughness:.8,emissive:0xffffff,emissiveMap:tex(L,{clamp:1,dep:C}),emissiveIntensity:0});return m}
 
 export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
-  const G=new T.Group();scene.add(G);W.jwin=[];
+  const G=new T.Group();scene.add(G);W.jwin??=[];
   const mesh=(g,m,sh=1)=>{const o=new T.Mesh(g,m);o.castShadow=!!sh;o.receiveShadow=true;G.add(o);return o};
   const col=(x,z,w,d,h,a=0)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
   const white=std({color:0xe9e6dd,roughness:.6}),conc=std({color:0xb9b7b0,roughness:.85}),roof=std({color:0x6e6257,roughness:.9}),redR=std({color:0x7a3a2c,roughness:.8}),steel=std({color:0x7d848a,roughness:.45,metalness:.6}),dark=std({color:0x23272b,roughness:.5}),brick=std({color:0x9a4a34,roughness:.85}),grass=std({color:0x4f7a34,roughness:1}),soil=std({color:0x8b7a4e,roughness:1});

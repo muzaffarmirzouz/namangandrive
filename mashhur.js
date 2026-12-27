@@ -12,7 +12,6 @@ export const LM=[
  {k:'bino',x:2600,y:-763,w:100.5,d:31,a:91.4,fl:3,s:'cream',n:'NAMANGAN SHAHAR HOKIMLIGI',por:6,flag:1},
  {k:'kino',x:2513.5,y:-604,w:29.5,d:28,a:2.1,n:'ISTIQLOL'},
  {k:'bino',x:3287.5,y:-579.5,w:61,d:24,a:28.1,fl:3,s:'store',n:'MARKAZIY UNIVERMAG'},
- {k:'bino',x:1845,y:-772,w:80,d:33,a:57.7,fl:4,s:'white',n:'ICHKI ISHLAR BOSHQARMASI',por:4,flag:1},
  {k:'pahl',x:-1692.5,y:177,w:81.5,d:74,a:71,sh:1,n:'PAHLAVON',tx:1},
  {k:'bino',x:545.5,y:-845,w:51,d:29.5,a:21.8,fl:5,s:'hotel',n:'GRAND SHERDOR HOTEL',can:1},
  {k:'bino',x:362.5,y:-811.5,w:44,d:18,a:19.7,fl:3,s:'glass',n:'BOSH POCHTAMT'},
@@ -32,7 +31,6 @@ export const LM=[
  {k:'otav',x:4131,y:-161,w:27,d:21,a:18,yard:1,n:'OTAVALIXON MASJIDI',tx:1},
  {k:'bino',x:4162,y:-109,w:67,d:27,a:16,fl:2,s:'glass',n:'SPORT MAJMUASI'},
  {k:'bino',x:4252,y:-87.5,w:72,d:24,a:20,fl:3,s:'cream',n:'BOLALAR MUSIQA MAKTABI',por:4},
- {k:'bino',x:3936,y:-262,w:81,d:23,a:22.4,fl:3,s:'cream',n:'15-MAKTAB',por:4,flag:1},
  // Islom Karimov ko'chasi: rektorat, yotoqxona, tug'ruqxona, YPX
  {k:'univ',x:-904,y:-16,w:153,d:55,a:0,yard:1,n:'REKTORAT',v:1},
  {k:'yotoq',x:-892.5,y:-165,w:61.6,d:14,a:177.1,yard:1,n:'TALABALAR TURAR JOYI'},
