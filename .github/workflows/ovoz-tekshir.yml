@@ -13,12 +13,11 @@ jobs:
       - env:
           K: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
-          if [ -z "$K" ]; then echo "NATIJA: sir topilmadi"; exit 1; fi
           A=https://api.elevenlabs.io/v1
-          c() { curl -s -o "$1" -w '%{http_code}' -H "xi-api-key: $K" "$2"; }
-          echo "NATIJA voices: $(c v.json "$A/voices")"
-          jq -r 'if .voices then "soni: \(.voices|length)" else .detail end' v.json
-          echo "NATIJA models: $(c m.json "$A/models")"
-          jq -r 'if type=="array" then .[]|select(.can_do_text_to_speech)|"\(.model_id) uz=\([.languages[]?.language_id]|any(.=="uz" or .=="uzb"))" else .detail end' m.json
-          echo "NATIJA kutubxona uz: $(c s.json "$A/shared-voices?language=uz&page_size=30")"
-          jq -r 'if .voices then .voices[]|"\(.voice_id) | \(.name) | \(.gender) | \(.age) | \(.use_case) | free=\(.free_users_allowed)" else .detail end' s.json
+          curl -s -H "xi-api-key: $K" $A/models | jq -c '.[]|select(.model_id|startswith("eleven_v4"))|del(.languages)'
+          for q in "gender=female&page_size=60" "gender=male&page_size=60&page=1"; do echo "== $q"; curl -s -H "xi-api-key: $K" "$A/shared-voices?language=uz&$q" | jq -r '.voices[]|"\(.voice_id)|\(.name)|\(.gender)|\(.age)|\(.descriptive)|\(.use_case)|\(.free_users_allowed)|\(.rate)"'; done
+          echo "== mening ovozlarim"; curl -s -H "xi-api-key: $K" $A/voices | jq -r '.voices[]|select(.category!="premade")|"\(.category)|\(.labels.language)|\(.labels.gender)|\(.labels.age)"'
+          t() { curl -s -D h.txt -o "$1.mp3" -w "$1 %{http_code} %{size_download}\n" -X POST -H "xi-api-key: $K" -H 'content-type: application/json' "$A/text-to-speech/$2?output_format=mp3_44100_64" -d "$3"; grep -i 'character-cost' h.txt || true; file "$1.mp3"; head -c 300 "$1.mp3" | grep -a detail || true; ffprobe -v error -show_entries format=duration -of csv=p=0 "$1.mp3" || true; }
+          t a 9TwIsobDB8LwfbmaVTlt '{"text":"Assalomu alaykum, haydovchi. Hujjatlaringizni ko‘rsating.","model_id":"eleven_v4","language_code":"uz"}'
+          t b bDJQcOh7Vzvk2j8eRgfy '{"text":"[angry] Nega to‘xtamadingiz? Gapiring!","model_id":"eleven_v4","language_code":"uz","voice_settings":{"stability":0.4,"speed":1.05}}'
+          t c Znb7CeSYbTJwksl1vVJz '{"text":"Ikki yuz metrdan keyin o‘ngga buriling.","model_id":"eleven_v4","language_code":"uz","seed":7}'
