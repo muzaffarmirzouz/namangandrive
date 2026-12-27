@@ -35,7 +35,7 @@ export function makeChase(G){
     for(const o of A)if(o!=q&&o.on){const X=q.x-o.x,Z=q.z-o.z,d=Math.hypot(X,Z);if(d<3.5&&d>.01){q.x+=X/d*(3.5-d)*.5;q.z+=Z/d*(3.5-d)*.5}}
     // devorlar
     for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
-    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:near(q.x,q.z).d>.1&&near(q.x,q.z).d<3.6&&!W.brd(q.x,q.z)?.165:.01;q.y+=(gy-q.y)*Math.min(1,dt*12);
+    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:near(q.x,q.z).d>.1&&near(q.x,q.z).d<3.6&&!W.brd(q.x,q.z)?.165:.01+W.hill(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
     if(q.v<1.4&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(D>210&&L.length>30||q.st>3.5||D>420){if(!spawn(q))off(q)}
     setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else q.m.rotation.z=0;
     const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(q.yw*q.v*.0075,-.06,.06)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}

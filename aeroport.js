@@ -120,7 +120,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
 
   /* ---------- Shoh ko'cha va aeroport yo'li bo'yidagi daraxtzor (sun'iy yo'ldosh suratiga qarab) ---------- */
   {const r=rng(77),free=(x,z)=>near(x,z).d>5.5&&!W.fix.some(f=>(f.x-x)**2+(f.z-z)**2<(f.r+2)**2)&&!W.bare.some(f=>(f.x-x)**2+(f.z-z)**2<f.r*f.r)&&!W.sites.some(q=>(q.x-x)**2+(q.z-z)**2<27*27)&&!W.bstops.some(q=>(q.x-x)**2+(q.z-z)**2<130)&&!W.nope(x,z,4)&&!W.bNear(x,z).some(c=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+3&&Math.abs(dx*c.s+dz*c.c)<c.d+3});
-   for(const[id,rows,st]of[['A',[10],15],['B',[10],15],['AR',[9,17,26],14]])for(const o of rows)for(let s=20+o;s<R[id].len-20;s+=st*(lowQ?1.6:1)){const p=at(R[id],s+r()*3,R[id].hw+o+r()*1.5);if(id!='AR'&&(p.x>-620||p.x<-2150&&p.x>-2540))continue;if(free(p.x,p.z))W.moreTrees.push([p.x,p.z,id=='AR'?0:r()<.25?1:0,.7+r()*.45])}}
+   for(const[id,rows,st]of[['A',[10],15],['B',[10],15],['AR',[9,17,26],14]])for(const o of rows)for(let s=20+o;s<R[id].len-20;s+=st*(lowQ?1.6:1)){const p=at(R[id],s+r()*3,R[id].hw+o+r()*1.5);if(id!='AR'&&(p.x>-620||p.x<-1740&&p.x>-2540))continue;if(free(p.x,p.z))W.moreTrees.push([p.x,p.z,id=='AR'?0:r()<.25?1:0,.7+r()*.45])}}
 
   /* ---------- Kamolot bog'i ---------- */
   {const p=PL.kam,sh=[];for(let i=0;i<KBOG.length;i+=2)sh.push(new T.Vector2(KBOG[i],KBOG[i+1]));const o=site(0,0,0,1e9);S.at(-1).x=-3755;S.at(-1).z=965;S.at(-1).far=620;const g=new T.ShapeGeometry(new T.Shape(sh)).rotateX(-PI/2).translate(0,-.006,0);o.P('lawn',g);

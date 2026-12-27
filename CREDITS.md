@@ -42,3 +42,5 @@ Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida
 - cars/gentra.js, cars/matiz.js, cars/evak.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
 
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
+
+- Relyef (Pahlavon chorrahasi atrofi): Copernicus DEM GLO-90, (c) DLR/Airbus, Copernicus dasturi (EU/ESA); Open-Meteo Elevation API orqali olingan (CC BY 4.0), silliqlangan.

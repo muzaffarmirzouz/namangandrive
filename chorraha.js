@@ -13,7 +13,7 @@ export const JB=[
  {x:75,z:-22,a:-.32,w:60,d:15,f:6,k:'red'},{x:131,z:3,a:-.49,w:58,d:15,f:6,k:'red'},{x:188,z:36,a:-.55,w:56,d:16,f:8,k:'grey'},
  {x:18,z:46,a:-.10,w:44,d:13,f:5,k:'yel'},{x:71,z:59,a:-.33,w:50,d:13,f:5,k:'yel'},
  {x:-2094,z:-133,a:.35,w:54,d:14,f:6,k:'pale'},{x:-2148,z:-108,a:.62,w:46,d:14,f:6,k:'pale'}];
-export const JFIX=[...JB.flatMap(b=>[-1,-.33,.33,1].map(k=>({x:b.x+Math.cos(b.a)*k*(b.w/2-5),z:b.z-Math.sin(b.a)*k*(b.w/2-5),r:15}))),{x:-2086,z:-88,r:36},{x:-2122,z:-62,r:22},{x:-2102,z:-42,r:15},{x:-2066,z:-62,r:20}];
+export const JFIX=[...JB.flatMap(b=>[-1,-.33,.33,1].map(k=>({x:b.x+Math.cos(b.a)*k*(b.w/2-5),z:b.z-Math.sin(b.a)*k*(b.w/2-5),r:15}))),{x:-2086,z:-88,r:20},{x:-2122,z:-62,r:14},{x:-2102,z:-42,r:15},{x:-2066,z:-62,r:20}];
 
 const ST={tower:['#e9dfc8','#cbb994','#fff8e8'],red:['#c9a66a','#8e3a2a','#efe2c0'],grey:['#b9b3a7','#8f8a80','#e6e2d8'],yel:['#d9c184','#b99c5c','#efe3bd'],pale:['#d8d2c2','#aaa492','#f1ede2']};
 function facade(k,n,f,seed){const c=ST[k],r=rng(seed),cw=64,ch=80,X=n*cw,Y=f*ch,L=document.createElement('canvas');L.width=X;L.height=Y;const l=L.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,X,Y);
@@ -35,7 +35,7 @@ export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
   const col=(x,z,w,d,h,a=0)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
   const white=std({color:0xe9e6dd,roughness:.6}),conc=std({color:0xb9b7b0,roughness:.85}),roof=std({color:0x6e6257,roughness:.9}),redR=std({color:0x7a3a2c,roughness:.8}),steel=std({color:0x7d848a,roughness:.45,metalness:.6}),dark=std({color:0x23272b,roughness:.5}),brick=std({color:0x9a4a34,roughness:.85}),grass=std({color:0x4f7a34,roughness:1}),soil=std({color:0x8b7a4e,roughness:1});
   /* binolar */
-  JB.forEach((b,i)=>{const fh=3.25,h=b.f*fh+.6,g=new T.Group();g.position.set(b.x,0,b.z);g.rotation.y=b.a;G.add(g);const add=(ge,m,sh=1)=>{const o=new T.Mesh(ge,m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o};
+  JB.forEach((b,i)=>{const fh=3.25,h=b.f*fh+.6,g=new T.Group();g.position.set(b.x,W.hillMin(b.x,b.z,b.w,b.d,b.a),b.z);g.rotation.y=b.a;G.add(g);const add=(ge,m,sh=1)=>{const o=new T.Mesh(ge,m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o};
     const n=Math.max(4,Math.round(b.w/3.4)),ns=Math.max(3,Math.round(b.d/3.4)),A=facade(b.k,n,b.f,i*13+5),B=facade(b.k,ns,b.f,i*17+3);W.jwin.push(A,B);const top=b.k=='red'?redR:roof;add(new T.BoxGeometry(b.w,h,b.d).translate(0,h/2,0),[B,B,top,top,A,A]);
     const tr=[box(b.w+.8,.5,b.d+.8,0,h,0),box(b.w+.3,.22,b.d+.3,0,3.4,0)];
     if(b.k=='red'){const s=new T.CylinderGeometry(1,1.35,2.4,4,1).rotateY(Math.PI/4);s.scale(b.w/1.92,1,b.d/1.92);add(s.translate(0,h+1.7,0),redR)}
@@ -83,10 +83,4 @@ export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
   // tik bayroqlar (moviy-oq-yashil)
   const ft=tex(cv(64,192,g=>{g.fillStyle='#1f9fd0';g.fillRect(0,0,64,64);g.fillStyle='#fff';g.fillRect(0,64,64,64);g.fillStyle='#1f9a48';g.fillRect(0,128,64,64);g.fillStyle='#d3202c';g.fillRect(0,61,64,4);g.fillRect(0,127,64,4)}),{clamp:1}),fm=std({map:ft,roughness:.8,side:2});
   const fl=[];for(const[x,z,a]of flag)for(const s of[-1,1])fl.push(new T.PlaneGeometry(.62,1.9).rotateY(a+Math.PI/2).translate(x+Math.sin(a)*s*.42,5.2,z+Math.cos(a)*s*.42));m1(fl,fm);
-  // qarag'ayli qiyalik va zina
-  {const cx=-2086,cz=-88,rx=36,rz=22,h=11,rot=.42,c=Math.cos(rot),s=Math.sin(rot),g=new T.SphereGeometry(1,40,16,0,6.2832,0,Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),q=X*X+Z*Z;p.setXYZ(i,X*rx,Math.min(1,1.3*(1-q))*h-.05,Z*rz)}g.computeVertexNormals();const o=mesh(g,soil);o.position.set(cx,0,cz);o.rotation.y=rot;
-   const H=(u,v)=>Math.max(0,Math.min(1,1.3*(1-(u/rx)**2-(v/rz)**2)))*h,wp=(u,v)=>[cx+u*c+v*s,cz-u*s+v*c];col(cx,cz,rx*.86,rz*.8,h,rot);
-   const st=[];for(let i=0;i<30;i++){const v=rz*.98-i*.62;st.push(new T.BoxGeometry(3.2,.24,.66).translate(3,H(3,v)+.12,v))}const so=mesh(mg(st),conc);so.position.set(cx,0,cz);so.rotation.y=rot;
-   const pine=mg([0,1,2,3].map(i=>new T.ConeGeometry(1.75-i*.36,2.3,7).rotateY(i).translate(0,2.1+i*1.25,0))),tk=new T.CylinderGeometry(.13,.2,1.6,6).translate(0,.8,0),L=[];for(let i=0;i<(lowQ?70:130);i++){const t=r()*6.28,q=Math.sqrt(r())*.95,u=Math.cos(t)*q*rx,v=Math.sin(t)*q*rz;if(Math.abs(u-3)<3&&v>-2)continue;const[x,z]=wp(u,v);if(near(x,z).d<5)continue;L.push([x,H(u,v)-.1,z,.75+r()*.7,r()*6])}
-   for(const[ge,m]of[[pine,std({color:0x3c5c33,roughness:1,flatShading:true})],[tk,std({color:0x5b4a3a,roughness:1})]])inst(ge,m,L.length,(o,i)=>{const[x,y,z,s,a]=L[i];o.setMatrixAt(i,M4.makeRotationY(a).scale(new T.Vector3(s,s,s)).setPosition(x,y,z))},1)}
 }

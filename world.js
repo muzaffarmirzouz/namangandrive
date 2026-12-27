@@ -15,6 +15,7 @@ import {BOG,buildBog} from './bog.js';
 import {OSMB} from './bino_data.js';
 import {AB} from './aero_data.js';
 import {planAero,buildAero} from './aeroport.js';
+import {planAdir,buildAdir} from './adir.js';
 import {planNamcity,buildNamcity} from './namcity.js';
 import {buildRadars} from './radar.js';
 import {buildYangiYil} from './yangiyil.js';
@@ -139,7 +140,8 @@ export function buildWorld(scene,lowQ){
    for(let i=0;i<72&&fx.hot.length<4;i++){const a=i/72*6.283+2.2,d=82+(i%3)*5,x=374+Math.cos(a)*d,z=896+Math.sin(a)*d;let ok=railD(x,z)>30&&Math.hypot(x-362,z-811)>50&&Math.hypot(x-259,z-858)>62&&!fx.hot.some(h=>Math.hypot(h.x-x,h.z-z)<52);const fa=Math.atan2(374-x,896-z),c=Math.cos(fa),n=Math.sin(fa);for(let u=-20;u<=20&&ok;u+=8)for(let v=-10;v<=18;v+=7)if(near(x+u*c+v*n,z-u*n+v*c).d<4)ok=false;if(ok)fx.hot.push({x,z,a:fa,r:26})}
    const NCP=planNamcity({R,at});W.bare=NCP.bare;W.B0=S('B',-2578,-565);W.aero=planAero({R,at,S});W.bare.push(...W.aero.bare);W.fix=[...W.aero.fix,...NCP.fix,...(()=>{const r=R.GN,s=S('GN',-2648,661),f=(u,o,q)=>{const a=at(r,s+u,o);return{x:a.x,z:a.z,r:q}};W.villa=f(6,-(r.hw+13),1);return[f(0,r.hw+16,19),f(-14,r.hw+20,12),f(14,r.hw+20,12),f(24,r.hw+22,14),f(-24,r.hw+22,14),f(6,-(r.hw+13),17),f(-14,-(r.hw+17),15),f(26,-(r.hw+17),15)]})(),fx.mosque,fx.plaza,{x:-2010,z:-85,r:34},{x:-1945,z:-95,r:24},fx.dostlik,fx.namcity,fx.gate,fx.mall,fx.hill,...[-34,-20,-6,8,22,36].flatMap(k=>{const r=R.GL,q=S('GL',-1334,-1012);return[13,27].map(o=>{const a=at(r,q+k,r.hw+o);return{x:a.x,z:a.z,r:13}})}),...BOG.fix,...fx.hot,...JFIX,...planLM(rdist),{x:TOW.x,z:-TOW.y,r:14},{x:TOW.x-12,z:-TOW.y+11,r:12},{x:TOW.x+12,z:-TOW.y-11,r:12},{x:TOW.x-13,z:-TOW.y-13,r:13},{x:TOW.x-22,z:-TOW.y-2,r:11},...[-26,-9,9,26].map(u=>({x:HOTEL.x+u*Math.cos(HOTEL.a),z:HOTEL.z-u*Math.sin(HOTEL.a),r:13}))]}
   W.show=p=>p.x>2204&&p.x<2240&&p.z>1676&&p.z<1749||[[W.fx.dostlik,15],[W.fx.namcity,27]].some(([f,r])=>Math.hypot(f.x-p.x,f.z-p.z)<r+6)||W.sites.some(q=>q.gta&&Math.hypot(q.x-p.x,q.z-p.z)<24);
-  const addB=(x,z,w,d,a,far,kd=0,lv=0)=>{if(W.fix.some(f=>{const dx=f.x-x,dz=f.z-z,c=Math.cos(a),s=Math.sin(a);return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-w/2),Math.max(0,Math.abs(dx*s+dz*c)-d/2))<f.r-2}))return;const B=tB.at(x),PL=tP.at(x),RF=tR.at(x);const hx=w/2,hd=d/2,A=w*d,rr=rand();
+  planAdir(W,{roads,skip:JFIX});
+  const addB=(x,z,w,d,a,far,kd=0,lv=0)=>{if(W.fix.some(f=>{const dx=f.x-x,dz=f.z-z,c=Math.cos(a),s=Math.sin(a);return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-w/2),Math.max(0,Math.abs(dx*s+dz*c)-d/2))<f.r-2}))return;const hy=W.hillMin(x,z,w,d,a),lf=q=>hy?{box:(x,y,...r)=>q.box(x,y+hy,...r),quad:(a,b,c,d,...r)=>q.quad(...[a,b,c,d].map(p=>[p[0],p[1]+hy,p[2]]),...r)}:q,B=lf(tB.at(x)),PL=lf(tP.at(x)),RF=lf(tR.at(x));const hx=w/2,hd=d/2,A=w*d,rr=rand();
     // yo'l ustiga chiqib qolgan burchaklarni qisqartirish
     for(let k=0;k<10;k++){let hit=false;const c=Math.cos(a),s=Math.sin(a);for(let u=-1;u<=1;u+=.25)for(const[p,q]of[[u,-1],[u,1],[-1,u],[1,u]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;if(near(X,Z).d<3.6)hit=true}if(!hit)break;w*=.9;d*=.9;if(k==9)return}
     const boz=inBoz(x,z),slim=Math.max(w,d)/Math.min(w,d),big=Math.max(w,d);const n=near(x,z),dr=n.d-Math.min(w,d)/2;
@@ -157,8 +159,8 @@ export function buildWorld(scene,lowQ){
     else{PL.box(x,h-.02,z,w+.5,.32,d+.5,a,col.map(v=>v*.8));if(!far){for(let i=0;i<A/160;i++){const u=(rand()-.5)*w*.7,v=(rand()-.5)*d*.7,c=Math.cos(a),s=Math.sin(a);PL.box(x+u*c+v*s,h+.3,z-u*s+v*c,1.4+rand()*1.6,.8+rand(),1.4,a,[.45,.46,.47])}}}
     if(st==1&&!far){const c=Math.cos(a),s=Math.sin(a);for(const q of[-1,1])for(let u=-w/2+4;u<w/2-3;u+=9)for(let f=1;f<fl;f++){const v=q*(d/2+.55);PL.box(x+u*c+v*s,f*fh+.02,z-u*s+v*c,2.9,1.05,1.1,a,rand()<.5?col.map(k=>k*.88):[.55,.62,.68])}}
     if((st==1||st==2)&&!far){const c=Math.cos(a),s=Math.sin(a);for(let i=0;i<big/7;i++){const L=w>=d,u=(rand()-.5)*big*.9,q=rand()<.5?-1:1,f=1+(rand()*(fl-1)|0);if(fl<2)break;const U2=L?u:q*(w/2+.18),V=L?q*(d/2+.18):u;PL.box(x+U2*c+V*s,f*fh+.45,z-U2*s+V*c,L?.8:.34,.55,L?.34:.8,a,[.86,.86,.84])}}
-    W.cols.push({x,z,w:w/2,d:d/2,c:Math.cos(a),s:Math.sin(a),h});const o=W.cols[W.cols.length-1];o.st=st;const R0=Math.hypot(w,d)/2;for(let i=Math.floor((x-R0)/30);i<=(x+R0)/30;i++)for(let j=Math.floor((z-R0)/30);j<=(z+R0)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}
-    if((st==2||st==3)&&dr<26&&n.r)signs.push({x,z,w,d,a,fh,st,r:n.r,i:n.i})};
+    W.cols.push({x,z,w:w/2,d:d/2,c:Math.cos(a),s:Math.sin(a),h:h+hy});const o=W.cols[W.cols.length-1];o.st=st;const R0=Math.hypot(w,d)/2;for(let i=Math.floor((x-R0)/30);i<=(x+R0)/30;i++)for(let j=Math.floor((z-R0)/30);j<=(z+R0)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}
+    if((st==2||st==3)&&dr<26&&n.r)signs.push({hy,x,z,w,d,a,fh,st,r:n.r,i:n.i})};
   W.soyD=(x,z)=>{if(x<3150)return 1e9;let m=1e9;for(let i=0;i+3<SOY.length;i+=2){const ax=SOY[i],ay=-SOY[i+1],bx=SOY[i+2]-ax,by=-SOY[i+3]-ay,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-ay)*by)/(bx*bx+by*by)));m=Math.min(m,Math.hypot(x-ax-t*bx,z-ay-t*by))}return m};W.bAdd=o=>{const r=Math.hypot(o.w,o.d);W.cols.push(o);for(let i=Math.floor((o.x-r)/30);i<=(o.x+r)/30;i++)for(let j=Math.floor((o.z-r)/30);j<=(o.z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};for(const o of W.brdC)W.bAdd(o);W.bNear=(x,z)=>bg.get(Math.floor(x/30)*999+Math.floor(z/30))||[];
   for(const[x,y,w,d,a]of BLD)addB(x,-y,w,d,a*Math.PI/180);for(const[x,y,w,d,a]of PBLD)addB(x,-y,w,d,a*Math.PI/180);
   // yoqilg'i, servis va jarima maydoni uchun bo'sh joylar
@@ -226,7 +228,7 @@ export function buildWorld(scene,lowQ){
   const at2=cv(1024,1024,(g)=>names.forEach(([t,b,f],i)=>{const x=(i%2)*512,y=(i>>1)*128;g.fillStyle=b;g.fillRect(x,y,512,128);g.fillStyle='rgba(255,255,255,.10)';g.fillRect(x,y,512,10);g.fillStyle=f;g.font=`800 ${t.length>15?38:t.length>11?48:64}px "Arial Black",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+256,y+68)}));
   const sT=tex(at2,{clamp:1}),SB=new Buf;let ns=0;
   for(const b of signs){const p=b.r.pts[b.i],dx=p.x-b.x,dz=p.z-b.z,c=Math.cos(b.a),s=Math.sin(b.a),u=dx*c-dz*s,v=dx*s+dz*c;const useW=Math.abs(v)/b.d>Math.abs(u)/b.w,len=useW?b.w:b.d;if(len<5)continue;const q=useW?Math.sign(v):Math.sign(u);
-    const cnt=Math.max(1,Math.min(6,len/9|0));for(let k=0;k<cnt;k++){const id=ns++%16,off=((k+.5)/cnt-.5)*len,W2=Math.min(5.6,len/cnt*.85)/2,hh=W2/4,y=b.st==3?3.35:3.18,o=.14;
+    const cnt=Math.max(1,Math.min(6,len/9|0));for(let k=0;k<cnt;k++){const id=ns++%16,off=((k+.5)/cnt-.5)*len,W2=Math.min(5.6,len/cnt*.85)/2,hh=W2/4,y=(b.st==3?3.35:3.18)+b.hy,o=.14;
       const P=(e,yy)=>{const U2=useW?off+e*q:q*(b.w/2+o),V=useW?q*(b.d/2+o):off-e*q;return[b.x+U2*c+V*s,yy,b.z-U2*s+V*c]};const n=useW?[q*s,0,q*c]:[q*c,0,-q*s];const U0=(id%2)/2,V1=1-(id>>1)/8;
       SB.quad(P(-W2,y),P(W2,y),P(W2,y+hh*2),P(-W2,y+hh*2),n,[U0,V1-.125,U0+.5,V1-.125,U0+.5,V1,U0,V1])}}
   W.signMat=std({map:sT,emissive:0xffffff,emissiveMap:sT,emissiveIntensity:.8,roughness:.5});mesh(SB,W.signMat);
@@ -277,7 +279,8 @@ export function buildWorld(scene,lowQ){
   for(const r of W.pways)for(let q=5;q<r.len;q+=9)for(const sd of[-1,1]){if(rand()<.25)continue;const a=at(r,q,sd*(9.5+rand()*3));if(freeB(a.x,a.z,1.6)&&!W.pways.some(o=>o!=r&&o.pts.some(k=>Math.hypot(k.x-a.x,k.z-a.z)<8))&&!W.keep.some(k=>Math.hypot(a.x-k[0],a.z-k[1])<k[2]))pt(a.x,a.z,rand()<.45?2:rand()<.5?0:1,.7+rand()*.4)}
   for(let i=0;i<260;i++){const y=-60-rand()*560,x=-2450+rand()*900,z=-y;if(W.inPark(x,z)&&!W.nope(x,z,9)&&near(x,z).d>7&&freeB(x,z,1.6)&&!W.keep.some(k=>Math.hypot(x-k[0],z-k[1])<k[2])&&!W.pways.some(o=>o.pts.some(k=>Math.hypot(k.x-x,k.z-z)<9)))pt(x,z,rand()*3|0,.7+rand()*.5)}
   for(let i=0;i<900;i++){const x=-2560+rand()*3300,z=-560+rand()*1800;if(near(x,z).d>11&&!W.nope(x,z,9)&&freeB(x,z,1.5)&&!W.keep.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]))pt(x,z,rand()*3|0,.8+rand()*.6)}
-  const tk=new T.CylinderGeometry(.10,.20,4.6,7).translate(0,2.3,0),tM=std({color:0x5b4a3a,roughness:.95});const col=new T.Color;tr.forEach((l,k)=>tiled(l,[[tk,tM,1],[kinds[k],k==2?lE:lM,1]],(o,[x,z,s,r],j,i)=>{M4.compose(V.set(x,0,z),Q.setFromEuler(E.set(0,r,0)),V2.set(s,s*(.9+.25*((i*7)%5)/5),s));o.setMatrixAt(j,M4);if(o.material==lM||o.material==lE){const q=.75+((i*13)%10)/22;o.setColorAt(j,col.setRGB(q*(1+((i*5)%7)/30),q,q*.9))}}));
+  {const g2=groundTex();buildAdir(W,{scene,R,at,S,near,ground:g2,lowQ})}
+  const tk=new T.CylinderGeometry(.10,.20,4.6,7).translate(0,2.3,0),tM=std({color:0x5b4a3a,roughness:.95});const col=new T.Color;tr.forEach((l,k)=>tiled(l,[[tk,tM,1],[kinds[k],k==2?lE:lM,1]],(o,[x,z,s,r],j,i)=>{M4.compose(V.set(x,Math.max(0,W.hill(x,z)-.1),z),Q.setFromEuler(E.set(0,r,0)),V2.set(s,s*(.9+.25*((i*7)%5)/5),s));o.setMatrixAt(j,M4);if(o.material==lM||o.material==lE){const q=.75+((i*13)%10)/22;o.setColorAt(j,col.setRGB(q*(1+((i*5)%7)/30),q,q*.9))}}));
 
   /* ---------- Butalar va ko'cha nomlari ---------- */
   {const hd=leaf(21,lowQ?16:30,.62,.42,.48,.62),L=[];for(const r of roads)for(let s=20;s<r.len-20;s+=1.25)for(const sd of r.one?[1]:[-1,1]){if(Math.sin(s*.021+sd*2+r.len)<.45)continue;const p=at(r,s,sd*(r.hw+4.1));if(r.lk||p.e>.05||W.soyD(p.x,p.z)<8||W.show(p)||near(p.x,p.z,r.id).d<4||inJ(p.x,p.z,5)||!freeB(p.x,p.z,.5)||nearB(p.x,p.z,6)||W.nope(p.x,p.z,4)||W.sites.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<22))continue;L.push([p.x,p.z,.8+rand()*.4,rand()*6])}
