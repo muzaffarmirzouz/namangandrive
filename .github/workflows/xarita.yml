@@ -1,0 +1,20 @@
+name: Xarita malumoti
+on:
+  push:
+    branches: [xarita-malumot]
+    paths: ['.github/workflows/xarita.yml']
+permissions:
+  contents: write
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq osmium-tool >/dev/null
+          curl -sSfL -o /tmp/u.pbf https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf; ls -la /tmp/u.pbf
+          osmium extract -s smart -b 71.565,40.970,71.705,41.025 /tmp/u.pbf -o /tmp/n.pbf
+          osmium export /tmp/n.pbf -f geojsonseq -x print_record_separator=false -a type,id -o n.jsonl
+          gzip -9 n.jsonl; ls -la
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add n.jsonl.gz; git commit -qm malumot; git push -q
