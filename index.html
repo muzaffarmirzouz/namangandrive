@@ -154,7 +154,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 window.yotqiz=async()=>{if(!can)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await o.lock('landscape')}catch{$('rob').hidden=true;$('rots').textContent='Telefonni yonboshlatib ushlang. Ekran aylanmasa, sozlamada aylanish qulfini o‘chiring.'}};
 $('rob').onclick=()=>yotqiz();$('tko').onclick=()=>{document.documentElement.classList.add('tikok');dispatchEvent(new Event('tik'))}})();
 // Videokartani aniqlash: kuchsiz bo'lsa boshlang'ich sifat pasaytiriladi, umuman o'chiq bo'lsa ko'rsatma chiqadi
-(()=>{const yo='Chrome sozlamalarida: Tizim → «Mavjud bo‘lganda grafik tezlatishdan foydalanish»ni yoqing va Chrome’ni qayta ishga tushiring.';window.GPU={n:'',soft:0,yo};if(matchMedia('(pointer:coarse)').matches)return;
+(()=>{const yo='Manzil qatoriga chrome://settings/system yozing, «Mavjud bo‘lganda grafik tezlatishdan foydalanish» (ruscha: «Использовать аппаратное / графическое ускорение») tugmasini yoqing va «Перезапустить»ni bosing.';window.GPU={n:'',soft:0,yo};if(matchMedia('(pointer:coarse)').matches)return;
 let g=null;try{g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'})}catch{}
 if(!g){GPU.yoq=1;const l=document.getElementById('lt');l.textContent='O‘yin ochilmadi: brauzerda 3D grafika o‘chiq. '+yo;l.style.maxWidth='46ch';l.style.justifySelf='center';return}
 const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();
