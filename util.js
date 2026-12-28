@@ -7,7 +7,7 @@ export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').
 // telefonda tiniqlik darajasi: 1 - to'liq, 0 - xotira yetmay qolgan qurilmalar uchun
 export const TS=(()=>{try{return MOB&&(localStorage.getItem('nd_mt')=='0'||localStorage.getItem('nd_ochilish')=='1'&&localStorage.getItem('nd_mt')=='1')?0:1}catch{return 1}})();
 // tasvir darajasi: 0 - tejamkor, 1 - telefon uchun yengil, 2 - to'liq
-export const SF=(()=>{let q=MOB?1:2;try{const o=JSON.parse(localStorage.getItem('namangandrive'))||{};if(o.q>=0&&o.q<=2&&(!MOB||o.mq>1))q=o.q}catch{}return q==0||!TS?0:MOB?1:2})();
+export const SF=(()=>{let q=MOB?1:2;try{const o=JSON.parse(localStorage.getItem('namangandrive'))||{};if(o.q>=0&&o.q<=2&&(!MOB||o.mq>1))q=o.q}catch{}return q==0||!TS?0:MOB||q==1?1:2})();
 export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB||f&&/ImageData/.test(f+'')?1:w*h>=400000?(TS?.62:.42):w*h>=131072?(TS?.85:.6):1}
   getContext(){if(!this.c){const c=this.c=document.createElement('canvas');c.width=Math.max(1,Math.round(this.width*this.s));c.height=Math.max(1,Math.round(this.height*this.s))}const g=this.c.getContext('2d');g.setTransform(c0(this.c.width/this.width),0,0,c0(this.c.height/this.height),0,0);return g}
   real(){if(!this.done){this.done=1;if(this.f){const g=this.getContext();g.save();this.f(g,this.width,this.height);g.restore()}else if(this.dep&&!this.c){const d=this.dep.lz===1?this.dep:this.dep.lzc;if(d){d.done=0;d.real()}}}return this.c||ST1}
