@@ -2,7 +2,7 @@
 import {KLB} from './gaplar.js';
 import * as T from 'three';
 import {std0,cv,tex,rng,clamp,lerp,sm,U} from './util.js';
-import {makePerson,bodyMat} from './people.js';
+import {makePerson,makeHero,bodyMat} from './people.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {Demo,Race,Game} from './oyin.js';
 const OZ=5000,H=3,HOUR=16000,TEL='99 691-91-91',VOL=.4;
@@ -161,7 +161,7 @@ export function buildClub(low){
     const I=new T.InstancedMesh(g,gm,12),J=new T.InstancedMesh(hs,hm,12);for(const o of[I,J]){o.frustumCulled=false;o.count=0;o.position.z=0;G.add(o)}return[I,J]});
   const M=new T.Matrix4,qt=new T.Quaternion,ax=new T.Vector3(0,1,0),one=new T.Vector3(1,1,1);let shown='';
   const SEE={lobby:'AB',P:'AB',A:'ABP',B:'ABP',V:'V1V2V3V5V6'};
-  const people=(k,empty)=>{const key=k+empty;if(key==shown)return;shown=key;const n=inst.map(()=>0);SE.forEach(([x,z,h,r],i)=>{if(i==empty||!(k==r||(SEE[k]||'').includes(r)&&r!='V'))return;const v=i*5%inst.length,[I,J]=inst[v];if(n[v]>=12)return;M.compose(N3.set(x-Math.cos(h)*.02,0,z-Math.sin(h)*.02),qt.setFromAxisAngle(ax,-h),one);I.setMatrixAt(n[v],M);J.setMatrixAt(n[v]++,M)});inst.forEach(([I,J],i)=>{for(const o of[I,J]){o.count=n[i];o.visible=n[i]>0;o.instanceMatrix.needsUpdate=true}})};
+  const people=(k,empty)=>{const key=k+empty.join();if(key==shown)return;shown=key;const n=inst.map(()=>0);SE.forEach(([x,z,h,r],i)=>{if(empty.includes(i)||!(k==r||(SEE[k]||'').includes(r)&&r!='V'))return;const v=i*5%inst.length,[I,J]=inst[v];if(n[v]>=12)return;M.compose(N3.set(x-Math.cos(h)*.02,0,z-Math.sin(h)*.02),qt.setFromAxisAngle(ax,-h),one);I.setMatrixAt(n[v],M);J.setMatrixAt(n[v]++,M)});inst.forEach(([I,J],i)=>{for(const o of[I,J]){o.count=n[i];o.visible=n[i]>0;o.instanceMatrix.needsUpdate=true}})};
   // o'yinchi monitori
   return{S,G,cols,SE,ds,people,sign,tri:tri_}}
 
@@ -177,7 +177,18 @@ export function makeClub(D){
   const hand=hero.userData.bones.find(b=>b.name=='RightHand'),IT={cup:[new T.CylinderGeometry(.036,.028,.09,14),'#f4f1ea'],can:[new T.CylinderGeometry(.032,.032,.125,14),'#c81e2a'],btl:[new T.CylinderGeometry(.03,.034,.2,12),'#9fd8f0'],bag:[new T.BoxGeometry(.12,.2,.05),'#f2b01e'],bar:[new T.BoxGeometry(.04,.15,.015),'#5a2a1a'],hot:[new T.CapsuleGeometry(.026,.12,4,10),'#d08a3a'],lav:[new T.CapsuleGeometry(.032,.15,4,10),'#e9cf9f']},hm=new T.Mesh(IT.cup[0],std0({color:0xffffff,roughness:.45}));hm.position.set(.035,.01,.09);hm.visible=false;hand.add(hm);
   // telefon oynasi: raqamni yozib olish
   const tel=document.createElement('div');tel.id='ntel';tel.hidden=true;tel.style.cssText='position:fixed;z-index:3;width:min(240px,62vw);padding:18px;border-radius:26px;background:#f5f5f7;color:#15161c;border:7px solid #15161c;text-align:center;font:600 15px Archivo,Arial,sans-serif';tel.innerHTML='<span>Yangi kontakt</span><b style="display:block;font-size:19px;font-weight:900;margin:8px 0 2px">Namcity Games</b><b id="ntn" style="display:block;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;min-height:38px"></b><span id="nts" style="display:block;margin-top:8px;padding:10px;border-radius:12px;background:#16804f;color:#fff;visibility:hidden">Saqlandi</span>';document.getElementById('hud').append(tel);
-  let q=[],sayT=0;const talk=(...l)=>{for(const e of l)q.push(e)},{gapir,gapda,jim,OV}=D,goal=(a,b)=>{$('goal').hidden=false;$('g1').textContent=a;$('g2').textContent=b;$('g3').textContent=''};
+  /* Klubdagi boshqa o'yinchilar: yurishi, o'tirishi va qo'lidagi narsasi ko'rinadi */
+  const DS=new Set,JOY=[3,1,4,0,5,6,7,8];let BAND=[SEAT];const joylar=()=>{BAND=[SEAT,...[...DS].map(d=>d.s).filter(s=>s>=0)]};
+  X.holat=()=>{const u=hero.userData,i=X.item?.k||0;if(X.st=='play'||X.st=='over')return{x:sx,z:sz,h:sh,v:0,o:'type',i:0};if(X.st=='bye'&&C.w)return{x:C.w[0],z:C.w[1],h:C.w[2],v:/walk/.test(u.ps)?u.pv||0:0,o:u.ps,i:0};return{x:C.x,z:C.z,h:C.h,v:C.v,o:u.ps,i}};
+  X.dost=(p,dt)=>{let d=p.kd;if(!d){const m=makeHero(),it=new T.Mesh(IT.cup[0],std0({color:0xffffff,roughness:.45}));m.userData.giveTel();it.position.copy(hm.position);it.visible=false;m.userData.bones.find(b=>b.name=='RightHand').add(it);K.S.add(m);d=p.kd={m,it,s:-1,b:1,i:0,yo(){DS.delete(d);joylar();m.removeFromParent();it.material.dispose();p.tag.removeFromParent()}};DS.add(d)}
+    let x=p.x-D.eshik[0],z=p.z-D.eshik[1],h=p.h;const o=p.o||'idle',v=Math.abs(p.v||0),i=p.kl[7]|0;
+    // kompyuterda o'tirgan do'stga bo'sh joy ajratiladi, u yerdagi mijoz ko'rinmay turadi
+    if(o=='type'){if(d.s<0){const s=JOY.find(j=>!BAND.includes(j));d.s=s??-1;joylar();d.b=0}if(d.s>=0)[x,z,h]=K.SE[d.s]}else if(d.s>=0){d.s=-1;joylar();d.b=0}
+    if(d.b<1&&d.x!==undefined&&Math.hypot(x-d.x,z-d.z)<4){d.b=Math.min(1,d.b+dt*1.8);const k=d.b*d.b;d.x+=(x-d.x)*k;d.z+=(z-d.z)*k}else{d.x=x;d.z=z;d.b=1}
+    set(d.m,d.x,d.z,h);d.m.userData.pose(o=='jump'||o=='type'||o=='sip'||o=='holdit'||o=='beg'||o=='text'||o=='phone'?o:v>.25?'walk':'idle',v,dt);
+    if(i!=d.i){d.i=i;const m=MENU[i-1];if(m){const[g,c]=IT[m[2]];d.it.geometry=g;d.it.material.color.set(m[3]||c)}}d.it.visible=i>0;
+    const T_=p.tag,E1=Math.hypot(cam.position.x-d.x,cam.position.y-1.8,cam.position.z-d.z-OZ),s=Math.max(.13,E1/17);if(T_.parent!=K.S)K.S.add(T_);T_.visible=true;T_.material.depthTest=false;T_.position.set(d.x,(d.s>=0?1.52:1.93)+.49*s,d.z+OZ);T_.scale.set(2.7*s,1.316*s,1);p.kx=d.x;p.kz=d.z};
+  let q=[],sayT=0;const talk=(...l)=>{for(const e of l)q.push(e)},{gapir,gapda,jim,OV}=D,goal=D.yoz;
   const room=(x,z)=>{for(const k in RM)if(inR(k,x,z,.08))return k;return X.rm||'lobby'};
   const solid=(x,z,r,h)=>{for(const c of K.cols)if(c[4]>h&&x>c[0]-r&&x<c[1]+r&&z>c[2]-r&&z<c[3]+r)return c;return null};
   X.enter=booked=>{X.on=true;X.st=booked?'free':'full';X.t=0;X.vis=new Set;X.played=0;X.left=0;X.lv=booked?2:0;X.bye=0;X.item=null;X.sip=0;hm.visible=false;q=[];sayT=0;Object.assign(C,{x:0,z:7.0,h:-Math.PI/2,v:0});F.cy=-Math.PI/2;F.lt=0;X.snap=1;K.S.environment=scene.environment;K.S.environmentIntensity=.25;rpass.scene=K.S;ren.toneMappingExposure=1;K.S.add(hero);hero.visible=true;hero.rotation.set(0,0,0);document.body.classList.add('klub');lv.visible=!booked;lv.w=[sx,sz,sh];lv.i=0;
@@ -188,7 +199,7 @@ export function makeClub(D){
     if(X.st=='paid'){if(!q.length)talk(KLB.tol);return}
     const buy=n=>[`${n} soat|${fmt(n*HOUR)} so‘m`,()=>{if(save.money<n*HOUR)return toast('Pul yetmaydi. Taksi qilib ishlab, keyin keling.');money(-n*HOUR);snd.cash();close();X.left+=n*60;X.st='paid';talk(KLB.och)},n==1];
     panel('Kassa','Bir soat 16 000 so‘m. Necha soat o‘ynaysiz?',`<p class="tiny">O‘yinda 1 soat 1 daqiqaga teng. Hisobingiz: ${fmt(save.money)} so‘m</p>`,[buy(1),buy(2),buy(3),['Yopish',close]]);$('dlg').classList.add('tx')}
-  function barMenu(){panel('Bar','Nima olasiz?',`<p class="tiny">Hisobingiz: ${fmt(save.money)} so‘m</p>`,[...MENU.map(m=>[`${m[0]}|${fmt(m[1])} so‘m`,()=>{if(save.money<m[1])return toast('Pul yetmaydi.');money(-m[1]);snd.cash();close();const[g,c]=IT[m[2]];hm.geometry=g;hm.material.color.set(m[3]||c);hm.visible=true;X.item={n:m[0],u:3,eat:!/cup|can|btl/.test(m[2])};X.sip=0;talk(KLB.bar)}]),['Yopish',close]]);$('dlg').classList.add('tx')}
+  function barMenu(){panel('Bar','Nima olasiz?',`<p class="tiny">Hisobingiz: ${fmt(save.money)} so‘m</p>`,[...MENU.map(m=>[`${m[0]}|${fmt(m[1])} so‘m`,()=>{if(save.money<m[1])return toast('Pul yetmaydi.');money(-m[1]);snd.cash();close();const[g,c]=IT[m[2]];hm.geometry=g;hm.material.color.set(m[3]||c);hm.visible=true;X.item={k:MENU.indexOf(m)+1,n:m[0],u:3,eat:!/cup|can|btl/.test(m[2])};X.sip=0;talk(KLB.bar)}]),['Yopish',close]]);$('dlg').classList.add('tx')}
   const sip=()=>{if(X.sip>0||!X.item)return;X.sip=2.6;snd.burst(700,2,.08,.2)};
   function sit(){X.st='play';X.pt=0;X.sat=0;GM.new();scr.visible=true;hm.visible=false;X.cy=F.cy;document.body.classList.add('kplay');toast(document.body.classList.contains('touch')?'Jostik: yurish va burilish. Ekranni surish: nishon. Tugma: otish':'W A S D: yurish va burilish. Sichqoncha: nishon. Chap tugma yoki bo‘sh joy: otish')}
   function stand(over){scr.visible=false;hm.visible=!!X.item;document.body.classList.remove('kplay');X.st=over?'free':'paid';X.played=1;Object.assign(C,{x:sx-.62,z:sz+.42,h:Math.PI,v:0});F.cy=Math.PI*.75;X.snap=1;if(over)talk(['Siz','Zo‘r ekan kompyuterlar! O‘yin umuman qotmayapti.',3.4])}
@@ -208,7 +219,7 @@ export function makeClub(D){
     // joy bo'shashi
     const seen=[...X.vis].filter(k=>k!='lobby').length;if(X.st=='full'&&!X.lv&&X.t>24&&(seen>2||X.t>80)){X.lv=1;lv.w=[sx-.62,sz+.42,Math.PI];lv.i=0}
     if(X.lv==0){set(lv,sx,sz,sh);lv.userData.pose('type',0,dt)}else if(X.lv==1){const R=[[-4.2,sz+.6],[-4.22,-.9],[-4.22,.8],[-1.9,1.9],[-.5,6.4],[-.3,7.8]];if(mv(lv,lv.w,...R[lv.i],1.45,dt)&&++lv.i>=R.length){X.lv=2;lv.visible=false}if(lv.i==3&&X.st=='full'){X.st='free';snd.tone(880,0,.15);snd.tone(1175,.14,.3);talk(KLB.bosh)}}
-    K.people(rm,SEAT);
+    K.people(rm,BAND);
     set(adm,-5.35,3.55,Math.abs(C.x+3)<2.4&&C.z<5.4&&C.z>1.6?Math.atan2(C.z-3.55,C.x+5.35):.25);adm.userData.pose(X.st=='bye'?'idle':'type',0,dt);set(bar,-5.5,5.9+Math.sin(X.t*.2)*.3,0);bar.userData.pose('idle',0,dt);set(wt,5.4,.55,1.2);wt.userData.pose('text',0,dt);
     X.act=X.b=null;
     if(X.st=='play'){X.pt+=dt;X.left-=dt;if(X.left<=0){X.left=0;over()}
@@ -224,7 +235,7 @@ export function makeClub(D){
     const jm=Math.hypot(inp.jx||0,inp.jy||0),js=jm>.12,f=js?-(inp.jy||0):(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=js?inp.jx||0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mvg=(f||r)&&!dlg,run=keys.ShiftLeft||keys.ShiftRight||js&&jm>.9;
     C.v+=((mvg?run?3:js?1+jm*.8:1.7:0)-C.v)*Math.min(1,dt*8);if(mvg){const w=F.cy+Math.atan2(r,f);C.h+=Math.atan2(Math.sin(w-C.h),Math.cos(w-C.h))*Math.min(1,dt*9)}F.lt=(F.lt||0)-dt;if(mvg&&F.lt<0&&f>=0)F.cy+=Math.atan2(Math.sin(C.h-F.cy),Math.cos(C.h-F.cy))*Math.min(1,dt*1.9);
     C.x+=Math.cos(C.h)*C.v*dt;C.z+=Math.sin(C.h)*C.v*dt;const rr=.24;for(let i=0;i<3;i++)for(const c of K.cols){if(c[4]<.1)continue;const a=C.x-c[0]+rr,b=c[1]+rr-C.x,d=C.z-c[2]+rr,e=c[3]+rr-C.z;if(a>0&&b>0&&d>0&&e>0){const m=Math.min(a,b,d,e);if(m==a)C.x-=a;else if(m==b)C.x+=b;else if(m==d)C.z-=d;else C.z+=e}}
-    K.SE.forEach(([x,z],i)=>{if(i==SEAT&&X.lv)return;const dx=C.x-x,dz=C.z-z,d=Math.hypot(dx,dz);if(d<.58&&d>.001){C.x=x+dx/d*.58;C.z=z+dz/d*.58}});for(const m of[wt,...(X.lv==1?[lv]:[])]){const dx=C.x-m.position.x,dz=C.z+OZ-m.position.z,d=Math.hypot(dx,dz);if(d<.5&&d>.001){C.x+=dx/d*(.5-d);C.z+=dz/d*(.5-d)}}
+    K.SE.forEach(([x,z],i)=>{if(i==SEAT&&X.lv)return;const dx=C.x-x,dz=C.z-z,d=Math.hypot(dx,dz);if(d<.58&&d>.001){C.x=x+dx/d*.58;C.z=z+dz/d*.58}});for(const m of[wt,...(X.lv==1?[lv]:[]),...[...DS].filter(d=>d.s<0).map(d=>d.m)]){const dx=C.x-m.position.x,dz=C.z+OZ-m.position.z,d=Math.hypot(dx,dz);if(d<.5&&d>.001){C.x+=dx/d*(.5-d);C.z+=dz/d*(.5-d)}}
     set(hero,C.x,C.z,C.h);if(X.sip>0){X.sip-=dt;if(X.sip<=0&&--X.item.u<=0){toast(X.item.n+' tugadi');X.item=null;hm.visible=false}}hero.userData.pose(C.v>.25?'walk':X.sip>0?'sip':X.item?'holdit':'idle',C.v,dt);
     // harakatlar
     const near=(x,z,r)=>Math.hypot(C.x-x,C.z-z)<r;if(near(0,7.9,1.35)&&X.t>4)X.act={t:'Klubdan chiqish',f:leave};else if(near(-3.3,3.4,1.25))X.act={t:X.st=='full'?'Admindan so‘rash':X.st=='paid'?'Admin bilan gaplashish':'Kompyuter vaqtini to‘lash',f:desk};else if(C.x>-4.2&&C.x<-2.4&&C.z>4.5&&C.z<7.6)X.act={t:'Bardan xarid qilish',f:barMenu};else if(X.st=='paid'&&X.lv&&near(sx-.3,sz,1.25))X.act={t:'Kompyuterga o‘tirish',f:sit};
