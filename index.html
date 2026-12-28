@@ -33,6 +33,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <canvas id="c" tabindex="0" aria-label="Namangan Drive o‘yini"></canvas>
 <div id="load"><b>Namangan Drive</b><span id="lt">Ko‘chalar yig‘ilmoqda…</span></div>
+<div id="vk" role="dialog" aria-modal="true" aria-labelledby="vkt" hidden><div>
+<h2 id="vkt">Videokarta o‘chiq turibdi</h2>
+<p id="vkp">Brauzer videokartani ishlatmayapti, shuning uchun o‘yin qotadi. Bir marta yoqib qo‘ysangiz bo‘ldi.</p>
+<ol>
+<li><span>Shu manzilni nusxalab, yangi oynada manzil qatoriga qo‘ying va Enter bosing.</span><span class="vm"><code id="vka"></code><button type="button" data-n="vka">Nusxalash</button></span></li>
+<li><span id="vk2">Shu qatordagi tugmani yoqing. Nomi biroz boshqacha bo‘lishi mumkin.</span><span class="vm vq"><span id="vkr"></span><i aria-hidden="true"></i></span></li>
+<li id="vk3"><span>Yonida chiqqan <b>«Перезапустить»</b> tugmasini bosing. Brauzer qayta ochiladi.</span></li>
+</ol>
+<details id="vkd"><summary>Tugma yoqilgan, lekin baribir ishlamayapti</summary>
+<div id="vkf"><p>Shu manzilni oching, <b>Override software rendering list</b> qatorida <b>Enabled</b> ni tanlang va brauzerni qayta oching.</p><span class="vm"><code id="vkb"></code><button type="button" data-n="vkb">Nusxalash</button></span></div>
+<p id="vkw">Bu ham yordam bermasa, videokarta drayveri o‘rnatilmagan bo‘lishi mumkin. Win + X bosing, <b>Диспетчер устройств</b>, keyin <b>Видеоадаптеры</b> ni oching. U yerda «Базовый видеоадаптер (Майкрософт)» yozilgan bo‘lsa, drayverni Intel, NVIDIA yoki AMD saytidan o‘rnating.</p></details>
+<div class="vt"><button type="button" id="vko">Yoqdim, tekshirish</button><button type="button" id="vkb2">Shunday o‘ynayman, sekin bo‘lsa ham</button></div>
+</div></div>
 
 <style>
 #start{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(18px,4vw,56px);background:linear-gradient(90deg,rgba(9,11,22,.80),rgba(9,11,22,.30) 46%,transparent 66%)}
@@ -118,6 +131,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 #gpu.sekin{display:block!important;background:#5a1420;color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.35;max-width:52ch}
 /* telefon yotiq holatda: 16:9 */
+#vk[hidden]{display:none}#vk{position:fixed;inset:0;z-index:12;background:#0b0e1a;overflow-y:auto;display:flex;padding:clamp(16px,4vh,40px) 20px;color:var(--ink)}
+#vk>div{margin:auto;width:min(600px,100%)}#vk h2{font-size:clamp(26px,4vw,34px);font-weight:900;font-stretch:115%;line-height:1.1;margin:0 0 8px}#vk p{margin:0;color:var(--mist);line-height:1.45;font-size:16px}
+#vk ol{margin:20px 0 14px;padding:0;list-style:none;counter-reset:q;display:grid;gap:16px}#vk li{counter-increment:q;position:relative;padding-left:44px;display:grid;gap:8px;line-height:1.4;font-size:16px}#vk li:before{content:counter(q);position:absolute;left:0;top:-3px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-content:center;font-weight:800}
+.vm{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.09);border-radius:12px;padding:6px 6px 6px 14px;min-height:52px}.vm code{font:600 15px/1.3 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#vk button{min-height:40px;padding:0 16px;border-radius:9px;font-weight:700;font-size:15px;background:rgba(255,255,255,.16);color:var(--ink);flex:none}#vk button:hover{background:rgba(255,255,255,.26)}#vk button:focus-visible,#vk summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vq{background:#fff;color:#202124;padding-right:14px;font-size:15px}.vq i{flex:none;width:40px;height:22px;border-radius:11px;background:#9aa0a6;position:relative;animation:vq 3s infinite}.vq i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;animation:vs 3s infinite}
+@keyframes vq{0%,30%{background:#9aa0a6}40%,100%{background:#1a66d6}}@keyframes vs{0%,30%{transform:none}40%,100%{transform:translateX(18px)}}
+@media(prefers-reduced-motion:reduce){.vq i{animation:none;background:#1a66d6}.vq i:after{animation:none;transform:translateX(18px)}}
+#vk summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;color:var(--mist);font-size:15px}#vkd>*+*{margin-top:4px!important}#vkd p{font-size:15px}#vkd .vm{margin:8px 0 12px}
+.vt{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#vk .vt button{min-height:54px;padding:0 24px;border-radius:14px;font-size:17px}#vk #vko{background:var(--rose)}#vk #vko:hover{background:#ff4a7c}#vk #vkb2{font-size:15px;font-weight:600}
+#gpu button{display:block;margin-top:8px;min-height:40px;padding:0 14px;border-radius:9px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:15px}
 #rot{display:none}
 @media(pointer:coarse) and (orientation:portrait) and (max-width:600px){html:not(.tikok) #rot{position:fixed;inset:0;z-index:10;background:#0b0e1a;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px}}
 #rot svg{width:112px;height:112px;margin-bottom:10px;animation:ay 2.6s ease-in-out infinite}@keyframes ay{0%,18%{transform:rotate(0)}52%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
@@ -153,19 +177,32 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 (()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';
 window.yotqiz=async()=>{if(!can)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await o.lock('landscape')}catch{$('rob').hidden=true;$('rots').textContent='Telefonni yonboshlatib ushlang. Ekran aylanmasa, sozlamada aylanish qulfini o‘chiring.'}};
 $('rob').onclick=()=>yotqiz();$('tko').onclick=()=>{document.documentElement.classList.add('tikok');dispatchEvent(new Event('tik'))}})();
+// Videokarta o'chiq bo'lsa, o'yin yuklanishidan oldin chiqadigan yo'riqnoma oynasi
+window.vkKut=null;(()=>{const $=i=>document.getElementById(i),U=navigator.userAgent,ff=/Firefox\//.test(U),S=/YaBrowser/.test(U)?'browser':/Edg\//.test(U)?'edge':/OPR\//.test(U)?'opera':'chrome',R={browser:'Использовать аппаратное ускорение, если возможно',edge:'Использовать аппаратное ускорение (если доступно)',opera:'Использовать аппаратное ускорение (при наличии)',chrome:'Использовать аппаратное ускорение (при наличии)'};
+$('vka').textContent=ff?'about:preferences':S+'://settings/system';$('vkb').textContent=S+'://flags/#ignore-gpu-blocklist';$('vkr').textContent=ff?'По возможности использовать аппаратное ускорение':R[S];
+if(ff){$('vk2').textContent='«Производительность» bo‘limida tavsiya etilgan sozlamalardan belgini olib, shu qatorni belgilang.';$('vk3').firstElementChild.textContent='Brauzerni yopib, qayta oching.';$('vkf').hidden=true}if(!/Windows/.test(U))$('vkw').hidden=true;
+const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch{}};let yop=null;
+window.ochVk=()=>{const w=$('vk');if(!w.hidden)return;w.hidden=false;$('vkb2').hidden=!!GPU.yoq;if(GPU.yoq)$('vkp').textContent='Brauzerda 3D grafika o‘chirilgan, shuning uchun o‘yin ochilmaydi. Bir marta yoqib qo‘ysangiz bo‘ldi.';if(ses('nd_vk_t')){$('vkt').textContent='Videokarta hali ham o‘chiq';$('vkd').open=true}$('vko').focus({preventScroll:true})};
+window.vkOyna=()=>{window.vkKut=new Promise(r=>yop=r);ochVk()};
+$('vko').onclick=()=>{ses('nd_vk_t','1');location.reload()};$('vkb2').onclick=()=>{ses('nd_vk_ok','1');$('vk').hidden=true;yop?.();yop=null};
+$('vk').addEventListener('keydown',e=>{e.stopPropagation();if(e.key!='Tab')return;const f=[...$('vk').querySelectorAll('button,summary')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i==f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
+for(const b of document.querySelectorAll('#vk [data-n]'))b.onclick=async()=>{const c=$(b.dataset.n);let ok=0;try{await navigator.clipboard.writeText(c.textContent);ok=1}catch{const g=getSelection(),d=document.createRange();d.selectNodeContents(c);g.removeAllRanges();g.addRange(d);try{ok=document.execCommand('copy')}catch{}}b.textContent=ok?'Nusxalandi':'Ctrl+C bosing';setTimeout(()=>b.textContent='Nusxalash',2500)}})();
 // Videokartani aniqlash: kuchsiz bo'lsa boshlang'ich sifat pasaytiriladi, umuman o'chiq bo'lsa ko'rsatma chiqadi
-(()=>{const yo='Manzil qatoriga chrome://settings/system yozing, «Mavjud bo‘lganda grafik tezlatishdan foydalanish» (ruscha: «Использовать аппаратное / графическое ускорение») tugmasini yoqing va «Перезапустить»ni bosing.';window.GPU={n:'',soft:0,yo};if(matchMedia('(pointer:coarse)').matches)return;
+(()=>{window.GPU={n:'',soft:0};if(matchMedia('(pointer:coarse)').matches)return;
 let g=null;try{g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'})}catch{}
-if(!g){GPU.yoq=1;const l=document.getElementById('lt');l.textContent='O‘yin ochilmadi: brauzerda 3D grafika o‘chiq. '+yo;l.style.maxWidth='46ch';l.style.justifySelf='center';return}
+if(!g){GPU.yoq=1;if(!location.hash.includes('test')||location.hash.includes('auto'))vkOyna();return}
 const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();
 GPU.n=(n.match(/ANGLE \([^,]*, *(.+?)(?: Direct3D| \(0x|, |\)$)/)||[,n])[1].replace(/^ANGLE Metal Renderer: /,'').slice(0,60);GPU.soft=/SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(n)?1:0;
 const weak=/Intel(?!.*\bArc\b)|Radeon(\(TM\))? (Vega|Graphics|R[2-7] |HD)|GMA|Mali|Adreno|GeForce (8|9|GT|MX|[2-7]\d\dM?\b|9[1-4]\dM)/i.test(n);
 if(location.hash.includes('test')&&!location.hash.includes('auto'))return;
-try{const K='namangandrive',o=JSON.parse(localStorage.getItem(K))||{};if(!(o.dq>0)){o.dq=1;o.q=GPU.soft?0:weak?1:2;localStorage.setItem(K,JSON.stringify(o))}}catch{}})();
-window.ochX=m=>{const l=document.getElementById('lt');if(!l)return;const w=window.GPU&&!matchMedia('(pointer:coarse)').matches&&(GPU.yoq||/webgl/i.test(m||''));l.textContent=w?'O‘yin ochilmadi: brauzerda 3D grafika o‘chiq. '+GPU.yo:'O‘yin ochilmadi. Internetni tekshirib, sahifani yangilang.';l.style.maxWidth='46ch';l.style.justifySelf='center'};addEventListener('error',e=>ochX(e.message));
+try{const K='namangandrive',o=JSON.parse(localStorage.getItem(K))||{};// 'os' = sifat videokarta o'chiqligi uchun pasaytirilgan; videokarta yoqilsa, sifat qayta tanlanadi
+if(!(o.dq>0)||o.dq==1&&(GPU.soft?o.os!==1:o.os===1||o.os===undefined&&o.q==0)){o.dq=1;o.os=GPU.soft;o.q=GPU.soft?0:weak?1:2;localStorage.setItem(K,JSON.stringify(o))}}catch{}
+let ok=0;try{ok=sessionStorage.getItem('nd_vk_ok')}catch{}if(GPU.soft&&!ok)vkOyna()})();
+window.ochX=m=>{const l=document.getElementById('lt');if(!l)return;if(window.GPU&&!matchMedia('(pointer:coarse)').matches&&(GPU.yoq||/webgl/i.test(m||''))){GPU.yoq=1;ochVk()}l.textContent='O‘yin ochilmadi. Internetni tekshirib, sahifani yangilang.'};addEventListener('error',e=>ochX(e.message));
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
+if(window.vkKut)await vkKut;
 import('./game.js').catch(e=>{console.error(e);ochX(e&&e.message)});
 </script>
 </body>
