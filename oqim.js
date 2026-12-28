@@ -1,15 +1,22 @@
 // Transport oqimi: yo'nalishlarni bir-biriga ulash, o'yinchi atrofida zichlikni ushlash, ko'cha chetidagi mashinalar
-import {R,roads,at,near,inJ} from './world.js';
+import {R,roads,at,near,inJ,project} from './world.js';
 import {rng,clamp} from './util.js';
 const A=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const dir=(r,s)=>{const a=r.at(Math.max(0,s-1.5)),b=r.at(Math.min(r.len,s+1.5));return Math.atan2(b.z-a.z,b.x-a.x)};
 // Har bir yo'nalish oxiridan yaqin yo'nalishga silliq burilish yo'li. U asfaltdan chiqmasligi kerak.
-export function linkRoutes(RT,prepR){const out=[];for(const r of RT){r.lk=[];if(r.loop)continue;const L=[];
+export function linkRoutes(RT,prepR){const out=[];for(const r of RT){r.lk=[];if(r.loop)continue;const L=[];for(const lx of[0,1]){if(lx&&L.some(l=>Math.abs(l.dh)<=2.4))break;if(lx)L.length=0;
     for(let e=r.len-1;e>Math.max(8,r.len-70);e-=7){const p=r.at(e),h=dir(r,e);for(const t of RT){if(t==r||t.len<120)continue;for(let s=2;s<t.len-70;s+=3){const f=t.at(s),dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz);if(d>34||d<2||Math.abs(f.e-p.e)>.4)continue;const H=dir(t,s),dh=A(H,h),fw=dx*Math.cos(h)+dz*Math.sin(h),lt=-dx*Math.sin(h)+dz*Math.cos(h),u=Math.abs(dh)>2.4;
           if(u?(Math.abs(lt)<3.2||fw<-4||fw>8||dh*lt<0):(fw<2||Math.abs(dh)<.5&&(d<8||Math.abs(lt)>d*.4)||Math.abs(dh)>=.5&&(dh*lt<0||Math.abs(lt)<1.5)))continue;
-          const k=u?Math.max(5,Math.abs(lt)*.75):d*.42,q=[];let bad=-9,cv=0,ph=h;for(let i=0;i<=12;i++){const w=i/12,v=1-w,a=v*v*v,b=3*v*v*w,c=3*v*w*w,g=w*w*w,x=a*p.x+b*(p.x+Math.cos(h)*k)+c*(f.x-Math.cos(H)*k)+g*f.x,z=a*p.z+b*(p.z+Math.sin(h)*k)+c*(f.z-Math.sin(H)*k)+g*f.z;if(i){const l=q[i-1],n=Math.atan2(z-l[1],x-l[0]);if(i>1)cv=Math.max(cv,Math.abs(A(n,ph))/Math.hypot(x-l[0],z-l[1]));ph=n}q.push([x,z]);bad=Math.max(bad,near(x,z).d)}
-          if(bad>-.6||cv>.34)continue;L.push({c:cv*30+(u?14:0)+(r.len-e)*.06+Math.max(0,bad+1.2)*8,e,t,s,q,tn:Math.abs(dh)>.5?Math.sign(dh):0})}}}
-    L.sort((a,b)=>a.c-b.c);for(const l of L){if(r.lk.length>2)break;if(r.lk.some(o=>o.t==l.t)||r.lk.length&&l.c>r.lk[0].c+12)continue;const k={p:l.q,link:1,fr:r,tn:l.tn,nx:l.t,ns:l.s};prepR(k);k.bs=[];out.push(k);r.lk.push({e:l.e,t:l.t,s:l.s,k})}}return out}
+          const k=u?Math.max(5,Math.abs(lt)*.75):d*.42,q=[];let bad=-9,cv=0,ph=h,wr=0;for(let i=0;i<=12;i++){const w=i/12,v=1-w,a=v*v*v,b=3*v*v*w,c=3*v*w*w,g=w*w*w,x=a*p.x+b*(p.x+Math.cos(h)*k)+c*(f.x-Math.cos(H)*k)+g*f.x,z=a*p.z+b*(p.z+Math.sin(h)*k)+c*(f.z-Math.sin(H)*k)+g*f.z;if(i){const l=q[i-1],n=Math.atan2(z-l[1],x-l[0]);if(i>1)cv=Math.max(cv,Math.abs(A(n,ph))/Math.hypot(x-l[0],z-l[1]));ph=n}{const n=near(x,z);bad=Math.max(bad,n.d);
+              // ikki tomonlama ko'chada chap (qarama-qarshi) tomonni kesib o'tmasin
+              if(i>1&&n.r&&!n.r.one&&!n.r.lk){const u=project(n.r,x,z),a=n.r.pts[n.i],l=q[i-1],c=(x-l[0])*a.dx+(z-l[1])*a.dz,m=Math.hypot(x-l[0],z-l[1])||1;if(u.s>9&&u.s<n.r.len-9&&Math.abs(c/m)>.5&&u.o*Math.sign(c)<.7)wr++}}q.push([x,z])}
+          if(bad>(lx?-.2:-.6)||cv>(lx?.5:.34))continue;L.push({c:wr*7+cv*30+(u?14:0)+(r.len-e)*.06+Math.max(0,bad+1.2)*8,e,t,s,q,dh,tn:Math.abs(dh)>.5?Math.sign(dh):0})}}}}
+    {const n=L.filter(l=>Math.abs(l.dh)<=2.4);if(n.length)L.splice(0,L.length,...n)}L.sort((a,b)=>a.c-b.c);for(const l of L){if(r.lk.length>2)break;if(r.lk.some(o=>o.t==l.t)||r.lk.length&&l.c>r.lk[0].c+12)continue;const k={p:l.q,link:1,fr:r,tn:l.tn,nx:l.t,ns:l.s};prepR(k);k.bs=[];k.u=Math.abs(l.dh)>2.4;out.push(k);r.lk.push({e:l.e,t:l.t,s:l.s,k})}}
+  // kesishadigan burilishlar: bir vaqtda faqat bittasi o'tadi
+  const cur=(r,a,b)=>{const o=[];for(let s=a;s<=b;s+=1.2){const p=r.at(s);o.push([p.x,p.z,p.e])}return o},B=out.map(k=>cur(k,0,k.len)),hit=(P,L,m)=>L.some(q=>(P[0]-q[0])**2+(P[1]-q[1])**2<m&&Math.abs(P[2]-q[2])<1);
+  // kutish chizig'i: boshqa burilishlar yo'lini to'smaydigan joy
+  for(const r of RT){if(!r.lk.length)continue;const e=Math.max(...r.lk.map(l=>l.e)),p0=r.at(e),N=B.filter((b,i)=>out[i].fr!=r&&Math.abs(b[0][0]-p0.x)<80&&Math.abs(b[0][1]-p0.z)<80);r.hs=e;for(let s=Math.max(6,e-45);s<=e;s+=1){const p=r.at(s),P=[p.x,p.z,p.e];if(N.some(L=>hit(P,L,5))){r.hs=Math.max(4,s-3.2);break}}}
+  const Q=out.map((k,i)=>{const l=k.fr.lk.find(l=>l.k==k);return[...cur(k.fr,Math.min(k.fr.hs,l.e),l.e),...B[i]]});out.forEach((k,i)=>{k.cf=new Set;out.forEach((o,j)=>{if(o.fr==k.fr||Math.abs(B[i][0][0]-B[j][0][0])>80||Math.abs(B[i][0][1]-B[j][0][1])>80)return;if(Q[i].some(p=>hit(p,Q[j],6.4)))k.cf.add(o)})});return out}
 // Tor ko'chalar chetida turgan mashinalar: ikki g'ildiragi yo'lkada
 export function parkStreets(W,ids,posts,TY,col){const rand=rng(4242),L=[],C=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6,0x3f5a48],PT=TY.filter(t=>t!='tang'&&t!='g900'&&t!='x6');
   for(const id of ids){const r=R[id];for(const sd of[-1,1]){let s=10+rand()*8,run=0;while(s<r.len-10){if(run<=0){run=2+rand()*5|0;s+=9+rand()*26}run--;const o=sd*(r.hw-.08),p=at(r,s,o),S=s;s+=5.7+rand()*1.5;

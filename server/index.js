@@ -26,10 +26,14 @@ wss.on('connection',(ws,req)=>{
     let m;try{m=JSON.parse(d)}catch{return}if(!m||typeof m!='object')return;
     if(m.t=='in'){p.n=clean(m.n);p.room=room(m.r);p.in=1;P.set(p.id,p);ws.send(JSON.stringify({t:'hi',id:p.id,now}))}
     else if(m.t=='s'&&p.in&&Array.isArray(m.s)){const s=m.s; // x,z,burilish,tezlik,piyoda,mashina,rang,chiroq,rul,balandlik,gapiryapti
-      p.s=[num(s[0],-4000,2000),num(s[1],-2000,3000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,num(s[5],0,30)|0,num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0]}
+      p.s=[num(s[0],-9000,7000),num(s[1],-6000,6000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,num(s[5],0,30)|0,num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0];
+      // militsiya sahnasi: [holat, [o'rin,tur,x,z,y,burilish,qiyalik,gavda holati,tezlik], ...]
+      p.e=Array.isArray(m.e)&&m.e.length<16?[num(m.e[0],0,9)|0,...m.e.slice(1).filter(a=>Array.isArray(a)&&a.length==9&&Math.hypot(a[2]-p.s[0],a[3]-p.s[1])<450).map(a=>[num(a[0],0,40)|0,num(a[1],0,9)|0,num(a[2],-9000,7000),num(a[3],-6000,6000),num(a[4],-2,45),num(a[5],-7,7),num(a[6],-4,4),num(a[7],0,40)|0,num(a[8],-20,60)])]:null}
     else if(m.t=='m'&&Number.isInteger(m.id)){p.mute??=new Set();if(m.on){if(p.mute.size<200)p.mute.add(m.id)}else p.mute.delete(m.id)}})});
-setInterval(()=>{const now=Date.now();for(const p of P.values()){if(!p.in||!p.s||p.ws.readyState!=1||p.ws.bufferedAmount>120000)continue;const l=[];let c=0;
-  for(const q of P.values()){if(q.room!=p.room||!q.s)continue;c++;if(q!=p&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<SEE)l.push([q.id,q.n,...q.s.map(v=>Math.round(v*1000)/1000)])}
-  p.ws.send(JSON.stringify({t:'w',now,c,l}))}},TICK);
+let tk=0;
+setInterval(()=>{const now=Date.now(),xar=++tk%10==0;for(const p of P.values()){if(!p.in||!p.s||p.ws.readyState!=1||p.ws.bufferedAmount>120000)continue;const l=[],h=[];let c=0;
+  for(const q of P.values()){if(q.room!=p.room||!q.s)continue;c++;if(xar&&q!=p)h.push([q.id,q.n,Math.round(q.s[0]),Math.round(q.s[1]),Math.round(q.s[2]*100)/100,q.e?q.e[0]:0]); // xarita uchun: shu xonadagi hamma
+    if(q!=p&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<SEE)l.push([q.id,q.n,...q.s.map(v=>Math.round(v*1000)/1000),...(q.e?[q.e]:[])])}
+  p.ws.send(JSON.stringify({t:'w',now,c,l,...(xar?{p:h}:{})}))}},TICK);
 setInterval(()=>{for(const p of P.values()){if(!p.alive){p.ws.terminate();continue}p.alive=false;p.ws.ping()}},25000);
 srv.listen(PORT,'0.0.0.0',()=>console.log('tayyor',PORT));
