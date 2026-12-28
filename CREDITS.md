@@ -8,6 +8,8 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "chevrolet onix", uzb_rx7: https://sketchfab.com/3d-models/chevrolet-onix-bfd798c2695847b28ab681d42abc7056
 - "chevrolet spark tuning by Bekzodbek 707", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-spark-tuning-by-bekzodbek-707-8309a3c738e84fe78422637bc5dffe6e
 - "Chevrolet Cobalt LTZ 2014", Q.SARDOR: https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-2014-f91cbef731444f939e263041400216ca
+- "2016 Chevrolet Malibu 2.0 T Premier", Ddiaz Design: https://sketchfab.com/3d-models/2016-chevrolet-malibu-20-t-premier-fc07e847ec6c4dbaa02d53e1110a6dd7 (cars/malibu.js: soddalashtirildi, belgilari olib tashlandi, YPX chiziqlari qo'shildi)
+- "Ravon_Gentra_2015_3ds", zapkolenko07: https://sketchfab.com/3d-models/ravon-gentra-2015-3ds-49263afd01b646fdba1536cc99e68709 (cars/gentra.js: soddalashtirildi, belgi va raqamlari olib tashlandi, YPX chiziqlari qo'shildi)
 - "2024 BYD Dolphin Mini", tonielpro520: https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d
 - "Chevrolet Captiva All Terr.", Alien1974555: https://sketchfab.com/3d-models/chevrolet-captiva-all-terr-808a6ae1778c466fab6da5f0a43d5a31
 - "Chevrolet Equinox RS", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de
@@ -39,7 +41,7 @@ Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida
 
 ## O'zimiz yasagan modellar
 
-- cars/gentra.js, cars/matiz.js, cars/evak.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
+- cars/matiz.js, cars/evak.js: loyiha uchun noldan yasalgan (boshqa modeldan olinmagan).
 
 Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq emas.
 

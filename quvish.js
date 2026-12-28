@@ -4,7 +4,7 @@ import {clamp,lerp,sm} from './util.js';
 export function makeChase(G){
   const {scene,P,cars,W,near,at,roads,elev,makeCar,setObj,snd,rand,cam,route,U,low,touch,posts}=G,N=low?3:touch?4:6,A=[];
   const CH={A,on:false,t:0,n:0,hid:0,want:1,maxn:0};
-  const make=()=>{const m=makeCar('gentra',0xf4f5f3,{police:true});m.visible=false;scene.add(m);const q={m,on:0,x:9999,z:9999,h:0,v:0,y:0,e:0,len:4.5,so:1,cp:1,id:undefined,rt:rand(),path:[],st:0,sw:rand()*6};A.push(q);return q};
+  const make=()=>{const m=makeCar(A.length%2?'malibu':'gentra',0xf4f5f3,{police:true});m.visible=false;scene.add(m);const q={m,on:0,x:9999,z:9999,h:0,v:0,y:0,e:0,len:4.5,so:1,cp:1,id:undefined,rt:rand(),path:[],st:0,sw:rand()*6};A.push(q);return q};
   for(let i=0;i<N;i++)make();
   const put=(q,x,z,h,v)=>{Object.assign(q,{on:1,x,z,h,v,y:0,e:0,st:0,path:[],mode:'tr',k:0,rt:0,sh:0});q.m.visible=true;q.m.position.set(x,.02,z);q.m.rotation.y=-h};
   const off=q=>{q.on=0;q.x=q.z=9999;q.v=0;q.m.visible=false};

@@ -139,14 +139,47 @@ const four=P=>P.w4??=mergeGeometries(P.S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.
 const BDG={seal5:[.80,.44,.10],songplus:[.93,.40,.085]};let BM;const bdgM=()=>BM??=(()=>{const f=std({map:tex(cv(256,56,g=>{g.fillStyle='#14171c';g.fillRect(0,0,256,56);g.strokeStyle='#c9ced3';g.lineWidth=5;g.strokeRect(3,3,250,50);g.fillStyle='#e6e9ec';g.font='800 36px Arial,sans-serif';g.textAlign='center';g.fillText('N D',128,41)}),{clamp:1}),roughness:.3,metalness:.4}),k=std({color:0x14171c,roughness:.4});return[f,k,k,k,k,k]})();
 const RM={},routeMat=t=>RM[t]??=new T.MeshStandardMaterial({map:tex(cv(128,128,(g,w)=>{g.fillStyle='#fff';g.fillRect(0,0,w,w);g.strokeStyle='#c8102e';g.lineWidth=9;g.strokeRect(6,6,w-12,w-12);g.fillStyle='#c8102e';g.font='900 104px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,w/2+7)}),{clamp:1}),emissive:0xffffff,emissiveIntensity:.12,roughness:.5,side:2});
 const BW=std({color:0xe8edf2,roughness:.2});
-// YPX bo'yog'i: kuzov yuzasiga yopishgan qatlam (yon chiziq va kapot yozuvi)
-let DM;const decalMat=()=>DM??=(()=>{const m=std({map:tex(cv(2048,1024,(g,W,H)=>{g.clearRect(0,0,W,H);const Y=y=>(1.05-y)/.85*512;
-  g.fillStyle='#1450b4';g.beginPath();g.moveTo(0,Y(.785));g.lineTo(560,Y(.80));g.lineTo(720,Y(.90));g.lineTo(1500,Y(.90));g.lineTo(1660,Y(.80));g.lineTo(2048,Y(.76));g.lineTo(2048,Y(.67));g.lineTo(1600,Y(.66));g.lineTo(1480,Y(.575));g.lineTo(620,Y(.575));g.lineTo(500,Y(.66));g.lineTo(0,Y(.69));g.fill();
-  g.strokeStyle='#d9f23c';g.lineWidth=9;g.beginPath();g.moveTo(0,Y(.67));g.lineTo(492,Y(.64));g.lineTo(612,Y(.555));g.lineTo(1488,Y(.555));g.lineTo(1608,Y(.64));g.lineTo(2048,Y(.65));g.stroke();
-  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 150px Arial,sans-serif';g.fillText('YPX',1065,Y(.735));g.font='800 74px Arial,sans-serif';g.fillText('102',1420,Y(.735));g.fillText('102',710,Y(.735));
-  g.fillStyle='#1450b4';g.font='900 300px Arial,sans-serif';g.fillText('YPX',1024,800)}),{clamp:1}),transparent:true,alphaTest:.02,roughness:.35,side:2});m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return m})();
-function decal(P){const g=P.paint.index?P.paint.toNonIndexed():P.paint,p=g.attributes.position.array,n=g.attributes.normal.array,a=[],b=[],u=[],L=P.S.L;for(let i=0;i<p.length;i+=9){const nz=(n[i+2]+n[i+5]+n[i+8])/3,ny=(n[i+1]+n[i+4]+n[i+7])/3,x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3,sd=Math.abs(nz)>.45&&Math.abs(z)>.45&&y<1.0&&y>.42&&Math.abs(z)<P.S.W/2+.01,hd=ny>.8&&x>.9&&x<1.95&&Math.abs(z)<.6;if(!sd&&!hd)continue;for(let j=i;j<i+9;j+=3){a.push(p[j]+n[j]*.002,p[j+1]+n[j+1]*.002,p[j+2]+n[j+2]*.002);b.push(n[j],n[j+1],n[j+2]);if(sd){const t=p[j]/L+.5;u.push(z>0?t:1-t,.5+Math.min(1,Math.max(0,(p[j+1]-.20)/.85))*.5)}else u.push(.5-p[j+2]/1.9,(1.93-p[j])/1.05*.5)}}
+// YPX bo'yog'i: haqiqiy YPX Gentrasidagi chiziqlar. Kuzov yuzasidan qirqib olingan qatlam, joylashuvi g'ildiraklarga nisbatan
+// Atlas: 0-qator o'ng yon, 1-qator chap yon, pastda yukxona orqasi, kapot va orqa oyna
+const DW=2048,DH=1240,SX=1234,S0=-.36,SY=480,Y0=.27,Y1=.90,SHT=(Y1-Y0)*SY|0,ROW=316;
+let DM;const decalMat=()=>DM??=(()=>{const m=std({map:tex(cv(DW,DH,(g,W,H)=>{g.clearRect(0,0,W,H);const B='#1f4fc0',R='#d8362a',F='Arial,sans-serif';
+  const poly=(X,Y,p,c)=>{g.fillStyle=c;g.beginPath();p.forEach(([s,y],i)=>g[i?'lineTo':'moveTo'](X(s),Y(y)));g.fill()};
+  const word=(t,x,y,w,h,c,f='900')=>{g.save();g.translate(x,y);g.font=`${f} ${h*1.38|0}px ${F}`;g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';const k=w/g.measureText(t).width;g.scale(k,1);if(f=='900'){g.strokeStyle=c;g.lineWidth=h*.05;g.lineJoin='round';g.strokeText(t,0,h*.06)}g.fillText(t,0,h*.06);g.restore()};
+  const tel=(x,y,r,c)=>{g.save();g.translate(x,y);g.strokeStyle=g.fillStyle=c;g.lineWidth=r*.15;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.lineCap='round';g.lineWidth=r*.26;g.rotate(-.62);g.beginPath();g.arc(r*.34,0,r*.56,2.05,4.23);g.stroke();for(const s of[-1,1]){g.beginPath();g.ellipse(r*.10,s*r*.46,r*.26,r*.17,s*.25,0,7);g.fill()}g.restore()};
+  const gerb=(x,y,r)=>{const c=(q,k)=>{g.fillStyle=k;g.beginPath();g.arc(x,y,r*q,0,7);g.fill()};c(1,'#1d5a55');c(.95,'#c9a545');c(.90,'#1f6a63');g.fillStyle='#e7cf7a';for(let i=0;i<26;i++){const a=i/26*6.283;g.beginPath();g.arc(x+Math.cos(a)*r*.79,y+Math.sin(a)*r*.79,r*.045,0,7);g.fill()}c(.66,'#d9b957');c(.61,'#7fb7dd');c(.40,'#2f74b8');g.fillStyle='#f3d978';g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=r*(i%2?.17:.36);g[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
+  for(const d of[0,1]){const X=s=>d?W-(s-S0)*SX:(s-S0)*SX,Y=y=>d*ROW+(Y1-y)*SY;
+   // orqa keng chiziq va eshikdagi qiya bo'lak
+   poly(X,Y,[[-.40,.842],[.262,.792],[.292,.632],[.205,.632],[.190,.682],[-.02,.704],[-.40,.70]],B);
+   poly(X,Y,[[.200,.590],[.300,.590],[.362,.405],[.86,.362],[.90,.330],[.60,.336],[.262,.352]],B);
+   poly(X,Y,[[.090,.590],[.180,.590],[.203,.500],[.112,.504]],B);poly(X,Y,[[.340,.572],[.525,.560],[.553,.462],[.374,.474]],B);
+   // qizil va ko'k ingichka chiziqlar
+   poly(X,Y,[[.306,.688],[.80,.664],[.965,.640],[.80,.638],[.306,.660]],R);poly(X,Y,[[.315,.646],[.80,.624],[.955,.602],[.80,.602],[.322,.622]],B);
+   const w=(t,s,y,l,h,c,f)=>word(t,X(s),Y(y),l*SX,h*SY,c,f);w('YPX',.108,.742,.128,.090,'#fff');w('102',-.082,.764,.070,.072,'#fff');tel(X(d?-.036:-.143),Y(.764),.036*SY,'#fff');if(d){}
+   w('YO‘L PATRUL XIZMATI',.452,.735,.290,.062,B);w('701',.645,.470,.074,.070,B);gerb(X(.695),Y(.700),.112*SY)}
+  // yukxona: yuqorida katta YPX, orqa yuzasida YPX 102 va shahar nomi
+  const O=2*ROW,K=470;{const X=z=>(z+.85)*K,yd=x=>O+(1-x)*.55*K,yr=v=>O+.57*K+(1-v)*.62*K;word('YPX',X(0),yd(.42),.86*K,.21*K,B);
+   word('YPX',X(-.36),yr(.80),.22*K,.066*K,B);word('102',X(.40),yr(.80),.13*K,.06*K,B);tel(X(.29),yr(.80),.036*K,B);word('NAMANGAN VILOYATI IIB YHXB',X(0),yr(.19),1.02*K,.052*K,B,'800')}
+  // kapot: ikki chetidagi ko'k chiziq
+  {const Q=840,X=z=>Q+(.85-z)*K,Y=x=>O+(1-x)*1.2*K;for(const s of[-1,1])poly(X,Y,[[s*.66,.02],[s*.735,.02],[s*.70,.55],[s*.56,.98],[s*.54,.98],[s*.64,.55]],B)}
+  // orqa oyna yozuvi
+  word('VATANGA VA XALQGA SADOQAT',1690+165,O+40,300,20,'#fff','800');word('BILAN XIZMAT QILISH BURCHIMIZ',1690+165,O+76,330,20,'#fff','800')}),{clamp:1}),transparent:true,alphaTest:.02,roughness:.35,side:2});m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return m})();
+function decal(P){const S=P.S,[wf,wr]=S.wx,L=S.L/2,ky=S.L>4.7?.965:1,O=2*ROW,K=470,a=[],b=[],u=[];
+  // uchburchakni to'rtburchak oyna bo'yicha qirqish
+  const cut=(t,f,x0,x1,y0,y1,uv)=>{let q=t.map(v=>({v,c:f(v)}));for(const[i,l,s]of[[0,x0,1],[0,x1,-1],[1,y0,1],[1,y1,-1]]){const o=[];for(let k=0;k<q.length;k++){const A=q[k],B=q[(k+1)%q.length],p=(A.c[i]-l)*s,r=(B.c[i]-l)*s;if(p>=0)o.push(A);if(p>=0!=r>=0){const h=p/(p-r);o.push({v:A.v.map((e,j)=>e+(B.v[j]-e)*h),c:A.c.map((e,j)=>e+(B.c[j]-e)*h)})}}q=o;if(q.length<3)return}
+    const put=e=>{const v=e.v,m=Math.hypot(v[3],v[4],v[5])||1;for(let j=0;j<3;j++){a.push(v[j]+v[j+3]/m*.003);b.push(v[j+3]/m)}const w=uv(e.c);u.push(w[0]/DW,1-w[1]/DH)};for(let k=1;k+1<q.length;k++){put(q[0]);put(q[k]);put(q[k+1])}};
+  const each=(G,fn)=>{if(!G)return;const g=G.index?G.toNonIndexed():G,p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=9){const t=[0,3,6].map(k=>[p[i+k],p[i+k+1],p[i+k+2],n[i+k],n[i+k+1],n[i+k+2]]),m=k=>(t[0][k]+t[1][k]+t[2][k])/3;fn(t,m(0),m(1),m(2),m(3),m(4),m(5))}};
+  // yukxona qopqog'i chegarasi va orqa yuzaning balandligi
+  let dk=-9,dy=0;each(P.paint,(t,x,y,z,nx,ny)=>{if(ny>.8&&x<wr-.1&&y<1.15&&Math.abs(z)<.45){dk=Math.max(dk,x);dy=Math.max(dy,y)}});const rh=S.L>4.7?.65:.47,d1=dk>-9?dk:-L+.5,ry=dy||.95;
+  each(P.paint,(t,x,y,z,nx,ny,nz)=>{const az=Math.abs(z);
+    if(Math.abs(nz)>.38&&az>S.W*.36&&y<1.02&&y>.2){const d=z>0?0:1;cut(t,v=>[(v[0]-wr)/(wf-wr),v[1]*ky],S0+.002,S0+DW/SX-.002,Y0+.002,Y1-.002,c=>{const X=(c[0]-S0)*SX;return[d?DW-X:X,d*ROW+(Y1-c[1])*SY]});return}
+    if(ny>.62&&x<wr-.05&&y>.8&&az<.8)cut(t,v=>[v[2],(v[0]+L)/(d1+L)],-.62,.62,.02,1,c=>[(c[0]+.85)*K,O+(1-c[1])*.55*K]);
+    else if(nx<-.5&&x<-L+.6)cut(t,v=>[v[2],(v[1]-ry+rh)/rh],-.80,.80,.01,.99,c=>[(c[0]+.85)*K,O+.57*K+(1-c[1])*.62*K]);
+    else if(ny>.45&&x>wf-.75)cut(t,v=>[v[2]*1.725/S.W,(v[0]-wf+.62)/1.27],-.80,.80,.01,.99,c=>[840+(.85-c[0])*K,O+(1-c[1])*1.2*K])});
+  let g0=9,g1=0;each(P.glass,(t,x,y,z,nx)=>{if(nx<-.25&&x<-.6){g0=Math.min(g0,y);g1=Math.max(g1,y)}});if(g1>g0)each(P.glass,(t,x,y,z,nx)=>{if(nx<-.25&&x<-.6)cut(t,v=>[v[2],v[1]],-.52,.52,(g0+g1)/2-.12,(g0+g1)/2+.06,c=>[1855+c[0]*330,O+((g0+g1)/2+.06-c[1])/.18*112])});
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(a,3));q.setAttribute('normal',new T.Float32BufferAttribute(b,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));return q}
+// YPX Gentrasida eshik moldingi oq: qora qismlardan ajratib olinadi
+function mold(P){const G=P.dark.index?P.dark.toNonIndexed():P.dark,p=G.attributes.position.array,A=[[],[]];for(let i=0;i<p.length;i+=9){const m=k=>(p[i+k]+p[i+k+3]+p[i+k+6])/3,y=m(1),z=Math.abs(m(2)),x=m(0);A[y>.55&&y<.69&&z>P.S.W*.46&&x<P.S.wx[0]-.3&&x>P.S.wx[1]+.2?1:0].push(i/3,i/3+1,i/3+2)}
+  return A.map(ix=>{const g=new T.BufferGeometry();for(const k in G.attributes){const a=G.attributes[k],n=a.itemSize,o=new Float32Array(ix.length*n);ix.forEach((v,i)=>{for(let j=0;j<n;j++)o[i*n+j]=a.array[v*n+j]});g.setAttribute(k,new T.BufferAttribute(o,n))}g.userData.keep=1;return g})}
 export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,route='',name='N 777 DR'}={}){
   const P=parts(type,hi||police&&hasHi(type)),S=P.S,o=new T.Group(),body=new T.Group();o.add(body);
   const pm=hi?lit(new T.MeshPhysicalMaterial({color,roughness:.42,metalness:.25,clearcoat:1,clearcoatRoughness:.06,side:2})):std({color,roughness:.28,metalness:.2,side:2});
@@ -159,7 +192,7 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   else if(hi)for(const[i,w]of S.wx.entries())for(const s of[-1,1]){const g=new T.Group(),sp=new T.Group();g.position.set(w,S.r,s*(S.W/2-.125));if(s<0)g.rotation.y=Math.PI;for(const[k,m]of[['tire',M.tire],['rim',M.rim],['back',M.back]]){const x=new T.Mesh(P.W[k],m);x.castShadow=k=='tire';sp.add(x)}g.add(sp);o.add(g);wheels.push({g,sp,front:!i,s})}
   else{P.wm??=Object.fromEntries(['tire','rim'].map(k=>[k,mergeGeometries(S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.W[k].clone();if(s<0)g.rotateY(Math.PI);return g.translate(w,S.r,s*(S.W/2-.125))})))]));for(const k of['tire','rim'])o.add(new T.Mesh(P.wm[k],M[k]))}
   if(hi||police){for(const s of[1,-1]){const p=new T.Mesh(new T.PlaneGeometry(.52,.112),plate(police?'YPX 01':name));p.rotation.y=s*Math.PI/2;if(mdl)p.position.set(s*(P.px[s>0?0:1]+.012),P.meta.py[s>0?0:1],0);else p.position.set(s*(S.L/2+.022),s>0?.43:.62,0);body.add(p)}}
-  if(police&&mdl){const q=P.dec??=decal(P);const x=new T.Mesh(q,decalMat());x.receiveShadow=true;body.add(x);let ry=0;{const p=P.paint.attributes.position.array;for(let i=0;i<p.length;i+=3)if(Math.abs(p[i]+.30)<.12&&Math.abs(p[i+2])<.2)ry=Math.max(ry,p[i+1])}
+  if(police&&mdl){if(type=='gentra'){P.mold??=mold(P);const d=body.children.find(m=>m.geometry==P.dark);if(d)d.geometry=P.mold[0];add(P.mold[1],pm)}const q=P.dec??=decal(P);const x=new T.Mesh(q,decalMat());x.receiveShadow=true;body.add(x);let ry=0;for(const G of[P.paint,P.glass,P.dark]){const p=G.attributes.position.array;for(let i=0;i<p.length;i+=3)if(Math.abs(p[i]+.30)<.12&&Math.abs(p[i+2])<.2)ry=Math.max(ry,p[i+1])}
     body.add(new T.Mesh(mergeGeometries([bx(.20,.035,1.16,-.30,ry+.055,0),bx(.10,.05,.05,-.30,ry+.02,.48),bx(.10,.05,.05,-.30,ry+.02,-.48)]),M.dark));const cap=(z0,z1)=>new T.CapsuleGeometry(.052,Math.abs(z1-z0)-.08,4,12).rotateX(Math.PI/2).scale(1.55,1,1).translate(-.30,ry+.118,(z0+z1)/2);body.add(new T.Mesh(cap(-.09,.09),BW));
     o.userData.bar=[-1,1].map(s=>{const m=new T.MeshStandardMaterial({color:s<0?0x9a0406:0x0a1c9a,emissive:s<0?0x8c0002:0x000c9c,emissiveIntensity:0,roughness:.15});body.add(new T.Mesh(cap(s*.10,s*.57),m));return m})}
   else if(police){const w=S.W/2;for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(1.75,.26),std({map:tex(cv(512,76,(g,W,H)=>{g.fillStyle='#1450b4';g.fillRect(0,0,W,H);g.fillStyle='#d9f23c';g.fillRect(0,H-10,W,10);g.fillStyle='#fff';g.font='800 50px Arial,sans-serif';g.textAlign='center';g.fillText('Y P X',W/2,52)}),{clamp:1}),roughness:.4}));p.position.set(-.02,.72,s*(w+.012));if(s<0)p.rotation.y=Math.PI;body.add(p)}
