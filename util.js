@@ -18,7 +18,7 @@ export const lcv=(w,h)=>new Lz(w,h);
 // hali videokartaga o'tmagan rasmlar: menyuda birma-bir tayyorlab qo'yiladi (faqat kompyuterda)
 export const LZT=[];
 export function cv(w,h,f){return new Lz(w,h,f)}
-export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.lz){if(o.dep&&!c.f)c.dep=o.dep;Object.defineProperty(t.source,'data',{get(){return c.real()},set(){}});t.lzc=c;LZT.push(t);t.onUpdate=()=>c.free()}t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=MOB&&!TS?4:8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
+export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.lz){if(o.dep&&!c.f)c.dep=o.dep;Object.defineProperty(t.source,'data',{get(){return c.real()},set(){}});t.lzc=c;LZT.push(t);t.onUpdate=()=>{t._tay=1;c.free()}}t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=MOB&&!TS?4:8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
 
 /* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
 export class Buf{
@@ -52,6 +52,7 @@ void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_frag
      normal=normalize(mix(normal,pN_(-vViewPosition,normal,H_),kd));}`);
 export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
   if(SF&&!o.ns&&!o.leaf&&o.bp===undefined&&m.isMeshStandardMaterial&&m.roughness>=.55&&m.metalness<.3&&!m.transparent&&!m.alphaTest&&!(m.map&&!m.emissiveMap&&!m.normalMap&&m.map.wrapS==T.ClampToEdgeWrapping))o={...o,bp:m.normalMap||m.map&&m.roughness<.62||m.userData.em!==undefined?2:1,win:!!m.emissiveMap};
+  m._lo=o;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
     let f=s.fragmentShader;
@@ -73,10 +74,11 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
       #include <roughnessmap_fragment>`)}
     if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
     if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
+    if(o.metal)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+o.metal);
     if(o.bp&&SF)f=bort(f,o);
     if(o.emis)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+o.emis);
     s.fragmentShader=f};
-  m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain,o.bp,o.win,o.fas]);
+  m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain,o.bp,o.win,o.fas,o.metal]);
   return m}
 export const std=(p,o)=>lit(new T.MeshStandardMaterial(p),o);
 // qor yog'maydigan (mashina, odam) sirtlar

@@ -15,8 +15,8 @@ export class Sound{
     this.cg=G(.02,this.m);N(210,.5,this.cg,'lowpass')}
   stop(){if(this.a)this.eng.gain.value=0;this.siren(0)}
   mute(v){this.mt=v;if(this.a)this.m.gain.setTargetAtTime(v?0:.55,this.a.currentTime,.05)}
-  engine(r,g,v,sk,ev,k=1){if(!this.a)return;const t=this.a.currentTime,s=(p,x,q=.045)=>p.setTargetAtTime(x,t,q),R=r*k;
-    this.th=(this.th||0)+((g||0)-(this.th||0))*.16;const h=this.th;for(let i=0;i<4;i++){const l=this.lp[i],a=this.lp[i-1],b=this.lp[i+1];let w=0;if(R<=l.r)w=a?Math.max(0,(R-a.r)/(l.r-a.r)):1;else w=b?Math.max(0,1-(R-l.r)/(b.r-l.r)):1;s(l.g.gain,ev?0:Math.sin(w*Math.PI/2));s(l.s.playbackRate,Math.max(.4,R/l.r),.03)}
+  engine(r,g,v,sk,ev,k=1){if(!this.a)return;const t=this.a.currentTime;if(t-(this.et_||0)<.036)return;this.et_=t;const s=(p,x,q=.045)=>p.setTargetAtTime(x,t,q),R=r*k;
+    this.th=(this.th||0)+((g||0)-(this.th||0))*.34;const h=this.th;for(let i=0;i<4;i++){const l=this.lp[i],a=this.lp[i-1],b=this.lp[i+1];let w=0;if(R<=l.r)w=a?Math.max(0,(R-a.r)/(l.r-a.r)):1;else w=b?Math.max(0,1-(R-l.r)/(b.r-l.r)):1;s(l.g.gain,ev?0:Math.sin(w*Math.PI/2));s(l.s.playbackRate,Math.max(.4,R/l.r),.03)}
     s(this.ef.frequency,420+R*.28+h*(900+R*.42));s(this.eg.gain,ev?0:.21+h*.27+R/6500*.08);
     const f=90+v*34;s(this.e1.frequency,f);s(this.e2.frequency,f*3.02);s(this.e3.frequency,f*6.1);s(this.ev.gain,ev?Math.min(.05,.004+v*.0016)+h*.022*Math.min(1,v/3+.2):0);
     s(this.wg.gain,Math.min(.22,v*v*.00036));s(this.wf.frequency,260+v*26);s(this.rg.gain,Math.min(.22,v*.0105));s(this.rf.frequency,90+v*7);
@@ -27,6 +27,7 @@ export class Sound{
   tone(f,t0,len,vol=.12,ty='sine'){if(!this.a)return;const a=this.a,g=this.G(0,this.m),o=this.O(ty,f,g),t=a.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.stop(t+len+.03)}
   crash(k){this.burst(150,.6,.55*k,.30,'lowpass');this.burst(480,1.1,.34*k,.20);if(k>.3)this.burst(2600,.9,.16*k,.16)}
   water(v){if(!this.a)return;if(!this.wa){if(!v)return;this.wa=this.G(0,this.m);this.N(3400,.5,this.wa);this.N(900,.6,this.G(.4,this.wa))}this.wa.gain.setTargetAtTime(v*.16,this.a.currentTime,.12)}
+  sakra(k){this.burst(k?120:240,.8,k?.34:.10,k?.11:.06,'lowpass')}
   door(){this.burst(170,.7,.6,.17,'lowpass')}
   whistle(){for(let i=0;i<14;i++)this.tone(i%2?2350:2550,i*.045,.06,.09,'square')}
   cash(){this.tone(1320,0,.2);this.tone(1760,.09,.4)}

@@ -54,13 +54,14 @@ const CELL=40,rg=new Map(),K=(x,z)=>(x/CELL|0)*4096+(z/CELL|0)+9e6;
 roads.forEach((r,ri)=>r.pts.forEach((p,i)=>{if(i&1)return;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=K(p.x+a*CELL,p.z+b*CELL);let l=rg.get(k);if(!l)rg.set(k,l=[]);if(!l.some(q=>q[0]==ri&&q[1]==i))l.push([ri,i])}}));
 const J=JUNC.map(j=>({x:j[0],z:-j[1],r:j[2]}));
 // eng yaqin yo'l: d<0 bo'lsa asfalt ustida
-export function near(x,z,skip,noJ){let d=1e9,best=null,bi=0;const l=rg.get(K(x,z));if(l)for(const[ri,i]of l){const r=roads[ri];if(r.id==skip)continue;const p=r.pts[i];const ax=x-p.x,az=z-p.z,t=clamp(ax*p.dx+az*p.dz,-r.step,r.step),e=Math.hypot(ax-p.dx*t,az-p.dz*t)-r.hw;if(e<d){d=e;best=r;bi=i}}
-  if(!noJ)for(const j of J){const e=Math.hypot(x-j.x,z-j.z)-j.r;if(e<d)d=e}return{d,r:best,i:bi}}
+export function near(x,z,skip,noJ){let d=1e9,best=null,bi=0;const l=rg.get(K(x,z));if(l)for(const[ri,i]of l){const r=roads[ri];if(r.id==skip)continue;const p=r.pts[i],ax=x-p.x,az=z-p.z,q=ax*p.dx+az*p.dz,w=r.step,t=q<-w?-w:q>w?w:q,ex=ax-p.dx*t,ez=az-p.dz*t,e2=ex*ex+ez*ez,u=d+r.hw;if(u<=0||e2>=u*u)continue;d=Math.sqrt(e2)-r.hw;best=r;bi=i}
+  if(!noJ)for(let k=0;k<J.length;k++){const j=J[k],ex=x-j.x,ez=z-j.z,u=d+j.r;if(u>0){const e2=ex*ex+ez*ez;if(e2<u*u)d=Math.sqrt(e2)-j.r}}return{d,r:best,i:bi}}
 // eng yaqin yo'l chetigacha masofa (istalgan uzoqlikda)
 const RP=roads.flatMap(r=>r.pts.filter((p,i)=>i%Math.max(1,Math.round(8/r.step))==0).map(p=>[p.x,p.z,r.hw]));
 export const rdist=(x,z)=>{let m=1e9;for(const p of RP){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)-5};
 export const inJ=(x,z,m=0)=>J.some(j=>Math.hypot(x-j.x,z-j.z)<j.r+m);
-export const project=(r,x,z)=>{let b=1e9,k=0;const Q=r.pts;for(let i=0,n=Q.length;i<n;i++){const u=Q[i].x-x,w=Q[i].z-z,d=u*u+w*w;if(d<b){b=d;k=i}}const p=Q[k];return{s:p.s,o:(x-p.x)*-p.dz+(z-p.z)*p.dx,d:Math.sqrt(b)}};
+// s0 berilsa (oldingi o'rni), faqat o'sha atrofdan qidiriladi
+export const project=(r,x,z,s0)=>{let b=1e9,k=0;const Q=r.pts,n=Q.length;let i0=0,i1=n;if(s0!==undefined){const m=s0/r.step|0,w=Math.ceil(24/r.step)+2;i0=Math.max(0,m-w);i1=Math.min(n,m+w+1)}for(let i=i0;i<i1;i++){const u=Q[i].x-x,w=Q[i].z-z,d=u*u+w*w;if(d<b){b=d;k=i}}if(s0!==undefined&&(b>900||k==i0&&i0>0||k==i1-1&&i1<n))return project(r,x,z);const p=Q[k];return{s:p.s,o:(x-p.x)*-p.dz+(z-p.z)*p.dx,d:Math.sqrt(b)}};
 
 /* ---------- Teksturalar ---------- */
 const noise=(g,w,h,n,a,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;g.fillStyle=`rgba(${v},${v},${v},${a})`;g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}};
@@ -315,8 +316,10 @@ export function buildWorld(scene,lowQ){
     g.heads=[];for(const[z,y]of[[0,3.1],[-al+.3,5.9],[-al*.5,5.9]]){add(new T.BoxGeometry(.24,1.02,.36),boxM,-.05,y,z);const L=[0xff2a1c,0xffb01c,0x25ff7a].map((c,i)=>{const m=new T.MeshStandardMaterial({color:0x111111,emissive:c,emissiveIntensity:0});const o=add(disc,m,-.18,y+.31-i*.31,z);o.rotation.y=-Math.PI/2;return m});const nm=new T.MeshBasicMaterial({map:nums[0],color:0x25ff7a});add(new T.BoxGeometry(.2,.42,.42),boxM,-.05,y+.76,z);const t=add(new T.PlaneGeometry(.38,.38),nm,-.16,y+.76,z);t.rotation.y=-Math.PI/2;g.heads.push({L,nm})}
     const gs=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));gs.scale.setScalar(1.5);gs.position.set(-.4,5.9,-al*.5);G.add(gs);g.glow=gs;g.pos=new T.Vector3(p.x+(-al*.5)*Math.sin(a),5.9,p.z+(-al*.5)*Math.cos(a));scene.add(G)}
   const COL=[new T.Color(1,.12,.06),new T.Color(1,.62,.08),new T.Color(.1,1,.42)],HEX=[0xff2a1c,0xffb01c,0x25ff7a],PH=[[20,15,13],[24,13],[22,13,12],[24,10],[26,9],[17,16,15],[24,12,12],[24,14],[26,12],[24,13]];
-  W.updateSignals=t=>{for(const g of W.signals){const P=PH[g.g],tot=P.reduce((a,b)=>a+b+6,0);let q=t%tot,k=0;while(q>=P[k]+6){q-=P[k]+6;k++}let st,left;if(k==g.ph){st=q<P[k]?2:q<P[k]+3?1:0;left=q<P[k]?P[k]-q:P[k]+3-q}else{st=0;left=0;let j=k,a=P[k]+6-q;for(j=(k+1)%P.length;j!=g.ph;j=(j+1)%P.length)a+=P[j]+6;left=a}
-    g.state=st;const c=HEX[st];for(const h of g.heads){h.L.forEach((m,i)=>m.emissiveIntensity=i==(st)?5:.03);const n=Math.min(29,Math.ceil(left));if(h.nm.map!=nums[n])h.nm.map=nums[n];h.nm.color.setHex(c)}g.glow.material.color.setHex(c);g.col=COL[st]}};
+  // har guruh bir marta hisoblanadi, chiroqqa faqat o'zgarganda tegiladi
+  const PT=PH.map(P=>P.reduce((a,b)=>a+b+6,0)),SG=[];
+  W.updateSignals=t=>{SG.length=0;for(const g of W.signals){const key=g.g*8+g.ph;let u=SG[key];if(u===undefined){const P=PH[g.g],tot=PT[g.g];let q=t%tot,k=0;while(q>=P[k]+6){q-=P[k]+6;k++}let st,left;if(k==g.ph){st=q<P[k]?2:q<P[k]+3?1:0;left=q<P[k]?P[k]-q:P[k]+3-q}else{st=0;left=0;let j=k,a=P[k]+6-q;for(j=(k+1)%P.length;j!=g.ph;j=(j+1)%P.length)a+=P[j]+6;left=a}u=SG[key]=st*32+Math.max(0,Math.min(29,Math.ceil(left)))}
+    g.left=u&31;if(g._u===u)continue;g._u=u;const st=u>>5,n=u&31,c=HEX[st];g.state=st;for(const h of g.heads){h.L.forEach((m,i)=>m.emissiveIntensity=i==(st)?5:.03);if(h.nm.map!=nums[n])h.nm.map=nums[n];h.nm.color.setHex(c)}g.glow.material.color.setHex(c);g.col=COL[st]}};
   // heads tartibi: 0 qizil,1 sariq,2 yashil = holat raqami bilan bir xil
 
   /* ---------- Yo'l belgilari ---------- */
@@ -336,11 +339,11 @@ export function buildWorld(scene,lowQ){
   led('O',330,-1,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fff1f4');q.addColorStop(1,'#ffb3c6');g.fillStyle=q;g.fillRect(0,0,w,h);const r=rng(2);for(let i=0;i<26;i++){g.save();g.translate(r()*w,250+r()*140);for(let k=0;k<6;k++){g.rotate(1.047);g.fillStyle=['#d81b60','#f06292','#fff'][i%3];g.beginPath();g.ellipse(0,20,12,22,0,0,7);g.fill()}g.fillStyle='#ffca28';g.beginPath();g.arc(0,0,9,0,7);g.fill();g.restore()}T1(g,'NAMANGAN',92,120,'#a30f47');T1(g,'gullar shahri',58,190,'#a30f47')});
 
   /* ---------- Osmon ---------- */
-  W.sky=new T.Mesh(new T.SphereGeometry(1500,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color},mid:{value:new T.Color},hor:{value:new T.Color},sun:{value:new T.Vector3(0,1,0)},sc:{value:new T.Color},st:{value:1},hill:{value:new T.Color}},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  W.sky=new T.Mesh(new T.SphereGeometry(1500,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color},mid:{value:new T.Color},hor:{value:new T.Color},sun:{value:new T.Vector3(0,1,0)},sc:{value:new T.Color},st:{value:1},hill:{value:new T.Color}},vertexShader:'varying vec3 d;void main(){d=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vec4(p.xy,p.w*.999999,p.w);}',
    fragmentShader:`varying vec3 d;uniform vec3 top,mid,hor,sun,sc,hill;uniform float st;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
    float fb(vec2 p){return n(p)*.5+n(p*2.1)*.25+n(p*4.3)*.13+n(p*9.)*.07;}
    void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.20,y));c=mix(c,top,smoothstep(.12,.7,y));float s=max(dot(v,sun),0.);c+=sc*(pow(s,900.)*6.+pow(s,40.)*.35+pow(s,6.)*.16);
    vec2 q=v.xz/(y+.12);float cl=smoothstep(.46,.85,fb(q*1.6+3.));c=mix(c,hor*1.15+sc*.12,cl*.55*smoothstep(.02,.25,y));
    vec2 g=vec2(atan(v.z,v.x)*150.,v.y*210.);float r=h(floor(g));vec2 f=fract(g)-.5;c+=st*(1.-cl)*step(.9925,r)*smoothstep(.17,.0,length(f))*smoothstep(.05,.3,y)*(.25+2.5*pow(fract(r*777.),3.))*.45;
-   float a=atan(v.x,-v.z),m=.035+.055*fb(vec2(a*5.,1.))+.03*n(vec2(a*17.,4.));m*=smoothstep(2.1,.3,abs(a));c=mix(c,hill,smoothstep(m+.003,m-.003,v.y));gl_FragColor=vec4(c,1.);}`}));W.sky.frustumCulled=false;W.sky.renderOrder=-10;scene.add(W.sky);
+   float a=atan(v.x,-v.z),m=.035+.055*fb(vec2(a*5.,1.))+.03*n(vec2(a*17.,4.));m*=smoothstep(2.1,.3,abs(a));c=mix(c,hill,smoothstep(m+.003,m-.003,v.y));gl_FragColor=vec4(c,1.);}`}));/* eng oxirida, faqat ochiq qolgan joyga chiziladi: bulut hisobi binolar ortida bekor ketmaydi */W.sky.frustumCulled=false;W.sky.renderOrder=900;scene.add(W.sky);
   W.poleM=poleM;W.free=freeB;buildShops(W,{scene,lowQ});buildRadars(W,{scene,at,near});buildYangiYil(W,{scene,lowQ,near});buildNames(W,{scene});return W}
