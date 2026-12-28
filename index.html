@@ -2,8 +2,9 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Namangan Drive</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="description" content="Namangan ko‘chalarida 3D haydash o‘yini: Yangi bozor, favvora maydoni va Afsonalar vodiysi. Bepul, brauzerda.">
 <link rel="canonical" href="https://namangandrive.uz/">
 <link rel="icon" href="icon.svg">
@@ -111,7 +112,27 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){#bc,#bm{display:none}.fuel{width:60px}#goal{left:12px;top:12px;padding:9px 13px;max-width:40vw}#g1{font-size:15px}#tr{right:12px;top:12px;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}.touch #ban,#ban{top:128px}}
 @media(max-height:480px){.touch #mapw{top:auto;bottom:112px}.touch.foot #mapw{bottom:auto;top:92px}.touch.play.foot #joy{width:124px;height:124px;bottom:16px}.touch #spdw{bottom:158px}}
 @media(max-width:600px){#bc,#bm{display:none!important}.touch #ac{bottom:285px}.touch #toast{bottom:345px}}
+
+/* telefon yotiq holatda: 16:9 */
+#rot{display:none}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:600px){html:not(.tikok) #rot{position:fixed;inset:0;z-index:10;background:#0b0e1a;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px}}
+#rot svg{width:112px;height:112px;margin-bottom:10px;animation:ay 2.6s ease-in-out infinite}@keyframes ay{0%,18%{transform:rotate(0)}52%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rot b{font-size:30px;font-weight:900;font-stretch:115%;line-height:1.1}#rot span{color:var(--mist);max-width:30ch}#rot button{min-height:52px;padding:0 28px;border-radius:14px;font-weight:800;font-size:18px;background:var(--rose);margin-top:8px}#rot #tko{background:none;font-weight:500;font-size:15px;color:var(--mist);text-decoration:underline;min-height:44px;margin:0}
+@media(max-height:500px) and (orientation:landscape){
+.touch{--sl:max(14px,env(safe-area-inset-left));--sr:max(14px,env(safe-area-inset-right))}
+.touch #goal{left:var(--sl);top:10px;padding:8px 14px;max-width:32vw}.touch #g1{font-size:15px}.touch #g2,.touch #g3{font-size:13px}
+.touch #tr{right:var(--sr);top:10px}.touch #tr .glass{height:44px}.touch .mon{padding:0 12px;font-size:15px}
+.touch #mapw,.touch.foot #mapw{left:var(--sl);top:74px;bottom:auto;width:100px}.touch #map{width:100px;height:100px;border-radius:18px}.touch #street{font-size:13px;margin-bottom:5px}.touch #osm{left:var(--sl)}
+.touch [data-k=l]{left:calc(var(--sl) + 6px);bottom:22px}.touch [data-k=r]{left:calc(var(--sl) + 96px);bottom:22px}.touch [data-k=g]{right:calc(var(--sr) + 2px);bottom:24px}.touch [data-k=b]{right:calc(var(--sr) + 90px);bottom:22px}
+.touch #spdw{right:calc(var(--sr) + 4px);bottom:auto;top:62px}.touch #info{margin-bottom:4px}.touch #spd{font-size:50px}.touch #kam{right:calc(var(--sr) + 190px);top:12px}
+.touch #joy{left:calc(var(--sl) + 6px)}
+.touch #ac{bottom:16px;max-width:calc(100vw - 420px)}.touch #ac button{font-size:14px;padding:0 13px;min-height:46px}.touch.foot #ac{max-width:calc(100vw - 340px)}
+.touch #toast{bottom:auto;top:66px;max-width:44vw}.touch #ban{top:62px;padding:8px 20px}.touch #ban b{font-size:19px}.touch #dlg{right:var(--sr);bottom:14px;max-height:calc(100dvh - 28px);padding:16px 20px}
+.touch #start{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px var(--sr) 16px var(--sl);background:linear-gradient(90deg,rgba(9,11,22,.82),rgba(9,11,22,.18) 46%,rgba(9,11,22,.18))}
+.touch #start>div{display:block!important;width:46%;flex:none}.touch #start>div>*{width:auto}.touch #start>#gar{width:min(310px,41%);flex:none;margin:0;padding:12px}.touch #ups button{font-size:12px;padding:6px 4px}.touch #start h1{font-size:32px}.touch #cn{font-size:21px}.touch .modes button{min-height:54px;font-size:18px;padding:10px 16px}
+.touch #start .row{margin-top:12px}}
 </style>
+<div id="rot" role="alert"><svg viewBox="0 0 100 100" fill="none" stroke="#fff7f2" stroke-width="5" aria-hidden="true"><rect x="30" y="12" width="40" height="76" rx="8"/><path d="M45 20h10" stroke-linecap="round"/><path d="M44 79h12" stroke="#ff2f68" stroke-linecap="round"/></svg><b>Telefonni aylantiring</b><span id="rots">O‘yin yotiq holatda ochiladi. Ekran aylanmasa, telefonda aylanish qulfini o‘chiring.</span><button id="rob" hidden>Aylantirish</button><button id="tko">Tik holatda o‘ynash</button></div>
 <div id="hud">
 <div id="goal" class="glass" hidden><b id="g1"></b><span id="g2"></span><span id="g3"></span></div>
 <div id="tr"><div class="glass mon"><span id="money"></span></div><button id="onl" class="glass" hidden></button><button id="mic" class="glass" aria-pressed="false" hidden>Mikrofon</button><button id="rd" class="glass">Radio</button><button id="bc" class="glass">Kamera</button><button id="bm" class="glass" aria-pressed="false">Ovoz</button><button id="bp" class="glass">Pauza</button></div>
@@ -125,6 +146,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="pause" hidden><h2>Pauza</h2><button id="res">Davom etish</button><button id="menu">Bosh menyu</button><div class="qs" role="group" aria-label="Tasvir sifati"><span>Sifat</span><button data-q="0">Tejamkor</button><button data-q="1">O‘rta</button><button data-q="2">Yuqori</button></div></div>
 </div>
 <script>
+(()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';
+window.yotqiz=async()=>{if(!can)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await o.lock('landscape')}catch{$('rob').hidden=true;$('rots').textContent='Telefonni yonboshlatib ushlang. Ekran aylanmasa, sozlamada aylanish qulfini o‘chiring.'}};
+$('rob').onclick=()=>yotqiz();$('tko').onclick=()=>{document.documentElement.classList.add('tikok');dispatchEvent(new Event('tik'))}})();
 addEventListener('error',e=>{const l=document.getElementById('lt');if(l)l.textContent='O‘yin ochilmadi. Brauzerda 3D (WebGL) yoqilganini tekshiring va sahifani yangilang.'});
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>

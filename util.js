@@ -6,6 +6,8 @@ export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').matches;
 // telefonda tiniqlik darajasi: 1 - to'liq, 0 - xotira yetmay qolgan qurilmalar uchun
 export const TS=(()=>{try{return MOB&&(localStorage.getItem('nd_mt')=='0'||localStorage.getItem('nd_ochilish')=='1'&&localStorage.getItem('nd_mt')=='1')?0:1}catch{return 1}})();
+// tasvir darajasi: 0 - tejamkor, 1 - telefon uchun yengil, 2 - to'liq
+export const SF=(()=>{let q=MOB?1:2;try{const o=JSON.parse(localStorage.getItem('namangandrive'))||{};if(o.q>=0&&o.q<=2&&(!MOB||o.mq>1))q=o.q}catch{}return q==0||!TS?0:MOB?1:2})();
 export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB||f&&/ImageData/.test(f+'')?1:w*h>=400000?(TS?.62:.42):w*h>=131072?(TS?.85:.6):1}
   getContext(){if(!this.c){const c=this.c=document.createElement('canvas');c.width=Math.max(1,Math.round(this.width*this.s));c.height=Math.max(1,Math.round(this.height*this.s))}const g=this.c.getContext('2d');g.setTransform(c0(this.c.width/this.width),0,0,c0(this.c.height/this.height),0,0);return g}
   real(){if(!this.done){this.done=1;if(this.f){const g=this.getContext();g.save();this.f(g,this.width,this.height);g.restore()}else if(this.dep&&!this.c){const d=this.dep.lz===1?this.dep:this.dep.lzc;if(d){d.done=0;d.real()}}}return this.c||ST1}
@@ -36,7 +38,20 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
 export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-6000,-900)},ms:{value:new T.Vector2(10100,3700)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc};
+// Bo'rtma va yaltirash: rasmning och-to'qligidan, devorda esa suvoq donachalaridan yuza egriligi hisoblanadi
+const bort=(f,o)=>f.replace('void main() {',`float bH=0.;vec3 pN_(vec3 p,vec3 N,float H){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(H)*r+dFdy(H)*q);float l=length(g),m=abs(d)*.75;if(l>m)g*=m/max(l,1e-12);vec3 v=abs(d)*N-g;l=length(v);return l>1e-14?v/l:N;}
+void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    {float kd=1.-smoothstep(${SF>1?'35.,90.':'18.,45.'},vViewPosition.z);vec3 wn=inverseTransformDirection(normal,viewMatrix);float H_=bH,gs_=0.;
+#ifdef USE_MAP
+     float lu_=dot(sampledDiffuseColor.rgb,vec3(.3,.59,.11));${o.bp==1?'H_+=lu_*.010;':''}
+     ${o.win?`float gd=(1.-smoothstep(.03,.16,lu_));gs_=gd;gd*=1.-night;roughnessFactor=mix(roughnessFactor,.14,gd);metalnessFactor=mix(metalnessFactor,.75,gd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.32,.38),gd);`:''}
+#endif
+     ${o.fas?'gs_=bG;':''}
+     ${SF>1&&!o.wet&&!o.gr?`vec2 gp=abs(wn.y)>.7?vWP.xz:vec2(vWP.x*wn.z-vWP.z*wn.x,vWP.y);float gf=1.-smoothstep(.012,.05,max(fwidth(gp.x),fwidth(gp.y))),g1=fn_(gp*7.),g2=fn_(gp*26.);H_+=(g1*.0042+g2*.0022)*gf*(1.-gs_);float g3=fn_(gp*.9)*.6+g1*.4;roughnessFactor*=.90+.20*g3;diffuseColor.rgb*=.965+.07*g3;`:''}
+     ${o.fas?'{float gd=bG*(1.-night);metalnessFactor=mix(metalnessFactor,.75,gd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.32,.38),gd);}':''}
+     normal=normalize(mix(normal,pN_(-vViewPosition,normal,H_),kd));}`);
 export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
+  if(SF&&!o.ns&&!o.leaf&&o.bp===undefined&&m.isMeshStandardMaterial&&m.roughness>=.55&&m.metalness<.3&&!m.transparent&&!m.alphaTest&&!(m.map&&!m.emissiveMap&&!m.normalMap&&m.map.wrapS==T.ClampToEdgeWrapping))o={...o,bp:m.normalMap||m.map&&m.roughness<.62||m.userData.em!==undefined?2:1,win:!!m.emissiveMap};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
     let f=s.fragmentShader;
@@ -58,9 +73,10 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
       #include <roughnessmap_fragment>`)}
     if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
     if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
+    if(o.bp&&SF)f=bort(f,o);
     if(o.emis)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+o.emis);
     s.fragmentShader=f};
-  m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain]);
+  m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain,o.bp,o.win,o.fas]);
   return m}
 export const std=(p,o)=>lit(new T.MeshStandardMaterial(p),o);
 // qor yog'maydigan (mashina, odam) sirtlar

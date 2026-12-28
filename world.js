@@ -7,7 +7,8 @@ import {planYon,buildYon} from './chorsu_yon.js';
 import {inJam,buildJam} from './jamoat.js';
 import {buildPark2,havza,havzaD,chuq,band} from './park2.js';
 const ROADS=[...RD1,...ROADS2],JUNC=[...JN1,...JUNC2],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
-import {Buf,Tiles,tile,U,lit,std,cv,tex,rng,lerp,clamp,sm} from './util.js';
+import {lampNur} from './effekt.js';
+import {Buf,Tiles,tile,SF,U,lit,std,cv,tex,rng,lerp,clamp,sm} from './util.js';
 import {glowTex} from './car.js';
 import {buildPark} from './park.js';
 import {buildStation} from './vokzal.js';
@@ -205,7 +206,7 @@ export function buildWorld(scene,lowQ){
       W.bAdd({x:p.x,z:p.z,w:3,d:.25,c,s:n,h:2.1});W.walls++}}}}
   const bHead='varying vec4 vB;varying vec2 vU;',H='float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float bxx(vec2 f,vec2 a,vec2 b,vec2 w){vec2 q=smoothstep(a-w,a+w,f)*(1.-smoothstep(b-w,b+w,f));return q.x*q.y;}';
   const bm=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.88}),{vHead:'attribute vec4 aB;'+bHead,vMain:'\n vB=aB;vU=uv;',fHead:bHead+H+'float bG;vec3 bE;',
-    color:`bG=0.;bE=vec3(0.);if(vB.x>-.5){float st=floor(vB.x+.5),vr=floor(fract(vB.x+.001)*10.+.01),fh=vB.z,sd=floor(vB.y*8.+.5)/8.,cw=st<.5?3.6:st<1.5?3.:st<2.5?3.4:3.2;vec2 c=vec2(vU.x/cw,vU.y/fh),id=floor(c),f=fract(c),w=fwidth(c)*.7+.001;float r=h1(id+sd),r2=h1(id*1.7+sd+9.);
+    color:(SF?'#define BH(x) bH+=x;\n':'#define BH(x)\n')+`bG=0.;bE=vec3(0.);if(vB.x>-.5){float st=floor(vB.x+.5),vr=floor(fract(vB.x+.001)*10.+.01),fh=vB.z,sd=floor(vB.y*8.+.5)/8.,cw=st<.5?3.6:st<1.5?3.:st<2.5?3.4:3.2;vec2 c=vec2(vU.x/cw,vU.y/fh),id=floor(c),f=fract(c),w=fwidth(c)*.7+.001;float r=h1(id+sd),r2=h1(id*1.7+sd+9.);
      float in_=step(vU.y,vB.w*fh);bool gs=(st>1.5&&id.y<.5);
      float dv=vr*.25;bool sh=st>1.5&&st<2.5,brk=sh&&vr>2.5,hb=st<.5&&vr>1.5,cls=sh&&(vr>.5&&vr<1.5||brk),gls=sh&&vr>1.5&&vr<2.5;
      vec2 a=st<.5?vec2(.27,.30):vec2(.2,.27),b=st<.5?vec2(.73,.76):vec2(.8,.80);if(gs){a=vec2(.05,.06);b=vec2(.95,.70);}
@@ -215,10 +216,10 @@ export function buildWorld(scene,lowQ){
      vec2 q=(f-a)/(b-a);float mull=gs?1.-smoothstep(.0,.02+w.x,abs(fract(q.x*2.)-.5)*.5)*.0:1.;float bar=min(smoothstep(.012,.02+w.x,abs(q.x-.5)),st>1.5?smoothstep(.015,.03+w.y,abs(q.y-.74)):1.);
      // devor
      float n=h1(floor(vU*9.))*.05+h1(floor(vU*vec2(1.3,.6))+sd)*.09;diffuseColor.rgb*=.90+n;
-     if(st>.5&&st<1.5){float sm_=min(smoothstep(0.,.012+w.y,min(f.y,1.-f.y)),smoothstep(0.,.012+w.x,min(f.x,1.-f.x)));diffuseColor.rgb*=.72+.28*sm_;}
+     if(st>.5&&st<1.5){float sm_=min(smoothstep(0.,.012+w.y,min(f.y,1.-f.y)),smoothstep(0.,.012+w.x,min(f.x,1.-f.x)));diffuseColor.rgb*=.72+.28*sm_;BH(sm_*.02)}
      if(st>1.5&&st<2.5&&id.y>.5)diffuseColor.rgb*=.86+.14*step(.1,f.y);
-     if(brk||hb){vec2 bk=vec2(vU.x/.26,vU.y/.085);bk.x+=.5*mod(floor(bk.y),2.);vec2 bf=abs(fract(bk)-.5),bw=fwidth(bk);float mo=1.-smoothstep(.44-bw.x,.47,bf.x)*1.;mo=min(mo,1.-smoothstep(.36-bw.y,.44,bf.y));float fd=1.-smoothstep(.35,1.1,max(bw.x,bw.y));diffuseColor.rgb*=mix(1.,(.62+.38*mo)*(.86+.28*h1(floor(bk))),fd);}
-     else if(cls){vec2 bk=vec2(vU.x/1.1,vU.y/.55);bk.x+=.5*mod(floor(bk.y),2.);vec2 bf=abs(fract(bk)-.5),bw=fwidth(bk)+.004;float mo=min(1.-smoothstep(.5-bw.x*1.6,.5,bf.x),1.-smoothstep(.5-bw.y*1.6,.5,bf.y));diffuseColor.rgb*=(.80+.20*mo)*(.93+.12*h1(floor(bk)));}
+     if(brk||hb){vec2 bk=vec2(vU.x/.26,vU.y/.085);bk.x+=.5*mod(floor(bk.y),2.);vec2 bf=abs(fract(bk)-.5),bw=fwidth(bk);float mo=1.-smoothstep(.44-bw.x,.47,bf.x)*1.;mo=min(mo,1.-smoothstep(.36-bw.y,.44,bf.y));float fd=1.-smoothstep(.35,1.1,max(bw.x,bw.y));diffuseColor.rgb*=mix(1.,(.62+.38*mo)*(.86+.28*h1(floor(bk))),fd);BH(mo*.011*fd)}
+     else if(cls){vec2 bk=vec2(vU.x/1.1,vU.y/.55);bk.x+=.5*mod(floor(bk.y),2.);vec2 bf=abs(fract(bk)-.5),bw=fwidth(bk)+.004;float mo=min(1.-smoothstep(.5-bw.x*1.6,.5,bf.x),1.-smoothstep(.5-bw.y*1.6,.5,bf.y));diffuseColor.rgb*=(.80+.20*mo)*(.93+.12*h1(floor(bk)));BH(mo*.012)}
      if(cls&&!brk){diffuseColor.rgb*=1.-.22*smoothstep(.13+w.x,.10,min(f.x,1.-f.x))*(1.-pil);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.84,.72),pil*.8);
       vec2 o=abs(fract(vec2(f.x*9.,f.y*28.))-.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.42,.52),pan*step(.18,o.x+o.y*.5)*.8);}
      if(st>.5&&st<1.5&&dv<.6){vec3 ac=dv<.2?vec3(.36,.52,.60):dv<.4?vec3(.68,.40,.30):vec3(.74,.62,.36);diffuseColor.rgb=mix(diffuseColor.rgb,ac,step(.5,fract(id.x/4.+.1))*step(fract(id.x/4.+.1),.76)*.65);}
@@ -231,8 +232,9 @@ export function buildWorld(scene,lowQ){
       float on=step(gs?.18:.56,r2)*night;vec3 lc=r<.6?vec3(1.,.72,.42):r<.85?vec3(1.,.88,.70):vec3(.72,.86,1.);
       float cur=.55+.45*smoothstep(.0,.35,abs(q.x-.5));float inr=gs?(.55+.45*q.y)*(.65+.35*h1(floor(vec2(vU.x*3.,vU.y*2.4))+sd)):mix(.45,1.,q.y)*cur;
       bE=lc*bG*on*inr*(gs?1.15:gls?.34:.62);}
+     BH(-bH*bG+pil*.06+fr*.035-bG*.10)
      if(cls&&!gs){float yy=vU.y-fh,cx=min(f.x,1.-f.x),wd=.05+yy*.035;float up=exp(-yy*.20)*exp(-cx*cx/(wd*wd*2.));up+=.10*exp(-yy*.3);bE+=vec3(1.,.56,.22)*diffuseColor.rgb*(1.-bG)*up*2.1*night;}
-     }`,rough:'roughnessFactor=mix(roughnessFactor,.08,bG);',emis:'totalEmissiveRadiance+=bE;'});
+     }`,rough:'roughnessFactor=mix(roughnessFactor,.08,bG);',emis:'totalEmissiveRadiance+=bE;',fas:1});
   const plm=std({vertexColors:true,roughness:.85});for(const b of tB.m.values())mesh(b,bm,0,1);for(const b of tP.m.values())mesh(b,plm,0,1);
   const rT=tex(cv(64,64,(g)=>{for(let x=0;x<64;x++){const v=190+50*Math.sin(x/64*6.283*4)|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,0,1,64)}}));const rfm=std({vertexColors:true,map:rT,roughness:.55,metalness:.25,side:2});for(const b of tR.m.values())mesh(b,rfm,0,1);
 
@@ -265,7 +267,7 @@ export function buildWorld(scene,lowQ){
   const im=(g,m,n,c)=>{const o=new T.InstancedMesh(g,m,n);o.castShadow=!!c;o.frustumCulled=false;scene.add(o);return o},M4=new T.Matrix4,Q=new T.Quaternion,E=new T.Euler,V=new T.Vector3,V2=new T.Vector3;
   const tiled=(items,parts,place)=>{const g=new Map();items.forEach((it,i)=>{const k=tile(it.x??it.px??it[0]);(g.get(k)||g.set(k,[]).get(k)).push([it,i])});for(const l of g.values())for(const[ge,m,c]of parts){const o=new T.InstancedMesh(ge,m,l.length);o.castShadow=!!c;l.forEach(([it,i],j)=>place(o,it,j,i));o.computeBoundingSphere();scene.add(o);W.inst.push(o)}};W.inst=[];
   const polesOld=0&&im(pole,std({color:0x4a4f55,roughness:.5,metalness:.6}),pl.length,1);W.headMat=new T.MeshStandardMaterial({color:0xffffff,emissive:0xffe0b8,emissiveIntensity:7});tiled(pl,[[pole,std({color:0x8d938c,roughness:.55,metalness:.35}),1],[lbase,std({color:0x1b1d1e,roughness:.55,metalness:.4}),1],[new T.BoxGeometry(.6,.03,.2).rotateZ(-.05).translate(2.75,8.762,0),W.headMat,0]],(o,l,j)=>{M4.compose(V.set(l.px,.12+(l.e||0),l.pz),Q.setFromEuler(E.set(0,l.a,0)),V2.set(1,1,1));o.setMatrixAt(j,M4)});
-  const gp=new T.BufferGeometry();gp.setAttribute('position',new T.Float32BufferAttribute(pl.flatMap(l=>[l.x,8.7+(l.e||0),l.z]),3));gp.setAttribute('color',new T.Float32BufferAttribute(pl.flatMap(l=>l.c),3));W.glow=new T.Points(gp,new T.PointsMaterial({map:glowTex,size:4.2,vertexColors:true,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));W.glow.frustumCulled=false;scene.add(W.glow);
+  const gp=new T.BufferGeometry();gp.setAttribute('position',new T.Float32BufferAttribute(pl.flatMap(l=>[l.x,8.7+(l.e||0),l.z]),3));gp.setAttribute('color',new T.Float32BufferAttribute(pl.flatMap(l=>l.c),3));W.glow=new T.Points(gp,new T.PointsMaterial({map:glowTex,size:4.2,vertexColors:true,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));W.glow.frustumCulled=false;scene.add(W.glow);{const q=W.nur=lampNur(pl);if(q)scene.add(q)}
   // ustundagi bayroqlar
   {const ft=tex(cv(512,256,(g,w,h)=>{g.fillStyle='#f4f4f1';g.fillRect(0,0,w,h);g.fillStyle='#1a9fb8';g.fillRect(0,0,w,h*.32);g.fillStyle='#2c9f3f';g.fillRect(0,h*.68,w,h*.32);g.fillStyle='#c8202f';g.fillRect(0,h*.32,w,h*.02);g.fillRect(0,h*.66,w,h*.02);g.fillStyle='#fff';g.beginPath();g.arc(w*.14,h*.16,h*.12,0,7);g.fill();g.fillStyle='#1a9fb8';g.beginPath();g.arc(w*.165,h*.16,h*.12,0,7);g.fill();g.fillStyle='#fff';for(const[r,n]of[[0,3],[1,4],[2,5]])for(let i=0;i<n;i++){g.beginPath();g.arc(w*(.40-(n-1)*.04+i*.04),h*(.07+r*.09),h*.022,0,7);g.fill()}for(let i=0;i<5;i++){const q=g.createLinearGradient(i*w/5,0,(i+1)*w/5,0);q.addColorStop(0,'rgba(0,0,0,.13)');q.addColorStop(.5,'rgba(255,255,255,.07)');q.addColorStop(1,'rgba(0,0,0,.13)');g.fillStyle=q;g.fillRect(i*w/5,0,w/5,h)}}),{clamp:1}),fg=new T.PlaneGeometry(1.7,.92,14,3),fp=fg.attributes.position;for(let i=0;i<fp.count;i++){const u=(fp.getX(i)+.85)/1.7;fp.setZ(i,Math.sin(u*9)*.07*u);fp.setY(i,fp.getY(i)-u*u*.10)}fg.translate(1.0,6.55,0);fg.computeVertexNormals();const rod=mergeGeometries([new T.CylinderGeometry(.018,.018,1.9,6).rotateZ(Math.PI/2).translate(.95,7.03,0)]);
    tiled(pl.filter((l,i)=>i%4==1&&!(l.e>.05)),[[fg,std({map:ft,roughness:.85,side:2}),1],[rod,std({color:0xa3a7a5,roughness:.4,metalness:.6}),0]],(o,l,j)=>{M4.compose(V.set(l.px,.12,l.pz),Q.setFromEuler(E.set(0,l.a,0)),V2.set(1,1,1));o.setMatrixAt(j,M4)})}
