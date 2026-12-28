@@ -44,7 +44,7 @@ export function yengilla({scene,cam,skip,people,touch,test}){const t0=performanc
     if(n<4500)continue;V.setFromMatrixScale(o.matrixWorld);const key=g.uuid+V.x.toFixed(2)+V.y.toFixed(2)+V.z.toFixed(2);if(uses.get(g)>1&&!cg.has(key)&&[...cg.keys()].some(k=>k.startsWith(g.uuid)))continue;if(!cg.has(key))cg.set(key,split(g,V.x,V.y,V.z,touch?210:260,touch?1800:2600));const parts=cg.get(key);if(!parts)continue;
     for(const p of parts){const q=like(o,new T.Mesh(p,m));q.frustumCulled=true;o.add(q);q.updateMatrixWorld(true);st.bolak++}o.layers.mask=0}
   // odamlar: uzoqda soddaroq gavda, kadrdan tashqarida chizilmaydi
-  const PL=[];for(const root of people){if(!root)continue;root.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;o.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.75);o.frustumCulled=true;const a=ok(g)&&getLod(g,.030),b=ok(g)&&getLod(g,.075);if(a||b)PL.push({o,n:g,a:a||g,b:b||a||g})})}
+  const PL=[];for(const root of people){if(!root)continue;root.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;o.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.75);o.frustumCulled=true;const a=ok(g)&&getLod(g,.030),b=ok(g)&&getLod(g,.075);if(a||b)PL.push({o,root,n:g,a:a||g,b:b||a||g})})}
   // ro'yxat: kichik va uzoq buyumlar
   const SM=[];(function go(o){if(skip.has(o))return;if((o.isMesh||o.isSprite)&&!o.isSkinnedMesh&&o.layers.mask==1&&!o.material.isShaderMaterial&&(o.isSprite||o.frustumCulled)){let r,w=1e9,b=null;if(o.isInstancedMesh){o.boundingSphere||o.computeBoundingSphere();b=o.boundingSphere;const g=o.geometry;g.boundingSphere||g.computeBoundingSphere();r=b.radius;w=g.boundingSphere.radius*2}else if(o.isSprite){r=1}else{const g=o.geometry;if(!g.attributes.position){return}g.boundingSphere||g.computeBoundingSphere();g.boundingBox||(g.attributes.position.array&&g.computeBoundingBox());b=g.boundingSphere;r=b.radius;if(g.boundingBox){const s=g.boundingBox.getSize(V);w=s.x+s.y+s.z-Math.max(s.x,s.y,s.z)-Math.min(s.x,s.y,s.z)}else w=r}SM.push({o,c:b?b.center:null,r,w,k:Math.max(o.isInstancedMesh?1:0,0)})}for(const c of o.children)go(c)})(scene);
   // yuqori darajadagi guruhlar: butunlay tuman ortida bo'lsa, ichiga kirilmaydi
@@ -55,7 +55,11 @@ export function yengilla({scene,cam,skip,people,touch,test}){const t0=performanc
       for(const g of GR)g.off=X.on&&Math.hypot(g.x-cx,g.z-cz)-g.r>Math.min(fog,3000);
       const n=all?SM.length:Math.ceil(SM.length/14);for(let i=0;i<n;i++){const s=SM[it=(it+1)%SM.length],e=s.o.matrixWorld.elements;let x=e[12],y=e[13],z=e[14],q=1;if(s.c){const c=s.c;q=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[8],e[9],e[10]));x+=e[0]*c.x+e[4]*c.y+e[8]*c.z;z+=e[2]*c.x+e[6]*c.y+e[10]*c.z}const d=Math.hypot(x-cx,z-cz)-(s.r*q),far=X.on&&(d>fog||d>25&&(s.w*q*f<d*.42||s.r*q*f<d*1.1));s.o.layers.mask=far?0:1}
       if(ft%3==0||all){for(const l of LOD){const b=l.o.boundingSphere,e=l.o.parent.matrixWorld.elements;l.o.geometry=X.on&&Math.hypot(e[12]+e[0]*b.center.x+e[8]*b.center.z-cx,e[14]+e[2]*b.center.x+e[10]*b.center.z-cz)-b.radius>l.d?l.f:l.n}
-        for(const p of PL){const e=p.o.matrixWorld.elements,d=Math.hypot(e[12]-cx,e[13]-cy,e[14]-cz);p.o.geometry=!X.on||d<20?p.n:d<52?p.a:p.b}}},
+}
+      // odam: har kadrda, o'rni va ekrandagi o'lchamiga qarab. Soddaroq gavda faqat farqi bir pikseldan kichik bo'lganda
+      const da=Math.max(24,f*.027),db=Math.max(50,f*.060);for(const p of PL){const R=p.root;let d;if(R.parent===scene){const q=R.position;d=Math.hypot(q.x-cx,q.y-cy,q.z-cz)}else{let z=R.parent;while(z&&z!==scene)z=z.parent;if(!z){p.o.geometry=p.n;continue}const e=R.matrixWorld.elements;d=Math.hypot(e[12]-cx,e[13]-cy,e[14]-cz)}p.o.geometry=!X.on||d<da?p.n:d<db?p.a:p.b}},
+    // boshqa sahnada (bo'lim, klub, moyka) odam va buyumlar to'liq shakli bilan chiziladi
+    asl(){for(const p of PL)p.o.geometry=p.n},
     // chizish paytida uzoq guruhlar vaqtincha yopiladi, o'yin mantig'i buni sezmaydi
     before(){hid.length=0;for(const g of GR)if(g.off&&g.o.visible){g.o.visible=false;hid.push(g.o)}},after(){for(const o of hid)o.visible=true;hid.length=0}};
   for(const g of GR){const u=g.o.updateMatrixWorld;g.o.updateMatrixWorld=function(f){if(g.off&&hid.includes(this))return;u.call(this,f)}}
