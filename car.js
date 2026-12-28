@@ -3,6 +3,7 @@ import {shut as shutD} from './eshik.js';
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {faraNur} from './effekt.js';
+import {simp} from './engil.js';
 import {U,SF,MOB,std0 as std,lit0 as lit,clamp,sm,cv,tex} from './util.js';
 
 import {model,hasHi,hiGeo} from './models.js';
@@ -223,7 +224,7 @@ function flat(list){let n=0;for(const[g]of list)n+=(g.index?g.index.count:g.attr
 export function makeFleet(scene,types,cap,shadow){const mp=std({roughness:.28,metalness:.2,side:2}),mt=std({vertexColors:true,roughness:.42,metalness:.2,side:2}),ml=new T.MeshBasicMaterial({vertexColors:true}),F={},M4=new T.Matrix4,q=new T.Quaternion,e=new T.Euler(0,0,0,'YZX'),v=new T.Vector3,one=new T.Vector3(1,1,1),sc=new T.Vector3,c=new T.Color,N=cap*4;
   for(const t of new Set(types)){const P=parts(t,false),S=P.S;if(!P.model)P.wm??=Object.fromEntries(['tire','rim'].map(k=>[k,mergeGeometries(S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.W[k].clone();if(s<0)g.rotateY(Math.PI);return g.translate(w,S.r,s*(S.W/2-.125))})))]));
     const g=flat([[P.dark,P.model?'v':[.02,.02,.022]],...(P.model?[[four(P),'v']]:[[P.wm.tire,[.012,.012,.013]],[P.wm.rim,[.4,.4,.42]]]),[P.head,[.75,.78,.8]],[P.tail,[.30,.012,.014]]]),l=flat([[P.head,[4,3.6,3]],[P.tail,[1.3,.05,.04]]]);
-    const mk=(g,m)=>{const o=new T.InstancedMesh(g,m,cap);o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(o);return o};const a=mk(P.paint,mp),d=mk(g,mt),w=mk(P.glass,M.glass),b=mk(l,ml);a.castShadow=shadow;a.setColorAt(0,c.set(0xffffff));F[t]={a,b,d,w,n:0,nl:0,S,h:P.model?P.meta.head:[S.L/2+.05,P.yf-.14,S.W*.37],t:P.model?P.meta.tail:[-S.L/2-.05,P.yr-.14,S.W*.37]}}
+    const mk=(g,m)=>{const o=new T.InstancedMesh(g.attributes.position.count>900&&simp(g,.075)||g,m,cap);o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(o);return o};const a=mk(P.paint,mp),d=mk(g,mt),w=mk(P.glass,M.glass),b=mk(l,ml);a.castShadow=shadow;a.setColorAt(0,c.set(0xffffff));F[t]={a,b,d,w,n:0,nl:0,S,h:P.model?P.meta.head:[S.L/2+.05,P.yf-.14,S.W*.37],t:P.model?P.meta.tail:[-S.L/2-.05,P.yr-.14,S.W*.37]}}
   const sh=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shMat,cap*2);sh.frustumCulled=false;sh.renderOrder=5;sh.count=0;scene.add(sh);let ns=0,np=0;
   const pg=new T.BufferGeometry(),pp=new Float32Array(N*3),pc=new Float32Array(N*3);pg.setAttribute('position',new T.BufferAttribute(pp,3).setUsage(T.DynamicDrawUsage));pg.setAttribute('color',new T.BufferAttribute(pc,3).setUsage(T.DynamicDrawUsage));const pts=new T.Points(pg,new T.PointsMaterial({map:glowTex,size:1.5,vertexColors:true,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));pts.frustumCulled=false;pts.renderOrder=7;scene.add(pts);
   return{begin(){for(const t in F)F[t].n=F[t].nl=0;ns=np=0},

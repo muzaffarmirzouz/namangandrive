@@ -35,14 +35,14 @@ void main(){px=1./vec2(textureSize(tD,0));vec2 u=S(u+px*.25);float z=Z(u),ao=1.;
  gl_FragColor=vec4(ao,z,sh,1.);}`}))}
   setSize(w,h){for(const r of[this.rt,this.r2])r.setSize(Math.max(1,w>>1),Math.max(1,h>>1))}
   // qurilma ulgurmasa o'chiriladi
-  stop(){this.off=1;this.k=0;this.sk=0;this.o.aoK.value=0;this.shC.set(0,0,0);this.enabled=false}
+  stop(){this.u.tD.value=null;this.off=1;this.k=0;this.sk=0;this.o.aoK.value=0;this.shC.set(0,0,0);this.enabled=false}
   time(k,tm,v){if(this.off)return;this.sunV.copy(v).normalize();this.sk=k=='tun'?0:1;const c=new T.Color(tm.sunC),g=k=='kech'?.5:.17;this.shC.set(c.r*g,c.g*g,c.b*g)}
   render(ren,w,r){const c=this.cam,t=Math.tan(c.fov*Math.PI/360);this.u.tD.value=r.depthTexture;this.u.tn.value.set(t*c.aspect,t);this.u.nf.value.set(c.near,c.far);this.o.aoK.value=this.k;
     let s=0;if(this.sk){this.p.copy(this.sunV).transformDirection(c.matrixWorldInverse);const f=-this.p.z;if(f>.12){this.u.sun.value.set(this.p.x/f/t/c.aspect*.5+.5,this.p.y/f/t*.5+.5,0);s=Math.min(1,(f-.12)*2.2)}}this.u.sun.value.z=s;
     ren.setRenderTarget(this.rt);this.q.render(ren);ren.setRenderTarget(this.r2);this.q2.render(ren)}}
 // tozalash bosqichiga qo'shiladigan qism: soyani tekislab ustiga tushirish
 export const AOH=`uniform highp sampler2D tA,tD;uniform vec2 nf;uniform float aoK;uniform vec3 shC;
-vec3 aoAdd(vec3 c){float z=nf.x*nf.y/(nf.y-texelFetch(tD,ivec2(gl_FragCoord.xy),0).r*(nf.y-nf.x));vec2 g=gl_FragCoord.xy*.5-.5,f=fract(g);ivec2 b=ivec2(floor(g)),m=textureSize(tA,0)-1;vec2 s=vec2(0.);float w=0.;
+vec3 aoAdd(vec3 c){if(aoK<=0.&&shC.r+shC.g+shC.b<=0.)return c;float z=nf.x*nf.y/(nf.y-texelFetch(tD,ivec2(gl_FragCoord.xy),0).r*(nf.y-nf.x));vec2 g=gl_FragCoord.xy*.5-.5,f=fract(g);ivec2 b=ivec2(floor(g)),m=textureSize(tA,0)-1;vec2 s=vec2(0.);float w=0.;
  for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec3 a=texelFetch(tA,clamp(b+ivec2(i,j),ivec2(0),m),0).xyz;float k=(max(0.,1.-abs(a.y-z)/(.05*z+.06))+.001)*(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y)+1e-6;s+=a.xz*k;w+=k;}s/=w;
  float l=max(c.r,max(c.g,c.b)),k=aoK*(1.-.85*smoothstep(1.1,3.,l));return c*mix(1.,s.x,k)+shC*s.y;}`;
 

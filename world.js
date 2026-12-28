@@ -60,7 +60,7 @@ export function near(x,z,skip,noJ){let d=1e9,best=null,bi=0;const l=rg.get(K(x,z
 const RP=roads.flatMap(r=>r.pts.filter((p,i)=>i%Math.max(1,Math.round(8/r.step))==0).map(p=>[p.x,p.z,r.hw]));
 export const rdist=(x,z)=>{let m=1e9;for(const p of RP){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)-5};
 export const inJ=(x,z,m=0)=>J.some(j=>Math.hypot(x-j.x,z-j.z)<j.r+m);
-export const project=(r,x,z)=>{let b=1e9,k=0;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<b){b=d;k=i}});const p=r.pts[k];return{s:p.s,o:(x-p.x)*-p.dz+(z-p.z)*p.dx,d:Math.sqrt(b)}};
+export const project=(r,x,z)=>{let b=1e9,k=0;const Q=r.pts;for(let i=0,n=Q.length;i<n;i++){const u=Q[i].x-x,w=Q[i].z-z,d=u*u+w*w;if(d<b){b=d;k=i}}const p=Q[k];return{s:p.s,o:(x-p.x)*-p.dz+(z-p.z)*p.dx,d:Math.sqrt(b)}};
 
 /* ---------- Teksturalar ---------- */
 const noise=(g,w,h,n,a,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;g.fillStyle=`rgba(${v},${v},${v},${a})`;g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}};

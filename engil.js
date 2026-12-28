@@ -1,0 +1,72 @@
+// Yengillashtirish: tasvirni o'zgartirmasdan har kadrda chiziladigan narsalarni kamaytirish.
+// 1) katta shakllar va ko'p nusxali buyumlar hududlarga bo'linadi, kamera yoki soya ko'rmaydigan bo'lagi chizilmaydi;
+// 2) uzoqdagi shakl soddaroq (farqi 1-2 pikseldan oshmaydigan) nusxasi bilan almashtiriladi;
+// 3) tuman ortida qolgan yoki bir pikseldan kichik buyumlar o'tkazib yuboriladi;
+// 4) qimirlamagan buyumlarning matritsasi qayta hisoblanmaydi.
+import * as T from 'three';
+
+/* ---- Matritsa faqat o'zgarganda hisoblanadi ---- */
+{const u0=T.Object3D.prototype.updateMatrix;T.Object3D.prototype.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale;let m=this._mc;
+  if(m){if(m[0]===p.x&&m[1]===p.y&&m[2]===p.z&&m[3]===q._x&&m[4]===q._y&&m[5]===q._z&&m[6]===q._w&&m[7]===s.x&&m[8]===s.y&&m[9]===s.z&&this._mp===this.parent)return}else m=this._mc=new Float64Array(10);
+  m[0]=p.x;m[1]=p.y;m[2]=p.z;m[3]=q._x;m[4]=q._y;m[5]=q._z;m[6]=q._w;m[7]=s.x;m[8]=s.y;m[9]=s.z;this._mp=this.parent;u0.call(this)}}
+
+const V=new T.Vector3,V2=new T.Vector3,M=new T.Matrix4,tris=g=>(g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)/3;
+const ok=g=>g&&g.attributes.position&&!g.morphAttributes.position&&g.groups.length<2&&g.drawRange.start==0&&g.drawRange.count==Infinity&&Object.values(g.attributes).every(a=>a.array&&!a.isInterleavedBufferAttribute&&!a.isInstancedBufferAttribute&&a.usage==T.StaticDrawUsage)&&(!g.index||g.index.usage==T.StaticDrawUsage);
+
+/* ---- Katta shaklni bo'laklarga ajratish: uchburchaklar joyida tartiblanadi, xotira ortmaydi ---- */
+function split(g,sx,sy,sz,S,minT){const pa=g.attributes.position,ix=g.index,n=tris(g),C=new Float32Array(n*3);
+  for(let t=0;t<n;t++){let x=0,y=0,z=0;for(let k=0;k<3;k++){const i=ix?ix.array[t*3+k]:t*3+k;x+=pa.getX(i);y+=pa.getY(i);z+=pa.getZ(i)}C[t*3]=x/3*sx;C[t*3+1]=y/3*sy;C[t*3+2]=z/3*sz}
+  const O=new Uint32Array(n);for(let i=0;i<n;i++)O[i]=i;const parts=[];
+  const rec=(a,b)=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=a;i<b;i++)for(let k=0;k<3;k++){const c=C[O[i]*3+k];if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c}let k=0;for(let j=1;j<3;j++)if(hi[j]-lo[j]>hi[k]-lo[k])k=j;
+    if(b-a<=minT||!(hi[k]-lo[k]>S)){parts.push([a,b]);return}const m=(lo[k]+hi[k])/2;let i=a,j=b-1;while(i<=j){if(C[O[i]*3+k]<m)i++;else{const t=O[i];O[i]=O[j];O[j--]=t}}if(i==a||i==b){parts.push([a,b]);return}rec(a,i);rec(i,b)};
+  rec(0,n);if(parts.length<2)return null;
+  if(ix){const o=ix.array.slice(),d=ix.array;for(let t=0;t<n;t++){const q=O[t]*3;d[t*3]=o[q];d[t*3+1]=o[q+1];d[t*3+2]=o[q+2]}ix.needsUpdate=true}
+  else for(const k in g.attributes){const at=g.attributes[k],w=at.itemSize*3,o=at.array.slice(),d=at.array;for(let t=0;t<n;t++){const q=O[t]*w,e=t*w;for(let i=0;i<w;i++)d[e+i]=o[q+i]}at.needsUpdate=true}
+  return parts.map(([a,b])=>{const c=new T.BufferGeometry();for(const k in g.attributes)c.setAttribute(k,g.attributes[k]);if(ix)c.setIndex(ix);c.setDrawRange(a*3,(b-a)*3);const B=new T.Box3().makeEmpty();for(let i=a*3;i<b*3;i++)B.expandByPoint(V.fromBufferAttribute(pa,ix?ix.array[i]:i));c.boundingBox=B;c.boundingSphere=B.getBoundingSphere(new T.Sphere);c.userData.keep=1;return c})}
+
+/* ---- Soddalashtirilgan nusxa: yaqin uchlar birlashtiriladi, faqat indeks yangi ---- */
+export function simp(g,cell){const pa=g.attributes.position,na=g.attributes.normal,ca=g.attributes.color,ix=g.index,n=(ix?ix.count:pa.count),rep=new Int32Array(pa.count),H=new Map,q=v=>Math.round(v/cell);
+  for(let i=0;i<pa.count;i++){let k=q(pa.getX(i))*73856093^q(pa.getY(i))*19349663^q(pa.getZ(i))*83492791;k=k*31+(na?(na.getX(i)>.38?2:na.getX(i)<-.38?1:0)*9+(na.getY(i)>.38?2:na.getY(i)<-.38?1:0)*3+(na.getZ(i)>.38?2:na.getZ(i)<-.38?1:0):0);if(ca)k=k*67+(Math.round(ca.getX(i)*3)*16+Math.round(ca.getY(i)*3)*4+Math.round(ca.getZ(i)*3));const r=H.get(k);if(r===undefined){H.set(k,i);rep[i]=i}else rep[i]=r}
+  const o=[],P=(a,b)=>q(pa.getX(a))==q(pa.getX(b))&&q(pa.getY(a))==q(pa.getY(b))&&q(pa.getZ(a))==q(pa.getZ(b));for(let t=0;t<n;t+=3){const a=rep[ix?ix.array[t]:t],b=rep[ix?ix.array[t+1]:t+1],c=rep[ix?ix.array[t+2]:t+2];if(a!=b&&b!=c&&a!=c&&!P(a,b)&&!P(b,c)&&!P(a,c))o.push(a,b,c)}
+  if(o.length>n*.72||!o.length)return null;const r=new T.BufferGeometry();for(const k in g.attributes)r.setAttribute(k,g.attributes[k]);r.setIndex(pa.count>65535?new T.BufferAttribute(new Uint32Array(o),1):new T.BufferAttribute(new Uint16Array(o),1));g.boundingSphere||g.computeBoundingSphere();r.boundingSphere=g.boundingSphere;r.boundingBox=g.boundingBox;r.userData.keep=1;return r}
+
+export function yengilla({scene,cam,skip,people,touch,test}){const t0=performance.now();scene.updateMatrixWorld(true);const LOD=[],st={bolak:0,inst:0,lod:0},drop=function(){this.array=null},lods=new Map;
+  const getLod=(g,c)=>{const k=g.uuid+c;if(!lods.has(k)){const r=ok(g)?simp(g,c):null;if(r){st.lod++;if(touch)r.index.onUpload(drop)}lods.set(k,r)}return lods.get(k)};
+  const list=[];(function go(o){if(skip.has(o))return;if(o.isMesh&&!o.isSkinnedMesh&&!Array.isArray(o.material))list.push(o);for(const c of o.children)go(c)})(scene);
+  const uses=new Map;for(const o of list)uses.set(o.geometry,(uses.get(o.geometry)||0)+1);const cg=new Map;
+  const like=(o,c)=>{c.castShadow=o.castShadow;c.receiveShadow=o.receiveShadow;c.renderOrder=o.renderOrder;c.customDepthMaterial=o.customDepthMaterial;c.customDistanceMaterial=o.customDistanceMaterial;c.matrixAutoUpdate=false;return c};
+  for(const o of list){const g=o.geometry,m=o.material;if(!ok(g)||m.isShaderMaterial||o.userData.butun)continue;const n=tris(g);
+    if(o.isInstancedMesh){if(o.count<8||o.instanceMatrix.usage!=T.StaticDrawUsage||n*o.count<2500)continue;const c=o.count,S=touch?150:190,min=Math.max(6,Math.ceil(2600/n)),A=o.instanceMatrix.array,O=Array.from({length:c},(_,i)=>i),R=[];o.matrixWorld.decompose(V,new T.Quaternion,V2);const sc=Math.max(V2.x,V2.y,V2.z);
+      const rec=l=>{let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of l)for(let k=0;k<3;k++){const v=A[i*16+12+k]*sc;if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}let k=0;for(let j=1;j<3;j++)if(b[j]-a[j]>b[k]-a[k])k=j;if(l.length<=min||b[k]-a[k]<S){R.push(l);return}const mid=(a[k]+b[k])/2/sc,x=l.filter(i=>A[i*16+12+k]<mid),y=l.filter(i=>A[i*16+12+k]>=mid);if(!x.length||!y.length){R.push(l);return}rec(x);rec(y)};rec(O);
+      const far=!m.alphaTest&&!m.transparent&&n>60&&getLod(g,.11/sc);if(R.length<2&&!far)continue;
+      for(const l of R){const q=like(o,new T.InstancedMesh(g,m,l.length));l.forEach((i,j)=>{for(let k=0;k<16;k++)q.instanceMatrix.array[j*16+k]=A[i*16+k]});if(o.instanceColor){const s=o.instanceColor.array,d=new s.constructor(l.length*3);l.forEach((i,j)=>{for(let k=0;k<3;k++)d[j*3+k]=s[i*3+k]});q.instanceColor=new T.InstancedBufferAttribute(d,3,o.instanceColor.normalized)}q.computeBoundingSphere();o.add(q);q.updateMatrixWorld(true);st.inst++;if(far)LOD.push({o:q,n:g,f:far,d:95})}
+      o.layers.mask=0;o.frustumCulled=true;continue}
+    if(n<4500)continue;V.setFromMatrixScale(o.matrixWorld);const key=g.uuid+V.x.toFixed(2)+V.y.toFixed(2)+V.z.toFixed(2);if(uses.get(g)>1&&!cg.has(key)&&[...cg.keys()].some(k=>k.startsWith(g.uuid)))continue;if(!cg.has(key))cg.set(key,split(g,V.x,V.y,V.z,touch?210:260,touch?1800:2600));const parts=cg.get(key);if(!parts)continue;
+    for(const p of parts){const q=like(o,new T.Mesh(p,m));q.frustumCulled=true;o.add(q);q.updateMatrixWorld(true);st.bolak++}o.layers.mask=0}
+  // odamlar: uzoqda soddaroq gavda, kadrdan tashqarida chizilmaydi
+  const PL=[];for(const root of people){if(!root)continue;root.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;o.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.75);o.frustumCulled=true;const a=ok(g)&&getLod(g,.030),b=ok(g)&&getLod(g,.075);if(a||b)PL.push({o,n:g,a:a||g,b:b||a||g})})}
+  // ro'yxat: kichik va uzoq buyumlar
+  const SM=[];(function go(o){if(skip.has(o))return;if((o.isMesh||o.isSprite)&&!o.isSkinnedMesh&&o.layers.mask==1&&!o.material.isShaderMaterial&&(o.isSprite||o.frustumCulled)){let r,w=1e9,b=null;if(o.isInstancedMesh){o.boundingSphere||o.computeBoundingSphere();b=o.boundingSphere;const g=o.geometry;g.boundingSphere||g.computeBoundingSphere();r=b.radius;w=g.boundingSphere.radius*2}else if(o.isSprite){r=1}else{const g=o.geometry;if(!g.attributes.position){return}g.boundingSphere||g.computeBoundingSphere();g.boundingBox||(g.attributes.position.array&&g.computeBoundingBox());b=g.boundingSphere;r=b.radius;if(g.boundingBox){const s=g.boundingBox.getSize(V);w=s.x+s.y+s.z-Math.max(s.x,s.y,s.z)-Math.min(s.x,s.y,s.z)}else w=r}SM.push({o,c:b?b.center:null,r,w,k:Math.max(o.isInstancedMesh?1:0,0)})}for(const c of o.children)go(c)})(scene);
+  // yuqori darajadagi guruhlar: butunlay tuman ortida bo'lsa, ichiga kirilmaydi
+  const GR=[];for(const o of scene.children)if(!skip.has(o)&&!o.isMesh&&!o.isLight&&o.children.length){const B=new T.Box3;let nm=0,bad=0;o.traverse(q=>{if(q.isMesh||q.isSprite||q.isPoints)nm++;if(q.isLight||q.isPoints||q.isSkinnedMesh)bad=1;if(q.isMesh&&q.geometry.attributes.position){const g=q.geometry,s=q.isInstancedMesh?q.boundingSphere:g.boundingSphere;if(s){const S=s.clone().applyMatrix4(q.matrixWorld);if(isFinite(S.radius))B.expandByPoint(V.copy(S.center).addScalar(S.radius)).expandByPoint(V.copy(S.center).addScalar(-S.radius))}}});if(nm>6&&!bad&&!B.isEmpty()){const S=B.getBoundingSphere(new T.Sphere);GR.push({o,x:S.center.x,z:S.center.z,r:S.radius,off:false})}}
+  let it=0,ft=0;const hid=[];
+  const X={st,GR,SM,PL,LOD,on:true,
+    tick(all){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,fog=2.25/Math.max(1e-5,scene.fog.density),f=innerHeight*Math.min(2,devicePixelRatio||1)/2/Math.tan(cam.fov*Math.PI/360);ft++;
+      for(const g of GR)g.off=X.on&&Math.hypot(g.x-cx,g.z-cz)-g.r>Math.min(fog,3000);
+      const n=all?SM.length:Math.ceil(SM.length/14);for(let i=0;i<n;i++){const s=SM[it=(it+1)%SM.length],e=s.o.matrixWorld.elements;let x=e[12],y=e[13],z=e[14],q=1;if(s.c){const c=s.c;q=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[8],e[9],e[10]));x+=e[0]*c.x+e[4]*c.y+e[8]*c.z;z+=e[2]*c.x+e[6]*c.y+e[10]*c.z}const d=Math.hypot(x-cx,z-cz)-(s.r*q),far=X.on&&(d>fog||d>25&&(s.w*q*f<d*.42||s.r*q*f<d*1.1));s.o.layers.mask=far?0:1}
+      if(ft%3==0||all){for(const l of LOD){const b=l.o.boundingSphere,e=l.o.parent.matrixWorld.elements;l.o.geometry=X.on&&Math.hypot(e[12]+e[0]*b.center.x+e[8]*b.center.z-cx,e[14]+e[2]*b.center.x+e[10]*b.center.z-cz)-b.radius>l.d?l.f:l.n}
+        for(const p of PL){const e=p.o.matrixWorld.elements,d=Math.hypot(e[12]-cx,e[13]-cy,e[14]-cz);p.o.geometry=!X.on||d<20?p.n:d<52?p.a:p.b}}},
+    // chizish paytida uzoq guruhlar vaqtincha yopiladi, o'yin mantig'i buni sezmaydi
+    before(){hid.length=0;for(const g of GR)if(g.off&&g.o.visible){g.o.visible=false;hid.push(g.o)}},after(){for(const o of hid)o.visible=true;hid.length=0}};
+  for(const g of GR){const u=g.o.updateMatrixWorld;g.o.updateMatrixWorld=function(f){if(g.off&&hid.includes(this))return;u.call(this,f)}}
+  st.ms=Math.round(performance.now()-t0);st.mayda=SM.length;st.guruh=GR.length;return X}
+
+/* ---- Soya cheti: 16 o'qishning o'rtadagi 4 va burchakdagi 4 tasi bir xil bo'lsa, qolgan 8 tasi ham shunday, ular o'tkazib yuboriladi ---- */
+{const K=T.ShaderChunk,k='shadowmap_pars_fragment',a=K[k].indexOf('vec2 f = fract( uv * shadowMapSize + 0.5 );'),b=K[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',a);if(a<0||b<0)throw new Error('engil: soya');
+ const t=(x,y)=>`texture2DCompare( shadowMap, uv + vec2( ${x}.0 * dx, ${y}.0 * dy ), shadowCoord.z )`;
+ K[k]=K[k].slice(0,a)+`vec2 f = fract( uv * shadowMapSize + 0.5 );
+ uv -= f * texelSize;
+ float s0 = ${t(0,0)} + ${t(1,0)} + ${t(0,1)} + ${t(1,1)};
+ float c0 = ${t(-1,-1)}, c1 = ${t(2,-1)}, c2 = ${t(-1,2)}, c3 = ${t(2,2)}, sa = s0 + c0 + c1 + c2 + c3;
+ if ( sa < 0.5 ) shadow = 0.0; else if ( sa > 7.5 ) shadow = 1.0; else shadow = ( s0 + mix( ${t(-1,0)}, ${t(2,0)}, f.x ) + mix( ${t(-1,1)}, ${t(2,1)}, f.x ) + mix( ${t(0,-1)}, ${t(0,2)}, f.y ) + mix( ${t(1,-1)}, ${t(1,2)}, f.y ) + mix( mix( c0, c1, f.x ), mix( c2, c3, f.x ), f.y ) ) * ( 1.0 / 9.0 );
+ `+K[k].slice(b)}
