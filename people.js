@@ -40,6 +40,7 @@ const DOF={jump:(o,t)=>{o.hL=46;o.kL=74;o.aL=-24;o.hR=14;o.kR=52;o.aR=-30;o.sL=-
   salute:o=>{o.sR=62;o.bR=68;o.eR=128;o.wr=1;o.sL=0;o.eL=4;o.hd=0;o.lean=1},
   write:(o,t)=>{o.sL=34;o.eL=78;o.sR=36;o.eR=82+Math.sin(t*12)*4;o.bL=3;o.bR=3;o.nod=-24;o.hd=0},
   photo:o=>{o.sL=66;o.eL=52;o.sR=66;o.eR=52;o.bL=-4;o.bR=-4;o.hd=0;o.nod=-6},
+  ber:(o,t)=>{o.sR=63+Math.sin(t*1.7)*1.2;o.eR=9;o.bR=-3;o.lean=-5;o.nod=-7;o.hd=0},
   wave:(o,t)=>{o.sR=150;o.bR=22;o.eR=28+Math.sin(t*6.5)*24;o.hd=0},
   beg:(o,t)=>{o.sR=44;o.eR=62;o.sL=40;o.eL=66;o.nod=-6},
   phone:o=>{o.sR=46;o.bR=16;o.eR=136;o.nod=-5},

@@ -57,7 +57,8 @@ export const URD={guvoh:[L('ayol1','Voy! Odam urib yubordi! Tez yordam chaqiring
  med:L('med','Chetga turing. Hushida ekan, oyog‘i lat yegan. Shifoxonaga olib ketamiz.'),ypx:L('ypx2','Bu mashinani siz haydayotganmidingiz? Bayonnoma uchun bo‘limga borasiz.')};
 /* ---- Jarima maydoni ---- */
 export const MAY={qarz:L('bud','Mashinangiz shu yerda. Avval qarzni to‘lang, keyin ruxsatnoma beraman.'),vaqt:L('bud','Bir soat o‘tibdi. Mashinangizni to‘lovsiz olib ketishingiz mumkin.'),ol:L('bud','Mana ruxsatnoma. Mashinangizni olib ketavering.'),
- tan:[L('men','Allo, assalomu alaykum, aka! Mashinam jarima maydoniga tushib qoldi.'),L('men','Rahmat, aka. Telefonni xodimga beryapman.'),L('bud','Xo‘p bo‘ladi, tushundim. Hozir chiqarib beramiz.'),L('bud','Mana ruxsatnoma, mashinangizni olib ketavering.')],oxir:L('tan','Bu oxirgisi, boshqa qo‘ng‘iroq qilma!')};
+ tan:[L('men','Allo, assalomu alaykum, aka! Mashinam jarima maydoniga tushib qoldi.'),L('men','Rahmat, aka! Mana, sizni so‘rashyapti, gaplashib yuboring.'),L('bud','Xo‘p bo‘ladi, tushundim. Hozir chiqarib beramiz.'),L('bud','Mana ruxsatnoma, mashinangizni olib ketavering.')],oxir:L('tan','Bu oxirgisi, boshqa qo‘ng‘iroq qilma!'),
+ sal:L('bud','Assalomu alaykum! Mashinangiz bu yerda emas, xotirjam bo‘ling. Oq yo‘l!'),kir:L('bud','To‘xtang! Bu yerga faqat ruxsatnoma bilan kiriladi.'),och:L('bud','Shlagbaum ochiq. Oq yo‘l, ehtiyot bo‘lib haydang!')};
 /* ---- Ko'chadagi odamlar: [erkaklar], [ayollar] ovozlari bo'yicha ---- */
 const PD=(r,say,bor,yoq)=>({r,say:M(r,say),bor:M(r,bor),yoq:M(r,yoq)});
 export const ODAM={e:[

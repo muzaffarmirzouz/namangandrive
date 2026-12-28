@@ -4,6 +4,7 @@ import {std,cv,tex} from './util.js';
 import {parkedCars} from './car.js';
 import {word} from './joylar.js';
 import {buildMoyka} from './moyka.js';
+import {jarimaBino} from './jarima.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt}){
   const G=new T.Group();scene.add(G);W.zones=[];
@@ -53,8 +54,9 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       W.mil={...s,cars:[b.L(-12.05,4),b.L(-8.95,4)],slot:b.L(-2.4,5.2),out:b.L(-.6,2.2),h:-s.a-Math.PI/2+Math.PI}}
     else{b.floor(34,26,0);for(let i=-17;i<=17;i+=3.4)for(const z of[-13,13]){if(z>0&&Math.abs(i)<5)continue;b.add(B(.09,2.2,.09),grey,i,1.1,z)}for(const z of[-13,13])for(const y of[.5,1.25,2]){if(z<0)b.add(B(34,.06,.05),grey,0,y,z);else for(const q of[-1,1])b.add(B(12,.06,.05),grey,q*11,y,z)}for(const x of[-17,17]){for(const y of[.5,1.25,2])b.add(B(.05,.06,26),grey,x,y,0);for(let z=-13;z<=13;z+=3.7)b.add(B(.09,2.2,.09),grey,x,1.1,z)}
       b.col(0,-13,17,.2,2);b.col(-17,0,.2,13,2);b.col(17,0,.2,13,2);b.col(-11,13,6,.2,2);b.col(11,13,6,.2,2);
-      b.add(B(3,2.8,3),white,8,1.4,10.5);b.add(B(3.3,.25,3.3),blue,8,2.9,10.5);b.add(B(2.2,1,.08),lampM,8,1.8,12.03,0).material=W.shopGlass??lampM;b.col(8,10.5,1.5,1.5,3);
+      // kirish yo'lagi: maydondan yo'lgacha asfalt
+      {const r=new T.BoxGeometry(9.2,.19,.8),v=r.attributes.position;for(let i=0;i<v.count;i++)if(v.getY(i)>0&&v.getZ(i)<0)v.setY(i,-.085);for(const[g,z]of[[new T.BoxGeometry(9.2,.19,4.1),16.45],[r,14]]){const o=new T.Mesh(g,am);o.position.set(0,.095,z);o.receiveShadow=true;b.g.add(o)}const q=new T.Mesh(new T.PlaneGeometry(9.2,1.2).rotateX(-Math.PI/2),am);q.position.set(0,.02,13.45);q.receiveShadow=true;b.g.add(q)}
       const t=sign('JARIMA MAYDONI','#123f86','#fff',9,1.1,84);b.add(t,0,0,4.7,13.1,0);b.add(B(9.2,1.3,.14),dark,0,4.7,13);for(const x of[-4.6,4.6])b.add(B(.2,5.3,.2),grey,x,2.65,13);
       const L=[];for(let i=0;i<9;i++)if(i!=4){const p=b.L(-13.5+i*3.3,-8.5);L.push({t:['sedan','lux','hatch','van','suv'][i%5],x:p[0],z:p[1],h:-s.a-Math.PI/2,c:rand()});b.col(-13.5+i*3.3,-8.5,.9,2.2,1.5)}G.add(parkedCars(L));lampAt(b,0,0,20);lampAt(b,-9,-6,14);lampAt(b,9,-6,14);
-      W.yard={...s,slot:b.L(-.3,-6),out:b.L(2.6,-1),booth:b.L(5.4,10.5),h:-s.a-Math.PI/2+Math.PI}}}
+      jarimaBino(W,s,b,{sign,lampM,lampAt})}}
 }

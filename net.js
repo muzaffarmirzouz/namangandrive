@@ -9,7 +9,7 @@ const lerpA=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d
 const enc=x=>{x=Math.max(-1,Math.min(1,x));const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x)*32767|0)+132,e=7;for(let m=0x4000;!(v&m)&&e>0;m>>=1)e--;return~(s|e<<4|v>>e+3&15)&255};
 const DEC=new Float32Array(256).map((_,i)=>{i=~i&255;const e=i>>4&7,v=((i&15)<<3)+132<<e;return(i&0x80?-(v-132):v-132)/32768});
 // piyodaning holati (li katagida keladi): do'st aynan shu holatda ko'rinadi. 63 - ko'rinmaydi (taksida, attraksionda)
-export const OH=['','jump','land','walk','idle','type','sip','holdit','coffee','beg','text','phone','film','sit','wave','point','fold','write','hold','film2'];
+export const OH=['','jump','land','walk','idle','type','sip','holdit','coffee','beg','text','phone','film','sit','wave','point','fold','write','hold','film2','ber'];
 // maxsus o'rinlar: 30 - egasi tushib qolgan mashina, 31 - moykada yuvilmoqda, 32 - klub ichida. Balandligi -2: eski sahifalarda yer ostida qoladi
 export const YER=-2,maxsus=(sl,x,z,h,rz=0,ps=0,v=0)=>[sl,3,Math.round(x*100)/100,Math.round(z*100)/100,YER,Math.round(Math.atan2(Math.sin(h),Math.cos(h))*100)/100,Math.round(rz*1000)/1000,ps,Math.round(v*100)/100];
 const HOL=['','YPX quvmoqda','YPX to‘xtatdi','Qo‘lga olindi','Militsiya bo‘limida'];
