@@ -63,10 +63,31 @@ function bodyGeo(o){const key=JSON.stringify(o);if(GC.has(key))return GC.get(key
   const vestShell=()=>{const q=Q.material,NA=36,ys=[1.03,1.095,1.0951,1.145,1.1451,1.225,1.2251,1.275,1.2751,1.33,1.385,1.43],rad=ys.map(()=>Array(NA).fill(0)),cx=-.03;for(let i=0;i<q.P.length;i+=3){const x=q.P[i]-cx,y=q.P[i+1],z=q.P[i+2];if(Math.abs(z)>.185)continue;const a=(Math.atan2(z,x)/6.2832+1)%1*NA,r=Math.hypot(x,z);ys.forEach((Y,j)=>{if(Math.abs(Y-y)<.05)for(let k=-1;k<=1;k++){const K=(Math.round(a)+k+NA)%NA;rad[j][K]=Math.max(rad[j][K],r)}})}
     for(const R of rad){for(let t=0;t<3;t++)for(let k=0;k<NA;k++){const a=R[(k+NA-1)%NA],b=R[(k+1)%NA];if(!R[k])R[k]=Math.max(a,b);else R[k]=Math.max(R[k]*.5+(a+b)*.25,R[k]-.012)}}
     const V=(j,k)=>{const a=k/NA*6.2832,r=rad[j][k%NA]+.013;return[cx+Math.cos(a)*r,ys[j],Math.max(-.178,Math.min(.178,Math.sin(a)*r))]};for(let j=0;j<ys.length-1;j++){const w=j==2||j==6;col.set(w?'#eef1f3':'#c4ea2a');for(let k=0;k<NA;k++){const b0=p.length/3;for(const[J1,K1]of[[j,k],[j+1,k],[j+1,k+1],[j,k+1]]){const v=V(J1,K1),a=K1/NA*6.2832;p.push(...v);n.push(Math.cos(a),0,Math.sin(a));u.push(...WU);c.push(col.r,col.g,col.b);const t=Math.max(0,Math.min(1.999,(v[1]-1.10)/.12)),i=t|0,f=t-i,S=['Spine','Spine1','Spine2'];si.push(BI[S[i]],BI[S[Math.min(2,i+1)]],0,0);sw.push(1-f,f,0,0)}ix.push(b0,b0+1,b0+2,b0,b0+2,b0+3)}}};
+  // to'n, belbog', do'ppi va etik. Yo'l-yo'l mato va do'ppi naqshi shaderda chiziladi: yashil - to'n, ko'k - do'ppi
+  const tonli=()=>{const lat=z=>{const t=Math.max(0,Math.min(1,(z+.13)/.26));return t*t*(3-2*t)},sm_=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+    // etak oyoqqa ergashadi: yurganda ikki yoni oz-ozdan, o'tirganda to'liq
+    const og=(x,y,z)=>{const R=.24+.52*lat(z),k=1-sm_(.74,.985,y),m=(1-sm_(.38,.62,y))*.70;const l=k>=.999&&m>.001?[[BI.RightUpLeg,R*(1-m)],[BI.LeftUpLeg,(1-R)*(1-m)],[BI.RightLeg,R*m],[BI.LeftLeg,(1-R)*m]]:[[BI.Hips,1-k],[BI.RightUpLeg,k*R],[BI.LeftUpLeg,k*(1-R)]];return l};
+    const halqa=(prof,NA,cc,w,o2={})=>{const n0=2,E=(a,rx,rz)=>{const c=Math.cos(a),s=Math.sin(a),q=o2.n||n0,d=Math.pow(Math.pow(Math.abs(c),q)+Math.pow(Math.abs(s),q),-1/q);return[c*d*rx,s*d*rz]};col.set(cc);const b0=p.length/3;prof.forEach(([y,cx,rx,rz],j)=>{for(let k=0;k<=NA;k++){const a=k/NA*6.2832,[ex,ez]=E(a,rx,rz),q=prof[Math.min(prof.length-1,j+1)],q0=prof[Math.max(0,j-1)],dr=(q[2]-q0[2]),dy=(q[0]-q0[0])||1e-4,L=Math.hypot(dr,dy),up=dy>0?1:-1,nx=Math.cos(a)*Math.abs(dy)/L,nz=Math.sin(a)*Math.abs(dy)/L,ny=-dr/L*up,yy=y+(o2.dy?o2.dy(a,j):0),X=cx+ex,Z=ez;p.push(X,yy,Z);n.push(nx,ny,nz);u.push(...WU);c.push(col.r,col.g,col.b);const e=w(X,yy,Z);for(let i=0;i<4;i++){si.push(e[i]?e[i][0]:0);sw.push(e[i]?e[i][1]:0)}}});
+      const S=NA+1;for(let j=0;j<prof.length-1;j++)for(let k=0;k<NA;k++){const A=b0+j*S+k,B=A+1,C_=A+S,D=C_+1;prof[1][0]>prof[0][0]?ix.push(A,C_,B,B,C_,D):ix.push(A,B,C_,B,D,C_)}};
+    // yuqori qismi: gavda va yenglar
+    add('material','W','#00ff00',(U,V,a)=>!a.every(v=>v[1]>1.512&&Math.abs(v[2])<.16)&&!a.some(v=>Math.abs(v[2])>.69),.012);
+    for(const s of[-1,1]){const P0=[[.30,.062],[.45,.061],[.60,.059],[.705,.061],[.712,.055]];const NA=16,b0=p.length/3;col.set('#00ff00');P0.forEach(([z,R])=>{for(let k=0;k<=NA;k++){const a=k/NA*6.2832,yA=1.419-.028*Math.min(1,(z-.19)/.5),X=-.064+Math.cos(a)*R,Y=yA+Math.sin(a)*R;p.push(X,Y,s*z);n.push(Math.cos(a),Math.sin(a),0);u.push(...WU);c.push(0,1,0);const t=sm_(.40,.50,z),A=BI[(s>0?'Right':'Left')+'Arm'],F=BI[(s>0?'Right':'Left')+'ForeArm'];si.push(A,F,0,0);sw.push(1-t,t,0,0)}});const S=NA+1;for(let j=0;j<P0.length-1;j++)for(let k=0;k<NA;k++){const A=b0+j*S+k,B=A+1,C_=A+S,D=C_+1;s>0?ix.push(A,B,C_,B,D,C_):ix.push(A,C_,B,B,C_,D)}}
+    // etak
+    halqa([[1.06,.046,.140,.184],[1.00,.044,.146,.192],[.92,.040,.153,.199],[.82,.034,.158,.204],[.72,.027,.162,.208],[.62,.019,.166,.212],[.52,.011,.171,.216],[.42,.004,.177,.221],[.33,-.002,.183,.226],[.262,-.005,.187,.230],[.236,-.006,.189,.231],[.232,-.006,.180,.222]].reverse(),44,'#00ff00',og);
+    // belbog' va uchlari
+    const bw=(x,y,z)=>{const k=sm_(1.0,1.12,y);return[[BI.Hips,1-k*.6],[BI.Spine,k*.6]]};halqa([[.958,.043,.144,.190],[.963,.043,.157,.203],[1.01,.044,.163,.206],[1.056,.045,.159,.201],[1.076,.045,.155,.196],[1.081,.045,.142,.184]],40,o.uz,bw);
+    solid(new T.SphereGeometry(.034,12,8).scale(.62,.95,1.05).translate(.212,1.012,.012),o.uz,bw);
+    for(const[z,h,t]of[[.040,.225,.17],[-.018,.195,-.12]]){const g=new T.BoxGeometry(.012,h,.062,1,5,1),q=g.attributes.position;for(let i=0;i<q.count;i++){const d=.5-q.getY(i)/h;q.setZ(i,q.getZ(i)*(.45+.75*d)+Math.sin(d*2.2)*t*.28);q.setX(i,q.getX(i)+Math.sin(d*3)*.008)}g.computeVertexNormals();g.translate(.214,1.0-h/2,z);solid(g,o.uz,(x,y,Z)=>{const k=(1-sm_(.80,.97,y))*.8;return[[BI.Hips,1-k],[BI.RightUpLeg,k*.52],[BI.LeftUpLeg,k*.48]]})}
+    // etik
+    add('Bottom','W','#1b1c1f',(U,V,a)=>a.every(v=>v[1]<.66),.006);
+    add('Hair','Hair',o.hair,(U,V,a)=>!a.every(v=>v[1]>1.735));
+    // do'ppi
+    const hd=[[BI.Head,1]];halqa([[1.688,.012,.1165,.1015],[1.700,.012,.1185,.1035],[1.750,.011,.1170,.1022],[1.778,.010,.1120,.0975],[1.792,.009,.1000,.0865],[1.799,.008,.0700,.0600],[1.801,.008,.0010,.0010]],36,'#0000ff',()=>hd,{n:3.1,dy:(a,j)=>.007*Math.cos(a)*(j<3?1:.6)})};
   const inn=(U,V,a)=>a.every(v=>v[1]<1.40&&Math.abs(v[2])<.23);
-  if(o.of)add('Body','Body',o.skin);else{add('Body',o.f?'FBODY':'Body',o.skin,(U,V,a)=>!inn(U,V,a));add('Body','W',o.f?o.dress:o.pants,inn)}if(o.he)add('Shoes','W','#f1f2f3');else add('Shoes','Shoes',o.of?'#ffffff':'#d8d0c8');
+  if(o.of)add('Body','Body',o.skin);else{add('Body',o.f?'FBODY':'Body',o.skin,(U,V,a)=>!inn(U,V,a));if(!o.uz)add('Body','W',o.f?o.dress:o.pants,inn)}if(o.uz)add('Shoes','W','#17181b',0,.004);else if(o.he)add('Shoes','W','#f1f2f3');else add('Shoes','Shoes',o.of?'#ffffff':'#d8d0c8');
   if(o.of){add('material','material','#ffffff');add('Bottom','Bottom','#ffffff');add('material_3','material_3','#ffffff');add('Hair','Hair','#ffffff');
     if(o.vest)vestShell();if(0){const tor=(U,V,a)=>a.every(v=>v[1]>1.03&&v[1]<1.47&&Math.abs(v[2])<.185);add('material','W','#c9ee2e',tor,.014);const band=(a,b)=>(U,V,v)=>tor(U,V,v)&&(v[0][1]+v[1][1]+v[2][1])/3>a&&(v[0][1]+v[1][1]+v[2][1])/3<b;add('material','W','#e9edf0',band(1.10,1.145),.017);add('material','W','#e9edf0',band(1.23,1.275),.017)}}
+  else if(o.uz)tonli();
   else{add('material','TOP',o.top,U=>U<.925);add('Bottom','BOT',o.pants,(U,V,a)=>V>.29&&U<.87&&(!o.f||a[0][1]<.72));if(!o.f)add('Hair','Hair',o.hair);
     const HD=OD.joints[BI.Head];if(o.he){const ey=1.655,K='#111214';for(const s of[-1,1]){solid(new T.TorusGeometry(.0245,.0032,6,22).scale(1.12,.92,1).rotateY(Math.PI/2+s*-.10).translate(.1335,ey,s*.0345),K,'Head');solid(new T.CylinderGeometry(.0026,.0026,.115,6).rotateZ(Math.PI/2-.05).rotateY(s*.13).translate(.074,ey+.007,s*.0735),K,'Head')}solid(new T.CylinderGeometry(.0028,.0028,.020,6).rotateX(Math.PI/2).translate(.1375,ey+.006,0),K,'Head');
       solid(new T.CylinderGeometry(.066,.076,.055,20,1,true).scale(1.06,1,.96).translate(-.030,1.505,0),o.top,'Neck')}
@@ -80,28 +101,41 @@ function poser(J,b,HY){const G=J.G||BG,R=RD,sa=Math.sin(G.A*R),ca=Math.cos(G.A*R
     if(J.xalq&&J.root._ko===0&&J.root.visible&&(J._ac||0)<60){J._ac=(J._ac||0)+dt;return}if(J._ac){dt+=J._ac;J._ac=0}
     const c=motion(J,mode,sp,dt),H=b('Hips');if(mode=='bike')H.position.set(-.17,.985,0);else H.position.set(c.fw+(G.x||0),HY+c.py,c.sx);H.rotation.set(c.roll*R,c.yaw*R,0);
     for(const[s,S]of[['L','Left'],['R','Right']]){const k=s=='L'?-1:1;b(S+'UpLeg').rotation.set(-c.roll*R+Math.atan2(c.sx,G.TH+G.SHK)+k*(.022*J.M.w+(G.l||0)),-c.yaw*R-k*c.to*R*(G.to??.9),c['h'+s]*R);b(S+'Leg').rotation.z=-c['k'+s]*R;b(S+'Foot').rotation.z=c['a'+s]*R;b(S+'ToeBase').rotation.z=Math.max(0,-(c['h'+s]-c['k'+s]+c['a'+s]))*R*.55*(J.M.w>.1?1:0);
-      b(S+'Shoulder').rotation.set(k*.06*(G.A/90),k*c['s'+s]*R*-.10,0);b(S+'Arm').rotation.set(k*(G.A-c['b'+s]+(G.b||0))*R,0,c['s'+s]*R);if(c.cf>1)b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(k,0,0),c.cf*R);else b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(0,k*sa,ca),c['e'+s]*R);b(S+'Hand').rotation.set(k*.12,0,0)}
+      b(S+'Shoulder').rotation.set(k*.06*(G.A/90),k*c['s'+s]*R*-.10,0);b(S+'Arm').rotation.set(k*(G.A-c['b'+s]+(G.b||0)-(J.yb||0)*Math.max(0,1-Math.abs(c['s'+s])/42))*R,0,c['s'+s]*R);if(c.cf>1)b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(k,0,0),c.cf*R);else b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(0,k*sa,ca),c['e'+s]*R);b(S+'Hand').rotation.set(k*.12,0,0)}
     b('Spine').rotation.set(-c.roll*.55*R,c.tw*.35*R,c.lean*.5*R);b('Spine1').rotation.set(-c.roll*.4*R,c.tw*.4*R,c.lean*.3*R);b('Spine2').rotation.set(-c.roll*.1*R,c.tw*.35*R,c.lean*.2*R);b('Neck').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.4)*R,c.nod*.4*R-c.lean*.3*R);b('Head').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.6)*R,c.nod*.6*R-c.lean*.4*R);
     if(J.tel){const v=J.tel.visible=TP.has(mode)||mode=='walk'&&!!J.tc;if(v){const L=mode=='film2',h=b('RightHand');J.root.updateWorldMatrix(true,false);for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])b(n).updateMatrix();TM.identity();for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])TM.multiply(b(n).matrix);TV.set(0,0,.085).applyMatrix4(TM);const t=J.tel;t.position.copy(TV);t.rotation.order='YXZ';if(L){t.position.z=0;t.position.y+=.03;t.position.x+=.02;t.rotation.set(0,-Math.PI/2,Math.PI/2)}else if(mode=='film'){t.position.y+=.045;t.rotation.set(-.05,-Math.PI/2,0)}else if(mode=='text'||mode=='sitel'){t.position.y+=.03;t.rotation.set(-.85,-Math.PI/2,0)}else if(mode=='phone')t.rotation.set(0,Math.PI,.35);else t.rotation.set(0,0,0)}}
     if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=!J.nb&&!/write|salute|photo|sit|type|phone|hold|kneel/.test(mode)}}
 // old tomoni +x
-export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#17120f',dress=0,hat=0,hero=0,officer=0,vest=1,scale=0}={}){
+export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#17120f',dress=0,hat=0,hero=0,officer=0,vest=1,scale=0,belbog='#2440b4'}={}){
   const o=new T.Group(),tint=new T.Color(skin);tint.r=Math.min(1.12,tint.r/.60);tint.g=Math.min(1.12,tint.g/.36);tint.b=Math.min(1.12,tint.b/.24);const sk='#'+tint.clone().multiplyScalar(.92).getHexString();
   const B=BN.map((n,i)=>{const b=new T.Bone();b.name=n;b.rotation.order=/Arm$/.test(n)&&!/Fore/.test(n)?'ZXY':'YXZ';return b});BN.forEach((n,i)=>{const q=PAR[n],a=OD.joints[i],z=q?OD.joints[BI[q]]:[0,0,0];B[i].position.set(a[0]-z[0],a[1]-z[1],a[2]-z[2]);q&&B[BI[q]].add(B[i])});
-  const m=new T.SkinnedMesh(bodyGeo(officer?{of:1,vest:vest?1:0,skin:'#f2e2d6'}:hero?{he:1,top:'#16264f',pants:'#131f42',skin:sk,hair:'#ffffff'}:{f:dress?1:0,top:dress||top,pants:dress?'#2a2530':pants,skin:sk,hair:'#ffffff',dress:dress||0,hat:hat?1:0}),hero?heroMat:bodyMat);m.castShadow=true;m.frustumCulled=false;m.add(B[0]);o.add(m);o.updateMatrixWorld(true);m.bind(new T.Skeleton(B));o.scale.setScalar(scale||(dress?.93:1));
+  const m=new T.SkinnedMesh(bodyGeo(officer?{of:1,vest:vest?1:0,skin:'#f2e2d6'}:hero?{he:1,uz:belbog,top:'#16264f',pants:'#131f42',skin:sk,hair:'#ffffff'}:{f:dress?1:0,top:dress||top,pants:dress?'#2a2530':pants,skin:sk,hair:'#ffffff',dress:dress||0,hat:hat?1:0}),hero?heroMat:bodyMat);m.castShadow=true;m.frustumCulled=false;m.add(B[0]);o.add(m);o.updateMatrixWorld(true);m.bind(new T.Skeleton(B));o.scale.setScalar(scale||(dress?.93:1));
   const J=o.userData,b=n=>B[BI[n]];J.t=Math.random()*9;J.ph=Math.random()*6;J.bones=B;
   const hand=(n,gs)=>{const x=new T.Mesh(mergeGeometries(gs),mat);x.castShadow=true;b(n).add(x);return x};
   if(officer){const st=[];for(let i=0;i<6;i++)st.push(C(new T.CylinderGeometry(.016,.016,.085,8).rotateX(Math.PI/2).translate(.015,-.02,.10+i*.085),i%2?'#f4f4f4':'#101010'));J.baton=hand('RightHand',st);J.pad=hand('LeftHand',[box(.24,.015,.17,'#20242b',.06,.035,-.10),box(.21,.004,.145,'#dfe7ee',.06,.045,-.10)]);J.pad.visible=false}
   J.root=o;J.giveTel=()=>{if(!J.tel){J.tel=telefon();o.add(J.tel)}return J.tel};
   J.pose=poser(J,b,OD.joints[0][1]);
   J.pose('idle',0,1);return o}
-// O'yinchi qahramoni: real gavda, to'q ko'k sport kiyimi (oq yo'l-yo'l), ko'zoynak, oq krossovka
-const heroMat=std({map:AT,vertexColors:true,roughness:.72,side:2},{vHead:'varying vec3 vR;',vMain:'\n vR=position;',fHead:'varying vec3 vR;',color:`
- {float az=abs(vR.z);if(vColor.b>vColor.r*1.5){float w=0.;
-   if(vR.y<1.0&&az>.085)w=smoothstep(.019,.015,abs(vR.x-mix(-.046,.012,clamp((vR.y-.10)/.85,0.,1.))));
-   else if(vR.y>1.36&&az>.20&&az<.69&&vR.y>1.43-.03*smoothstep(.3,.6,az))w=smoothstep(.019,.015,abs(vR.x+.060));
-   if(vR.x>0.&&vR.y>1.0&&vR.y<1.50)w=max(w,.75*smoothstep(.0045,.003,az));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.84,.87),w);
-   if(vR.x>0.&&vR.y>1.24&&vR.y<1.285&&vR.z<-.045&&vR.z>-.115)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.10,.16),.0);}
-  if(vR.y<.024&&az<.3)diffuseColor.rgb*=.62;}`});
-export function makeHero(){const o=makePerson({hero:1,skin:'#c99570'});return o}
+// O'yinchi qahramoni: yo'l-yo'l to'n, oq ko'ylak, belbog', do'ppi va qora etik
+const heroMat=std({map:AT,vertexColors:true,roughness:.80,side:2},{vHead:'varying vec3 vR;',vMain:'\n vR=position;',fHead:`varying vec3 vR;
+vec3 yol_(float u){float w=clamp(min(fwidth(fract(u)),fwidth(fract(u+.5)))*10.,.05,9.);u=fract(u)*10.;vec3 K[10]=vec3[10](vec3(.020,.024,.020),vec3(.62,.62,.38),vec3(.026,.044,.030),vec3(.47,.035,.11),vec3(.024,.048,.030),vec3(.042,.055,.17),vec3(.62,.62,.38),vec3(.018,.022,.018),vec3(.10,.17,.09),vec3(.42,.040,.13));
+ int i=int(u);float f=u-float(i);vec3 c=mix(K[i],K[(i+1)%10],smoothstep(1.-w*.5-.06,1.,f)*.5);c=mix(c,K[(i+9)%10],(1.-smoothstep(0.,w*.5+.06,f))*.5);return mix(c,vec3(.18,.165,.135),smoothstep(1.4,5.,w));}`,color:`
+ if(vColor.g>.9&&vColor.r<.1&&vColor.b<.1){float az=abs(vR.z);vec3 c;const vec3 HOSH=vec3(.018,.018,.020);
+   if(az>.215&&vR.y>1.2){float yA=1.419-.028*clamp((az-.19)/.5,0.,1.);float a=atan(vR.y-yA,vR.x+.064);c=yol_(a*.4775+.1);c=mix(c,HOSH,smoothstep(.683,.686,az));}
+   else{float a=atan(vR.z/1.22,vR.x-.03);c=yol_(a*1.4324+.05);
+     // yoqa o'yig'i, oq ko'ylak va qora hoshiya
+     float k=clamp((vR.y-1.13)/.37,0.,1.),w=.088*pow(k,.85),d=vR.x>.0?abs(vR.z)-w:1.;float fw=fwidth(vR.z)+.0008;
+     if(vR.y>1.13&&vR.x>0.){c=mix(c,HOSH,1.-smoothstep(.021-fw,.021+fw,d));c=mix(c,vec3(.80,.81,.83)*(vR.y>1.468?1.:.94+.06*sin(vR.y*210.)),1.-smoothstep(-fw,fw,d));}
+     else if(vR.x>0.){c=mix(c,HOSH,1.-smoothstep(.0125-fw,.0125+fw,abs(vR.z-.012)));}
+     {float dn=length(vec2(vR.x+.045,vR.z*.94));if(vR.y>1.483&&(vR.x<=.0||abs(vR.z)>.075))c=mix(c,HOSH,1.-smoothstep(.104,.107,dn));}c=mix(HOSH,c,smoothstep(.262,.265,vR.y));
+     // belbog' ostida to'planish
+     c*=1.-.10*smoothstep(.95,.80,vR.y)*(.5+.5*sin(a*17.));}
+   c*=.93+.07*sin(vR.y*900.)*sin(vR.z*900.);diffuseColor.rgb=c;}
+ else if(vColor.b>.9&&vColor.r<.1&&vColor.g<.1){vec3 c=vec3(.012,.012,.014);vec2 q=vec2(vR.x-.010,vR.z)*vec2(1.,1.14);float y=vR.y-1.700-.007*clamp(q.x/.1165,-1.,1.),a=atan(q.y,q.x),r=length(q),aa;
+   if(y<.077){float n=a*1.9099*1.3334+.5,s=(fract(n)-.5)*.0460;vec2 e=vec2(s,y-.006);float d=length(e),t=atan(e.y,e.x);aa=fwidth(d)+.0004;float w=1.-smoothstep(aa*.5,aa*1.5,abs(d-.0205)-.0011);w=max(w,1.-smoothstep(aa*.5,aa*1.5,abs(d-.0165)-.0006));w=max(w,(1.-smoothstep(aa*.5,aa*1.5,abs(d-.0070)-.0010)));w=max(w,step(.0085,d)*step(d,.0150)*smoothstep(.55,.85,abs(cos(t*4.5))));
+     w=max(w,1.-smoothstep(.0010,.0010+aa,abs(y-.0030)));w=max(w,1.-smoothstep(.0008,.0008+aa,abs(y+.0025)));vec2 g=vec2((fract(n+.5)-.5)*.0460,y-.031);w=max(w,1.-smoothstep(.0022,.0022+aa,length(g)));float uz=smoothstep(.0022,.0062,aa);w=mix(clamp(w,0.,1.),y<.028?.46:0.,uz);c=mix(c,vec3(.80,.81,.82),w);}
+   else{float h=a+.7854,k=fract(h/1.5708)*1.5708-.7854;vec2 e=vec2(cos(k),sin(k))*r-vec2(.056,0.);e.y*=1.55-e.x*9.;float d=length(e);aa=fwidth(d)+.0005;float w=1.-smoothstep(.0009,.0009+aa,abs(d-.0225));w=max(w,1.-smoothstep(.0009,.0009+aa,abs(d-.0150)));w=max(w,1.-smoothstep(.0030,.0030+aa,length(e+vec2(.004,0.))));c=mix(c,vec3(.78,.79,.80),w);}
+   diffuseColor.rgb=c;}
+ else if(vR.y>.94&&vR.y<1.09&&abs(vR.z)<.21&&vColor.r+vColor.g+vColor.b>.12)diffuseColor.rgb*=.80+.20*sin(vR.y*175.+sin(atan(vR.z,vR.x)*3.)*2.4);
+ if(vR.y<.024&&abs(vR.z)<.3)diffuseColor.rgb*=.62;`});
+export function makeHero(belbog){const o=makePerson({hero:1,skin:'#d3a27e',...(belbog?{belbog}:{})});o.userData.yb=9;return o}

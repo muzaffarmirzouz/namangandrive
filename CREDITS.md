@@ -51,3 +51,7 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 
 - Ovozlar: ElevenLabs (Eleven v4) sun'iy ovozlari, matnlari loyiha uchun yozilgan. Suhbatlardagi voqealar o'yin ichida to'qilgan, haqiqiy xabarlar emas.
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
+
+## Kirish oynasidagi rasm (rasm/)
+
+Rasmlar Blender (Cycles) dasturida o'yinning o'z sahnasi va yuqorida sanab o'tilgan mashina modellaridan chizilgan. Spark ko'rinishi "2011 Chevrolet Spark 1.2 LT" (Ddiaz Design) modelidan, qahramon gavdasi "Police" (Alihan) modelidan olingan; to'n, belbog', do'ppi va osmon shu o'yin uchun yasalgan. CC BY-NC-SA modellardan chizilgan rasmlar ham shu litsenziya bilan tarqatiladi.

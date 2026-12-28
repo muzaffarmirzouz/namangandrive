@@ -22,10 +22,12 @@ function tag(id){const col=rang(id),c=document.createElement('canvas');c.width=3
     g.fillStyle=col;g.beginPath();g.arc(x+26,28,8,0,7);g.fill();g.beginPath();g.arc(x+26,54,14,Math.PI,0);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+48,38,w-62-(talk?38:0));if(talk){const X=x+w-44;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};return s}
 
 export class Net{
-  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.muted=new Set();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_}
+  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.muted=new Set();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.xona=Q.get('xona')||''}
   join(name){if(!this.enabled)return;this.name=name;this.want=true;if(!this.ws)this.open();else if(this.on)this.hello()}
   leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
-  hello(){this.ws.send(JSON.stringify({t:'in',n:this.name,r:Q.get('xona')||''}))}
+  hello(){this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||''}))}
+  // serverda hozir nechta odam o'ynayapti (o'yinga kirmasdan)
+  async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));return(await r.json()).online|0}
   open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>{this.retry=0;this.hello()};ws.onerror=()=>{};
     ws.onclose=()=>{if(this.ws!=ws)return;const was=this.on;this.ws=null;this.on=false;this.clear();this.ui();if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
     ws.onmessage=e=>{if(typeof e.data!='string')return this.voice(new Uint8Array(e.data));let m;try{m=JSON.parse(e.data)}catch{return}
@@ -45,7 +47,7 @@ export class Net{
     for(const p of this.pl.values()){const B=p.b;let a=B[0],b=B[B.length-1];for(let i=B.length-1;i>0;i--)if(B[i-1].t<=t){a=B[i-1];b=B[i];break}
       let k=b.t>a.t?(t-a.t)/(b.t-a.t):1;const jump=Math.hypot(a.x-b.x,a.z-b.z)>25;k=jump?1:Math.max(0,Math.min(1.6,k));p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;p.h=lerpA(a.h,b.h,k);p.v=b.v;const y=a.y+(b.y-a.y)*Math.min(1,k),d=Math.hypot(p.x-me.x,p.z-me.z);
       if(b.foot){const o=OH[b.li]||'',yo=b.li==63;p.o=o;p.li=b.li;p.ty=b.ty;this.qoldi(p,night);
-        if(p.kl){if(p.man)p.man.visible=false}else{if(p.kd){p.kd.yo();p.kd=null}if(!p.man){p.man=makeHero();this.scene.add(p.man)}p.man.visible=d<220&&!yo;this.setObj(p.man,p.x,y,p.z,p.h);const v=Math.abs(b.v);p.man.userData.pose(o&&o!='walk'&&o!='idle'?o:b.st?'jump':v>.25?'walk':'idle',v,dt);if(o=='coffee'&&!p.cup){const h=p.man.userData.bones.find(q=>q.name=='RightHand');p.cup=new T.Mesh(new T.CylinderGeometry(.036,.028,.09,12).translate(.035,0,.09),new T.MeshStandardMaterial({color:0xf4f1ea,roughness:.4}));h.add(p.cup)}if(p.cup)p.cup.visible=o=='coffee'}}
+        if(p.kl){if(p.man)p.man.visible=false}else{if(p.kd){p.kd.yo();p.kd=null}if(!p.man){p.man=makeHero(rang(p.id));this.scene.add(p.man)}p.man.visible=d<220&&!yo;this.setObj(p.man,p.x,y,p.z,p.h);const v=Math.abs(b.v);p.man.userData.pose(o&&o!='walk'&&o!='idle'?o:b.st?'jump':v>.25?'walk':'idle',v,dt);if(o=='coffee'&&!p.cup){const h=p.man.userData.bones.find(q=>q.name=='RightHand');p.cup=new T.Mesh(new T.CylinderGeometry(.036,.028,.09,12).translate(.035,0,.09),new T.MeshStandardMaterial({color:0xf4f1ea,roughness:.4}));h.add(p.cup)}if(p.cup)p.cup.visible=o=='coffee'}}
       else{p.o='';p.li=0;if(p.kd){p.kd.yo();p.kd=null}this.mash(p,b.ty,b.co,y);if(p.man)p.man.visible=false;p.car.visible=true;this.setObj(p.car,p.x,y,p.z,p.h);const L=b.li;p.car.userData.lights(!!(L&1),!!(L&2),blink?(L&4?true:L&8?1:L&16?2:0):0,L&32?1:0)}
       {const T_=p.tag,m=T_.material;if(p.kl&&kl)kl.dost(p,dt,b);else if(kl)T_.visible=false;else{if(T_.parent!=this.scene)this.scene.add(T_);T_.visible=d<460;m.depthTest=d<50;let tx=p.x,ty=y+(b.foot?2.05:2.0),tz=p.z;
         // klub ichidagi do'st: yorlig'i eshik tepasida turadi

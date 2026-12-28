@@ -1,0 +1,26 @@
+{
+ "name": "Namangan Drive",
+ "short_name": "Namangan Drive",
+ "start_url": "/",
+ "display": "fullscreen",
+ "background_color": "#11101d",
+ "theme_color": "#11101d",
+ "lang": "uz",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
