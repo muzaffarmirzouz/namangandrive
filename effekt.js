@@ -27,10 +27,10 @@ void main(){px=1./vec2(textureSize(tD,0));vec2 u=S(u+px*.25);float z=Z(u),ao=1.;
  if(fd>.0&&z>.4){vec3 p=P(u,z);vec2 dx=vec2(px.x*2.,0.),dy=vec2(0.,px.y*2.);
   float zr=Z(u+dx),zl=Z(u-dx),zt=Z(u+dy),zb=Z(u-dy);
   vec3 X=abs(zr-z)<abs(zl-z)?P(u+dx,zr)-p:p-P(u-dx,zl),Y=abs(zt-z)<abs(zb-z)?P(u+dy,zt)-p:p-P(u-dy,zb);
-  vec3 n=normalize(cross(X,Y));float R=1.9,R2=R*R,s=0.,bs=.035+z*tn.y*px.y*(9.+5./max(.12,abs(dot(n,normalize(p)))));vec2 k=min(R/(z*2.*tn),vec2(.10,.10*tn.x/tn.y));
+  vec3 n=normalize(cross(X,Y));float R=clamp(.17*z,.30,1.7),R2=R*R,s=0.,bs=.012+R*.03+z*tn.y*px.y*(9.+5./max(.12,abs(dot(n,normalize(p)))));vec2 k=min(R/(z*2.*tn),vec2(.10,.10*tn.x/tn.y));
   for(int i=0;i<${N};i++){float a=(float(i)+.35+ph*.6)/${N}.,t=float(i)*2.39996+ph*6.2832;vec2 q=S(u+vec2(cos(t),sin(t))*k*a*sqrt(a));if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;
-   vec3 v=P(q,Z(q))-p;float vv=dot(v,v),f=max(R2-vv,0.);s+=f*f*f*max((dot(v,n)-bs)/(vv+.02),0.);}
-  ao=max(.18,1.-s*3.3/(R2*R2*R*${N}.));ao=mix(1.,ao,fd);}
+   vec3 v=P(q,Z(q))-p;float vv=dot(v,v),f=max(R2-vv,0.);s+=f*f*f*max((dot(v,n)-bs)/(vv+.006*R2+.002),0.);}
+  ao=max(.35,1.-s*2.6/(R2*R2*R*${N}.));ao=mix(1.,ao,fd);}
  float sh=0.;if(sun.z>0.){float d=length((u-sun.xy)*vec2(tn.x/tn.y,1.)),m=0.;if(d<1.5){for(int i=0;i<${SF>1?14:8};i++){vec2 q=mix(u,sun.xy,(float(i)+ph)/${SF>1?14:8}.*.92);m+=step(700.,Z(clamp(q,px*.5,1.-px*.5)));}sh=m/${SF>1?14:8}.;sh*=sh*exp(-d*2.6)*sun.z;}}
  gl_FragColor=vec4(ao,z,sh,1.);}`}))}
   setSize(w,h){for(const r of[this.rt,this.r2])r.setSize(Math.max(1,w>>1),Math.max(1,h>>1))}
