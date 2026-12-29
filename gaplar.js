@@ -30,7 +30,7 @@ export const RAT={
  qochdi:L('rat2','Uni yo‘qotdik. Mashina raqami bor, kameradan topamiz.'),
  karnay:M('ypx1',['Haydovchi! Darhol to‘xtang! Qochishdan foyda yo‘q!','Oxirgi marta ogohlantiraman! Mashinani to‘xtating!'],'loud')};
 /* ---- Qo'lga olish va militsiyaxona: qo'pol muomala ---- */
-export const QOL={tush:L('ypx1','Mashinadan tush! Qo‘lingni ko‘rsat!','loud'),yot:L('ypx1','Yerga yot! Qimirlama!','loud'),tur:L('ypx1','Tur o‘rningdan. Bo‘limga ketdik!','rude'),tushing:L('ypx2','Mashinadan tushing. Biz bilan bo‘limga borasiz.')};
+export const QOL={tush:L('ypx1','Motorni o‘chir! Ikki qo‘lingni ko‘tarib, mashinadan tush!','loud'),yot:L('ypx1','Yerga yot! Qimirlama!','loud'),tur:L('ypx1','Tur o‘rningdan. Bo‘limga ketdik!','rude'),tushing:L('ypx2','Mashinadan tushing. Biz bilan bo‘limga borasiz.')};
 /* ---- Hokim korteji: oldindagi YPX mashinasi karnayidan ---- */
 export const KRV={yol:[L('ypx1','Diqqat! Hokim kelyapti, yo‘l bo‘shating!','loud'),L('ypx1','Hurmatli haydovchilar! Hokim kelyapti. O‘ng tomonga oling, yo‘l bo‘shating!','loud')],sen:[L('ypx1','Oldindagi mashina! O‘ngga oling, yo‘l bering!','loud'),L('ypx1','Haydovchi! Yo‘lni to‘smang, tez chetga oling!','loud')],rah:L('ypx1','Rahmat. Harakatni davom ettirishingiz mumkin.')};
 export const IIB={
@@ -39,7 +39,10 @@ export const IIB={
  ask:[L('terg','O‘tir! Ko‘zimga qarab gapir: nega to‘xtash talabiga bo‘ysunmading?','rude'),L('terg','Shuncha odamning hayotini xavf ostiga qo‘yding! Buni tushunasanmi o‘zi?','rude'),L('terg','Xo‘sh, endi seni nima qilaylik? O‘zing ayt!','rude')],
  jav:[[L('men','Qo‘rqib ketdim, aka.'),L('men','Juda shoshayotgan edim.'),L('men','Signalni ko‘rmay qoldim.')],[L('men','Ha, tushundim. Ayb o‘zimda.'),L('men','Hech kimga zarar yetmadi-ku.')],[L('men','Jarimasini to‘layman, aka.'),L('men','Sizlar bilasizlar.')]],
  rad:[L('terg','Bahonangni o‘zingga ol! Hammasi bayonnomaga yoziladi.','rude'),L('terg','Tushungan bo‘lsang, yaxshi. Boshqa takrorlanmasin!','rude'),L('terg','Bugun yetmadi, ertaga yetadi! Miyangga quyib ol buni!','rude'),L('terg','Unda gapni qisqa qilamiz.','rude')],
- uzr:L('terg','Hammadan uzr so‘ra! Shundan keyin gaplashamiz.','rude'),men:L('men','Hammadan chin dildan uzr so‘rayman. Endi qoidaga doim rioya qilaman!'),
+ uzr:L('terg','Endi kameraga qarab, butun Namangandan uzr so‘raysan! Seni Namanganliklar telegram kanaliga joylaymiz, hamma ko‘rib qo‘ysin!','rude'),kam:L('nav1','Kameralar yoniq, yozuv ketyapti. Boshla!'),
+ men:L('men','Assalomu alaykum, aziz namanganliklar! Men qoidani buzib, xodimlardan qochdim va odamlarning hayotini xavf ostiga qo‘ydim. Butun Namangandan chin dildan uzr so‘rayman. Boshqa hech qachon takrorlanmaydi!'),
+ menq:L('men','Assalomu alaykum, aziz namanganliklar! Men mashinada odamni urib yubordim va voqea joyidan qochdim. Jabrlanuvchidan va butun Namangandan chin dildan uzr so‘rayman. Boshqa hech qachon takrorlanmaydi!'),
+ chiq:L('terg','Bo‘ldi, yozib oldik. Bugunoq kanalga chiqadi. Endi butun shahar seni taniydi!','rude'),
  imzo:L('terg','Mana bu yerga imzo qo‘y. Jarimani to‘la-da, ko‘zimdan yo‘qol!','rude'),
  ped:L('terg','Odamni urib yuboribsan! Yaxshiyamki, tirik qolgan. Yozganlarimni o‘qi va imzo chek!','rude'),qoch:L('terg','Yerda yotgan odamni tashlab qochding-a! Uyalmaysanmi? Buning uchun ikki barobar javob berasan!','rude'),
  bor:L('nav1','Bo‘ldi, ozodsan. Yana shu yerga tushsang, bunaqa oson qutulmaysan!','rude')};

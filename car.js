@@ -123,10 +123,13 @@ export function makeTow(){
   const rope=add(new T.CylinderGeometry(.012,.012,1,6).translate(0,.5,0),dk);rope.visible=false;
   const sh=new T.Mesh(new T.PlaneGeometry(10.2,3.3),shMat);sh.rotation.x=-Math.PI/2;sh.position.set(-.05,.012,0);sh.renderOrder=5;g.add(sh);
   const gl=[];for(const q of[-1,1]){const x=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffe9c8,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));x.scale.setScalar(1.3);x.position.set(4.15,.82,q*.6);x.visible=false;g.add(x);gl.push(x)}
+  // g'ildirak kamarlari: shina ustidan oshib, platformaga tortib bog'lanadi
+  const km=std({color:0xe8641b,roughness:.7}),kb=[0,1,2,3].map(()=>{const o=add(new T.BufferGeometry,km);o.visible=false;return o});let ks='';
+  const kamar=(n,lx,S)=>{if(n){const k=[S.wx,S.wz,S.r,lx].join();if(k!=ks){ks=k;[[1,-1],[1,1],[0,-1],[0,1]].forEach(([i,q],j)=>{const r=S.r,x=lx+S.wx[i],P=[[-r-.16,.02],[-r*.86,r*1.25],[-r*.42,r*2.0],[r*.42,r*2.0],[r*.86,r*1.25],[r+.16,.02]],G=[];for(let e=0;e<5;e++){const[a,b]=P[e],[c,d]=P[e+1],l=Math.hypot(c-a,d-b);G.push(new T.BoxGeometry(l+.02,.014,.07).rotateZ(Math.atan2(d-b,c-a)).translate(x+(a+c)/2,TOW.Y+(b+d)/2+.012,q*(S.wz+.05)))}for(const e of[-1,1])G.push(new T.BoxGeometry(.12,.05,.10).translate(x+e*(r+.16),TOW.Y+.03,q*(S.wz+.05)));kb[j].geometry.dispose();kb[j].geometry=mergeGeometries(G)})}}for(let j=0;j<4;j++)kb[j].visible=j<n};
   const v3=new T.Vector3,u3=new T.Vector3,UP=new T.Vector3(0,1,0);const st={s:0,a:0};
   // platforma ustidagi balandlik (mahalliy x bo'yicha); undan tashqarida yer
   const surf=x=>{const c=Math.cos(st.a),k=(x-TOW.PX)/c,t0=TOW.T0-TOW.PX-st.s,t1=TOW.H-TOW.PX-st.s;return k<t0||k>t1?0:Math.max(0,TOW.Y+(x-TOW.PX)*Math.tan(st.a))};
-  g.userData={type:'evak',body:cab,S:{W:2.03,dz:1.0},paint:yel,beacon:bl,ax,r:.405,st,surf,set(s,a){st.s=s;st.a=a;bed.position.x=-s;piv.rotation.z=a},winch(){const k=TOW.H-TOW.PX-.30-st.s;return[TOW.PX+Math.cos(st.a)*k-Math.sin(st.a)*.2,TOW.Y+Math.sin(st.a)*k+Math.cos(st.a)*.2]},
+  g.userData={type:'evak',kamar,body:cab,S:{W:2.03,dz:1.0},paint:yel,beacon:bl,ax,r:.405,st,surf,set(s,a){st.s=s;st.a=a;bed.position.x=-s;piv.rotation.z=a},winch(){const k=TOW.H-TOW.PX-.30-st.s;return[TOW.PX+Math.cos(st.a)*k-Math.sin(st.a)*.2,TOW.Y+Math.sin(st.a)*k+Math.cos(st.a)*.2]},
     ropeTo(x,y){if(x===null){rope.visible=false;return}const[a,b]=this.winch();rope.visible=true;v3.set(a,b,0);u3.set(x-a,y-b,0);const l=u3.length();rope.position.copy(v3);rope.scale.set(1,l,1);rope.quaternion.setFromUnitVectors(UP,u3.divideScalar(l||1))},
     lights(on,br,ind,rev){hm.emissiveIntensity=on?4:0;for(const x of gl)x.visible=on;tm.emissiveIntensity=br?4:on?1.2:.05;am.emissiveIntensity=ind?3.5:0}};
   return g}
