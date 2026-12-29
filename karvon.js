@@ -22,7 +22,7 @@ export async function makeTahoe(){const D=(await import('./cars/tahoe.js')).defa
 
 export function makeKarvon(G){
   const {scene,P,me,cars,W,near,elev,makeCar,setObj,find,nodes,cam,rand,net,peds,free}=G,A=[],K={A,on:false,st:0,next:/[?&]kortej/.test(location.search)?14:260+rand()*240,s:0,v:0,dx:0,L:0,p:null};let ty=0,yk=null;
-  const load=()=>yk??=Promise.all([import('./cars/malibu.js').catch(()=>0),makeTahoe()]).then(([,t])=>{for(const[m,l]of[[makeCar('malibu',0xf4f5f3,{police:true}),4.9],[t,5.34],[makeCar('gentra',0xf4f5f3,{police:true}),4.5]]){m.visible=false;scene.add(m);A.push({m,x:9999,z:9999,h:0,v:0,y:0,e:0,len:l,so:1,krv:1,d:0})}});K.load=load;
+  const load=()=>yk??=Promise.all([import('./cars/z/malibu.js').catch(()=>0),makeTahoe()]).then(([,t])=>{for(const[m,l]of[[makeCar('malibu',0xf4f5f3,{police:true}),4.9],[t,5.34],[makeCar('gentra',0xf4f5f3,{police:true}),4.5]]){m.visible=false;scene.add(m);A.push({m,x:9999,z:9999,h:0,v:0,y:0,e:0,len:l,so:1,krv:1,d:0})}});K.load=load;
   const at=s=>{const p=K.p,i=clamp(s/2|0,0,p.length-2),t=clamp(s/2-i,0,1),a=p[i],b=p[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
   // yo'l o'qi bo'yicha emas: bir tomonli yo'lda chap qator, ikki tomonli yo'lda o'rta chiziqqa yaqin
   function yol(q){let raw=[];for(let i=0;i<q.length;i++){const n=q[i],a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l,r=n.r,o=r.lk?null:r.one?-(r.hw-2.15):r.id=='I'?2.0:r.hw>5.5?.95:r.hw*.45;raw.push([n.x,n.z,nx,nz,o])}

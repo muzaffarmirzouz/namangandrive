@@ -1,6 +1,6 @@
 // Shaharning taniqli joylari. Favvora va masjid: tayyor modellar (CREDITS.md). Qolganlari o'zimiz chizgan, o'xshatma.
 import * as T from 'three';
-import PL from './cars/places.js';
+import PL from './cars/z/places.js';
 import {geo} from './models.js';
 import {Buf,std,cv,tex,rng} from './util.js';
 import {parkedCars} from './car.js';

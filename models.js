@@ -1,14 +1,17 @@
-// Tayyor 3D modellar (mualliflari CREDITS.md faylida). cars/lo.js: oqim uchun yengil nusxalar, cars/<nom>.js: o'yinchi mashinasi.
+// Tayyor 3D modellar (mualliflari CREDITS.md faylida). cars/lo.js: oqim uchun yengil nusxalar, cars/<nom>.js: o'yinchi mashinasi. cars/z/: ochilishda kerak bo'ladiganlarining siqilgani (yasa/siqish.mjs yasaydi).
 import * as T from 'three';
-import LO from './cars/lo.js';
+import LO from './cars/z/lo.js';
 export const META=Object.fromEntries(Object.entries(LO).map(([k,v])=>[k,v.meta]));
 export const ALIAS={sedan:'nexia2',lux:'cobalt',hatch:'spark',van:'damas',suv:'equinox'};
-const HI={},raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,c1=new T.Color();
-export function geo(o,flat){const P=new Int16Array(raw(o.p)),Q=new Int8Array(raw(o.q)),C=o.c&&new Uint8Array(raw(o.c)),I=o.n<65536?new Uint16Array(raw(o.i)):new Uint32Array(raw(o.i)),g=new T.BufferGeometry(),n=flat?I.length:o.n,p=new Float32Array(n*3),q=new Float32Array(n*3),c=C&&new Float32Array(n*3);
+const SIQ=new Set(['gentra','malibu','sparkn','evak']),HI={},raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,c1=new T.Color();
+// siqilgan shakl: baytlari alohida yozilgan farqlardan sonlarni qayta yig'ish
+const yoy=(b,A,w,m)=>{const n=b.length/w,o=new A(n),s=32-8*w;let k=0;for(let j=0;j<3;j++){let p=0;for(let i=j;i<n;i+=3,k++){const z=w>1?b[k]|b[n+k]<<8:b[k];p=(p+((z>>>1)^-(z&1)))<<s>>s;o[i]=p*m}}return o};
+const uchi=(b,n)=>{const w=n<65536?2:4,l=b.length/w,o=w>2?new Uint32Array(l):new Uint16Array(l);let h=0;for(let i=0;i<l;i++){let d=0;for(let k=0;k<w;k++)d|=b[k*l+i]<<(8*k);o[i]=h-d;if(!d)h++}return o};
+export function geo(o,flat){const u=s=>new Uint8Array(raw(s)),P=o.z?yoy(u(o.p),Int16Array,2,o.ps):new Int16Array(raw(o.p)),Q=o.z?yoy(u(o.q),Int8Array,1,o.qs):new Int8Array(raw(o.q)),C=o.c&&(o.z?yoy(u(o.c),Uint8Array,1,1):u(o.c)),I=o.z?uchi(u(o.i),o.n):o.n<65536?new Uint16Array(raw(o.i)):new Uint32Array(raw(o.i)),g=new T.BufferGeometry(),n=flat?I.length:o.n,p=new Float32Array(n*3),q=new Float32Array(n*3),c=C&&new Float32Array(n*3);
   for(let i=0;i<n;i++){const k=(flat?I[i]:i)*3;for(let j=0;j<3;j++){p[i*3+j]=P[k+j]/10000;q[i*3+j]=Q[k+j]/127}if(C){c1.setRGB(C[k]/255,C[k+1]/255,C[k+2]/255,o.lin?T.LinearSRGBColorSpace:T.SRGBColorSpace);c[i*3]=c1.r;c[i*3+1]=c1.g;c[i*3+2]=c1.b}}
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));if(C)g.setAttribute('color',new T.BufferAttribute(c,3));if(!flat)g.setIndex(new T.BufferAttribute(I,1));g.userData.keep=1;return g}
 export const hasHi=t=>!!HI[ALIAS[t]||t];
-export const loadHi=async t=>{t=ALIAS[t]||t;if(!HI[t])HI[t]=(await import(`./cars/${t}.js`)).default};
+export const loadHi=async t=>{t=ALIAS[t]||t;if(!HI[t])HI[t]=(await import(`./cars/${SIQ.has(t)?'z/':''}${t}.js`)).default};
 export const hiGeo=t=>{const s=HI[t],G={};if(!s)return null;for(const k in s)G[k]=geo(s[k],false);return G};
 export function model(t,hi){t=ALIAS[t]||t;const m=META[t];if(!m)return null;const src=hi&&HI[t]||LO[t].g,G={};for(const k in src)G[k]=geo(src[k],hi);
   // old oyna: yoriqlar uchun qatlam; raqam uchun kuzov chetlari
