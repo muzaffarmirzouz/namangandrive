@@ -7,6 +7,7 @@ import {lattice,beam} from './joylar.js';
 import {TH} from './relyef.js';
 import {parkedCars} from './car.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
+import {buildRopara} from './ropara.js';
 const PI=Math.PI;
 // kirish o'qi: X tomoshabinning o'ng qo'li (shimoli-g'arb), Z ko'cha tomon
 export const KIR0=[-1742.2,-346.6],KA=2.147,kirL=(X,Z)=>[KIR0[0]+X*Math.cos(KA)+Z*Math.sin(KA),KIR0[1]+X*Math.sin(KA)-Z*Math.cos(KA)];
@@ -29,7 +30,7 @@ export function buildAfsona(W,{scene,at,R,lowQ,mob}){
   const G=new T.Group;scene.add(G);const q=new Map,r=rng(77),C=new T.Color,vc=std({vertexColors:true,roughness:.6,side:2}),MT=std({vertexColors:true,roughness:.38,metalness:.45});
   const nq=g=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count;for(const k of Object.keys(g.attributes))if(!/^(position|normal|uv)$/.test(k))g.deleteAttribute(k);if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g};
   // joriy bino markazi: ko'cha qiya, bino esa tekis turadi
-  let O=[0,0];const tekis=g=>{const p=g.attributes.position,H=TH(O[0],-O[1]);for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+H-TH(p.getX(i),p.getZ(i)));return g};
+  let O=[0,0],XOM=0;const tekis=g=>{if(XOM)return g;const p=g.attributes.position,H=TH(O[0],-O[1]);for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+H-TH(p.getX(i),p.getZ(i)));return g};
   const add=(m,...a)=>{const l=q.get(m)||q.set(m,[]).get(m);for(const g of a)l.push(tekis(nq(g)))};
   const bo=(c,m,...a)=>{C.set(c);for(let g of a){g=nq(g);const n=g.attributes.position.count,k=new Float32Array(n*3);for(let i=0;i<n;i++)k.set([C.r,C.g,C.b],i*3);tekis(g);g.setAttribute('color',new T.BufferAttribute(k,3));(q.get(m)||q.set(m,[]).get(m)).push(g)}};
   const p=(c,...a)=>bo(c,vc,...a),tm=(c,...a)=>bo(c,MT,...a);
@@ -137,12 +138,16 @@ export function buildAfsona(W,{scene,at,R,lowQ,mob}){
    for(const s of[560,600,650,684]){const o=s<630?16:35,[x,y]=pt(s,o);O=[x,y];tm(0x5b6167,cyl(.07,.12,7,x,y,0,8),box(1.6,.12,.3,x,y,7));tosiq(x,y,.3,.3,0,6);W.lamps.push({x,z:-y,c:[1,.9,.72],r:19,hide:1,y:7})}}
 
   /* ---- 9. yo'l bo'yidagi yosh qarag'aylar ---- */
-  {const g=R.H,E=W.kirEshik.s,L=[];for(let s=462;s<700;s+=5.4+r()*2.6){const a=at(g,s,E*(g.hw+5.6+(r()-.5)*.7));if(Math.hypot(a.x-W.kirEshik.x,a.z-W.kirEshik.z)<15)continue;L.push([a.x,a.z,.72+r()*.5,r()*6.3])}
+  {const g=R.H,E=W.kirEshik.s,L=[];for(let s=462;s<700;s+=5.4+r()*2.6){const a=at(g,s,E*(g.hw+5.6+(r()-.5)*.7));if(Math.hypot(a.x-W.kirEshik.x,a.z-W.kirEshik.z)<15)continue;L.push([a.x,a.z,.72+r()*.5,r()*6.3])}const n0=L.length;
+   // ko'chaning narigi beti (qarag'aylari ham shu yerda chiziladi)
+   buildRopara(W,{p,tm,bo,add,box,cyl,dv,qir,shape,bino,tosiq,G,R,at,lowQ,OY,FK,qar:L,setO:a=>{O=a},xom:v=>{XOM=v}});
    // qarag'ay: to'rtta kesishgan rasm, ignalari yuqoriga qaragan tutam-tutam shoxlar
    const pt=tex(cv(512,512,(c,N)=>{const r=rng(41);c.clearRect(0,0,N,N);c.lineCap='round';const nina=(x,y,a,l,k)=>{for(let i=0;i<k;i++){const b=a+(r()-.5)*2.3,m=l*(.55+r()*.5),v=r();c.strokeStyle=`rgb(${38+v*52|0},${66+v*62|0},${30+v*34|0})`;c.lineWidth=2.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(b)*m,y+Math.sin(b)*m);c.stroke()}};c.strokeStyle='#5b4a38';c.lineWidth=15;c.beginPath();c.moveTo(256,512);c.lineTo(256,130);c.stroke();
      for(let j=0;j<7;j++){const y=440-j*52,L=(j<1?165:215)*(1-j/8.2)+18;for(const s of[-1,1])for(let q=0;q<2;q++){if(q&&j%2)continue;const l=L*(q?.55:1)*(.72+r()*.36),X=256+s*l,Y=y-l*(.34+q*.5)-r()*14;c.strokeStyle='#4f4433';c.lineWidth=5;c.beginPath();c.moveTo(256,y);c.quadraticCurveTo(256+s*l*.6,y-4,X,Y);c.stroke();for(let t=.3;t<=1.01;t+=.175){const x=256+s*l*t,yy=y+(Y-y)*t*t;nina(x,yy,-PI/2+s*.5,40,15)}}}nina(256,96,-PI/2,62,40);nina(256,130,-PI/2,50,40)}),{clamp:1});
-   const bm=std({map:pt,color:0x8f9a78,alphaTest:.4,roughness:.95},{sn:.3}),kr=mergeGeometries([0,1,2,3].map(i=>{const g=new T.PlaneGeometry(3.6,3.9).translate(0,1.95,0).rotateY(i*PI/4),n=g.attributes.normal,p=g.attributes.position;for(let k=0;k<4;k++){const x=p.getX(k)*.35,z=p.getZ(k)*.35,l=Math.hypot(x,.8,z);n.setXYZ(k,x/l,.8/l,z/l)}const t=g.clone(),ix=t.index.array;for(let k=0;k<ix.length;k+=3){const v=ix[k];ix[k]=ix[k+1];ix[k+1]=v}return mergeGeometries([g,t])}));
-   const M4=new T.Matrix4,Q=new T.Quaternion,U=new T.Vector3(0,1,0);for(const[ge,m]of[[kr,bm]]){const o=new T.InstancedMesh(ge,m,L.length);L.forEach(([x,z,s,a],i)=>o.setMatrixAt(i,M4.compose(new T.Vector3(x,0,z),Q.setFromAxisAngle(U,a),new T.Vector3(s,s,s))));o.castShadow=true;o.computeBoundingSphere();scene.add(o)}
+   const pt2=tex(cv(512,768,(c,N,Hh)=>{const r=rng(58);c.clearRect(0,0,N,Hh);c.lineCap='round';const nina=(x,y,a,l,k)=>{for(let i=0;i<k;i++){const b=a+(r()-.5)*2.5,m=l*(.5+r()*.5),v=r();c.strokeStyle=`rgb(${34+v*50|0},${58+v*58|0},${30+v*34|0})`;c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(b)*m,y+Math.sin(b)*m);c.stroke()}};c.strokeStyle='#544536';c.lineWidth=12;c.beginPath();c.moveTo(256,768);c.lineTo(256,300);c.stroke();c.lineWidth=6;c.beginPath();c.moveTo(256,300);c.lineTo(258,60);c.stroke();
+     for(let j=0;j<12;j++){const y=716-j*52,L=(j<1?120:208*Math.pow(1-j/13,.85))+10;for(const s of[-1,1]){for(let z=0;z<2;z++){if(r()<.2&&j>1)continue;const l=L*(z?.4+r()*.3:.6+r()*.5),X=256+s*l,Y=y-l*(.3+r()*.28);c.strokeStyle='#4a3f31';c.lineWidth=4.5;c.beginPath();c.moveTo(256,y);c.quadraticCurveTo(256+s*l*.6,y-2,X,Y);c.stroke();const n=Math.max(2,Math.round(l/26));for(let t=1;t<=n;t++){const k=.25+.75*t/n;nina(256+s*l*k,y+(Y-y)*k*k-z*22,-PI/2+s*.5,37,17)}}}}for(let y=70;y<330;y+=26)nina(257,y,-PI/2,30,12);nina(258,58,-PI/2,44,18)}),{clamp:1});
+   const bm=std({map:pt,color:0x8f9a78,alphaTest:.4,roughness:.95},{sn:.3}),bm2=std({map:pt2,color:0x86917a,alphaTest:.4,roughness:.95},{sn:.3}),kr=mergeGeometries([0,1,2,3].map(i=>{const g=new T.PlaneGeometry(3.6,3.9).translate(0,1.95,0).rotateY(i*PI/4),n=g.attributes.normal,p=g.attributes.position;for(let k=0;k<4;k++){const x=p.getX(k)*.35,z=p.getZ(k)*.35,l=Math.hypot(x,.8,z);n.setXYZ(k,x/l,.8/l,z/l)}const t=g.clone(),ix=t.index.array;for(let k=0;k<ix.length;k+=3){const v=ix[k];ix[k]=ix[k+1];ix[k+1]=v}return mergeGeometries([g,t])}));
+   const M4=new T.Matrix4,Q=new T.Quaternion,U=new T.Vector3(0,1,0);for(const[ge,m,L_]of[[kr,bm,L.slice(0,n0)],[kr.clone().scale(1.05,1.36,1.05),bm2,L.slice(n0)]]){const o=new T.InstancedMesh(ge,m,L_.length);L_.forEach(([x,z,s,a,y=0],i)=>o.setMatrixAt(i,M4.compose(new T.Vector3(x,y,z),Q.setFromAxisAngle(U,a),new T.Vector3(s,s,s))));o.castShadow=true;o.computeBoundingSphere();scene.add(o)}
    for(const[x,z]of L)tosiq(x,-z,.3,.3,0,3)}
 
   for(const[m,l]of q){const o=new T.Mesh(mergeGeometries(l),m);o.receiveShadow=true;o.castShadow=m==vc||m==FK||m==FU||m==FO||m==MT;G.add(o)}
