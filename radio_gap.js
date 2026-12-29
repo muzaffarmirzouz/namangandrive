@@ -22,6 +22,8 @@ export const EFIR=[
  R('s6',['rnam1','Do‘stingiz onlayn-u, javob yozmayaptimi? Bu qo‘shiq aynan siz haqingizda: «Onlayn»!','quv']),
  R('s7',['rnam2','Kimnidir sog‘inganlarga atalgan qo‘shiq. «Qaytib kel».']),
  R('s8',['rnam1','Oynani tushiring, shamol kirsin! «Yozgi yo‘l»!','xush']),
+ R('sa',['rnam2','Navbatdagi qo‘shiq ham ona shahrimizga atalgan. Nomi ham o‘zidek: «Namangan». Yoqimli tinglang!']),
+ R('sb',['rnam1','Yana bitta «Namangan»! Bu shahar haqida nechta qo‘shiq aytilsa ham, baribir kam!','quv']),
  R('s9',['rnam1','Endi navbat siz tanlagan qo‘shiqqa. Marhamat!','quv']),
  // eskirmaydigan yangiliklar: sana yo'q, doimiy aylanadi
  R('y1',['rnam1','Namanganliklar radiosida yangiliklar. Avval sport, ya’ni Navbahor!','quv'],['rnam2','Namanganda ob-havodan keyin eng ko‘p beriladigan savol bitta: Navbahor qanday o‘ynadi? Lochinlarimiz bir ming to‘qqiz yuz to‘qson oltinchi yilda O‘zbekiston chempioni bo‘lgan, mamlakat kubogini esa uch marta yutgan.'],['rnam1','Markaziy stadionga yigirma mingdan ortiq muxlis sig‘adi. Qolganlar televizor oldida o‘tirib, murabbiydan ham yaxshi maslahat beradi!','quv'],['rnam2','Yutsa ham, yutqazsa ham, o‘zimizning jamoa. Olg‘a, Navbahor!','quv']),
