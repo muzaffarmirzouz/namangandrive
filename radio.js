@@ -1,22 +1,61 @@
-// Radio: kuylar shu yerning o'zida, tasodifiy naqshlardan tuziladi (hech qanday tayyor qo'shiq ishlatilmagan)
-import {rng} from './util.js';
-export const STN=[['O‘chiq',''],['Doira FM','raqs usullari'],['Rubob radiosi','sokin torli kuylar'],['Tungi Namangan','elektron ritm'],['O‘z musiqam','qurilmangizdagi fayl']];
-const HJ=[0,1,4,5,7,8,10,12,13,16],DR=[0,2,3,5,7,9,10,12,14,15];
+/* Namangan radiosi: jonli efir. Qayerda ekaningiz soatdan hisoblanadi, shuning uchun hamma o'yinchi bir vaqtda bir xil narsani eshitadi.
+   Qo'shiqlar va boshlovchilar radio/*.mp3 da. O'yinchi qo'shgan qo'shiqlar faqat uning qurilmasida (IndexedDB) turadi va efir orasiga tushadi. */
+import D from './radio/royxat.js';
+export const NOM='Namangan radiosi';
+const OV=.35,S='radio/';
+// q: qo'shiq, s: uning e'loni, n: Namangan haqida, y: yangiliklar, x: reklama
+const EFIR='n0 s1 q1 n1 s5 q5 y1 s2 q2 n2 x6 s6 q6 n5 s3 q3 n3 s7 q7 n7 s4 q4 n6 x5 s8 q8 n4 n8'.split(' ');
+export const QOSHIQ={q1:'Gullar shahri',q2:'Tungi Namangan',q3:'Chorsu bozori',q4:'Afsonalar bog‘ida',q5:'Raqsga tush',q6:'Onlayn',q7:'Qaytib kel',q8:'Yozgi yo‘l'};
+const TUR={n:'Namangan haqida',s:'Navbatdagi qo‘shiq',y:'Namanganliklar.uz yangiliklari',x:'Reklama',z:'Tezkor xabar'};
+const SIL='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+/* ---- O'z qo'shiqlari ombori ---- */
+const ombor=()=>new Promise((y,x)=>{const r=indexedDB.open('namangandrive-radio',1);r.onupgradeneeded=()=>r.result.createObjectStore('fayl',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>x(r.error)});
+const ish=async(m,f)=>{const db=await ombor();try{return await new Promise((y,x)=>{const t=db.transaction('fayl',m),q=f(t.objectStore('fayl'));t.oncomplete=()=>y(q&&q.result);t.onerror=t.onabort=()=>x(t.error)})}finally{db.close()}};
 export class Radio{
-  constructor(s){this.s=s;this.i=0;this.vol=.5;this.el=new Audio();this.el.loop=false;this.list=[];this.k=0;this.el.onended=()=>this.next()}
-  files(f){this.list.forEach(u=>URL.revokeObjectURL(u));this.list=[...f].map(x=>URL.createObjectURL(x));this.k=-1;this.next()}
-  next(){if(!this.list.length)return;this.k=(this.k+1)%this.list.length;this.el.src=this.list[this.k];if(this.i==4&&!this.s.mt)this.el.play().catch(()=>{})}
-  set(i){this.i=i;clearInterval(this.t);this.el.pause();if(this.g){this.g.gain.setTargetAtTime(0,this.s.a.currentTime,.08);this.g=null}const a=this.s.a;if(!a||!i)return;if(i==4){this.el.volume=.6;if(this.list.length&&!this.s.mt)this.el.play().catch(()=>{});return}
-    const g=this.g=a.createGain();g.gain.value=[0,.95,1.1,.9][i];const lp=a.createBiquadFilter();lp.type='highshelf';lp.frequency.value=5200;lp.gain.value=-7;g.connect(lp);lp.connect(this.s.mus||this.s.m);const d=a.createDelay(1);d.delayTime.value=[0,.19,.31,.34][i];const fb=a.createGain();fb.gain.value=.26;g.connect(d);d.connect(fb);fb.connect(d);fb.connect(lp);
-    this.r=rng(Date.now()&65535);this.b=0;this.n=a.currentTime+.1;this.mk(i);this.t=setInterval(()=>this.tick(i),90);this.tick(i)}
-  mk(i){const r=this.r,S=i==1?HJ:i==2?DR:DR;this.root=[0,196,174.6,110][i]*2**((r()*4|0)/12);const ph=()=>{let p=3+r()*3|0;return Array.from({length:16},(_,k)=>{if(r()<(k%4?.42:.12))return null;p=Math.max(0,Math.min(S.length-1,p+[-2,-1,-1,0,1,1,2][r()*7|0]));if(k==14)p=r()<.5?0:4;return S[p]})};const A=ph(),B=ph();this.f=[A,A,B,A]}
-  tick(i){const a=this.s.a;if(this.s.mt)return;const sp=[0,.125,.21,.13][i];while(this.n<a.currentTime+.4){this.step(i,this.b,this.n);this.n+=sp;this.b++;if(this.b%128==0)this.mk(i)}}
-  env(t,l,v,ty,f,to){const a=this.s.a,g=a.createGain(),o=a.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+l*.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0006,t+l);o.connect(g);g.connect(this.g);o.start(t);o.stop(t+l+.02)}
-  nz(t,l,v,f,q=1){const a=this.s.a,g=a.createGain(),n=a.createBufferSource(),b=a.createBiquadFilter();n.buffer=this.s.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+l);n.connect(b);b.connect(g);g.connect(this.g);n.start(t,Math.random());n.stop(t+l)}
-  dum(t,v=.5){this.env(t,.24,v,'sine',118,62);this.nz(t,.05,v*.25,400)}tak(t,v=.3){this.nz(t,.07,v,2500,1.6);this.env(t,.05,v*.3,'triangle',520,330)}
-  pluck(t,f,v,l){const a=this.s.a,N=Math.round(a.sampleRate/f),L=Math.round(a.sampleRate*l),b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<N;i++)d[i]=(Math.random()*2-1)*(1-.3*Math.sin(i/N*9));for(let i=N+1;i<L;i++)d[i]=(d[i-N]+d[i-N-1])*.4975;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(g);g.connect(this.g);s.start(t)}
-  step(i,b,t){const s=b%16,bar=b>>4,F=this.f[bar%4],n=F[s],f=n==null?0:this.root*2**(n/12);
-    if(i==1){if([0,6,8].includes(s))this.dum(t);if([3,4,10,12,14].includes(s))this.tak(t);else if(this.r()<.35)this.tak(t,.09);if(f&&bar%8>1){this.pluck(t,f*2,.42,.5);if(bar%4==3)this.pluck(t+.06,f*2,.2,.3)}if(s==0)this.env(t,1.7,.07,'triangle',this.root/2)}
-    else if(i==2){if(f){this.pluck(t,f*2,.5,1.5);if(this.r()<.3)this.pluck(t+.09,f*2*1.0595,.2,.5)}if(s%8==0){this.pluck(t,this.root,.42,2.4);this.pluck(t+.03,this.root*1.5,.26,2.2)}if(bar%8>3){if(s==0||s==10)this.dum(t,.26);if(s==6||s==12)this.tak(t,.10)}}
-    else{if(s%4==0)this.dum(t,.6);if(s%8==4)this.nz(t,.15,.24,1800,.7);if(s%2)this.nz(t,.03,.09,8200,2);const c=[0,0,-4,-2][(bar>>1)%4];if(s%4!=0)this.env(t,.12,.20,'sawtooth',this.root/2*2**(c/12));if(f&&bar%8>1)this.env(t,.3,.09,'square',f*4);if(s==0)for(const k of[0,3,7])this.env(t,1.8,.045,'sawtooth',this.root*2*2**((c+k)/12))}}
+  constructor(s){this.s=s;this.i=0;this.v=0;this.oz=[];this.sh=0;this.k=-1;this.jim=0;this.nav=null;this.oxir=0;this.onUI=()=>{};this.band=()=>false;
+    this.hozir=()=>Date.now()/1000;document.addEventListener('visibilitychange',()=>{if(document.hidden)this.sust()});ish('readonly',o=>o.getAll()).then(l=>{this.oz=l.map(f=>({id:f.id,nom:f.nom,b:f.b}));this.onUI()},()=>{})}
+  // bugungi efir: eskirgan yangilik (ikki kundan oshgan) tushib qoladi
+  royx(){const e=this.hozir(),y=e-Date.parse(D.kun+'T00:00:00+05:00')/1000<2*86400,k=y?1:0;if(this.rk!==k){this.rk=k;this.L=EFIR.filter(i=>D.d[i]&&(i!='y1'||y));this.T=[];let t=0;for(const i of this.L){this.T.push(t);t+=D.d[i]-OV}this.U=t}return this.L}
+  // hozir nima ketyapti: [tartib, ichidagi soniya]
+  joy(){const L=this.royx(),p=((this.hozir()-this.sh)%this.U+this.U)%this.U;let i=L.length-1;while(i>0&&this.T[i]>p)i--;return[i,p-this.T[i]]}
+  // ovoz yo'li: ikki pleyer navbat bilan + tezkor xabar uchun uchinchisi
+  tayyor(){if(this.e||!this.s.a)return!!this.e;const a=this.s.a;this.lp=a.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=18000;this.lp.Q.value=.4;this.g=a.createGain();this.g.gain.value=0;this.lp.connect(this.g);this.g.connect(this.s.mus);this.mg=a.createGain();this.mg.connect(this.lp);
+    this.e=[0,1,2].map(k=>{const el=new Audio();el.preload='auto';el.playsInline=true;const n=a.createMediaElementSource(el),g=a.createGain();n.connect(g);g.connect(k<2?this.mg:this.lp);el.G=g;el.onerror=()=>{if(el.src&&!el.src.startsWith('data:')&&el.nom){el.xato=1}};return el});this.c=0;return true}
+  // telefon brauzerlari pleyerni faqat bosish paytida ochadi
+  och(){if(!this.tayyor()||this.ochiq)return;this.ochiq=1;for(const el of this.e){el.src=SIL;el.play()?.catch(e=>{if(e?.name=='NotAllowedError')this.ochiq=0})}}
+  set(i){this.i=i?1:0;if(!this.i){this.toxta();this.navbat=null}else{this.och();this.k=-1}this.onUI()}
+  toxta(){if(!this.e)return;for(const el of this.e)el.pause();this.k=-1;this.zon=0;this.zp=null;this.zt=0;this.duck(0)}
+  // eshitilmay qolganda: efir uziladi (qaytganda soat bo'yicha davom etadi), o'z qo'shig'i esa turgan joyida to'xtab turadi
+  sust(){if(!this.e)return;const el=this.e[this.c];if(!this.zp)return this.toxta();if(!el.paused){el.pause();this.e[2].pause();this.zon=0;this.duck(0);this.zt=1}}
+  yukla(el,nom,url,t=0){el.nom=nom;el.xato=0;if(el.url){URL.revokeObjectURL(el.url);el.url=null}el.G.gain.cancelScheduledValues(0);el.G.gain.value=1;el.src=url;if(url.startsWith('blob:'))el.url=url;if(t>.4){const q=()=>{try{el.currentTime=t}catch{}};el.readyState>0?q():el.addEventListener('loadedmetadata',q,{once:true})}}
+  chal(el){const p=el.play();this.kut=0;p?.catch(e=>{if(e?.name=='NotAllowedError')this.kut=1})}
+  id(i){const L=this.royx();return L[(i%L.length+L.length)%L.length]}
+  // efirga ulanish: soat bo'yicha turgan joyidan
+  ula(){const[i,t]=this.joy(),n=this.id(i);this.k=i;this.zp=null;const el=this.e[this.c],o=this.e[1-this.c];o.pause();this.yukla(el,n,S+n+'.mp3',t);this.kel=t;this.chal(el);this.yukla(o,this.id(i+1),S+this.id(i+1)+'.mp3');this.onUI()}
+  // keyingi bo'lak; qo'shiqdan keyin o'yinchining o'z qo'shig'i navbati
+  keyin(){const a=this.s.a,t=a.currentTime,old=this.e[this.c];old.G.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{if(old!==this.e[this.c])old.pause()},700);this.c=1-this.c;const el=this.e[this.c];
+    if(this.zp){const q=this.zp.l.shift();if(q){this.ozChal(el,q);return}this.sh+=this.hozir()-this.zp.t0;this.zp=null;this.k=this.zk;this.davom(el);return}
+    if(old.nom?.[0]=='q'&&this.oz.length){this.on=((this.on??-1)+1)%this.oz.length;const o=this.oz[this.on],l=[{o}];if(D.d.s9&&(this.s9=(this.s9||0)+1)%3==1)l.unshift({n:'s9'});this.zp={l,t0:this.hozir()};this.zk=this.k;this.ozChal(el,l.shift());return}
+    this.davom(el)}
+  ozChal(el,q){el.oz=q.o||null;this.yukla(el,q.n||'o',q.n?S+q.n+'.mp3':URL.createObjectURL(q.o.b));this.chal(el);this.onUI()}
+  davom(el){el.oz=null;const L=this.royx();this.k=(this.k+1)%L.length;const n=this.id(this.k);if(el.nom!=n||el.xato)this.yukla(el,n,S+n+'.mp3');el.G.gain.cancelScheduledValues(0);el.G.gain.value=1;
+    // hamma bilan bir vaqtda bo'lsin: 2 soniyadan ko'p farq bo'lsa, soatga to'g'rilanadi
+    const p=((this.hozir()-this.sh-this.T[this.k])%this.U+this.U*1.5)%this.U-this.U/2;if(Math.abs(p)>2)return this.ula();
+    this.chal(el);const o=this.e[1-this.c],m=this.id(this.k+1);setTimeout(()=>{if(this.i&&o!==this.e[this.c]&&!this.zp)this.yukla(o,m,S+m+'.mp3')},900);this.onUI()}
+  duck(v){if(this.mg)this.mg.gain.setTargetAtTime(v?.16:1,this.s.a.currentTime,v?.18:.5)}
+  // o'yindagi voqea: qulay payt kelganda musiqa ustidan aytiladi
+  xabar(n,{kech=3,oxir=60,oraliq=240}={}){const t=this.hozir();if(!this.i||!D.d[n]||(this.bo??={})[n]>t-oraliq)return;if(this.navbat&&this.navbat.n!=n&&this.navbat.oxir>t&&n!='zu')return;this.navbat={n,vaqt:t+kech,oxir:t+oxir}}
+  /* har kadrda: v - eshitilish (0..1), bo'g'iq - mashina tashqarisidan */
+  tick(dt,v,pauza){this.v=v;if(!this.i||!this.e)return;const a=this.s.a,t=a.currentTime;if((this.gt=(this.gt||0)-dt)<0){this.gt=.12;const y=pauza?0:v;this.g.gain.setTargetAtTime(y*1.45,t,.12);this.lp.frequency.setTargetAtTime(v>.9?18000:420+v*900,t,.12)}
+    this.jim=v>0&&!pauza?0:this.jim+dt;if(this.jim>1.2){if(this.k>=0||this.zp)this.sust();return}if(v<=0||pauza)return;
+    const el=this.e[this.c];if(this.kut||this.qayta>this.hozir())return;if(el.xato&&!this.zp){el.xato=0;this.k=-1;this.qayta=this.hozir()+8;return}
+    if(this.zp){if(this.zt){this.zt=0;this.chal(el)}if(el.ended||el.xato||el.duration&&el.currentTime>el.duration-.12)this.keyin()}
+    else if(this.k<0)this.ula();
+    else{const d=D.d[el.nom]||1;if(el.ended||el.currentTime>d-OV)this.keyin()}
+    const q=this.navbat,h=this.hozir(),z=this.e[2];if(this.zon){if(z.ended||z.xato||h>this.zon){this.zon=0;z.pause();this.duck(0);this.onUI()}}
+    else if(q){if(h>q.oxir)this.navbat=null;else if(h>q.vaqt&&v>.9&&!this.band()&&el.nom?.[0]!='y'){this.navbat=null;this.bo[q.n]=h;this.duck(1);this.yukla(z,q.n,S+q.n+'.mp3');this.chal(z);this.zon=h+D.d[q.n]+3;this.onUI()}}}
+  bosildi(){if(this.i&&this.kut){this.kut=0;if(this.zp)this.chal(this.e[this.c]);else this.k=-1}}
+  sarlavha(){if(!this.i)return'O‘chiq';const el=this.e?.[this.c];if(this.zon)return TUR.z;if(!el||this.k<0&&!this.zp)return'Jonli efir';if(el.oz)return el.oz.nom;return QOSHIQ[el.nom]||(el.nom?.[0]=='s'&&QOSHIQ['q'+el.nom[1]])||TUR[el.nom?.[0]]||'Jonli efir'}
+  async qosh(f){let n=0,k=0;for(const x of f){if(this.oz.length>=40||x.size>60e6||!/^audio\//.test(x.type)&&!/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(x.name)){k++;continue}const o={nom:x.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').slice(0,80),b:new Blob([await x.arrayBuffer()],{type:x.type||'audio/mpeg'})};try{o.id=await ish('readwrite',s=>s.add({nom:o.nom,b:o.b}))}catch{o.id=-Math.random();o.vaqt=1}this.oz.push(o);n++}this.onUI();return[n,k]}
+  async ol(id){this.oz=this.oz.filter(o=>o.id!==id);this.onUI();if(id>0)await ish('readwrite',s=>s.delete(id)).catch(()=>{})}
 }
