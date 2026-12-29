@@ -36,7 +36,9 @@ export function jarimaBino(W,s,b,{sign,lampM,lampAt}){
   b.col(cx,KZ,EN/2+.05,CH/2+.05,3);lampAt(b,KX-.7,KZ,8);
   // shlagbaum qutisi va tayanchi
   b.add(mergeGeometries([B(.40,.98,.36,QX,.60,QZ),B(.48,.10,.44,QX,.05,QZ)]),M.oq,0,0,0);b.add(mergeGeometries([B(.42,.12,.38,QX,1.03,QZ),B(.42,.10,.38,QX,.42,QZ),B(.10,.86,.10,UCH,.43,QZ),B(.10,.16,.03,UCH,.93,QZ-.07),B(.10,.16,.03,UCH,.93,QZ+.07),B(.24,.04,.24,UCH,.03,QZ)]),M.kok,0,0,0);b.col(QX,QZ,.2,.18,1.1);b.col(UCH,QZ,.08,.1,1);
-  W.yard={...s,sc,L:b.L,slot:b.L(-.3,-6),out:b.L(2.6,-1),booth:b.L(KX-.7,KZ-.2),h:-s.a-Math.PI/2+Math.PI};
+  W.yard={...s,sc,L:b.L,slot:b.L(-.3,-6),out:b.L(2.6,-1),
+    // har kimga alohida o'rin: [x,z, piyoda turadigan joy, navbat]
+    joy:[...[-14,-11,-8,-5,-2,1,4,7,10,13].map(x=>[x,-4.3,0]),...[-14,-11,-8,8.5,11.5,14.5].map(x=>[x,2.6,1]),...[-14,-11,-8].map(x=>[x,9.4,2])].map(([x,z,k])=>[...b.L(x,z),b.L(x+1.5,z+3.5),k]),booth:b.L(KX-.7,KZ-.2),h:-s.a-Math.PI/2+Math.PI};
 }
 
 export function makeJarima(G){const{scene,P,F,W,makePerson,setObj,goTo,turnTo,hero,snd,gapir,OV,MAY,toast,say,dostlar,olib,ruxsat,skin}=G,y=W.yard,X={on:false,u:0};
