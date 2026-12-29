@@ -64,7 +64,7 @@ Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, 
 ## Namanganliklar radiosi (radio/)
 
 - Qo'shiqlar (q1-q8): so'zlari shu o'yin uchun yozilgan, musiqasi va ovozi ElevenLabs Music v2.5 (Higgsfield orqali) yordamida yaratilgan. 
-- q9: «Namangan», Abduraxmon Jomiy (Dadaxon Hasanov qo'shig'i); q10: «Namangan», YouTube'dagi Akbar Zakirov kanalidan. Bu ikki yozuv sayt egasi olgan ruxsat asosida qo'yilgan, huquqlar mualliflar va ijrochilarga tegishli.
+- q9: «Namangan», Dadaxon Hasanov; q10: «Namangan», Muzaffar. Sayt egasi ikkalasidan ruxsat olganini bildirgan (2026-12-29), huquqlar mualliflar va ijrochilarga tegishli.
 - Boshlovchilar: ElevenLabs (Eleven v4) sun'iy ovozlari. Jingllar va fon musiqasi dasturda hosil qilingan.
 - Yangiliklar (y1-y4): sanasiz, shu o'yin uchun hazil aralash yozilgan. "Navbahor" haqidagi ma'lumotlar (1996-yil chempionligi, uchta kubok, Markaziy stadion) Vikipediya va UzA xabarlari bilan solishtirilgan. "O'yin ko'chalaridan xabar" deb boshlanadigan e'lonlar o'yin ichidagi voqealar, haqiqiy xabarlar emas.
 - O'yinchi qo'shgan qo'shiqlar faqat uning qurilmasida saqlanadi, serverga yuborilmaydi.

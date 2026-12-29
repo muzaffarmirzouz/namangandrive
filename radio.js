@@ -5,7 +5,7 @@ export const NOM='Namanganliklar radiosi';
 const OV=.35,S='radio/';
 // q: qo'shiq, s: uning e'loni, n: Namangan haqida, y: yangiliklar, x: reklama
 const EFIR='n0 n8 s1 q1 n1 s5 q5 y1 s2 q2 n2 x6 s6 q6 y2 sa q9 s3 q3 n3 s7 q7 n7 y3 s4 q4 n5 sb q10 x5 s8 q8 n6 y4 n4'.split(' ');
-export const QOSHIQ={q1:'Gullar shahri',q2:'Tungi Namangan',q3:'Chorsu bozori',q4:'Afsonalar bog‘ida',q5:'Raqsga tush',q6:'Onlayn',q7:'Qaytib kel',q8:'Yozgi yo‘l',q9:'Namangan (Abduraxmon Jomiy)',q10:'Namangan'};
+export const QOSHIQ={q1:'Gullar shahri',q2:'Tungi Namangan',q3:'Chorsu bozori',q4:'Afsonalar bog‘ida',q5:'Raqsga tush',q6:'Onlayn',q7:'Qaytib kel',q8:'Yozgi yo‘l',q9:'Namangan (Dadaxon Hasanov)',q10:'Namangan (Muzaffar)'};
 const TUR={n:'Namangan haqida',s:'Navbatdagi qo‘shiq',y:'Yangiliklar',x:'Reklama',z:'Tezkor xabar'};
 const SIL='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQgAAAAAAAAAAAAAAA==';
 /* ---- O'z qo'shiqlari ombori ---- */
