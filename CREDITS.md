@@ -50,6 +50,7 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 - Relyef (butun shahar): Copernicus DEM GLO-90, (c) DLR/Airbus, Copernicus dasturi (EU/ESA); Open-Meteo Elevation API orqali olingan (CC BY 4.0), silliqlangan.
 
 - Ovozlar: ElevenLabs (Eleven v4) sun'iy ovozlari, matnlari loyiha uchun yozilgan. Suhbatlardagi voqealar o'yin ichida to'qilgan, haqiqiy xabarlar emas.
+- Hozirgi ob-havo: Open-Meteo.com (CC BY 4.0), o'yin serveri orqali. Bepul xizmat notijorat foydalanish uchun.
 - Yomg'ir va momaqaldiroq (`yomgir/`): Mirelo SFX 2.0 sun'iy ovoz modeli (Higgsfield orqali).
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
 - Shahar bo'ylab ko'chalar, ichki ko'chalar, uylar, qurilishlar, do'kon va ko'cha nomlari (`shahar/`, `shahar_yol.js`): (c) OpenStreetMap ishtirokchilari, ODbL. Uylarning ko'rinishi taxminiy.
