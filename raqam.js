@@ -1,6 +1,6 @@
 // O'zbekiston davlat raqam belgisi: 520x112 mm, oq maydon, qora hoshiya, chapda hudud kodi (Namangan 50), o'ngda bayroq va UZ.
 import * as T from 'three';
-import {cv,tex} from './util.js';
+import {cv,tex,MOB} from './util.js';
 import {raqamChiz} from './nomer.js';
 export {raqamChiz,rasmga} from './nomer.js';
 const A='ABCDEFHJKLMNOPQRSTVXYZ',rn=k=>{const s=Math.sin(k*91.7+13.3)*43758.5453;return s-Math.floor(s)},H3=k=>A[rn(k)*A.length|0];
@@ -10,6 +10,10 @@ export const oddiy=i=>{const d=String(1+(rn(i*7+1)*998|0)).padStart(3,'0');retur
 let ypx=788;export const xizmat=()=>`${ypx<701?(ypx=799):ypx--} VSF`;
 const mat=(m,k)=>{const o=new T.MeshStandardMaterial({map:m,roughness:.42,metalness:.05});o.envMapIntensity=.6;return o},yakka={};
 export const plate=t=>yakka[t]??=(()=>{const m=tex(cv(1040,224,(g,w,h)=>raqamChiz(g,w,h,t)),{clamp:1});m.anisotropy=8;return mat(m)})();
+// boshqa o'yinchining raqami: mashinasi ko'rinib turgandagina xotirada turadi, telefonda rasmi ikki barobar kichik
+const dostR=new Map;
+export const plateOl=t=>{let p=dostR.get(t);if(!p){const k=MOB?.5:1,c=document.createElement('canvas');c.width=1040*k;c.height=224*k;raqamChiz(c.getContext('2d'),c.width,c.height,t);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;dostR.set(t,p={n:0,m:mat(m)})}p.n++;return p.m};
+export const plateQo=t=>{const p=dostR.get(t);if(p&&--p.n<1){dostR.delete(t);p.m.map.dispose();p.m.dispose()}};
 // oqim va turargoh uchun bitta umumiy rasm: 72 xil raqam
 let AT;export const atlas=()=>AT??=(()=>{const m=tex(cv(1024,1024,(g)=>{for(let i=0;i<N_;i++){g.save();g.translate((i%4)*256,(i/4|0)*56);raqamChiz(g,256,55.14,oddiy(i),16);g.restore()}}),{clamp:1});m.anisotropy=4;return mat(m)})();
 const Pw=.52,Ph=.112;

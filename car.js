@@ -7,7 +7,7 @@ import {simp} from './engil.js';
 import {U,SF,MOB,std0 as std,lit0 as lit,clamp,sm,cv,tex} from './util.js';
 
 import {model,hasHi,hiGeo} from './models.js';
-import {plate,atlas,quads,xizmat,N_} from './raqam.js';
+import {plate,plateOl,plateQo,atlas,quads,xizmat,N_} from './raqam.js';
 const curve=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const [a,b]=[pts[i],pts[i+1]];return a[1]+(b[1]-a[1])*sm(a[0],b[0],x)};
 export const SPECS={
  sedan:{L:4.48,W:1.70,wx:[1.36,-1.24],r:.315,R:.385,top:[[-2.24,.90],[-2.0,.985],[-1.2,1.0],[.9,.95],[1.5,.88],[2.05,.76],[2.24,.68]],gh:{f0:1.0,f1:.28,r0:-1.62,r1:-.98,y:1.43,in:.19},win:[[.10,.40],[.44,.74],[.78,.93]]},
@@ -195,7 +195,11 @@ function decal(P){const S=P.S,[wf,wr]=S.wx,L=S.L/2,ky=S.L>4.7?.965:1,O=2*ROW,K=4
 // YPX Gentrasida eshik moldingi oq: qora qismlardan ajratib olinadi
 function mold(P){const G=P.dark.index?P.dark.toNonIndexed():P.dark,p=G.attributes.position.array,A=[[],[]];for(let i=0;i<p.length;i+=9){const m=k=>(p[i+k]+p[i+k+3]+p[i+k+6])/3,y=m(1),z=Math.abs(m(2)),x=m(0);A[y>.55&&y<.69&&z>P.S.W*.46&&x<P.S.wx[0]-.3&&x>P.S.wx[1]+.2?1:0].push(i/3,i/3+1,i/3+2)}
   return A.map(ix=>{const g=new T.BufferGeometry();for(const k in G.attributes){const a=G.attributes[k],n=a.itemSize,o=new Float32Array(ix.length*n);ix.forEach((v,i)=>{for(let j=0;j<n;j++)o[i*n+j]=a.array[v*n+j]});g.setAttribute(k,new T.BufferAttribute(o,n))}g.userData.keep=1;return g})}
-export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,route='',name='',raqam}={}){
+// hamma mashinada bir xil bo'lgan yassi shakllar bitta nusxada turadi
+const UG={},umum=(k,f)=>UG[k]??=f();
+// do'stning mashinasi ketganda faqat o'ziga tegishli narsalar bo'shatiladi (kuzov shakllari umumiy)
+export function yoqot(o){undent(o);const u=o.userData;if(u.dost){plateQo(u.raqam);u.dost=0}const M_=new Set([u.paint,u.hm,u.tm,u.im,u.rm]);o.traverse(x=>{if(x.isSprite||x==u.beam)M_.add(x.material)});for(const m of M_)m?.dispose()}
+export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,route='',name='',raqam,dost=0}={}){
   const P=parts(type,hi||police&&hasHi(type)),S=P.S,o=new T.Group(),body=new T.Group();o.add(body);
   const pm=hi?lit(new T.MeshPhysicalMaterial({color,roughness:.42,metalness:.25,clearcoat:1,clearcoatRoughness:.06,side:2})):std({color,roughness:.28,metalness:.2,side:2});
   const mdl=P.model,add=(g,m,c)=>{if(!g)return;const x=new T.Mesh(g,m);x.castShadow=!!c;body.add(x);return x};
@@ -208,7 +212,7 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   else{P.wm??=Object.fromEntries(['tire','rim'].map(k=>[k,mergeGeometries(S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.W[k].clone();if(s<0)g.rotateY(Math.PI);return g.translate(w,S.r,s*(S.W/2-.125))})))]));for(const k of['tire','rim'])o.add(new T.Mesh(P.wm[k],M[k]))}
   o.userData.mayda=body.children.slice(n0).concat(body.children.filter(x=>x.material==M.chrome));const n1=body.children.length;
   const rx=mdl?P.px:[S.L/2+.01,S.L/2+.01],ry=mdl?P.meta.py:[.43,.62];
-  if(hi||police||name){const t=name||(police?xizmat():'50 N 777 DR');o.userData.raqam=t;for(const s of[1,-1]){const k=s>0?0:1,f=new T.Mesh(new T.BoxGeometry(.016,.13,.538),rqM);f.position.set(s*(rx[k]+.004),ry[k],0);body.add(f);const p=new T.Mesh(new T.PlaneGeometry(.52,.112),plate(t));p.rotation.y=s*Math.PI/2;p.position.set(s*(rx[k]+.0135),ry[k],0);body.add(p)}}
+  if(hi||police||name){const t=name||(police?xizmat():'50 N 777 DR');o.userData.raqam=t;o.userData.dost=dost;const rM=dost?plateOl(t):plate(t);for(const s of[1,-1]){const k=s>0?0:1,f=new T.Mesh(umum('rk',()=>new T.BoxGeometry(.016,.13,.538)),rqM);f.position.set(s*(rx[k]+.004),ry[k],0);body.add(f);const p=new T.Mesh(umum('rq',()=>new T.PlaneGeometry(.52,.112)),rM);p.rotation.y=s*Math.PI/2;p.position.set(s*(rx[k]+.0135),ry[k],0);body.add(p)}}
   else body.add(new T.Mesh(quads(rx,ry,(raqam??rqI++)%N_),atlas()));
   o.userData.mayda.push(...body.children.slice(n1));
   if(police&&mdl){if(type=='gentra'){P.mold??=mold(P);const d=body.children.find(m=>m.geometry==P.dark);if(d)d.geometry=P.mold[0];add(P.mold[1],pm)}const q=P.dec??=decal(P);const x=new T.Mesh(q,decalMat());x.receiveShadow=true;body.add(x);let ry=0;for(const G of[P.paint,P.glass,P.dark]){const p=G.attributes.position.array;for(let i=0;i<p.length;i+=3)if(Math.abs(p[i]+.30)<.12&&Math.abs(p[i+2])<.2)ry=Math.max(ry,p[i+1])}
@@ -219,10 +223,10 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   if(amb){const w=S.W/2;for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(1.9,.42),std({map:tex(cv(512,112,(g,W,H)=>{g.fillStyle='#d3152b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='800 62px Arial,sans-serif';g.textAlign='center';g.fillText('TEZ YORDAM 103',W/2,78)}),{clamp:1}),roughness:.4}));p.position.set(-.2,.74,s*(w+.012));if(s<0)p.rotation.y=Math.PI;body.add(p)}o.userData.bar=[-1,1].map(s=>{const m=new T.MeshStandardMaterial({color:0x0a1a7a,emissive:0x1040ff,emissiveIntensity:0});body.add(new T.Mesh(bx(.24,.13,.4,.5,S.gh.y+.13,s*.3),m));return m})}
   if(hi&&P.crack){o.userData.crackMesh=new T.Mesh(P.crack,new T.MeshBasicMaterial({map:crackTex(),transparent:true,depthWrite:false,side:2,opacity:.85}));o.userData.crackMesh.visible=false;body.add(o.userData.crackMesh)}
   if(hi&&BDG[type]){const[y,w,h]=BDG[type];let X=0;for(const k of['paint','dark'])if(P[k]){const p=P[k].attributes.position.array;for(let i=0;i<p.length;i+=3)if(Math.abs(p[i+1]-y)<h&&Math.abs(p[i+2])<.16)X=Math.max(X,p[i])}const b=new T.Mesh(new T.BoxGeometry(.03,h,w),bdgM());b.position.set(X+.008,y,0);body.add(b)}
-  if(route){const[x,y,z,t]=[1.44,1.375,.37,-.72];const p=new T.Mesh(new T.PlaneGeometry(.24,.24),routeMat(route));p.position.set(x,y,z);p.rotation.order='YXZ';p.rotation.y=Math.PI/2;p.rotation.x=t;p.renderOrder=4;body.add(p)}
+  if(route){const[x,y,z,t]=[1.44,1.375,.37,-.72];const p=new T.Mesh(umum('yn',()=>new T.PlaneGeometry(.24,.24)),routeMat(route));p.position.set(x,y,z);p.rotation.order='YXZ';p.rotation.y=Math.PI/2;p.rotation.x=t;p.renderOrder=4;body.add(p)}
   if(taxi){const m=new T.MeshStandardMaterial({map:tex(cv(256,80,(g,w,h)=>{g.fillStyle='#ffc526';g.fillRect(0,0,w,h);g.fillStyle='#111';g.font='800 58px Arial,sans-serif';g.textAlign='center';g.fillText('TAKSI',w/2,62)}),{clamp:1}),emissive:0xffb020,emissiveIntensity:.25});const b=new T.Mesh(new T.BoxGeometry(.16,.16,.52),[m,m,M.dark,M.dark,M.dark,M.dark]);b.position.set(-.3,S.gh.y+.13,0);body.add(b);o.userData.sign=b}
-  const sh=new T.Mesh(new T.PlaneGeometry(S.L*1.28,S.W*1.62),shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=5;o.add(sh);
-  const beam=new T.Mesh(new T.PlaneGeometry(22,11),new T.MeshBasicMaterial({map:beamTex,color:0xffe3bb,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));beam.rotation.x=-Math.PI/2;beam.position.set(S.L/2+10.4,.03,0);beam.renderOrder=6;o.add(beam);
+  const sh=new T.Mesh(umum('s'+S.L+'/'+S.W,()=>new T.PlaneGeometry(S.L*1.28,S.W*1.62)),shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=5;o.add(sh);
+  const beam=new T.Mesh(umum('nur',()=>new T.PlaneGeometry(22,11)),new T.MeshBasicMaterial({map:beamTex,color:0xffe3bb,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));beam.rotation.x=-Math.PI/2;beam.position.set(S.L/2+10.4,.03,0);beam.renderOrder=6;o.add(beam);
   let hz=null;if(SF&&(hi||!MOB)){const q=mdl?P.meta.head:[S.L/2,P.yf-.14,S.W*.37];hz=faraNur(q[1],q[2],q[0]+.05);hz.visible=false;o.add(hz)}
   const gl=[];for(const f of[1,-1])for(const s of[-1,1]){const m=new T.SpriteMaterial({map:glowTex,color:f>0?0xffe9c8:0xff2418,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false});const x=new T.Sprite(m);x.scale.setScalar(f>0?1.25:.75);if(mdl){const q=f>0?P.meta.head:P.meta.tail;x.position.set(q[0]+f*.12,q[1],s*q[2])}else x.position.set(f*(S.L/2+.05),(f>0?P.yf:P.yr)-.14,s*S.W*.37);x.userData.f=f;o.add(x);gl.push(x)}
   // orqa chiroqlarning asfaltdagi qizil shu'lasi
