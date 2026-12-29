@@ -43,10 +43,12 @@ export class Tozalagich{
     if(jon&&this.tay<150)this.tay+=this.em>this.ef*6||this.em<this.xe*.002?3:.5;this.nisbat=!jon?99:this.tay<150?0:so/(sr+1e-9);return o}
 }
 class Mik extends AudioWorkletProcessor{
-  constructor(){super();this.m=new Tush(sampleRate);this.r=new Tush(sampleRate);this.z=new Tozalagich();this.md=new Float32Array(N*4);this.rd=new Float32Array(N*4);this.mi=this.ri=0;this.b=new Float32Array(640);this.q=new Float32Array(640);this.i=0;this.h=0;this.pre=[];this.ov=0;this.s0=new Float32Array(128);this.port.onmessage=e=>{this.dam=!e.data;this.h=this.ov=0;this.pre=[]}}
+  constructor(){super();this.m=new Tush(sampleRate);this.r=new Tush(sampleRate);this.z=new Tozalagich();this.md=new Float32Array(N*4);this.rd=new Float32Array(N*4);this.mi=this.ri=0;this.b=new Float32Array(640);this.q=new Float32Array(640);this.i=0;this.h=0;this.pre=[];this.ov=0;this.s0=new Float32Array(128);this.xn=this.xm=0;this.port.onmessage=e=>{this.dam=!e.data;this.h=this.ov=0;this.pre=[]}}
   aral(t,n){const s=this.s0.length==n?this.s0:(this.s0=new Float32Array(n));s.fill(0);if(t)for(const c of t)for(let i=0;i<n;i++)s[i]+=c[i]/t.length;return s}
   // o'chirilganda o'rganilgan filtr saqlanib turadi: qayta yoqilganda darrov toza ishlaydi
   process(I){if(this.dam)return true;const x=I[0]?.[0],n=x?x.length:I[1]?.[0]?.length||128;
+    // xom daraja: mikrofon umuman tovush beryaptimi (soniyada bir marta)
+    if(x)for(let i=0;i<n;i+=4){const v=Math.abs(x[i]);if(v>this.xm)this.xm=v}if((this.xn+=n)>=sampleRate){this.port.postMessage({xom:this.xm});this.xn=this.xm=0}
     this.r.ish(this.aral(I[1]?.length?I[1]:null,n),v=>{this.rd[this.ri++]=v});this.m.ish(x||this.aral(null,n),v=>{this.md[this.mi++]=v});
     while(this.mi>=N&&this.ri>=N){const o=this.z.blok(this.md.subarray(0,N),this.rd.subarray(0,N));this.md.copyWithin(0,N,this.mi);this.rd.copyWithin(0,N,this.ri);this.mi-=N;this.ri-=N;this.chiq(o)}return true}
   chiq(o){let e=0;for(const v of o)e+=v*v;e=Math.sqrt(e/N);

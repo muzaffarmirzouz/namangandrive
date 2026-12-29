@@ -94,9 +94,25 @@ export class Net{
     const s=a.createBufferSource();s.buffer=b;s.connect(p.g);const now=a.currentTime;if(!p.at||p.at<now)p.at=now+.12;if(p.at>now+.6)return;s.start(p.at);p.at+=b.duration}
   // boshqa o'yinchilar ovozining umumiy yo'li (mikrofon filtri undan ham namuna oladi)
   ovozY(){const a=this.snd.a;return this.vm??=(()=>{const c=a.createDynamicsCompressor();c.connect(a.destination);return c})()}
-  async mic(on){if(!on){clearTimeout(this.dT);this.snd.mikDuk?.(0);if(this.wk){this.wk.port.postMessage(0);try{this.snd.duk.disconnect(this.wk)}catch{}try{this.vm?.disconnect(this.wk)}catch{}}this.st?.getTracks().forEach(t=>t.stop());this.st=null;this.src?.disconnect();this.src=null;this.live=false;this.ui();return}
+  /* Mikrofon. Karnayda: o'yin tovushi filtr uchun ikkinchi kirishga ulanadi.
+     Quloqchinda (AirPods va boshqa Bluetooth) aks-sado yo'q, lekin Safari mikrofon chastotasi o'yinnikidan farq qilsa buzuq yoki jim tovush beradi:
+     shuning uchun u mikrofon chastotasida ochilgan alohida ovoz tizimida o'qiladi. */
+  async mic(on){if(!on){this.micN=(this.micN||0)+1;this.uz();this.live=false;this.ui();return}
     if(!this.on){this.toast('Avval onlayn aloqa ulanishi kerak');return}if(!navigator.mediaDevices?.getUserMedia){this.toast('Mikrofon faqat https manzilda ishlaydi');return}
-    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(!this.on){st.getTracks().forEach(t=>t.stop());return}this.st=st;const a=this.snd.a;if(!this.wk){await a.audioWorklet.addModule('./mikrofon.js');this.wk=new AudioWorkletNode(a,'mik',{numberOfInputs:2,numberOfOutputs:0})}if(this.st!=st||!this.on){st.getTracks().forEach(t=>t.stop());return}this.wk.port.postMessage(1);this.src=a.createMediaStreamSource(st);this.src.connect(this.wk,0,0);this.snd.duk.connect(this.wk,0,1);this.ovozY().connect(this.wk,0,1);this.snd.mikDuk(1);
-      this.wk.port.onmessage=e=>{if(!this.live||!this.on||this.ws.readyState!=1||this.ws.bufferedAmount>30000)return;const f=e.data,u=new Uint8Array(f.length);for(let i=0;i<f.length;i++)u[i]=enc(f[i]);this.talkT=performance.now();this.snd.mikDuk(2);clearTimeout(this.dT);this.dT=setTimeout(()=>this.snd.mikDuk(this.live?1:0),700);this.ws.send(u)};this.live=true;this.toast('Mikrofon yoqildi. Yaqiningizdagilar faqat ovozingizni eshitadi, o‘yin tovushi sizda pasayib turadi.')}
-    catch(e){this.st?.getTracks().forEach(t=>t.stop());this.st=null;this.toast(e.name=='NotAllowedError'?'Mikrofonga ruxsat berilmadi':'Mikrofonni yoqib bo‘lmadi')}this.ui()}
+    const n=this.micN=(this.micN||0)+1;
+    try{const r=await this.ula(n,true);if(!r)return;this.live=true;this.toast(r=='q'?'Mikrofon yoqildi. Yaqiningizdagilar ovozingizni eshitadi.':'Mikrofon yoqildi. Yaqiningizdagilar faqat ovozingizni eshitadi, o‘yin tovushi sizda pasayib turadi.')}
+    catch(e){if(n!=this.micN)return;this.uz();this.live=false;this.toast(e.name=='NotAllowedError'?'Mikrofonga ruxsat berilmadi':'Mikrofonni yoqib bo‘lmadi')}this.ui()}
+  uz(){clearTimeout(this.dT);this.snd.mikDuk?.(0);this.gapT?.(0);if(this.wk){this.wk.port.postMessage(0);try{this.snd.duk.disconnect(this.wk)}catch{}try{this.vm?.disconnect(this.wk)}catch{}}this.src?.disconnect();this.src=null;if(this.qc){this.qc.close().catch(()=>{});this.qc=null}this.st?.getTracks().forEach(t=>t.stop());this.st=null}
+  // ec: brauzerning aks-sado bosishi. Ba'zi quloqchinlarda u yoqiq bo'lsa mikrofon jim qoladi
+  async ula(n,ec){const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:ec,noiseSuppression:ec,autoGainControl:true}}),yo=()=>{if(n==this.micN&&this.on)return false;st.getTracks().forEach(t=>t.stop());return true};if(yo())return'';this.uz();this.st=st;
+    const a=this.snd.a,t=st.getAudioTracks()[0],R=t.getSettings?.().sampleRate||0;this.micNom=t.label||'';const q=/airpods|buds|headset|headphone|earphone|hands-?free|bluetooth|beats|наушник|гарнитур/i.test(this.micNom)||R>0&&R<=24000;a.resume?.().catch(()=>{});
+    const quloq=async()=>{const A=window.AudioContext||window.webkitAudioContext;let c;try{c=R?new A({sampleRate:R}):new A()}catch{c=new A()}this.qc=c;c.resume().catch(()=>{});await c.audioWorklet.addModule('./mikrofon.js');if(yo()){c.close().catch(()=>{});return''}const w=new AudioWorkletNode(c,'mik',{numberOfInputs:2,numberOfOutputs:0});this.src=c.createMediaStreamSource(st);this.src.connect(w,0,0);this.tingla(w,n,1,ec);return'q'};
+    if(q)return quloq();
+    try{if(!this.wk){await a.audioWorklet.addModule('./mikrofon.js');this.wk=new AudioWorkletNode(a,'mik',{numberOfInputs:2,numberOfOutputs:0})}if(yo())return'';this.src=a.createMediaStreamSource(st)}catch(e){return quloq()}
+    this.wk.port.postMessage(1);this.src.connect(this.wk,0,0);this.snd.duk.connect(this.wk,0,1);this.ovozY().connect(this.wk,0,1);this.snd.mikDuk(1);this.tingla(this.wk,n,0,ec);return'k'}
+  tingla(w,n,q,ec){let jim=0,ayt=0;w.port.onmessage=e=>{if(n!=this.micN)return;const f=e.data;
+      // mikrofondan umuman tovush kelmasa: quloqchinda boshqa rejim sinab ko'riladi, keyin o'yinchiga aytiladi
+      if(f.xom!==undefined){jim=f.xom<1e-5?jim+1:0;if(jim==4&&!ayt){ayt=1;if(q&&ec){this.uz();this.ula(n,false).catch(()=>{if(n==this.micN)this.mic(false)})}else this.toast(`${this.micNom?`«${this.micNom.slice(0,40)}» mikrofonidan`:'Mikrofondan'} tovush kelmayapti. Qurilma sozlamasida mikrofonni tekshiring.`)}return}
+      if(!this.live||!this.on||this.ws.readyState!=1||this.ws.bufferedAmount>30000)return;const u=new Uint8Array(f.length);for(let i=0;i<f.length;i++)u[i]=enc(f[i]);this.talkT=performance.now();if(!q)this.snd.mikDuk(2);this.gapT?.(1);clearTimeout(this.dT);this.dT=setTimeout(()=>{this.snd.mikDuk(this.live&&!q?1:0);this.gapT?.(0)},700);this.ws.send(u)};
+    w.onprocessorerror=()=>{if(n==this.micN){this.wk=q?this.wk:null;this.mic(false);this.toast('Mikrofonda xato bo‘ldi, qayta yoqib ko‘ring')}}}
 }

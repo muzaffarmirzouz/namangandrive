@@ -315,7 +315,7 @@ function royxat(){const l=$('plist');if(l.hidden)return;const y=l.scrollTop,yoz=
     if(p){const m=net.muted.has(p.id),b=document.createElement('button');b.textContent=m?'Ovozini yoqish':'Ovozini o‘chirish';b.onclick=()=>net.mute(p.id,!m);d.append(b)}l.append(d)}if(L.length>50)yoz(`Yana ${L.length-50} kishi uzoqroqda, xaritada ko‘rinadi.`);l.scrollTop=y}
 const jamiT=()=>{if(net.enabled&&!net.on&&mode=='play'&&!document.hidden&&!TEST)net.soni().then(netUI,()=>{})};setInterval(jamiT,15000);setInterval(()=>{if(net.on)royxat()},3000);
 $('onl').onclick=()=>{$('rdp').hidden=true;$('plist').hidden=!$('plist').hidden;if(!net.on)jamiT();netUI();$('c').focus()};$('mic').onclick=()=>{net.mic(!net.live);$('c').focus()};
-addEventListener('visibilitychange',()=>{if(document.hidden&&net.live)net.mic(false)});
+addEventListener('visibilitychange',()=>{if(document.hidden&&net.live)net.mic(false)});net.gapT=v=>$('mic').classList.toggle('gap',!!v);
 function netStep(dt){if(!net.on)return;net.bolim=D.st=='iib';const f=F.on,bl=P.haz?4:P.blk?(P.blk<0?8:16):0;if(mode=='play')net.send(f?piyoda():D.carry?[D.carry[0],D.carry[2],D.carry[3],0,0,save.car,save.color,0,0,D.carry[1]]:[P.x,P.z,P.h,P.v,0,save.car,save.color,(P.lights&&U.night.value>0?1:0)|(P.brake?2:0)|bl|(P.v<-.2?32:0),P.st,P.y],sahnaE());net.update(dt,KL.on?klme():me(),U.night.value,time*2.6%1<.5,KL.on?KL.k:null);YL.ergash();if(JY&&((JY.t-=dt)<0||Math.abs(P.v)>1.2))JY=null;if(mode=='play'&&(net.jb=(net.jb||0)-dt)<0){net.jb=.5;joyBer()}}
 // klub ichidagi joy eshikka nisbatan olinadi: ichkaridagi masofa va ovoz ham haqiqiydek
 const klme=()=>{const q=KL.k.holat(),D0=W.ncDoor;return{x:D0[0]+q.x,z:D0[1]+q.z,h:q.h}},POI=o=>Math.max(0,OH.indexOf(o));
