@@ -1,12 +1,11 @@
 // Yomg'ir: tomchilar, ho'l asfalt, bulutli osmon, chaqmoq va ovozi.
-// Qachon yog'ishi soatdan hisoblanadi, shuning uchun hamma o'yinchida bir paytda yog'adi va server kerak emas.
+// Avto rejimda Namangandagi haqiqiy ob-havoga qaraydi: uni o'yin serveri olib beradi, shuning uchun hammada bir xil.
 import * as T from 'three';
 import {HW} from './relyef.js';
 import {U,clamp,lerp} from './util.js';
+import {SERVER} from './sozlama.js';
 
-const ORA=900,xsh=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
-/* Har 15 daqiqalik oraliqda bir marta, 4-5,5 daqiqa. Uchtadan biri momaqaldiroqli */
-export function jadval(t){const n=Math.floor(t/ORA),b=n*ORA+60+xsh(n)*480,u=240+xsh(n+.5)*90;return{yog:t>=b&&t<b+u,qol:b+u-t,momo:n%3==0}}
+const xsh=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
 // chaqmoq: 24 soniyalik bo'laklarda ko'pi bilan bitta; momaqaldiroq ovozi masofaga qarab kechikadi
 export function chaqmoq(t){const n=Math.floor(t/24);return xsh(n*1.7+.3)<.6?{n,t:n*24+3+xsh(n+.9)*17,uz:1.2+xsh(n+.2)*3.5}:null}
 
@@ -14,7 +13,7 @@ export function chaqmoq(t){const n=Math.floor(t/24);return xsh(n*1.7+.3)<.6?{n,t
 const HALQA={kocha:11,tom:9};
 const OB={kun:{top:'#66737f',mid:'#8a96a1',hor:'#aab4bc',hill:'#76838d',fog:'#a3aeb7',sc:'#7d8890'},kech:{top:'#2c3445',mid:'#6a6670',hor:'#94857f',hill:'#464858',fog:'#85797a',sc:'#6d6462'},tun:{top:'#070a13',mid:'#10151f',hor:'#262830',hill:'#0a0d15',fog:'#171b25',sc:'#1c2130'}};
 
-export function makeYomgir({scene,snd,sun,hemi,W,ao,save,touch,lowQ,toast,qoy,gm}){
+export function makeYomgir({scene,snd,sun,hemi,W,ao,save,touch,lowQ,toast,qoy,gm,yangi}){
   const N=lowQ?450:touch?900:1700,g=new T.InstancedBufferGeometry(),K=new Float32Array(N*4);for(let i=0;i<N*4;i++)K[i]=Math.random();
   // bitta chizish: x - eni, y - bo'yi; k.w<.24 bo'lsa tomchi emas, yerdagi halqa
   g.setAttribute('position',new T.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('k',new T.InstancedBufferAttribute(K,4));g.instanceCount=N;
@@ -31,8 +30,12 @@ void main(){vec3 B=vec3(26.,13.,26.);float al=0.;vec4 a;bool h=k.w<.24;
     fragmentShader:`uniform float night;varying vec3 q;void main(){float a;if(q.z>=1.){float l=length(q.xy);a=(q.z-1.)*smoothstep(.55,.82,l)*(1.-smoothstep(.86,1.,l));}else a=q.z*(1.-abs(q.x))*smoothstep(0.,.35,q.y)*(1.-smoothstep(.6,1.,q.y));if(a<.01)discard;gl_FragColor=vec4(vec3(.80,.87,.95)*mix(1.,.40,night),a);}`});
   const M=new T.Mesh(g,m);M.frustumCulled=false;M.renderOrder=8;M.visible=false;M.userData.keep=1;g.userData.keep=1;scene.add(M);
 
-  let r=0,rA=0,hol=0,oldin=null,ch=0,chN=-1,hB=0,px=null,pz=0,py=0;const q=[],C1=new T.Color,tinch=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
-  const soat=()=>Date.now()/1000,holat=()=>{const w=save.yomgir||'avto',j=jadval(soat());return w=='ha'?{yog:true,momo:true}:w=='yoq'||j.yog&&Y.qish?{yog:false}:j};
+  let r=0,bl=0,blA=0,hol=0,oldin=null,ch=0,chN=-1,hB=0,px=null,pz=0,py=0;const q=[],C1=new T.Color,tinch=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
+  const soat=()=>Date.now()/1000;
+  // k - yomg'ir kuchi, b - bulut. Ob-havo noma'lum bo'lsa, ochiq osmon
+  const holat=()=>{const w=save.yomgir||'avto',o=Y.havo;if(w=='ha')return{k:1,b:1,momo:1};if(!o||Y.qish)return{k:0,b:0};const k=w=='yoq'||o[0]!=1?0:o[1];return{k,b:Math.max(k&&Math.min(1,.45+k*.6),o[2]>.5?(o[2]-.5)*1.1:0),momo:k&&o[3]}};
+  const srv=(location.hostname=='localhost'&&new URLSearchParams(location.search).get('srv')||SERVER).replace(/^ws/,'http');
+  const havoOl=async()=>{if(!srv||document.hidden)return;try{const h=(await(await fetch(srv,{signal:AbortSignal.timeout?.(20000)})).json()).h;Y.havo=Array.isArray(h)&&h.length==4&&h.every(Number.isFinite)?h:null;hT=soat();yangi?.()}catch{if(soat()-hT>5400&&Y.havo){Y.havo=null;yangi?.()}clearTimeout(qT);qT=setTimeout(havoOl,hT?2e4:5e3)}};let hT=0,qT=0;
 
   /* ---- Ovoz: yomg'ir boshlanganda yuklanadi, tingach xotiradan bo'shatiladi ---- */
   const L={},buf=k=>L[k]??=(async()=>{const b=await(await fetch(`./yomgir/${k}.mp3`)).arrayBuffer();return new Promise((y,x)=>snd.a.decodeAudioData(b,y,x))})().catch(()=>{setTimeout(()=>delete L[k],2e4);return null});
@@ -44,16 +47,16 @@ void main(){vec3 B=vec3(26.,13.,26.);float al=0.;vec4 a;bool h=k.w<.24;
   const guldur=uz=>{if(!snd.a||!S)return;const k='momo'+(1+(Math.random()*2|0));buf(k).then(b=>{if(!b||!S||jim)return;const o=snd.a.createBufferSource(),w=snd.a.createGain();o.buffer=b;o.playbackRate.value=.9+Math.random()*.2;w.gain.value=.75-uz*.09;o.connect(w);w.connect(snd.m);o.onended=()=>w.disconnect();o.start()})};
   const kuch=(k,v,t=.35)=>S.g[k].gain.setTargetAtTime(v,snd.a.currentTime,t);
 
-  const Y={qish:false,get r(){return r},get hol(){return hol},N,M,
+  const Y={qish:false,havo:null,get r(){return r},get hol(){return hol},N,M,
     // osmon va yorug'lik: setTime() asosiy qiymatlarni qo'ygandan keyin ustiga tushadi
-    osmon(k){rA=r;hB=hemi.intensity;if(r<=0)return;const o=OB[k]||OB.kun,u=W.sky.material.uniforms,w=r*.88;for(const n of['top','mid','hor','hill','sc'])u[n].value.lerp(C1.set(o[n]),w);u.st.value*=1-r;scene.fog.color.lerp(C1.set(o.fog),w);scene.fog.density*=1+.8*r;sun.intensity*=1-.70*r;hB=hemi.intensity*=1+(k=='kun'?.10:.04)*r;scene.environmentIntensity*=1-.25*r;W.asphalt.envMapIntensity=lerp(W.asphalt.envMapIntensity,k=='kun'?.24:.7,r);if(ao&&ao.shC)ao.shC.multiplyScalar(1-r)},
+    osmon(k){blA=bl;hB=hemi.intensity;if(bl<=0)return;const r=bl;const o=OB[k]||OB.kun,u=W.sky.material.uniforms,w=r*.88;for(const n of['top','mid','hor','hill','sc'])u[n].value.lerp(C1.set(o[n]),w);u.st.value*=1-r;scene.fog.color.lerp(C1.set(o.fog),w);scene.fog.density*=1+.8*r;sun.intensity*=1-.70*r;hB=hemi.intensity*=1+(k=='kun'?.10:.04)*r;scene.environmentIntensity*=1-.25*r;W.asphalt.envMapIntensity=lerp(W.asphalt.envMapIntensity,k=='kun'?.24:.7,r);if(ao&&ao.shC)ao.shC.multiplyScalar(1-r)},
     // har kadr; ich - ofis yoki klub ichida
-    tick(dt,cp,ct,oyin){const h=holat(),y=h.yog;if(oldin===null){r=y?1:0;hol=r;if(r)qoy()}else if(oyin&&y!=oldin)toast(y?'Yomg‘ir yog‘a boshladi':'Yomg‘ir tindi');oldin=y;
-      r=clamp(r+(y?dt/9:-dt/12),0,1);hol=clamp(hol+(r>.3?dt/22:-dt/55),0,1);U.fasl.value.w=hol;
-      if(Math.abs(r-rA)>.07||r!=rA&&(r==0||r==1))qoy();
+    tick(dt,cp,ct,oyin){const h=holat(),y=h.k>0,t=oyin?1:8,yur=(a,b,s)=>a+clamp(b-a,-dt*s*t,dt*s*t);if(oldin!==null&&oyin&&y!=oldin)toast(y?'Yomg‘ir yog‘a boshladi':'Yomg‘ir tindi');oldin=y;
+      r=yur(r,h.k,.1);bl=yur(bl,h.b,.1);hol=clamp(hol+(r>.2?dt/22:-dt/55)*t,0,1);U.fasl.value.w=hol;
+      if(Math.abs(bl-blA)>.07||bl!=blA&&bl==h.b)qoy();
       M.visible=r>.02;if(M.visible){const c=m.uniforms.c.value,f=m.uniforms.cv.value;c.set(cp.x+clamp(ct.x-cp.x,-8,8),cp.y+1.5,cp.z+clamp(ct.z-cp.z,-8,8));m.uniforms.r.value=r;if(px!==null&&dt>.001){const a=1-Math.exp(-dt*6),lim=v=>clamp(v,-45,45);f.x+=(lim((cp.x-px)/dt)-f.x)*a;f.y+=(lim((cp.y-py)/dt)-f.y)*a;f.z+=(lim((cp.z-pz)/dt)-f.z)*a}px=cp.x;py=cp.y;pz=cp.z}else px=null;
       // chaqmoq: bitta yumshoq yorug'lik, lipillamaydi
-      if(h.momo&&r>.7){const s=soat(),e=chaqmoq(s);if(e&&e.n!=chN&&s>=e.t){chN=e.n;if(s-e.t<1.5){ch=1;q.push([s+e.uz,e.uz])}}}
+      if(h.momo&&r>.3){const s=soat(),e=chaqmoq(s);if(e&&e.n!=chN&&s>=e.t){chN=e.n;if(s-e.t<1.5){ch=1;q.push([s+e.uz,e.uz])}}}
       if(ch>0){ch=Math.max(0,ch-dt*2.6);hemi.intensity=hB+(tinch?0:ch*ch*(1.1+hB*.5))}
       if(q.length&&soat()>q[0][0])guldur(q.shift()[1])},
     // har kadr, pauzada ham; piyoda - ko'chada, aks holda mashina ichida
@@ -61,4 +64,5 @@ void main(){vec3 B=vec3(26.,13.,26.);float al=0.;vec4 a;bool h=k.w<.24;
     // xona ichida yer ho'l bo'lib ko'rinmasin
     ichkari(){U.fasl.value.w=0}};
   addEventListener('visibilitychange',()=>{if(document.hidden&&S)for(const k in S.g){S.g[k].gain.cancelScheduledValues(0);S.g[k].gain.value=0}});
+  havoOl();setInterval(havoOl,3e5);addEventListener('visibilitychange',()=>{if(!document.hidden&&soat()-hT>300)havoOl()});
   return Y}
