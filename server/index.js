@@ -30,7 +30,12 @@ const clean=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N} ._'‘’-]/
 const room=s=>String(s??'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'shahar';
 // umumiy shahar SHAHAR kishidan oshsa, yangisi ochiladi (shahar, shahar-2, ...): eng gavjum, lekin joyi bor shahar tanlanadi
 const joyla=p=>{const n=new Map();for(const q of P.values())if(q!=p&&q.in)n.set(q.room,(n.get(q.room)||0)+1);let b='',k=-1;for(let i=1;i<=Math.ceil(MAX/SHAHAR)+1;i++){const r=i>1?'shahar-'+i:'shahar',c=n.get(r)||0;if(c<SHAHAR&&c>k){b=r;k=c}}return[b||'shahar',Math.max(0,k)]};
-const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});r.end(JSON.stringify({ok:true,online:P.size,j:Math.floor(joyla()[1]/100)%4}))});
+// Namangandagi hozirgi ob-havo (Open-Meteo): server 10 daqiqada bir marta oladi, o'yinchilar shu yerdan o'qiydi. [0 yog'insiz | 1 yomg'ir | 2 qor, kuchi 0-1, bulut 0-1, momaqaldiroq]
+const HAVO=process.env.HAVO_URL||'https://api.open-meteo.com/v1/forecast?latitude=41.0&longitude=71.67&current=weather_code,cloud_cover';let havo=null,havoT=0;
+const ob=(k,b)=>{const q=[71,73,75,77,85,86].includes(k)?2:k>=51&&k<=67||k>=80&&k<=82||k>=95&&k<=99?1:0;return[q,!q?0:[65,67,75,82,86,97,99].includes(k)?1:[51,53,56,61,66,71,77,80,85].includes(k)?.45:.75,Math.round(num(b,0,100))/100,k>=95?1:0]};
+async function havoOl(){try{const r=await fetch(HAVO,{signal:AbortSignal.timeout(10000)}),c=(await r.json()).current;if(!r.ok||!Number.isInteger(c?.weather_code))throw new Error('javob '+r.status);havo=ob(c.weather_code,c.cloud_cover);havoT=Date.now()}catch(e){console.log('ob-havo olinmadi:',e.message);if(Date.now()-havoT>54e5)havo=null}setTimeout(havoOl,havo&&Date.now()-havoT<6e4?6e5:12e4)}
+havoOl();
+const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});r.end(JSON.stringify({ok:true,online:P.size,h:havo,j:Math.floor(joyla()[1]/100)%4}))});
 const wss=new WebSocketServer({server:srv,maxPayload:2048,verifyClient:({req},cb)=>{const o=req.headers.origin||'';cb(ORIGINS.includes('*')||ORIGINS.includes(o),403)}});
 wss.on('connection',(ws,req)=>{
   // Railway proksisi haqiqiy manzilni x-real-ip da beradi
