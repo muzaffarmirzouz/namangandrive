@@ -4,7 +4,7 @@
 import http from 'node:http';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {WebSocketServer} from 'ws';
-const PORT=process.env.PORT||8080,MAX=+process.env.MAX_PLAYERS||120,PER_IP=6,SEE=420,HEAR=45,TICK=100;
+const PORT=process.env.PORT||8080,MAX=+process.env.MAX_PLAYERS||1000,SHAHAR=+process.env.SHAHAR||400,XAR=30,PER_IP=30,SEE=420,YAQIN=24,HEAR=45,TICK=100;
 const ORIGINS=(process.env.ORIGINS||'https://namangandrive.uz,https://www.namangandrive.uz,http://namangandrive.uz,http://www.namangandrive.uz').split(',').map(s=>s.trim());
 const P=new Map(),ips=new Map();let next=1;
 // admin kaliti bu yerda yo'q: faqat uning xeshi saqlanadi (kalit 25 belgili tasodifiy kod)
@@ -28,13 +28,15 @@ function admin(p,m,ip){const now=Date.now();
 const num=(v,a,b)=>typeof v=='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):0;
 const clean=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N} ._'‘’-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14)||'Mehmon';
 const room=s=>String(s??'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'shahar';
-const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});r.end(JSON.stringify({ok:true,online:P.size}))});
+// umumiy shahar SHAHAR kishidan oshsa, yangisi ochiladi (shahar, shahar-2, ...): eng gavjum, lekin joyi bor shahar tanlanadi
+const joyla=p=>{const n=new Map();for(const q of P.values())if(q!=p&&q.in)n.set(q.room,(n.get(q.room)||0)+1);let b='',k=-1;for(let i=1;i<=Math.ceil(MAX/SHAHAR)+1;i++){const r=i>1?'shahar-'+i:'shahar',c=n.get(r)||0;if(c<SHAHAR&&c>k){b=r;k=c}}return[b||'shahar',Math.max(0,k)]};
+const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});r.end(JSON.stringify({ok:true,online:P.size,j:Math.floor(joyla()[1]/100)%4}))});
 const wss=new WebSocketServer({server:srv,maxPayload:2048,verifyClient:({req},cb)=>{const o=req.headers.origin||'';cb(ORIGINS.includes('*')||ORIGINS.includes(o),403)}});
 wss.on('connection',(ws,req)=>{
   // Railway proksisi haqiqiy manzilni x-real-ip da beradi
   const ip=String(req.headers['x-real-ip']||req.socket.remoteAddress);{const b=ban.get(ip);if(b>Date.now()){ws.close(4001,'admin');return}if(b)ban.delete(ip)}
   if(P.size>=MAX||(ips.get(ip)||0)>=PER_IP){ws.close(1013,'full');return}ips.set(ip,(ips.get(ip)||0)+1);
-  const p={id:next++&65535||next++,ws,ip,s:null,room:'shahar',n:'Mehmon',in:0,mt:0,mc:0,vb:0,vt:Date.now(),alive:true};
+  let id;do id=next++&65535;while(!id||id==65535||P.has(id));const p={id,ws,ip,s:null,room:'shahar',n:'Mehmon',in:0,mt:0,mc:0,vb:0,vt:Date.now(),alive:true};
   ws.on('pong',()=>p.alive=true);ws.on('error',()=>{});
   ws.on('close',()=>{P.delete(p.id);const k=(ips.get(ip)||1)-1;k?ips.set(ip,k):ips.delete(ip)});
   ws.on('message',(d,bin)=>{const now=Date.now();
@@ -44,7 +46,7 @@ wss.on('connection',(ws,req)=>{
       for(const q of P.values())if(q!=p&&q.in&&q.s&&q.room==p.room&&!q.mute?.has(p.id)&&q.ws.bufferedAmount<60000&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<HEAR)q.ws.send(o,{binary:true});return}
     if(now-p.mt>1000){p.mt=now;p.mc=0}if(++p.mc>40)return;
     let m;try{m=JSON.parse(d)}catch{return}if(!m||typeof m!='object')return;
-    if(m.t=='in'){p.n=clean(m.n);p.rq=raqam(m.q);p.room=room(m.r);p.in=1;P.set(p.id,p);ws.send(JSON.stringify({t:'hi',id:p.id,now}))}
+    if(m.t=='in'){p.n=clean(m.n);p.rq=raqam(m.q);p.nj=JSON.stringify([p.id,p.n,p.rq]);p.b=m.b==1;{const r=room(m.r);if(r!='shahar')p.room=r;else if(!p.in||!/^shahar(-\d+)?$/.test(p.room))p.room=joyla(p)[0]}p.in=1;P.set(p.id,p);ws.send(JSON.stringify({t:'hi',id:p.id,now}))}
     else if(m.t=='s'&&p.in&&Array.isArray(m.s)){const s=m.s; // x,z,burilish,tezlik,piyoda,mashina,rang,chiroq,rul,balandlik,gapiryapti
       p.s=[num(s[0],-9000,7000),num(s[1],-6000,6000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,num(s[5],0,30)|0,num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0];
       // militsiya sahnasi: [holat, [o'rin,tur,x,z,y,burilish,qiyalik,gavda holati,tezlik], ...]
@@ -56,9 +58,23 @@ wss.on('connection',(ws,req)=>{
     else if(m.t=='x'&&p.in&&p.s&&m.k=='ur'&&Number.isInteger(m.to)&&Array.isArray(m.v)&&m.v.length==8){const q=P.get(m.to);if(q&&q!=p&&q.s&&q.room==p.room&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<25)ber(q,{t:'x',k:'ur',id:p.id,v:m.v.map((v,i)=>num(v,-(i<2?22:i==7?0:4),i<2?22:i==7?45:4))})}
     else if(m.t=='m'&&Number.isInteger(m.id)){p.mute??=new Set();if(m.on){if(p.mute.size<200)p.mute.add(m.id)}else p.mute.delete(m.id)}})});
 let tk=0;
-setInterval(()=>{const now=Date.now(),xar=++tk%10==0;for(const p of P.values()){if(!p.in||!p.s||p.ws.readyState!=1||p.ws.bufferedAmount>120000)continue;const l=[],h=[];let c=0;
-  for(const q of P.values()){if(q.room!=p.room||!q.s)continue;c++;if(xar&&q!=p)h.push([q.id,q.n,Math.round(q.s[0]),Math.round(q.s[1]),Math.round(q.s[2]*100)/100,q.e?q.e[0]:0,q.rq||'']); // xarita uchun: shu xonadagi hamma
-    if(q!=p&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<SEE)l.push([q.id,q.n,...q.s.map(v=>Math.round(v*1000)/1000),...(q.e?[q.e]:[])])}
-  p.ws.send(JSON.stringify({t:'w',now,c,l,...(xar?{p:h}:{})}))}},TICK);
+// Siqilgan uzatish (yangi sahifalar, 'in' da b:1). Boshi 0xFFFF, turi: 1 - yaqindagilar (21 bayt), 2 - xarita (8 bayt). Ism, raqam va militsiya sahnasi faqat o'zgarganda, matn bo'lib boradi
+const UZOQ=150*150,bur=h=>Math.atan2(Math.sin(h),Math.cos(h));
+const yaqinB=q=>{const s=q.s,b=Buffer.allocUnsafe(21);b.writeUInt16LE(q.id,0);b.writeInt32LE(Math.round(s[0]*100),2);b.writeInt32LE(Math.round(s[1]*100),6);b.writeInt16LE(Math.round(bur(s[2])*1e4),10);b.writeInt16LE(Math.round(s[3]*100),12);b[14]=s[4]|s[10]<<1;b[15]=s[5];b[16]=s[6];b[17]=s[7];b.writeInt8(Math.round(s[8]*100),18);b.writeInt16LE(Math.round(s[9]*100),19);return b};
+const xaritaB=q=>{const b=Buffer.allocUnsafe(8);b.writeUInt16LE(q.id,0);b.writeInt16LE(Math.round(q.s[0]),2);b.writeInt16LE(Math.round(q.s[1]),4);b.writeInt8(Math.round(bur(q.s[2])*40),6);b[7]=q.e?q.e[0]:0;return b};
+function siq(p,R,Y,xar,now){const nom=p.nom??=new Map(),kor=p.kor,yk=new Set(),eb=p.eb??=new Map(),N=[],E=[],K=[],ism=q=>{if(nom.get(q.id)!==q.nj){nom.set(q.id,q.nj);N.push(q.nj)}};
+  for(const[,q,d]of Y){yk.add(q.id);ism(q);const e=q.e?q.ej??=JSON.stringify(q.e):'';if((eb.get(q.id)??'')!==e){eb.set(q.id,e);E.push(`[${q.id},${e||null}]`)}
+    // 150 metrdan uzoqdagisi uch marta siyrakroq boradi
+    if(d<UZOQ||!kor?.has(q.id)||(tk+q.id)%3==0)K.push(q.kb??=yaqinB(q))}
+  p.kor=yk;for(const id of eb.keys())if(!yk.has(id))eb.delete(id);
+  let X=null;if(xar){if(nom.size>1500)nom.clear();X=[Buffer.from([255,255,2])];for(const q of R)if(q!=p){ism(q);X.push(q.xb??=xaritaB(q))}}
+  if(N.length)p.ws.send(`{"t":"n","l":[${N}]}`);if(E.length)p.ws.send(`{"t":"e","l":[${E}]}`);if(X)p.ws.send(Buffer.concat(X));
+  const h=Buffer.allocUnsafe(13);h[0]=h[1]=255;h[2]=1;h.writeDoubleLE(now,3);h.writeUInt16LE(R.length,11);p.ws.send(Buffer.concat([h,...K]))}
+setInterval(()=>{const now=Date.now(),X=new Map();tk++;for(const q of P.values())if(q.s){q.js=q.xj=q.kb=q.xb=q.ej=null;const l=X.get(q.room);l?l.push(q):X.set(q.room,[q])}for(const p of P.values()){if(!p.in||!p.s||p.ws.readyState!=1||p.ws.bufferedAmount>120000)continue;const h=[],xar=!p.xr||(tk+p.id)%XAR==0;p.xr=1;const R=X.get(p.room),c=R.length;
+  if(xar&&!p.b)for(const q of R)if(q!=p)h.push(q.xj??=JSON.stringify([q.id,q.n,Math.round(q.s[0]),Math.round(q.s[1]),Math.round(q.s[2]*100)/100,q.e?q.e[0]:0,q.rq||''])); // xarita uchun: shu xonadagi hamma, 3 soniyada bir
+  // olomon joyda faqat eng yaqin YAQIN kishi to'liq uzatiladi (qolgani xaritada). Kim yaqinligi 0.3 soniyada bir qayta hisoblanadi; ko'rinib turgani almashib miltillamasin
+  let Y=p.yq;if(Y&&(tk+p.id)%3)Y=Y.filter(y=>P.get(y[1].id)==y[1]&&y[1].room==p.room);else{Y=[];const x=p.s[0],z=p.s[1];for(const q of R)if(q!=p){const a=q.s[0]-x,b=q.s[1]-z,d=a*a+b*b;if(d<SEE*SEE)Y.push([p.kor?.has(q.id)?d*.7:d,q,d])}if(Y.length>YAQIN){Y.sort((a,b)=>a[0]-b[0]);Y.length=YAQIN}}p.yq=Y;
+  if(p.b){siq(p,R,Y,xar,now);continue}p.kor=new Set(Y.map(y=>y[1].id));const l=Y.map(([,q])=>q.js??=JSON.stringify([q.id,q.n,...q.s.map((v,i)=>i==2||i==8?Math.round(v*1000)/1000:Math.round(v*100)/100),...(q.e?[q.e]:[])]));
+  p.ws.send(`{"t":"w","now":${now},"c":${c},"l":[${l}]${xar?`,"p":[${h}]`:''}}`)}},TICK);
 setInterval(()=>{for(const p of P.values()){if(!p.alive){p.ws.terminate();continue}p.alive=false;p.ws.ping()}},25000);
 srv.listen(PORT,'0.0.0.0',()=>console.log('tayyor',PORT));
