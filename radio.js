@@ -1,12 +1,12 @@
-/* Namangan radiosi: jonli efir. Qayerda ekaningiz soatdan hisoblanadi, shuning uchun hamma o'yinchi bir vaqtda bir xil narsani eshitadi.
+/* Namanganliklar radiosi: jonli efir. Qayerda ekaningiz soatdan hisoblanadi, shuning uchun hamma o'yinchi bir vaqtda bir xil narsani eshitadi.
    Qo'shiqlar va boshlovchilar radio/*.mp3 da. O'yinchi qo'shgan qo'shiqlar faqat uning qurilmasida (IndexedDB) turadi va efir orasiga tushadi. */
 import D from './radio/royxat.js';
-export const NOM='Namangan radiosi';
+export const NOM='Namanganliklar radiosi';
 const OV=.35,S='radio/';
 // q: qo'shiq, s: uning e'loni, n: Namangan haqida, y: yangiliklar, x: reklama
-const EFIR='n0 s1 q1 n1 s5 q5 y1 s2 q2 n2 x6 s6 q6 n5 s3 q3 n3 s7 q7 n7 s4 q4 n6 x5 s8 q8 n4 n8'.split(' ');
-export const QOSHIQ={q1:'Gullar shahri',q2:'Tungi Namangan',q3:'Chorsu bozori',q4:'Afsonalar bog‘ida',q5:'Raqsga tush',q6:'Onlayn',q7:'Qaytib kel',q8:'Yozgi yo‘l'};
-const TUR={n:'Namangan haqida',s:'Navbatdagi qo‘shiq',y:'Namanganliklar.uz yangiliklari',x:'Reklama',z:'Tezkor xabar'};
+const EFIR='n0 n8 s1 q1 n1 s5 q5 y1 s2 q2 n2 x6 s6 q6 y2 sa q9 s3 q3 n3 s7 q7 n7 y3 s4 q4 n5 sb q10 x5 s8 q8 n6 y4 n4'.split(' ');
+export const QOSHIQ={q1:'Gullar shahri',q2:'Tungi Namangan',q3:'Chorsu bozori',q4:'Afsonalar bog‘ida',q5:'Raqsga tush',q6:'Onlayn',q7:'Qaytib kel',q8:'Yozgi yo‘l',q9:'Namangan (Abduraxmon Jomiy)',q10:'Namangan'};
+const TUR={n:'Namangan haqida',s:'Navbatdagi qo‘shiq',y:'Yangiliklar',x:'Reklama',z:'Tezkor xabar'};
 const SIL='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQgAAAAAAAAAAAAAAA==';
 /* ---- O'z qo'shiqlari ombori ---- */
 const ombor=()=>new Promise((y,x)=>{const r=indexedDB.open('namangandrive-radio',1);r.onupgradeneeded=()=>r.result.createObjectStore('fayl',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>x(r.error)});
@@ -14,8 +14,7 @@ const ish=async(m,f)=>{const db=await ombor();try{return await new Promise((y,x)
 export class Radio{
   constructor(s){this.s=s;this.i=0;this.v=0;this.oz=[];this.sh=0;this.k=-1;this.jim=0;this.nav=null;this.oxir=0;this.onUI=()=>{};this.band=()=>false;
     this.hozir=()=>Date.now()/1000;document.addEventListener('visibilitychange',()=>{if(document.hidden)this.sust()});ish('readonly',o=>o.getAll()).then(l=>{this.oz=l.map(f=>({id:f.id,nom:f.nom,b:f.b}));this.onUI()},()=>{})}
-  // bugungi efir: eskirgan yangilik (ikki kundan oshgan) tushib qoladi
-  royx(){const e=this.hozir(),y=e-Date.parse(D.kun+'T00:00:00+05:00')/1000<2*86400,k=y?1:0;if(this.rk!==k){this.rk=k;this.L=EFIR.filter(i=>D.d[i]&&(i!='y1'||y));this.T=[];let t=0;for(const i of this.L){this.T.push(t);t+=D.d[i]-OV}this.U=t}return this.L}
+  royx(){if(!this.L){this.L=EFIR.filter(i=>D.d[i]);this.T=[];let t=0;for(const i of this.L){this.T.push(t);t+=D.d[i]-OV}this.U=t}return this.L}
   // hozir nima ketyapti: [tartib, ichidagi soniya]
   joy(){const L=this.royx(),p=((this.hozir()-this.sh)%this.U+this.U)%this.U;let i=L.length-1;while(i>0&&this.T[i]>p)i--;return[i,p-this.T[i]]}
   // ovoz yo'li: ikki pleyer navbat bilan + tezkor xabar uchun uchinchisi
@@ -55,7 +54,7 @@ export class Radio{
     const q=this.navbat,h=this.hozir(),z=this.e[2];if(this.zon){if(z.ended||z.xato||h>this.zon){this.zon=0;z.pause();this.duck(0);this.onUI()}}
     else if(q){if(h>q.oxir)this.navbat=null;else if(h>q.vaqt&&v>.9&&!this.band()&&el.nom?.[0]!='y'){this.navbat=null;this.bo[q.n]=h;this.duck(1);this.yukla(z,q.n,S+q.n+'.mp3');this.chal(z);this.zon=h+D.d[q.n]+3;this.onUI()}}}
   bosildi(){if(this.i&&this.kut){this.kut=0;if(this.zp)this.chal(this.e[this.c]);else this.k=-1}}
-  sarlavha(){if(!this.i)return'O‘chiq';const el=this.e?.[this.c];if(this.zon)return TUR.z;if(!el||this.k<0&&!this.zp)return'Jonli efir';if(el.oz)return el.oz.nom;return QOSHIQ[el.nom]||(el.nom?.[0]=='s'&&QOSHIQ['q'+el.nom[1]])||TUR[el.nom?.[0]]||'Jonli efir'}
+  sarlavha(){if(!this.i)return'O‘chiq';const el=this.e?.[this.c];if(this.zon)return TUR.z;if(!el||this.k<0&&!this.zp)return'Jonli efir';if(el.oz)return el.oz.nom;return QOSHIQ[el.nom]||(el.nom?.[0]=='s'&&QOSHIQ[{sa:'q9',sb:'q10'}[el.nom]||'q'+el.nom[1]])||TUR[el.nom?.[0]]||'Jonli efir'}
   async qosh(f){let n=0,k=0;for(const x of f){if(this.oz.length>=40||x.size>60e6||!/^audio\//.test(x.type)&&!/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(x.name)){k++;continue}const o={nom:x.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').slice(0,80),b:new Blob([await x.arrayBuffer()],{type:x.type||'audio/mpeg'})};try{o.id=await ish('readwrite',s=>s.add({nom:o.nom,b:o.b}))}catch{o.id=-Math.random();o.vaqt=1}this.oz.push(o);n++}this.onUI();return[n,k]}
   async ol(id){this.oz=this.oz.filter(o=>o.id!==id);this.onUI();if(id>0)await ish('readwrite',s=>s.delete(id)).catch(()=>{})}
 }

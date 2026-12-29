@@ -61,9 +61,10 @@ Rasmlar Blender (Cycles) dasturida o'yinning o'z sahnasi va yuqorida sanab o'til
 
 Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, ochiq mulk (public domain): https://commons.wikimedia.org/wiki/File:FE-Schrift.svg
 
-## Namangan radiosi (radio/)
+## Namanganliklar radiosi (radio/)
 
-- Qo'shiqlar (q1-q8): so'zlari shu o'yin uchun yozilgan, musiqasi va ovozi ElevenLabs Music v2.5 (Higgsfield orqali) yordamida yaratilgan. Taniqli xonandalarning yozuvlari ishlatilmagan.
+- Qo'shiqlar (q1-q8): so'zlari shu o'yin uchun yozilgan, musiqasi va ovozi ElevenLabs Music v2.5 (Higgsfield orqali) yordamida yaratilgan. 
+- q9: «Namangan», Abduraxmon Jomiy (Dadaxon Hasanov qo'shig'i); q10: «Namangan», YouTube'dagi Akbar Zakirov kanalidan. Bu ikki yozuv sayt egasi olgan ruxsat asosida qo'yilgan, huquqlar mualliflar va ijrochilarga tegishli.
 - Boshlovchilar: ElevenLabs (Eleven v4) sun'iy ovozlari. Jingllar va fon musiqasi dasturda hosil qilingan.
-- Yangiliklar (y1): Namanganliklar.uz saytidagi 2026-yil 28-29-dekabr xabarlari asosida (news/29088, 29090, 29102, 29106). "O'yin ko'chalaridan xabar" deb boshlanadigan e'lonlar o'yin ichidagi voqealar, haqiqiy xabarlar emas.
+- Yangiliklar (y1-y4): sanasiz, shu o'yin uchun hazil aralash yozilgan. "Navbahor" haqidagi ma'lumotlar (1996-yil chempionligi, uchta kubok, Markaziy stadion) Vikipediya va UzA xabarlari bilan solishtirilgan. "O'yin ko'chalaridan xabar" deb boshlanadigan e'lonlar o'yin ichidagi voqealar, haqiqiy xabarlar emas.
 - O'yinchi qo'shgan qo'shiqlar faqat uning qurilmasida saqlanadi, serverga yuborilmaydi.
