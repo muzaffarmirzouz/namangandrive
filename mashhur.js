@@ -50,7 +50,7 @@ export const LM=[
  {k:'bino',x:-3970,y:-1174,w:117,d:48,a:175,fl:4,s:'white',n:'NAMANGAN DAVLAT TEXNIKA UNIVERSITETI',por:8,flag:1,tx:1},
  {k:'bino',x:-4103,y:-1186,w:63,d:62,a:84,sh:1,fl:3,s:'cream',n:'AKADEMIK LITSEY №2',por:6},
  {k:'bino',x:-4385,y:-1290,w:27,d:38,a:81,sh:1,fl:5,s:'hotel',n:'ISTIQLOL MEHMONXONASI',can:1,tx:1},
- {k:'bino',x:-4660,y:-1259,w:47,d:43,a:81,sh:1,fl:6,s:'hotel',n:'S-NAMANGAN HOTEL',can:1,tx:1},
+ {k:'bino',x:-4660,y:-1259,w:47,d:43,a:81,sh:1,fl:4,s:'hotel',n:'S-NAMANGAN HOTEL',tx:1,own:1},
  {k:'bino',x:-4735,y:-1241,w:66,d:40,a:173,fl:2,s:'glass',n:'AVTOSALON'},
  {k:'bino',x:-4746,y:-1117,w:78,d:62,a:169,fl:2,s:'cream',n:'HILOL BAZMLAR SAROYI',por:8,tx:1}];
 const PI=Math.PI,nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
@@ -92,7 +92,7 @@ export function buildLM(W,{scene,paver,lowQ,rd}){const G=new T.Group();scene.add
   M.pool=std({color:0x2a93b8,roughness:.1,metalness:.2});M.univ=facR('univ',5);M.yot=facR('yot',9);M.tug=facR('tug',13);M.neo=facR('neo',17);W.jwin.push(M.univ,M.yot,M.tug,M.neo);M.ivory=std({color:0xf1ece1,roughness:.55});M.red=std({color:0xa3141c,roughness:.9});M.warm=new T.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc87a,emissiveIntensity:1});M.warm.userData.em=1.5;W.words.push(M.warm);M.cream=std({color:0xe3d3ac,roughness:.8});M.beige=std({color:0xe2d9ca,roughness:.8});M.bglass=std({color:0x1c4fae,roughness:.08,metalness:.4});M.redb=std({color:0xa34a30,roughness:.85});M.iron=std({color:0x1d1d20,roughness:.55,metalness:.4});M.brown=std({color:0x4a3226,roughness:.6,metalness:.3});M.ochre=std({color:0xd8b04a,roughness:.8});M.lawn=std({color:0x4c6a30,roughness:1},{gr:1});M.lawn.polygonOffset=true;M.lawn.polygonOffsetFactor=M.lawn.polygonOffsetUnits=2;
   M.pave.polygonOffset=true;M.pave.polygonOffsetFactor=M.pave.polygonOffsetUnits=1;
   const flagM=std({map:tex(cv(96,56,g=>{g.fillStyle='#0b93c9';g.fillRect(0,0,96,18);g.fillStyle='#fff';g.fillRect(0,18,96,20);g.fillStyle='#12a05a';g.fillRect(0,38,96,18);g.fillStyle='#d3151b';g.fillRect(0,18,96,2);g.fillRect(0,36,96,2);g.fillStyle='#fff';g.beginPath();g.arc(12,9,6,0,7);g.fill();g.fillStyle='#0b93c9';g.beginPath();g.arc(15,9,5,0,7);g.fill()}),{clamp:1}),side:2,roughness:.8});
-  LM.forEach((l,i)=>{const g=new T.Group(),{W:w,D:d}=l,q={},c=Math.cos(l.A),s=Math.sin(l.A);g.position.set(l.x,0,l.z);g.rotation.y=l.A;G.add(g);
+  LM.forEach((l,i)=>{if(l.own)return;/* shoh.js chizadi */const g=new T.Group(),{W:w,D:d}=l,q={},c=Math.cos(l.A),s=Math.sin(l.A);g.position.set(l.x,0,l.z);g.rotation.y=l.A;G.add(g);
     const P=(m,...a)=>{(q[m]??=[]).push(...a)},col=(x,z,cw,cd,h)=>W.bAdd({x:l.x+x*c+z*s,z:l.z-x*s+z*c,w:cw/2,d:cd/2,c,s,h}),lamp=(x,z,r=16)=>W.lamps.push({x:l.x+x*c+z*s,z:l.z-x*s+z*c,c:[1,.84,.6],r,hide:1,y:5}),sign=(t,o,x,y,z)=>{const m=word(t,o);m.position.set(x,y,z);m.castShadow=false;g.add(m);W.words.push(m.material)};
     const steps=(sw,sd,z,h=.9)=>{for(let k=0;k<4;k++)P('step',box(sw+k*.5,h*(4-k)/4,sd+k*.7,0,0,z+sd/2+k*.35-.3))};
     const flag=(x,z,h)=>{P('steel',cyl(.05,.08,h,x,0,z,8));const f=new T.Mesh(new T.PlaneGeometry(2.6,1.5),flagM);f.position.set(x+1.35,h-.9,z);g.add(f)};

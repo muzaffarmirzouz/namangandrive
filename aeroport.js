@@ -91,27 +91,29 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
    const pole=mergeGeometries([cyl(.09,.16,8.6,0,.3,0,10),...[-1,1].map(s=>beam([0,8.6,0],[0,9.2,s*2.1],.05)),cyl(.22,.3,.8,0,.2,0,10)].map(nq)),head=mergeGeometries([-1,1].map(s=>nq(box(.24,.09,.75,0,9.12,s*2.2)))),pet=[];for(const[y,k]of[[4.2,1],[5.9,.8]])for(let i=0;i<4;i++){const a=i*PI/2+.4,q=(u,v)=>new T.Vector3(Math.cos(a)*u*k,y+v*k,Math.sin(a)*u*k);pet.push(nq(new T.TubeGeometry(new T.CatmullRomCurve3([q(.08,0),q(.72,.45),q(.6,1.25),q(.92,1.9),q(.28,1.25),q(.08,1.75)]),14,.032,4)))}
    const M4=new T.Matrix4,ins=(g,m,sh)=>{const i=new T.InstancedMesh(g,m,P.length);P.forEach((p,k)=>i.setMatrixAt(k,M4.makeRotationY(p.a).setPosition(p.x,0,p.z)));i.castShadow=!!sh;i.computeBoundingSphere();root.add(i)};if(P.length){ins(pole,M.steel,1);ins(head,W.headMat??M.lamp);ins(mergeGeometries(pet),W.tulM??M.lamp)}for(const p of P)W.lamps.push({x:p.x,z:p.z,c:[1,.86,.68],r:21,hide:1,y:8.6})}
 
-  /* ---------- NBU bank (S-Namangan mehmonxonasi ro'parasida) ---------- */
-  {const p=PL.nbu,o=site(p.x,p.z,p.a,lowQ?1300:1150),W0=25,D0=21,H=33;
-   M.ng=std({map:tex(cv(512,1024,(g,w,h)=>{const r=rng(21);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const y=j*256,x=i*128,q=g.createLinearGradient(x,y,x+90,y+256),k=r()*14;q.addColorStop(0,`hsl(${209+k*.4},56%,${62+k}%)`);q.addColorStop(.5,`hsl(212,60%,${49+k}%)`);q.addColorStop(1,`hsl(214,64%,${39+k}%)`);g.fillStyle=q;g.fillRect(x,y,128,256);g.fillStyle='rgba(16,34,84,.42)';g.fillRect(x,y+196,128,60)}g.fillStyle='#14224e';for(let i=0;i<=4;i++)g.fillRect(i*128-4,0,8,h);for(let j=0;j<4;j++){g.fillRect(0,j*256-5,w,10);g.fillRect(0,j*256+192,w,8);g.fillRect(0,j*256+70,w,5)}for(let k=0;k<6;k++){const x=(r()*4|0)*128,y=(r()*4|0)*256;g.fillStyle='#0a1430';g.fillRect(x+6,y+78,116,10);g.fillStyle='rgba(190,215,255,.35)';g.fillRect(x+8,y+88,112,96)}})),roughness:.1,metalness:.35,emissive:0xffe0a8,emissiveMap:tex(cv(256,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const r=rng(5);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=r();if(v>.62){g.fillStyle=`rgba(255,220,160,${v*.8})`;g.fillRect(i*64+4,j*128+38,56,56)}}})),emissiveIntensity:0});W.jwin.push(M.ng);M.gold=std({color:0xd8a531,roughness:.3,metalness:.8});M.clad=lam(0xeef0f1,.5);M.gran=lam(0x6f747a,.35);
-   const gl=g=>{g=nq(g);const q=g.attributes.position,u=g.attributes.uv;for(let i=0;i<q.count;i++)u.setXY(i,q.getX(i)/4.2,q.getY(i)/13.4);return g},ar=(w,y0,y1)=>{const s=new T.Shape();s.moveTo(-w/2,y0);s.lineTo(w/2,y0);s.lineTo(w/2,y1);s.absarc(0,y1,w/2,0,PI);s.lineTo(-w/2,y0);return s};
-   o.P('clad',box(W0-1,H,D0-1,0,0,0));
-   // to'rt tomon: tik ko'k oynalar, ustunlar, tepada ravoqli derazalar
-   const face=(w,ry,z,front)=>{const T1=(m,...G)=>o.P(m,...G.map(g=>g.rotateY(ry))),xs=front?[-7.7,7.7]:[-w*.31,0,w*.31],gw=front?4.3:3.7,e=z+.02;
-     for(const x of xs){T1('ng',gl(new T.PlaneGeometry(gw,19.2).translate(x,14.4,e)),gl(new T.ShapeGeometry(ar(gw,26,29.7),16).translate(x,0,e)),gl(new T.PlaneGeometry(gw,3).translate(x,2.3,e)));T1('clad',box(gw+.9,.35,.5,x,24.1,z+.2),box(gw+.9,.45,.45,x,4.3,z+.2));
-       const s=ar(gw+1,25.6,29.7);s.holes.push(ar(gw,26,29.7));T1('clad',new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:14}).translate(x,0,z))}
-     // ustunlar (oynalar orasi)
-     const ed=[-w/2,...xs.flatMap(x=>[x-gw/2-.3,x+gw/2+.3]),w/2];for(let i=0;i<ed.length;i+=2){const a=ed[i],b=ed[i+1];if(front&&i==2)continue;T1('clad',box(b-a,24.2,.55,(a+b)/2,.0,z+.1));const n=b-a>2.6?2:1;for(let k=0;k<n;k++)T1('clad',new T.CylinderGeometry(.42,.42,6.6,14).translate(n>1?(a+b)/2+(k-.5)*1.5:(a+b)/2,29,z+.35))}
-     T1('clad',box(w+1,.9,1.5,0,24.6,z-.1),box(w+.5,.35,1,0,32.2,z))};
-   face(W0,0,D0/2-.5,1);face(W0,PI,D0/2-.5,0);face(D0,PI/2,W0/2-.5,0);face(D0,-PI/2,W0/2-.5,0);
-   o.P('clad',box(W0+2.4,1.5,D0+2.4,0,H-.5,0),box(W0+1.2,.5,D0+1.2,0,H-1,0),box(W0-5,2.2,D0-6,0,H+1,0));
-   // o'rtadagi bo'rtgan oynali ravoq
-   {const z=D0/2-.6,s=ar(8.2,0,H+.4);s.holes.push(ar(6.6,4.9,H+.4));o.P('clad',new T.ExtrudeGeometry(s,{depth:2.1,bevelEnabled:false,curveSegments:26}).translate(0,0,z));o.P('ng',gl(new T.ShapeGeometry(ar(6.7,4.8,H+.4),26).translate(0,0,z+1.65)));o.P('clad',new T.CylinderGeometry(4.1,4.1,9,30,1,false,-PI/2,PI).rotateX(-PI/2).translate(0,H+.4,z-4.4));
-    o.P('dark',box(6.6,.5,.12,0,27.2,z+1.7),box(6.6,.35,.12,0,17.2,z+1.7));o.word('NBU',{w:6.2,h:3.3,fg:'#f0bd3c',em:1.1},0,30.6,z+1.85);o.P('steel',cyl(.05,.1,5,0,H+4.4,z-1,8));
-    // kirish
+  /* ---------- NBU bank (S-Namangan mehmonxonasi ro'parasida) ----------
+     Suratga qarab: to'rt tomonida ham bir xil baland ravoq va oltin NBU yozuvi, ikki yonida tik oynalar, o'rta va tepa karniz */
+  {const p=PL.nbu,o=site(p.x,p.z,p.a,lowQ?1300:1150),W0=22,D0=22,H=30.2;
+   M.ng=std({map:tex(cv(512,1024,(g,w,h)=>{const r=rng(21);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const y=j*256,x=i*128,q=g.createLinearGradient(x,y,x+90,y+256),k=r()*14;q.addColorStop(0,`hsl(${209+k*.4},56%,${62+k}%)`);q.addColorStop(.5,`hsl(212,60%,${49+k}%)`);q.addColorStop(1,`hsl(214,64%,${39+k}%)`);g.fillStyle=q;g.fillRect(x,y,128,256);g.fillStyle='rgba(16,34,84,.42)';g.fillRect(x,y+196,128,60)}g.fillStyle='#14224e';for(let i=0;i<=4;i++)g.fillRect(i*128-4,0,8,h);for(let j=0;j<4;j++){g.fillRect(0,j*256-5,w,10);g.fillRect(0,j*256+192,w,8);g.fillRect(0,j*256+70,w,5)}for(let k=0;k<6;k++){const x=(r()*4|0)*128,y=(r()*4|0)*256;g.fillStyle='#0a1430';g.fillRect(x+6,y+78,116,10);g.fillStyle='rgba(190,215,255,.35)';g.fillRect(x+8,y+88,112,96)}})),roughness:.1,metalness:.35,emissive:0xffe0a8,emissiveMap:tex(cv(256,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const r=rng(5);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=r();if(v>.62){g.fillStyle=`rgba(255,220,160,${v*.8})`;g.fillRect(i*64+4,j*128+38,56,56)}}})),emissiveIntensity:0});W.jwin.push(M.ng);M.gold=std({color:0xd8a531,roughness:.3,metalness:.8});M.clad=lam(0xb3b5b8,.65);M.gran=lam(0x6f747a,.35);
+   const gl=g=>{g=nq(g);const q=g.attributes.position,u=g.attributes.uv;for(let i=0;i<q.count;i++)u.setXY(i,q.getX(i)/4.2,q.getY(i)/13.4);return g},ar=(w,y0,y1)=>{const s=new T.Shape();s.moveTo(-w/2,y0);s.lineTo(w/2,y0);s.lineTo(w/2,y1);s.absarc(0,y1,w/2,0,PI);s.lineTo(-w/2,y0);return s},yoy=(x,w,y0,y1,b)=>{const s=new T.Shape();s.moveTo(x-w/2,y0);s.lineTo(x+w/2,y0);s.lineTo(x+w/2,y1);s.quadraticCurveTo(x,y1+b*2,x-w/2,y1);s.lineTo(x-w/2,y0);return s};
+   o.P('clad',box(W0-1.2,H,D0-1.2,0,0,0));
+   const N=lowQ?12:22;
+   for(let k=0;k<4;k++){const e=10.4,T1=(m,...G)=>o.P(m,...G.map(g=>g.rotateY(k*PI/2)));
+     // devor qatlami: derazalar o'yib olingan
+     const w=new T.Shape();w.moveTo(-11,0);w.lineTo(11,0);w.lineTo(11,H);w.lineTo(-11,H);w.lineTo(-11,0);for(const x of[-6.8,6.8]){w.holes.push(yoy(x,2.8,22.4,26.7,.25),yoy(x,3.7,5.2,20.9,0),yoy(x,3.7,1,4.1,0))}T1('clad',new T.ExtrudeGeometry(w,{depth:.6,bevelEnabled:false,curveSegments:8}).translate(0,0,e));
+     for(const x of[-6.8,6.8]){T1('ng',gl(new T.PlaneGeometry(3.2,5).translate(x,24.8,e+.12)),gl(new T.PlaneGeometry(4,20).translate(x,11,e+.12)));T1('clad',box(3.4,.3,.35,x,22.05,e+.75));for(const s of[-1,1])T1('clad',box(.5,5.4,.22,x+s*2.0,22.3,e+.6))}
+     for(const s of[-1,1])T1('clad',box(.9,20.8,.3,s*10.4,0,e+.6),box(.7,20.8,.3,s*4.45,0,e+.6),box(.7,5.6,.3,s*4.45,22.3,e+.6),box(.7,5.6,.3,s*10.5,22.3,e+.6));
+     // o'rta karniz va tepa karniz (ravoqdan ikki yonda)
+     for(const s of[-1,1])T1('clad',box(7.6,.85,1.3,s*7.6,21.15,e+.35),box(7.9,.3,1.75,s*7.75,21.95,e+.4),box(7.7,.45,1.4,s*7.65,27.9,e+.35),box(8,.4,1.8,s*7.8,28.35,e+.4),box(8.3,H-28.6,2.2,s*7.95,28.7,e+.35),box(1,H-27.6,1.9,s*4.1,28.1,e+.6));
+     // bo'rtgan ravoq
+     const a=ar(7.5,0,28.4);a.holes.push(ar(5.2,4.9,28.4));T1('clad',new T.ExtrudeGeometry(a,{depth:1.5,bevelEnabled:false,curveSegments:N}).translate(0,0,e));T1('ng',gl(new T.ShapeGeometry(ar(5.3,4.8,28.4),N).translate(0,0,e+.75)));T1('clad',new T.CylinderGeometry(3.74,3.74,6,N+6,1,false,-PI/2,PI).rotateX(-PI/2).translate(0,28.4,e-3));
+     for(const x of[-1.3,1.3])T1('dark',box(.09,25.6,.1,x,4.9,e+.8));for(let y=8.2;y<26;y+=3.3)T1('dark',box(5.2,.28,.1,0,y,e+.8));
+     const z=e+.95,c=[[0,z],[z,0],[0,-z],[-z,0]][k];o.word('NBU',{w:4.5,h:2.5,fg:'#e2b04a',em:.55},c[0],27.3,c[1],k*PI/2)}
+   o.P('clad',box(12,1.4,12,0,H,-1));o.P('steel',cyl(.05,.1,6.5,-4,H+1,-2,8));
+   {const z=D0/2-.6;// kirish
     o.P('gran',box(1.1,6,3.4,-2.9,.3,z+3),box(1.1,6,3.4,2.9,.3,z+3),box(6.9,1.7,3.6,0,5,z+3));o.P('dark',box(4.7,4.6,.2,0,.4,z+2));o.P('ng',gl(new T.PlaneGeometry(4.2,4.2).translate(0,2.6,z+2.12)));o.word('O‘ZBEKISTON MILLIY BANKI',{w:5.6,h:.62,fg:'#fff',em:.8},0,5.9,z+4.85);for(let i=0;i<3;i++)o.P('gran',box(9-i*.8,.14,5.6-i*.7,0,i*.14,z+3.4))}
-   o.P('clad',box(9,8.4,12,W0/2+4,0,-2),box(9.6,.5,12.6,W0/2+4,8.4,-2));o.P('ng',gl(new T.PlaneGeometry(6,3.6).translate(W0/2+4,4.6,4.03)));
-   o.col(0,0,W0,D0,30);o.col(0,D0/2+2.2,8,3.6,6);o.col(W0/2+4,-2,9,12,8);
+   o.P('clad',box(8,6.4,11,W0/2+4.6,0,-3),box(8.6,.5,11.6,W0/2+4.6,6.4,-3));o.P('ng',gl(new T.PlaneGeometry(5.4,3.2).translate(W0/2+4.6,3.6,2.53)));
+   o.col(0,0,W0+2,D0+2,30);o.col(0,D0/2+2.2,8,3.6,6);o.col(W0/2+4.6,-3,8,11,7);
    o.floor('pav',36,14,0,D0/2+7,.02,4);for(const u of[-14,-10.8,-7.6])flag(o,u,D0/2+6.5,13);
    // panjara: oltin uchli
    for(const s of[-1,1])for(let u=4.5;u<18;u+=.42){o.P('steel',box(.045,1.5,.045,s*u,.25,D0/2+13.6));if(!((u*100|0)%5))o.P('gold',new T.SphereGeometry(.07,6,5).translate(s*u,1.85,D0/2+13.6))}
