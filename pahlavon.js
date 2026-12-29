@@ -11,14 +11,17 @@ const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),cyl=(a,b,
 const beam=(a,b,r,n=5)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),g=new T.CylinderGeometry(r,r,L,n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()));const m=A.add(B).multiplyScalar(.5);return g.translate(m.x,m.y,m.z)};
 
 // joylar (x: sharq, z: janub). ROYAL va oq binoning o'rni OpenStreetMap bo'yicha
-export const ZINA={x:-2045,z:-67,a:.12,l1:25,sup:3.5,l2:20,h1:9.6,h2:18.4},ROY={x:-2126,z:-137,a:-.53,w:52,d:17,f:9},OQ={x:-1984,z:-174,a:.05,w:66,d:14},REST={x:-1898,z:18,a:-.72,r:24};
+export const ZINA={x:-2044.5,z:-70.5,a:.12,l1:25,sup:3.5,l2:20,h1:9.6,h2:18.4},ROY={x:-2126,z:-137,a:-.53,w:52,d:17,f:9},OQ={x:-1984,z:-174,a:.05,w:66,d:14},REST={x:-1898,z:18,a:-.72,r:24};
 const DZ=[Math.sin(ZINA.a),-Math.cos(ZINA.a)],LZ=ZINA.l1+ZINA.sup+ZINA.l2;// yuqoriga yo'nalish
 const zUV=(x,z)=>{const a=x-ZINA.x,b=z-ZINA.z;return[a*DZ[0]+b*DZ[1],-a*DZ[1]+b*DZ[0]]},zP=(u,v)=>[ZINA.x+DZ[0]*u-DZ[1]*v,ZINA.z+DZ[1]*u+DZ[0]*v];
 const zH=u=>u<0?0:u<ZINA.l1?u/ZINA.l1*ZINA.h1:u<ZINA.l1+ZINA.sup?ZINA.h1:u<LZ?ZINA.h1+(u-ZINA.l1-ZINA.sup)/ZINA.l2*(ZINA.h2-ZINA.h1):ZINA.h2;
 const qator=(s,us,r)=>us.map(u=>({x:s.x+Math.cos(s.a)*u,z:s.z-Math.sin(s.a)*u,r}));
-export const PFIX=[...qator(ROY,[-22,-11,0,11,22],15),...qator(OQ,[-30,-18,-6,6,18,30],13),...qator(REST,[31,43,56,69,82],13),{...REST,r:26},...[4,16,28,40,50].map(u=>({x:zP(u,0)[0],z:zP(u,0)[1],r:9})),{x:zP(LZ+5,-15)[0],z:zP(LZ+5,-15)[1],r:7},{x:-1945,z:-95,r:24},...[[-2002,-116,18],[-1972,-122,24],[-1990,-148,20],[-2016,-148,18],[-2042,-150,20],[-1955,-150,16],[-1950,14,24],[-1955,-30,22],[-1950,50,18]].map(([x,z,r])=>({x,z,r}))];
+export const PFIX=[...qator(ROY,[-22,-11,0,11,22],15),...qator(OQ,[-30,-18,-6,6,18,30],13),...qator(REST,[31,43,56,69,82],13),{...REST,r:26},...[4,16,28,40,50].map(u=>({x:zP(u,0)[0],z:zP(u,0)[1],r:9})),{x:zP(LZ+5,-15)[0],z:zP(LZ+5,-15)[1],r:7},...[[30,-16],[44,-22]].map(([u,v])=>({x:zP(u,v)[0],z:zP(u,v)[1],r:13})),{x:-1945,z:-95,r:24},...[[-2002,-116,18],[-1972,-122,24],[-1990,-148,20],[-2016,-148,18],[-2042,-150,20],[-1955,-150,16],[-1950,14,24],[-1955,-30,22],[-1950,50,18]].map(([x,z,r])=>({x,z,r}))];
 // adir shakliga qo'shimcha: restoran turgan do'nglik (yo'l chetidagi silliqlashdan oldin)
 export const tepa=(x,z)=>{const d=Math.hypot(x-REST.x,z-REST.z);return Math.max(d<56?17*(1-sm(19,56,d)):0,14.5*(1-sm(15,34,Math.hypot(x-ROY.x,z-ROY.z))),18.4*(1-sm(14,34,Math.hypot(x+2052,z+122))))};
+// zina oldidagi yon yo'l (RD3 q169) tuproq ostida qolmasin: 1 - tepalik, 0 - tekis
+const YON=[-1985,-78,-1997,-75,-2015.5,-69.5,-2061,-51.5,-2080.5,-48.5];
+export const yonYol=(x,z)=>{let d=99;for(let i=0;i<YON.length-2;i+=2){const ax=YON[i],az=YON[i+1],bx=YON[i+2]-ax,bz=YON[i+3]-az,t=Math.min(1,Math.max(0,((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz)));d=Math.min(d,Math.hypot(x-ax-t*bx,z-az-t*bz))}return d<12?0:sm(11,27,d)};
 // zina osti tekis qiyalik bo'lsin
 export const zinaYer=(x,z,h)=>{const[u,v]=zUV(x,z);if(u<-16||u>LZ+12||Math.abs(v)>17)return h;const k=(1-sm(7,17,Math.abs(v)))*(1-sm(LZ,LZ+12,u));return h+(Math.max(0,zH(u)-1.3*(1-sm(4,14,u)))-h)*k*sm(-16,-9,u)};
 // qarag'aylar: suratdagidek zinaning ikki yonida qalin, restoran yonbag'rida siyrak
@@ -58,7 +61,7 @@ export function buildPahlavon(W,{scene,at,R,near,lowQ}){
      const L=ub-ua,m=(ua+ub)/2,p=zP(m,v>0?W1(m)+VS(m)+.2:-W1(m)+VS(m)-.2);W.bAdd({x:p[0],z:p[1],w:.25,d:L/2,c:Math.cos(-ZINA.a),s:Math.sin(-ZINA.a),h:20})};
    for(const v of[-1,1]){dv(0,ZINA.l1,0,ZINA.h1,v,6,.95);dv(ZINA.l1+ZINA.sup,LZ,ZINA.h1,ZINA.h2,v,5,1.05)}const dm=std({map:tex(cv(128,128,(g,w)=>{const r=rng(4);g.fillStyle='#e4e4de';g.fillRect(0,0,w,w);for(let i=0;i<260;i++){g.fillStyle=r()<.5?'rgba(120,150,165,.14)':'rgba(120,105,85,.12)';g.fillRect(r()*w,r()*w,3+r()*20,1+r()*5)}})),roughness:.9});const o2=new T.Mesh(mergeGeometries(yon),dm);o2.castShadow=o2.receiveShadow=true;root.add(o2);
    // supa chetidagi yashil to'siq va zina oldi
-   const S=site(ZINA.x,0,ZINA.z,-ZINA.a),y=ZINA.h1;S.P('yashil',box(4.6,1.15,.08,-6,y-.1,-ZINA.l1-.1),box(.08,1.15,ZINA.sup,-3.75,y+.1,-ZINA.l1-ZINA.sup/2),box(2.2,1.15,.08,-3.4,y+.1,-ZINA.l1-ZINA.sup));S.P('beton',box(9.6,.16,8,0,-.02,3.9));
+   const S=site(ZINA.x,0,ZINA.z,-ZINA.a),y=ZINA.h1;S.P('yashil',box(4.6,1.15,.08,-6,y-.1,-ZINA.l1-.1),box(.08,1.15,ZINA.sup,-3.75,y+.1,-ZINA.l1-ZINA.sup/2),box(2.2,1.15,.08,-3.4,y+.1,-ZINA.l1-ZINA.sup));S.P('beton',box(9.6,.16,6.4,0,-.02,3.1));
    for(const u of[-4.6,4.6])S.P('gisht',box(.6,1.5,.6,u,0,.4));for(const u of[-4.6,4.6])S.P('sut',box(.74,.12,.74,u,1.5,.4));S.lamp(0,2,15);S.lamp(0,-14,13);S.lamp(1,-30,13);S.done()}
 
   /* ---------- Katta bayroq ---------- */
