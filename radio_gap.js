@@ -1,5 +1,5 @@
 // Radio boshlovchilarining gaplari. Ovozi yasa/ovoz.mjs orqali yaratiladi, keyin jingl va fon musiqasi bilan radio/ papkasidagi mp3 larga montaj qilinadi.
-// rnam1, rnam2: Namangan radiosi; rxit: XIT FM; rclub: Club Radio
+// rnam1, rnam2: boshlovchilar; rxit: reklama ovozi
 const R=(id,...a)=>({id,a:a.map(([r,t,k],i)=>({id:`radio-${id}-${i}`,r,t,k:k||''}))});
 export const EFIR=[
  R('n0',['rnam1','Assalomu alaykum, aziz tinglovchilar! Bu Namangan radiosi, gullar shahrining o‘z ovozi. Qayerda bo‘lsangiz ham, yo‘lingiz oq, kayfiyatingiz gulday bo‘lsin!','quv']),
@@ -11,17 +11,27 @@ export const EFIR=[
  R('n6',['rnam1','Kechki sayr uchun eng zo‘r joylar: Afsonalar vodiysi, Chorsu va gul shaklidagi favvora. Telefoningizni zaryadlab oling, suratga tushmasdan ketolmaysiz.','quv']),
  R('n7',['rnam1','Namangan radiosi! Bu yerda faqat Namangan haqidagi qo‘shiqlar yangraydi. Ovozini balandroq qiling!','quv']),
  R('n8',['rnam2','Navbatdagi qo‘shiqni Namanganni sog‘inganlarga, uzoq yurtlarda yurgan hamshaharlarimizga atadik. Eshiting va esga oling!']),
- R('x0',['rxit','XIT FM! Faqat o‘zbekcha qo‘shiqlar, faqat zo‘r kayfiyat! Ruldamisiz? Unda ovozini balandlating!','xush']),
- R('x1',['rxit','XIT FM! Hozir hammani o‘rnidan turg‘izadigan qo‘shiq: «Raqsga tush»! Rulda raqsga tushmang, qizil chiroqda esa ozgina mumkin!','xush']),
- R('x2',['rxit','Do‘stingiz onlayn-u, javob yozmayaptimi? Unda bu qo‘shiq aynan siz haqingizda! XIT FMda «Onlayn»!','xush']),
- R('x3',['rxit','Endi biroz sekinroq. Kimnidir sog‘inganlarga atalgan qo‘shiq. XIT FMda «Qaytib kel».']),
- R('x4',['rxit','Oynani tushiring, shamol kirsin! Yo‘lga chiqdik! XIT FMda «Yozgi yo‘l»!','xush']),
  R('x5',['rxit','Mashinangiz chang bosib, rangi ko‘rinmay qoldimi? GTA Avtomoykaga kiring, yaltirab chiqadi! Reklama tugadi, xitlar davom etadi!','xush']),
  R('x6',['rxit','Do‘stlar bilan o‘ynagingiz kelyaptimi? Namcity Games klubi kutyapti! Kuchli kompyuterlar, qulay kreslolar, issiq qahva!','xush']),
- R('x7',['rxit','XIT FM eslatadi: radar kulib suratga olmaydi. Tezlikni kuzating, pulingizni avaylang!','xush']),
- R('c0',['rclub','Club Radio. Faqat xorij qo‘shiqlari. Tun endi boshlandi.']),
- R('c1',['rclub','Club Radio. Chiroqlar yonyapti, shahar uxlamaydi. Ketdik!']),
- R('c2',['rclub','Bass kuchli, yo‘l silliq. Kamar taqilgan bo‘lsa, ovozini oxirigacha burang.']),
- R('c3',['rclub','Siz bilan yana Club Radio. Navbat raqs maydonchasini yoqib yuboradigan kuyga.']),
- R('c4',['rclub','Club Radio. Tong otguncha to‘xtamaymiz. Lekin qizil chiroqda, albatta, to‘xtaymiz.'])];
+ // qo'shiqlar oldidan
+ R('s1',['rnam1','Endi shahrimiz haqidagi qo‘shiq: «Gullar shahri». Ovozini balandroq qiling!','quv']),
+ R('s2',['rnam2','Chiroqlar yonganda shaharni bir aylanib chiqqanmisiz? Unda bu qo‘shiq sizga tanish: «Tungi Namangan».']),
+ R('s3',['rnam1','Endi bozorga tushamiz! Savdolashishni bilmaganlar ham jo‘r bo‘ladi. «Chorsu bozori»!','quv']),
+ R('s4',['rnam2','Bog‘da tanishganlarga, bir-birini topganlarga atalgan qo‘shiq: «Afsonalar bog‘ida».']),
+ R('s5',['rnam1','Hammani o‘rnidan turg‘izadigan qo‘shiq keldi: «Raqsga tush»! Faqat rulda emas, kelishdikmi?','xush']),
+ R('s6',['rnam1','Do‘stingiz onlayn-u, javob yozmayaptimi? Bu qo‘shiq aynan siz haqingizda: «Onlayn»!','quv']),
+ R('s7',['rnam2','Kimnidir sog‘inganlarga atalgan qo‘shiq. «Qaytib kel».']),
+ R('s8',['rnam1','Oynani tushiring, shamol kirsin! «Yozgi yo‘l»!','xush']),
+ R('s9',['rnam1','Endi navbat siz tanlagan qo‘shiqqa. Marhamat!','quv']),
+ // yangiliklar: Namanganliklar.uz saytidagi xabarlardan (29102, 29090, 29088, 29106). kun eskirsa, efirdan tushadi
+ R('y1',['rnam1','Namangan radiosida yangiliklar. Xabarlar Namanganliklar uz saytidan, bugun yigirma to‘qqizinchi dekabr.'],['rnam2','Transport vazirligi avtobusda yo‘l haqini to‘lamaganlar uchun jarimani besh baravar oshirishni taklif qildi. Loyiha hali kuchga kirmagan, muhokama sakkizinchi yanvargacha davom etadi.'],['rnam1','Jizzax viloyatida kelasi yil uchun saksonta yirik loyiha rejalashtirildi. Ular o‘n sakkiz mingdan ortiq ish o‘rni yaratishi kutilmoqda.'],['rnam2','Migratsiya agentligi ogohlantiradi: chet elda yengil ish va katta maosh va’da qilganlarga darrov ishonmang. Ish beruvchini rasmiy yo‘l bilan tekshiring, tushunmagan hujjatga imzo chekmang.'],['rnam1','Sport. Istanbulda o‘tgan rapid bo‘yicha jahon chempionatining so‘nggi turida Nodirbek Abdusattorov Magnus Karlsen bilan durang o‘ynadi.'],['rnam2','Yangiliklarning davomini Namanganliklar uz saytida va telegram kanalida o‘qing.']),
+ // o'yin ko'chalaridagi voqealar: qo'shiq pasayadi, ustidan aytiladi
+ R('zq',['rnam1','Tezkor xabar! O‘yin ko‘chalarida militsiyadan qochayotgan mashina ta’qib qilinyapti. Haydovchilar, ehtiyot bo‘ling va yo‘l bering!','quv']),
+ R('zu',['rnam2','Namanganliklar uz xabar beradi: o‘yin ko‘chalarida qochgan haydovchi qo‘lga olindi va kameralar oldida butun Namangandan uzr so‘radi.']),
+ R('za',['rnam2','O‘yin ko‘chalaridan xabar: yo‘lda avariya bo‘ldi, yordam yetib keldi. Tezlikni pasaytiring va masofa saqlang.']),
+ R('ze',['rnam1','O‘yin ko‘chalaridan xabar: yana bir mashina jarima maydoniga olib ketildi. Yo‘lda to‘xtashdan oldin belgilarga qarang!']),
+ R('zqish',['rnam1','Ob-havo. Shaharga qor yog‘yapti, yo‘llar sirpanchiq. Sekin haydang va issiq kiyining!']),
+ R('zbahor',['rnam1','Ob-havo. Bahor keldi, daraxtlar gulladi. Oynani tushirib, gul hididan bahra oling!','quv']),
+ R('zyoz',['rnam1','Ob-havo. Yoz keldi, kun issiq. Suv ichishni va soyada dam olishni unutmang!']),
+ R('zkuz',['rnam1','Ob-havo. Kuz keldi, yo‘llarda barglar ko‘p. Burilishlarda sekinroq yuring!'])];
 export const GAPR=EFIR.flatMap(e=>e.a);

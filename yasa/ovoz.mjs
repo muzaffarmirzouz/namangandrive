@@ -17,7 +17,7 @@ const D={};for(const o of L){const f=`yasa/ovoz/${o.id}.mp3`;if(!fs.existsSync(f
 fs.rmSync('ovoz',{recursive:true,force:true});fs.mkdirSync('ovoz');const X={};let B=[],n=0,sz=0;const yoz=()=>{if(!B.length)return;fs.writeFileSync(`ovoz/t${n}.js`,'export default "'+Buffer.concat(B).toString('base64')+'"\n');n++;B=[];sz=0};
 for(const o of L){if(!D[o.id])continue;const b=fs.readFileSync(`yasa/ovoz/${o.id}.mp3`);if(sz+b.length>250000)yoz();X[o.id]=[n,sz,b.length,D[o.id]];B.push(b);sz+=b.length}yoz();
 fs.writeFileSync('ovoz/royxat.js','// Tayyor ovozlar: [to‘plam, boshi, uzunligi, soniya]\nexport default '+JSON.stringify(X)+';\n');console.log('tayyor',Object.keys(D).length,'to‘plam',n,'kredit',cost,'xato',bad);
-// radio boshlovchilari: yasa/radio/ ga, montaj keyin alohida qilinadi
+// Namangan radiosi boshlovchilari: yasa/radio/ ga yoziladi, jingl va fon bilan montaj keyin alohida qilinadi
 import{createHash}from'node:crypto';fs.copyFileSync('radio_gap.js','/tmp/radio_gap.mjs');const{GAPR}=await import('/tmp/radio_gap.mjs');fs.mkdirSync('yasa/radio',{recursive:true});let rc=0;const RJ={};
 for(const o of GAPR){const n=o.id+'-'+createHash('sha1').update(o.r+o.k+o.t).digest('hex').slice(0,8),f=`yasa/radio/${n}.mp3`;RJ[o.id]=n;if(fs.existsSync(f))continue;
   for(let k=0;k<4;k++){const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${V[o.r]}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':K,'content-type':'application/json'},body:JSON.stringify({text:(TG[o.k]||'')+o.t,model_id:'eleven_v4',language_code:'uz',voice_settings:{stability:.45,speed:o.r=='rxit'?1.06:o.r=='rnam2'?.97:1}})});
