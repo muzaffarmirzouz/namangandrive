@@ -11,8 +11,7 @@ const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z);
 export const JB=[
  {x:20,z:-39,a:-.10,w:30,d:20,f:8,k:'tower'},
  {x:75,z:-22,a:-.32,w:60,d:15,f:6,k:'red'},{x:131,z:3,a:-.49,w:58,d:15,f:6,k:'red'},{x:188,z:36,a:-.55,w:56,d:16,f:8,k:'grey'},
- {x:18,z:46,a:-.10,w:44,d:13,f:5,k:'yel'},{x:71,z:59,a:-.33,w:50,d:13,f:5,k:'yel'},
- {x:-2094,z:-133,a:.35,w:54,d:14,f:6,k:'pale'},{x:-2148,z:-108,a:.62,w:46,d:14,f:6,k:'pale'}];
+ {x:18,z:46,a:-.10,w:44,d:13,f:5,k:'yel'},{x:71,z:59,a:-.33,w:50,d:13,f:5,k:'yel'}];
 export const JFIX=[...JB.flatMap(b=>[-1,-.33,.33,1].map(k=>({x:b.x+Math.cos(b.a)*k*(b.w/2-5),z:b.z-Math.sin(b.a)*k*(b.w/2-5),r:15}))),{x:-2086,z:-88,r:20},{x:-2122,z:-62,r:14},{x:-2102,z:-42,r:15},{x:-2066,z:-62,r:20}];
 
 const ST={tower:['#e9dfc8','#cbb994','#fff8e8'],red:['#c9a66a','#8e3a2a','#efe2c0'],grey:['#b9b3a7','#8f8a80','#e6e2d8'],yel:['#d9c184','#b99c5c','#efe3bd'],pale:['#d8d2c2','#aaa492','#f1ede2']};
@@ -70,7 +69,7 @@ export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
   // gulzor burchaklar va lola shaklidagi bezak ustunlar
   const corner=(x,z,r,t)=>{for(let k=0;k<12&&near(x,z).d<r+.6;k++){const j=Math.abs(x)<900?M:Q,d=Math.hypot(x-j.x,z-j.z);x+=(x-j.x)/d;z+=(z-j.z)/d}curb.push(new T.CylinderGeometry(r+.22,r+.28,.3,26).translate(x,.15,z));bed.push(new T.CylinderGeometry(r,r,.34,26).translate(x,.17,z));const n=Math.round(r*r*7);for(let i=0;i<n;i++){const a=i*2.4,q=Math.sqrt((i+.5)/n)*r*.93;flo.push([x+Math.cos(a)*q,z+Math.sin(a)*q,(q/r*3|0)%5,.32])}
     pole.push(new T.CylinderGeometry(.07,.1,9,8).translate(x,4.5,z));if(t)tulB.push([x,z]);col(x,z,.2,.2,8)};
-  corner(12,-17,3,1);corner(-52,30,2.6,1);corner(16,31,2.8,1);corner(-64,-6,2.2,0);corner(-2100,-26,3.2,1);corner(-2030,-54,3,1);corner(-2078,24,2.8,1);corner(-2020,-3,2.4,1);
+  corner(12,-17,3,1);corner(-52,30,2.6,1);corner(16,31,2.8,1);corner(-64,-6,2.2,0);corner(-2100,-26,3.2,1);corner(-2024,-75,3,1);corner(-2078,24,2.8,1);corner(-2020,-3,2.4,1);
   for(const[x,z]of tulB)for(const[y0,sc]of[[4.4,1],[6.2,.8]])for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,P=(u,v)=>new T.Vector3(x+Math.cos(a)*u*sc,y0+v*sc,z+Math.sin(a)*u*sc),c=new T.CatmullRomCurve3([P(.08,0),P(.75,.45),P(.62,1.25),P(.95,1.9),P(.28,1.25),P(.08,1.75)]);tul.push(new T.TubeGeometry(c,16,.028,4))}
   const m1=(a,m,s)=>{if(a.length)mesh(mg(a),m,s)};m1(pil,brick);m1(ped,conc);m1(rail,dark,0);m1(pot,std({color:0x8b9197,roughness:.8}));m1(pole,steel);m1(curb,white);m1(bed,grass);
   const tm=new T.MeshStandardMaterial({color:0xf2f2ee,emissive:0xffe2b0,emissiveIntensity:.05,roughness:.4});if(tul.length)mesh(mg(tul),tm,0);W.tulM=tm;
