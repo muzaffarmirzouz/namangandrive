@@ -4,6 +4,7 @@ import {makeCar} from './car.js';
 import {makeHero} from './people.js';
 import {POZ,yarat} from './sahna.js';
 import {SERVER} from './sozlama.js';
+import {MOB} from './util.js';
 const Q=new URLSearchParams(location.search),URL_=(location.hostname=='localhost'&&Q.get('srv'))||SERVER;
 const lerpA=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 const enc=x=>{x=Math.max(-1,Math.min(1,x));const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x)*32767|0)+132,e=7;for(let m=0x4000;!(v&m)&&e>0;m>>=1)e--;return~(s|e<<4|v>>e+3&15)&255};
@@ -14,6 +15,7 @@ export const OH=['','jump','land','walk','idle','type','sip','holdit','coffee','
 // 33 - do'stining mashinasida yo'lovchi: ikki bo'lakda haydovchi raqami (id) va o'rindiq
 export const yolov=(x,z,id,o)=>[33,3,Math.round(x*100)/100,Math.round(z*100)/100,-2,(id%256)/100,(id>>8)/100,o,0];
 export const YER=-2,maxsus=(sl,x,z,h,rz=0,ps=0,v=0)=>[sl,3,Math.round(x*100)/100,Math.round(z*100)/100,YER,Math.round(Math.atan2(Math.sin(h),Math.cos(h))*100)/100,Math.round(rz*1000)/1000,ps,Math.round(v*100)/100];
+const KOR=MOB?12:24;
 const HOL=['','YPX quvmoqda','YPX to‘xtatdi','Qo‘lga olindi','Militsiya bo‘limida'];
 // haqiqiy o'yinchining rangi: xaritada, yorlig'ida va ro'yxatda bir xil
 export const RANG=['#7dff3c','#19d3ff','#b06bff','#ff7a1a','#00f0b0','#ff4d4d','#5b8cff','#ff8cf0'],rang=id=>RANG[id%RANG.length];
@@ -29,7 +31,7 @@ export class Net{
   leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
   hello(){this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||'',q:this.raqam||'',b:1}));this.nom=new Map();this.sah=new Map()}
   // serverda hozir nechta odam o'ynayapti (o'yinga kirmasdan)
-  async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));const j=await r.json();this.joy=Number.isInteger(j.j)?j.j:-1;return this.jami=j.online|0}
+  async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));const j=await r.json();return this.jami=j.online|0}
   open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>this.hello();ws.onerror=()=>{};
     ws.onclose=e=>{if(this.ws!=ws)return;const was=this.on,t0=this.tola;this.tola=e.code==1013;this.ws=null;this.on=false;this.clear();this.ui();if(this.tola&&!t0&&this.want)this.toast('Onlayn joylar to‘la. Joy bo‘shashi bilan o‘zi ulanadi.');if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
     ws.onmessage=e=>{if(typeof e.data!='string'){const u=new Uint8Array(e.data);return u[0]==255&&u[1]==255?this.kadr(new DataView(e.data)):this.voice(u)}let m;try{m=JSON.parse(e.data)}catch{return}
@@ -65,8 +67,11 @@ export class Net{
         const c=this.cam,D=c?Math.hypot(c.position.x-tx,c.position.z-tz):d,s=D<48?Math.max(.2,D/(D<17?17:14+3*(1-(D-17)/31))):3.43+(D-48)/21;if(p.kl)ty+=1.05*s*qt++;// yo'lovchi: yorlig'i haydovchi mashinasining tepasida, bir-birining ustida turadi
         if(p.yl){const E=p.yl.d==this.id?this.egam?.():this.pl.get(p.yl.d);if(E&&E.x!==undefined){tx=E.x;tz=E.z;ty=(E.y||0)+2+(p.yl.d==this.id?0:1.05*s)+(p.yl.o-1)*.9*s}}
         T_.position.set(tx,ty+.49*s,tz);T_.scale.set(2.7*s,1.316*s,1)}
-        T_.userData.set(p.n,p.talk&&!this.muted.has(p.id)?1:0,kl?0:p.q||0,kl?'':p.kl?'Klub ichida':d>70?Math.round(d/10)*10+' m':'')}this.sahna(p,p.e,dt,night,me);if(p.q==1||p.q==3&&p.e)this.sir=Math.max(this.sir,1-d/190);
-      if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=this.muted.has(p.id)?0:f*f*(!!p.kl==!!kl?1.7:.12)}}}
+        T_.userData.set(p.n,p.talk&&!this.muted.has(p.id)?1:0,kl?0:p.q||0,kl?'':p.kl?'Klub ichida':d>70?Math.round(d/10)*10+' m':'')}this.sahna(p,p.e,dt,night,me);if(p.q==1||p.q==3&&p.e)this.sir=Math.max(this.sir,1-d/190);p.d=d;
+      if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=this.muted.has(p.id)?0:f*f*(!!p.kl==!!kl?1.7:.12)}}
+    this.olomon(kl)}
+  // olomonda telefon qotmasin: faqat eng yaqin KOR kishi chiziladi, 45 metrdan uzoq mashinaning mayda qismlari (raqam, xrom, chiroq) chizilmaydi
+  olomon(kl){const L=[...this.pl.values()].sort((a,b)=>a.d-b.d);L.forEach((p,i)=>{const c=p.car;if(c&&c.visible){const uz=p.d>45;if(c.userData.uz!==uz){c.userData.uz=uz;c.userData.mayda?.forEach(m=>m.visible=!uz)}}if(i>=KOR&&!kl&&!p.yl){if(c)c.visible=false;if(p.man)p.man.visible=false;p.tag.visible=false}})}
   // do'stning mashinasi: turi yoki rangi o'zgarsa yangilanadi
   mash(p,ty,co,y){const key=ty+'/'+co+'/'+(p.rq||'');if(p.key==key)return;if(p.car)this.scene.remove(p.car);p.key=key;p.car=makeCar(this.types[ty]||'cobalt',this.colors[co]??0xffffff,{route:this.types[ty]=='damas'?'4':'',name:p.rq||''});p.car.position.set(p.x,y,p.z);this.scene.add(p.car)}
   // do'st mashinasidan tushgan: mashinasi turgan joyida qoladi
