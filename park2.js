@@ -6,6 +6,7 @@ import {fac} from './mashhur.js';
 import {word} from './joylar.js';
 import {fountain} from './park.js';
 import {TH} from './relyef.js';
+import {kirBand,kirYolak,kirBino} from './kirma.js';
 import {PK} from './park_data.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const PI=Math.PI,inP=(p,x,y)=>{let r=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const a=p[i],b=p[i+1],c=p[j],d=p[j+1];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
@@ -16,7 +17,7 @@ export const HAVZA=[-2400,-495,-2290,-610,-2180,-680,-1960,-745,-1760,-775,-1625
 export const havza=(x,z)=>inP(HAVZA,x,-z),havzaD=(x,z)=>inP(HAVZA,x,-z)?0:sd(HAVZA,x,-z),chuq=(x,z)=>inP(HAVZA,x,-z)?CHUQ*sm((sd(HAVZA,x,-z)+6)/58):0;
 export const inSuv=(x,z,m=0)=>PK.suv.some(s=>inP(s[0],x,-z)&&!s.slice(1).some(q=>inP(q,x,-z))||m&&Math.min(...s.map(q=>sd(q,x,-z)))<m);
 const TEATR=[-1760,-641],inT=(x,z)=>Math.hypot(x-TEATR[0],-z-TEATR[1])<96&&-z>-641;
-export const band=(x,z)=>inSuv(x,z,2.5)||inT(x,z)||PK.bino.some(([a,p])=>inP(p,x,-z)||a>600&&sd(p,x,-z)<(a>9000?24:2.5));
+export const band=(x,z)=>kirBand(x,z)||inSuv(x,z,2.5)||inT(x,z)||PK.bino.some(([a,p])=>inP(p,x,-z)||a>600&&sd(p,x,-z)<(a>9000?24:2.5));
 const nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
 export function buildPark2(W,{scene,paver,near,lowQ,rand}){
   W.words??=[];const G=new T.Group();scene.add(G);const q=new Map(),r=rng(23),add=(m,...a)=>{(q.get(m)||q.set(m,[]).get(m)).push(...a.map(nq))},names=W.parkNames=[];
@@ -30,13 +31,13 @@ export function buildPark2(W,{scene,paver,near,lowQ,rand}){
   const ed=p=>{const s=Math.sign(area(p)),o=[];for(let i=0,n=p.length;i<n;i+=2){const ax=p[i],ay=p[i+1],bx=p[(i+2)%n],by=p[(i+3)%n],L=Math.hypot(bx-ax,by-ay);if(L<.3)continue;const dx=(bx-ax)/L,dy=(by-ay)/L;o.push({ax,ay,bx,by,L,dx,dy,nx:dy*s,ny:-dx*s})}return o};
   const bAdd=(e,h,t=.25,o=0)=>W.bAdd({x:(e.ax+e.bx)/2-e.nx*(t+o),z:-((e.ay+e.by)/2-e.ny*(t+o)),w:e.L/2,d:t,c:e.dx,s:e.dy,h});
   /* yo'laklar */
-  for(const[w,...p]of PK.yol)for(let i=0;i<p.length-2;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3],L=Math.hypot(bx-ax,by-ay);if(L<.6||near((ax+bx)/2,-(ay+by)/2).d<2)continue;const n=Math.max(1,Math.ceil(L/9)),g=new T.PlaneGeometry(L+w*.6,w+.6,n,1).rotateX(-PI/2),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*L/5,u.getY(k)*w/5);add(M.pave,g.rotateY(Math.atan2(by-ay,bx-ax)).translate((ax+bx)/2,.012+(i%4)*.002,-(ay+by)/2))}
+  for(const[w,...p]of PK.yol)for(let i=0;i<p.length-2;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3],L=Math.hypot(bx-ax,by-ay);if(L<.6||near((ax+bx)/2,-(ay+by)/2).d<2||kirYolak((ax+bx)/2,(ay+by)/2))continue;const n=Math.max(1,Math.ceil(L/9)),g=new T.PlaneGeometry(L+w*.6,w+.6,n,1).rotateX(-PI/2),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*L/5,u.getY(k)*w/5);add(M.pave,g.rotateY(Math.atan2(by-ay,bx-ax)).translate((ax+bx)/2,.012+(i%4)*.002,-(ay+by)/2))}
   /* ko'llar */
   const wm=std({color:0x1c6470,roughness:.06,metalness:.15,emissive:0x0d4450,emissiveIntensity:.35},{ns:1});for(const s of PK.suv){const p=s[0];let H=1e9,cx=0,cz=0;for(let i=0;i<p.length;i+=2){H=Math.min(H,TH(p[i],-p[i+1]));cx+=p[i]*2/p.length;cz-=p[i+1]*2/p.length}
     const g=shape(p,s.slice(1)).translate(0,.05,0);const o=new T.Mesh(g,wm);o.receiveShadow=true;G.add(o);for(const ring of s)for(const e of ed(ring)){add(M.tosh,box(e.L+.4,.5,.7,(e.ax+e.bx)/2,0,-(e.ay+e.by)/2,Math.atan2(e.dy,e.dx)));bAdd(e,.5,.3,ring==p?0:-.6)}}
   if(!lowQ)for(const[x,y,R,h]of[[-1835,-655,4.5,9],[-1890,-640,3.4,5.5],[-1790,-690,3.4,5.5]])if(inSuv(x,-y)){const f=fountain(R,h,true);f.position.set(x,0,-y);G.add(f);W.waters.push(f.userData.water)}
   /* binolar */
-  PK.bino.forEach(([A,p],bi)=>{let cx=0,cy=0;const E=ed(p);for(const e of E){cx+=e.ax/E.length;cy+=e.ay/E.length}const f=W.fx;if(Math.hypot(cx-f.gate.x,-cy-f.gate.z)<48||Math.hypot(cx-f.mall.x,-cy-f.mall.z)<52||near(cx,-cy).d<4)return;const big=A>9000,H=big?15:A>1500?9:A>450?7.5:4.2,fl=big?3:A>450?2:1,H0=TH(cx,-cy),st=big?'glass':A>1500?'store':bi%3?'glass':'cream',m=fc(st,fl),rm=[M.roof,M.ko,M.qi,M.ya][bi%4],P=[];
+  PK.bino.forEach(([A,p],bi)=>{let cx=0,cy=0;const E=ed(p);for(const e of E){cx+=e.ax/E.length;cy+=e.ay/E.length}const f=W.fx;if(kirBino(cx,cy)||Math.hypot(cx-f.gate.x,-cy-f.gate.z)<48||Math.hypot(cx-f.mall.x,-cy-f.mall.z)<52||near(cx,-cy).d<4)return;const big=A>9000,H=big?15:A>1500?9:A>450?7.5:4.2,fl=big?3:A>450?2:1,H0=TH(cx,-cy),st=big?'glass':A>1500?'store':bi%3?'glass':'cream',m=fc(st,fl),rm=[M.roof,M.ko,M.qi,M.ya][bi%4],P=[];
     for(const e of E){const n=Math.max(1,Math.round(e.L/(big?5:3.6))),A1=[e.ax,-e.ay],B1=[e.bx,-e.by],fw=e.dx*e.ny-e.dy*e.nx>0,[a,b]=fw?[B1,A1]:[A1,B1],k=Math.max(1,Math.ceil(e.L/12)),v=[],u=[],nn=[];for(let i=0;i<k;i++){const c0=i/k,c1=(i+1)/k,X=t=>a[0]+(b[0]-a[0])*t,Z=t=>a[1]+(b[1]-a[1])*t;v.push(X(c0),0,Z(c0),X(c1),0,Z(c1),X(c1),H,Z(c1),X(c0),0,Z(c0),X(c1),H,Z(c1),X(c0),H,Z(c0));u.push(c0*n/8,0,c1*n/8,0,c1*n/8,1,c0*n/8,0,c1*n/8,1,c0*n/8,1);for(let j=0;j<6;j++)nn.push(e.nx,0,-e.ny)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));add(m,tekis(g,cx,-cy,H0));
       add(M.tosh,tekis(box(e.L+.3,2.6,.35,(e.ax+e.bx)/2,-2.5,-(e.ay+e.by)/2,Math.atan2(e.dy,e.dx)),cx,-cy,H0));add(big?M.ko:M.oq,tekis(box(e.L+.6,big?1.8:.7,.6,(e.ax+e.bx)/2,H-(big?.6:.3),-(e.ay+e.by)/2,Math.atan2(e.dy,e.dx)),cx,-cy,H0));bAdd(e,H);P.push(e)}
     add(E.length==4&&!big?rm:M.roof,tekis(shape(p).translate(0,H,0),cx,-cy,H0));

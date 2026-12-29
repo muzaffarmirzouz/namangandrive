@@ -38,7 +38,7 @@ export function makeChase(G){
     const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:near(q.x,q.z).d>.1&&near(q.x,q.z).d<3.6&&!W.brd(q.x,q.z)?.165:.01+W.hill(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
     if(q.v<1.4&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(D>210&&L.length>30||q.st>3.5||D>420){if(!spawn(q))off(q)}
     setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
-    const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(q.yw*q.v*.0075,-.06,.06)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
+    const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(-q.yw*q.v*.0095,-.08,.08)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
   CH.bars=(m,ph)=>{const k=(performance.now()/1000*2.6+ph)%1;m.userData.bar?.forEach((b,i)=>b.emissiveIntensity=(k<.5)==(i==0)&&(k*8%1)<.6?14:.2)};
   CH.step=dt=>{if(!CH.on)return null;CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
     // vaqt o'tgan sari ekipaj ko'payadi
