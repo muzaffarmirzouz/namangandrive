@@ -5,6 +5,7 @@ import {makeHero} from './people.js';
 import {POZ,yarat} from './sahna.js';
 import {SERVER} from './sozlama.js';
 import {MOB} from './util.js';
+import {Yol} from './silliq.js';
 const Q=new URLSearchParams(location.search),URL_=(location.hostname=='localhost'&&Q.get('srv'))||SERVER;
 const lerpA=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k};
 const enc=x=>{x=Math.max(-1,Math.min(1,x));const s=x<0?0x80:0;let v=Math.min(32635,Math.abs(x)*32767|0)+132,e=7;for(let m=0x4000;!(v&m)&&e>0;m>>=1)e--;return~(s|e<<4|v>>e+3&15)&255};
@@ -53,14 +54,13 @@ export class Net{
     this.world({now:d.getFloat64(3,true),c:d.getUint16(11,true),l,b:1})}
   xarita(l){this.far=new Map(l.map(([id,n,x,z,h,q,r])=>{const p=this.pl.get(id);if(p&&r)p.rq=r;return[id,{id,n,x,z,h,q,r}]}));this.onfar?.()}
   world(m){const now=performance.now(),seen=new Set();this.off+=(m.now-now-this.off)*.05;const c0=this.online+'/'+this.pl.size;this.online=m.c;if(Array.isArray(m.p))this.xarita(m.p);
-    for(let[id,n,x,z,h,v,foot,ty,co,li,st,y,talk,e]of m.l){seen.add(id);let p=this.pl.get(id);if(!p){p={id,b:[],tag:tag(id),x,z,h,rq:this.nom?.get(id)?.[1]||this.far?.get(id)?.r||''};this.scene.add(p.tag);this.pl.set(id,p);if(Math.hypot(x-(this.mx??x),z-(this.mz??z))<160)this.xabar(`${n} yaqiningizda`)}p.n=n;p.ts=now;p.b.push({t:now,x,z,h,v,foot,ty,co,li,st,y});if(p.b.length>12)p.b.shift();p.talk=talk;const q=Array.isArray(e)?e[0]|0:0;{let k=null,c=null,w=null,yl=null;if(Array.isArray(e)&&e.length>1){e.forEach((a,i)=>{if(i&&a[4]<=YER+.01){if(a[0]==30)c=a;else if(a[0]==31)w=a;else if(a[0]==32)k=a;else if(a[0]==33)yl={d:Math.round(a[5]*100)+Math.round(a[6]*100)*256,o:a[7]}}});{const y0=p.yl?.d;p.yl=yl;if(yl?.d!=y0){if(yl&&yl.d==this.id){this.toast(`${n} mashinangizga o‘tirdi`);this.ui()}else if(y0==this.id){this.toast(`${n} mashinangizdan tushdi`);this.ui()}}}if(k||c||w||yl)e=e.filter((a,i)=>!i||a[4]>YER+.01)}
-      p.pc=c;p.yuv=w?w[8]:null;if(!!k!=!!p.kl){p.b=[p.b[p.b.length-1]];if(this.ich||k&&Math.hypot(x-(this.mx??1e9),z-(this.mz??1e9))<70)this.xabar(k?`${n} Namcity Games klubiga kirdi`:`${n} klubdan chiqdi`)}p.kl=k}
+    for(let[id,n,x,z,h,v,foot,ty,co,li,st,y,talk,e]of m.l){seen.add(id);let p=this.pl.get(id);if(!p){p={id,b:[],yo:new Yol,tag:tag(id),x,z,h,rq:this.nom?.get(id)?.[1]||this.far?.get(id)?.r||''};this.scene.add(p.tag);this.pl.set(id,p);if(Math.hypot(x-(this.mx??x),z-(this.mz??z))<160)this.xabar(`${n} yaqiningizda`)}p.n=n;p.ts=now;{const s={x,z,h,v,foot,ty,co,li,st,y};p.b=[s];p.yo.qosh(s,m.now-this.off,now)}p.talk=talk;const q=Array.isArray(e)?e[0]|0:0;{let k=null,c=null,w=null,yl=null;if(Array.isArray(e)&&e.length>1){e.forEach((a,i)=>{if(i&&a[4]<=YER+.01){if(a[0]==30)c=a;else if(a[0]==31)w=a;else if(a[0]==32)k=a;else if(a[0]==33)yl={d:Math.round(a[5]*100)+Math.round(a[6]*100)*256,o:a[7]}}});{const y0=p.yl?.d;p.yl=yl;if(yl?.d!=y0){if(yl&&yl.d==this.id){this.toast(`${n} mashinangizga o‘tirdi`);this.ui()}else if(y0==this.id){this.toast(`${n} mashinangizdan tushdi`);this.ui()}}}if(k||c||w||yl)e=e.filter((a,i)=>!i||a[4]>YER+.01)}
+      p.pc=c;p.yuv=w?w[8]:null;if(!!k!=!!p.kl){p.yo.bosh(p.b[0],m.now-this.off);if(this.ich||k&&Math.hypot(x-(this.mx??1e9),z-(this.mz??1e9))<70)this.xabar(k?`${n} Namcity Games klubiga kirdi`:`${n} klubdan chiqdi`)}p.kl=k}
       p.e=Array.isArray(e)&&e.length>1?e:null;p.et=now;if(q!=(p.q||0)){p.q=q;const y=[0,`${n}: YPX ortidan quvmoqda`,`YPX ${n}ni to‘xtatdi`,`YPX ${n}ni qo‘lga oldi`][q];if(y)this.xabar(y)}}
     for(const[id,p]of this.pl)if(!seen.has(id)&&(!m.b||now-p.ts>700)){this.drop(p);this.pl.delete(id)}if(c0!=this.online+'/'+this.pl.size)this.ui()}
   send(s,e){const now=performance.now();if(!this.on||now-this.seq<95||this.ws.readyState!=1||this.ws.bufferedAmount>40000)return;this.seq=now;s.push(now-this.talkT<350?1:0);this.ws.send(JSON.stringify({t:'s',s:s.map(v=>Math.round(v*1000)/1000),...(e?{e}:{})}))}
-  update(dt,me,night,blink,kl=null){this.ich=!!kl;let qt=0;this.mx=me.x;this.mz=me.z;const t=performance.now()-170;this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;
-    for(const p of this.pl.values()){const B=p.b;let a=B[0],b=B[B.length-1];for(let i=B.length-1;i>0;i--)if(B[i-1].t<=t){a=B[i-1];b=B[i];break}
-      let k=b.t>a.t?(t-a.t)/(b.t-a.t):1;const jump=Math.hypot(a.x-b.x,a.z-b.z)>25;k=jump?1:Math.max(0,Math.min(1.6,k));p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;p.h=lerpA(a.h,b.h,k);p.v=b.v;const y=a.y+(b.y-a.y)*Math.min(1,k),d=Math.hypot(p.x-me.x,p.z-me.z);
+  update(dt,me,night,blink,kl=null){this.ich=!!kl;let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;
+    for(const p of this.pl.values()){const b=p.b[p.b.length-1],q_=p.yo.ol(t,dt,p.jy??={}),y=q_.y;p.x=q_.x;p.z=q_.z;p.h=q_.h;p.v=q_.v;const d=Math.hypot(p.x-me.x,p.z-me.z);
       // birdaniga ko'p odam kelsa, bir kadrda ko'pi bilan ikkitasining mashinasi yasaladi: o'yin bir lahza to'xtab qolmaydi
       if(this.yangi>1&&!p.car&&!p.man&&!p.kl&&!kl){p.d=d;p.tag.visible=false;continue}
       if(b.foot){const o=OH[b.li]||'',yo=b.li==63;p.o=o;p.li=b.li;p.ty=b.ty;this.qoldi(p,night);
