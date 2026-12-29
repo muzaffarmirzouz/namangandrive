@@ -56,4 +56,7 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 ## Kirish oynasidagi rasm (rasm/)
 
 Rasmlar Blender (Cycles) dasturida o'yinning o'z sahnasi va yuqorida sanab o'tilgan mashina modellaridan chizilgan. Spark ko'rinishi "2011 Chevrolet Spark 1.2 LT" (Ddiaz Design) modelidan, qahramon gavdasi "Police" (Alihan) modelidan olingan; to'n, belbog', do'ppi va osmon shu o'yin uchun yasalgan. CC BY-NC-SA modellardan chizilgan rasmlar ham shu litsenziya bilan tarqatiladi.
-- Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, ochiq mulk (public domain): https://commons.wikimedia.org/wiki/File:FE-Schrift.svg
+
+## Avtoraqam shrifti
+
+Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, ochiq mulk (public domain): https://commons.wikimedia.org/wiki/File:FE-Schrift.svg
