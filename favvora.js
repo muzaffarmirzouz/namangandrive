@@ -1,7 +1,7 @@
 // Favvora maydoni: yodgorlik, vokzal, Lokomotiv mehmonxonasi, Milliy pochta, g'ishtli uylar va do'konlar qatori.
 // O'rni va o'lchami OpenStreetMap bo'yicha, ko'rinishi o'yin egasi yuborgan rasmlarga qarab o'zimiz chizgan (2026-yil dekabr).
 import * as T from 'three';
-import PL from './cars/places.js';
+import PL from './cars/z/places.js';
 import {geo} from './models.js';
 import {U,MOB,std,cv,lcv,tex,rng} from './util.js';
 import {parkedCars} from './car.js';
