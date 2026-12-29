@@ -24,11 +24,12 @@ export function parkStreets(W,ids,posts,TY,col){const rand=rng(4242),L=[],C=[0xf
       if(p.e>.02||inJ(p.x,p.z,9)||near(p.x,p.z,r.id).d<4||posts.some(q=>q.home&&Math.hypot(q.home.x-p.x,q.home.z-p.z)<26)||W.signals.some(g=>g.r==r&&Math.abs(g.s-S)<24)||W.zeb.some(([q,z])=>q==r&&Math.abs(z-S)<9)||W.bstops.some(b=>Math.hypot(b.x-p.x,b.z-p.z)<22)||W.trees.some(t=>Math.hypot(t[0]-p.x,t[1]-p.z)<1.7)||W.lamps.some(t=>!t.hide&&Math.hypot(t.x-p.x,t.z-p.z)<1.6)||W.bNear(p.x,p.z).some(c=>{const dx=p.x-c.x,dz=p.z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+2.6&&Math.abs(dx*c.s+dz*c.c)<c.d+2.6}))continue;
       const h=Math.atan2(p.dz*sd,p.dx*sd)+(rand()-.5)*.05;L.push({x:p.x,z:p.z,h,t:PT[rand()*PT.length|0],c:C[rand()*C.length|0],y:.07,roll:-.105});col(p.x,p.z,h)}}}return L}
 // Zichlik: o'yinchidan uzoqdagi mashina bo'shaydi va yaqin yo'nalishning ko'zdan pana joyida qayta chiqadi
+const ZICH=.9; // oddiy mashinalar zichligi: 10% ga kamaytirilgan (jami soni game.js dagi NC da)
 export function makeFlow({RT,cars,me,cam,rand,far,free,blocked}){const S=[];for(const r of RT){r.cs=[];for(let s=6;s<Math.min(r.len-12,(r.ex??1e9)+28);s+=16){const p=r.at(s);r.cs.push([s,p.x,p.z,p.e,dir(r,s)])}r.dn??=r.tor?1/34:1/38;S.push(r)}
   const pool=cars.filter(q=>!q.bus);let t=0,lx=1e9,lz=1e9;
   return(dt,force)=>{if((t-=dt)>0&&!force)return;t=.2;const M=me(),jump=force||Math.hypot(M.x-lx,M.z-lz)>90;lx=M.x;lz=M.z;const F2=far*far;
     for(const q of pool)if(!q.off&&!q.dtp&&!(q.hit>0)&&(jump||!q.px)&&(q.x-M.x)**2+(q.z-M.z)**2>(far+45)**2)free(q);
-    let tot=0;const act=[];for(const r of S){let n=0;for(const c of r.cs)if((c[1]-M.x)**2+(c[2]-M.z)**2<F2)n++;r.wn=n*16*r.dn;tot+=r.wn;r.hn=0;if(n)act.push(r)}
+    let tot=0;const act=[];for(const r of S){let n=0;for(const c of r.cs)if((c[1]-M.x)**2+(c[2]-M.z)**2<F2)n++;r.wn=n*16*r.dn*ZICH;tot+=r.wn;r.hn=0;if(n)act.push(r)}
     for(const q of pool)if(!q.off)(q.r.link?q.r.nx:q.r).hn++;
     const k=Math.min(1,pool.length*.97/Math.max(1,tot)),idle=pool.filter(q=>q.off);let left=jump?idle.length:4,tr=0;const cx=Math.cos(cam.h()),cz=Math.sin(cam.h());
     while(left>0&&idle.length&&act.length&&tr++<(jump?900:24)){let b=null,m=.6;for(const r of act){const d=r.wn*k-r.hn-(r.sk||0);if(d>m){m=d;b=r}}if(!b)break;let ok=null;
