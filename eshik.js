@@ -27,10 +27,12 @@ function cabin(u){const d=spec(u),W=side(u),g=new T.Group(),bx=(w,h,l,x,y,z,m,r=
   bx(d[0]-rr,.04,W*1.72,(d[0]+rr)/2,(d[7]??d[1])+.04,0,fl);bx(.30,.34,W*1.6,d[0]-(ev?-.05:.06),d[2]-.14,0,inM);bx(.05,.62,W*1.6,rr,y+.35,0,inM);
   const seat=(x,z,w)=>{bx(.48,.16,w,x,y+sy,z,stM);bx(.14,.60,w,x-.27,y+sy+.33,z,stM,.16);if(d[4]>y+sy+.80)bx(.09,.15,.24,x-.35,y+sy+.70,z,stM,.16)};const sx=d[5]+(ev?.12:.34);for(const s of[-1,1])seat(sx,s*W*.44,W*.58);if(!ev)seat(SLIDE(u)?-.75:Math.max(d[6]+.18,d[5]-.72),0,W*1.5);
   const st=new T.Mesh(new T.TorusGeometry(.17,.016,6,20),inM);st.rotation.set(0,Math.PI/2,0);st.rotation.order='YXZ';st.position.set(d[0]-.32,d[2]-.02,-W*.44);g.add(st);return g}
+// telefonda videokartaga o'tgan shaklning oddiy xotiradagi nusxasi bo'shatilgan bo'lishi mumkin: bunday bo'lak (mayoq kabi) qirqilmaydi, joyida qoladi
+const butun=g=>(!g.index||!!g.index.array)&&Object.values(g.attributes).every(a=>a.array);
 /** Eshikni a (0..1) miqdorda ochish. Hamma eshik yopilganda asl geometriya qaytadi */
 export function door(o,k,a){const u=o.userData,b=u.body;if(!b||u.bus)return;let E=u.dr;
   if(a<=0){if(!E||!E.on[k])return;const q=E.on[k];b.remove(q.g);for(const[m,g]of q.v)g.visible=false;delete E.on[k];if(!Object.keys(E.on).length){for(const[m,g]of E.base)m.geometry=g;b.remove(E.cab);u.dr=null}else E.build(Object.keys(E.on));return}
-  if(!E){E=u.dr={on:{},base:new Map,cab:u.cab??=cabin(u)};b.add(E.cab);for(const m of b.children)if(m.isMesh&&m!=u.crackMesh&&!Array.isArray(m.material)&&m.geometry.attributes.position.count>40)E.base.set(m,m.geometry);
+  if(!E){E=u.dr={on:{},base:new Map,cab:u.cab??=cabin(u)};b.add(E.cab);for(const m of b.children)if(m.isMesh&&m!=u.crackMesh&&!Array.isArray(m.material)&&m.geometry.attributes.position.count>40&&butun(m.geometry))E.base.set(m,m.geometry);
     E.build=L=>{for(const[m,g0]of E.base){let g=g0;for(const k of L)g=split(g,u,k)[0];m.geometry=g}}}
   let q=E.on[k];if(!q){const d=spec(u),s=k[1]=='R'?1:-1,W=side(u),hx=k[0]=='F'?d[0]:d[5],G=new T.Group(),inn=new T.Group();G.position.set(hx,0,s*(W-.03));inn.position.set(-hx,0,-s*(W-.03));G.add(inn);
     for(const[m]of E.base){const x=split(m.geometry,u,k);m.geometry=x[0];if(!x[1])continue;const e=new T.Mesh(x[1],m.material);e.castShadow=m.castShadow;e.receiveShadow=m.receiveShadow;inn.add(e);if(m.material==u.paint||m==u.pmesh){const l=new T.Mesh(x[1],inM);l.position.z=-s*.055;inn.add(l)}}
