@@ -14,7 +14,6 @@ export const LM=[
  {k:'bino',x:3287.5,y:-579.5,w:61,d:24,a:28.1,fl:3,s:'store',n:'MARKAZIY UNIVERMAG'},
  {k:'pahl',x:-1692.5,y:177,w:81.5,d:74,a:71,sh:1,n:'PAHLAVON',tx:1},
  {k:'bino',x:545.5,y:-845,w:51,d:29.5,a:21.8,fl:5,s:'hotel',n:'GRAND SHERDOR HOTEL',can:1},
- {k:'bino',x:362.5,y:-811.5,w:44,d:18,a:19.7,fl:3,s:'glass',n:'BOSH POCHTAMT'},
  {k:'univ',x:-722,y:-23,w:153,d:55,a:0,yard:1,n:'2-O‘QUV BINOSI',v:2},
  {k:'bino',x:-544.5,y:-12.5,w:93,d:40,a:-.7,fl:3,s:'cream',n:'AKADEMIK LITSEY',por:4},
  {k:'bino',x:-1151.5,y:47.5,w:55.5,d:15,a:80.2,fl:4,s:'hotel',n:'ISTANBUL HOTEL',can:1},

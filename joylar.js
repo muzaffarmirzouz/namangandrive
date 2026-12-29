@@ -13,12 +13,6 @@ export const word=(t,{w=8,h=1.4,fg='#fff',bg=null,font='800 150px "Arial Black",
   const m=new T.MeshStandardMaterial({map:x,transparent:!bg,alphaTest:bg?0:.35,emissive:0xffffff,emissiveMap:x,emissiveIntensity:em,roughness:.5,side:bg?0:2});m.userData.em=em;return new T.Mesh(new T.PlaneGeometry(w,h),m)};
 const scale=(c1,c2)=>tex(cv(256,256,(g)=>{g.fillStyle=c1;g.fillRect(0,0,256,256);for(let y=-1;y<9;y++)for(let x=-1;x<9;x++){const X=x*32+(y%2?16:0),Y=y*32;const q=g.createLinearGradient(X,Y-16,X,Y+32);q.addColorStop(0,c2);q.addColorStop(1,c1);g.fillStyle=q;g.beginPath();g.moveTo(X,Y-32);g.lineTo(X+16,Y);g.lineTo(X,Y+32);g.lineTo(X-16,Y);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.stroke()}}));
 
-export function monument(I,W,low){
-  const S=9.6,G=new T.Group();G.scale.setScalar(14.4);G.position.y=.42;I.add(G);const M=PL.mon,add=(k,m,c=1)=>{const o=new T.Mesh(geo(M[k],false),m);o.castShadow=!!c;o.receiveShadow=true;G.add(o);return o};
-  add('solid',std({vertexColors:true,roughness:.45,side:2}));add('gold',std({color:0xd98a18,roughness:.3,metalness:.55,side:2}));
-  add('green',new T.MeshStandardMaterial({color:0x0f7f63,transparent:true,opacity:.82,roughness:.12,emissive:0x0a5a45,emissiveIntensity:.3,side:2}));
-  const t=W.tube=new T.MeshStandardMaterial({color:0x0b4aa8,transparent:true,opacity:.88,roughness:.12,metalness:.3,emissive:0x0f56d8,emissiveIntensity:.5,side:2});add('tube',t)}
-
 export function buildPlaces(W,{rand,bg,scene,near,asphalt,paver,lowQ}){
   const G=W.places=new T.Group();scene.add(G);W.words??=[];
   const col=(x,z,w,d,h,a=0)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
@@ -72,8 +66,4 @@ export function buildPlaces(W,{rand,bg,scene,near,asphalt,paver,lowQ}){
    for(let k=0;k<fl-1;k++)Q.add(new T.CylinderGeometry(d/2+.06,d/2+.06,1.9,28,1,true,0,Math.PI),glassN,w/2,6.6+k*3.5,0,0);
    const cn=r=>(u,v)=>{const a=-.2+(Math.PI/2+.5)*(1-u),q=d/2-1+v*11;return[w/2+Math.cos(a)*q*1.15,9.4+r-2.6*v*v+1.6*Math.sin(Math.PI*u)*v,Math.sin(a)*q]};Q.add(lattice(cn(0),cn(-.9),14,5,.07),std({color:0x5d636a,roughness:.4,metalness:.6}));for(const u of[.15,.5,.85]){const p=cn(-.6)(u,.95);Q.add(beam([p[0],0,p[2]],p,.13),steel)}
    Q.col(0,0,w/2,d/2,16);Q.col(w/2+4,0,6,d/2-2,16);for(let i=-2;i<=2;i++)Q.lamp(i*10,d/2+4,14);Q.lamp(w/2+6,8,18)}
-
-  /* ---- Favvora maydoni atrofidagi binolar ---- */
-  {const N=[['HOTEL',5,20,16],['LOKOMOTIV HOTEL',4,34,16],['MILLIY',4,38,18],['MOBIL SAVDO',2,30,14]];W.fx.hot.forEach((s,k)=>{const[t,fl,w,d]=N[k%4],P=at(s),h=fl*3.7+1.4,gl=[],bl=[],rb=[];P.b(w,h,d,0,0,0,white);P.b(w+.9,.8,d+.9,0,h,0,white);const n=Math.round(w/4);for(let i=0;i<n;i++){const x=-w/2+(i+.5)*w/n;if(i%2==(k==2?1:0))bl.push(new T.BoxGeometry(w/n*.72,h-2.4,.25).translate(x,h/2+.5,d/2+.1),new T.BoxGeometry(w/n*.72,h-2.4,.25).translate(x,h/2+.5,-d/2-.1));else for(let f=0;f<fl;f++)gl.push(new T.BoxGeometry(1.5,2,.1).translate(x,f*3.7+2.6,d/2+.05),new T.BoxGeometry(1.5,2,.1).translate(x,f*3.7+2.6,-d/2-.05))}for(let i=0;i<=n;i++)rb.push(new T.BoxGeometry(.35,h,.35).translate(-w/2+i*w/n,h/2,d/2+.12));for(let i=0;i<4;i++)for(let f=0;f<fl;f++)for(const q of[-1,1])gl.push(new T.BoxGeometry(.1,2,1.5).translate(q*(w/2+.05),f*3.7+2.6,-d/2+2+i*(d-4)/3));
-     P.add(mm(gl),glassN);P.add(mm(bl),blue);P.add(mm(rb),white);P.word(t,{w:t.length*1.35,h:1.7,fg:'#2f7fe0',em:1.4},0,h+1.8,d/2-.4);P.col(0,0,w/2,d/2,h);P.b(6,.3,3,0,3.3,d/2+1.5,white);P.lamp(-w/4,d/2+4,13);P.lamp(w/4,d/2+4,13);P.floor(w+6,8,0,d/2+4,pav,4)})}
 }
