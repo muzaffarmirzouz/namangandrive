@@ -84,7 +84,7 @@ const hemi=new T.HemisphereLight(0xffffff,0x222222,1),sun=new T.DirectionalLight
 const W=buildWorld(scene,lowQ);
 
 const TIMES={
- tun:{top:'#050a1c',mid:'#0e1a38',hor:'#33324a',hill:'#090e1c',sun:[-.4,.62,-.5],sunC:'#8fa8e0',sunI:.34,sc:'#5a6fa8',st:1,hs:'#4a5f98',hg:'#2a2018',hi:.42,fog:'#151a2c',fd:.0030,exp:1.22,lamp:1,env:.55},
+ tun:{top:'#0f1424',mid:'#242535',hor:'#54444a',hill:'#0d1019',sun:[-.4,.62,-.5],sunC:'#8fa8e0',sunI:.34,sc:'#3f4660',st:1,hs:'#55608a',hg:'#2a2018',hi:.42,fog:'#211e29',fd:.0030,exp:1.22,lamp:1,env:.55},
  kech:{top:'#24407a',mid:'#c07a78',hor:'#ffb063',hill:'#4a4766',sun:[-.93,.13,-.28],sunC:'#ffac5c',sunI:3.0,sc:'#ff9a48',st:.12,hs:'#a08cb0',hg:'#5a4030',hi:.95,fog:'#c98f74',fd:.0021,exp:.92,lamp:.55,env:.9},
  kun:{top:'#2566b8',mid:'#6ea7e0',hor:'#d5e4ee',hill:'#8ea5b8',sun:[.45,.72,.42],sunC:'#fff0d8',sunI:3.6,sc:'#fff4d8',st:0,hs:'#bcd6f2',hg:'#8a7c66',hi:1.25,fog:'#c4d6e4',fd:.0011,exp:.80,lamp:0,env:1}};
 const pm=new T.PMREMGenerator(ren);let tm=TIMES.tun,sunV=new T.Vector3;
