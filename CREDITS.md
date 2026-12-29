@@ -16,7 +16,7 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Chevrolet Captiva All Terr.", Alien1974555: https://sketchfab.com/3d-models/chevrolet-captiva-all-terr-808a6ae1778c466fab6da5f0a43d5a31
 - "Chevrolet Equinox RS", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de
 - "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
-- "Namangan" (favvora yodgorligi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
+- "Namangan" (favvora yodgorligi; o'yinda faqat tepasidagi Humo qushi ishlatiladi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
 - "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar va qahramon shu modeldan; kiyim va yuz rangi o'zgartirildi)
 - "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
 - "SAMAUTO Avtobus Uz otayo'l ISUZU SAZ HC 40", ItsDiyor: https://sketchfab.com/3d-models/samauto-avtobus-uz-otayol-isuzu-saz-hc-40-3265b28d8ab048ecbe10db29616f7c9c (cars/bus.js: soddalashtirildi, zavod yozuvi olib tashlandi, bo'yog'i o'zgartirildi)
