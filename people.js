@@ -10,14 +10,28 @@ const cap=(r,l,c,x,y,z,sx=1,sz=1)=>C(new T.CapsuleGeometry(r,l,5,12).scale(sx,1,
 // ---------- Odam yurishi: qadam sikli bo'yicha bo'g'im burchaklari (gradus; 0 = tovon yerga tegishi, 60% = oyoq uchi uzilishi) ----------
 const GW={h:[29,25,18,8,-3,-11,-8,10,25,31,29],k:[4,16,17,9,5,11,36,61,50,17,4],a:[0,-6,3,7,10,3,-17,-8,0,1,0]},GR={h:[36,30,17,2,-11,-6,14,38,52,48,36],k:[20,40,40,25,18,46,86,104,80,36,20],a:[4,18,20,4,-20,-18,-6,2,5,5,4]};
 const cur=(T0,p)=>{p=(p%1+1)%1*10;const i=p|0,f=p-i,a=T0[(i+9)%10],b=T0[i],c=T0[i+1],d=T0[i+2>10?i-8:i+2];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))},RD=Math.PI/180,BG={TH:.42,SHK:.43,FT:.10,A:90};
+const US0=[1,0,1];
 const mixT=(k,p,r)=>cur(GW[k],p)*(1-r)+cur(GR[k],p)*r;
+// Tirik turish: og'irlik bir oyoqdan boshqasiga o'tadi, bosh atrofga qaraydi, qo'llar vaqti-vaqti bilan ishga tushadi (soatga qarash, orqaga olish, qo'l qovushtirish)
+const ORQA={sL:-24,sR:-24,eL:0,eR:0,cf:62,bL:8,bR:8};
+const xs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},TIR=new Set(['idle','phone','film','film2','gap','tingla']);
+function tirik(o,t,J,m){const f=J.ph,w=Math.tanh(2.6*Math.sin(t*.42+f)),film=m[0]=='f',L=Math.max(0,w),R=Math.max(0,-w),br=Math.sin(t*1.5),k=film?.6:1;
+  o.sx=w*.034*k;o.roll=w*3.1*k;o.hL=1.5+L*8;o.kL=3+L*14;o.aL=o.kL-o.hL;o.hR=1.5+R*8;o.kR=3+R*14;o.aR=o.kR-o.hR;o.yaw=w*2.5;o.tw=-w*3+Math.sin(t*.31+f)*3;o.lean=(film?o.lean:-1.2)+br*.8;
+  if(film)return;const s2=t/2.4+f,h=xs(s2|0,f);o.hd=h<.4?0:(h-.7)*110;o.nod=(xs(s2|0,f+3)-.6)*9;
+  const go=(e,d)=>{for(const q in d)o[q]+=(d[q]-o[q])*e};
+  if(m=='gap'){const g=.5+.5*Math.sin(t*.8+f);o.sR=30+Math.sin(t*2.3)*13+Math.sin(t*5.1)*5;o.eR=72+Math.sin(t*2.9+1)*19;o.bR=5+Math.sin(t*1.7)*9;o.sL=4+g*(22+Math.sin(t*2.1+2)*10);o.eL=16+g*(50+Math.sin(t*3.3)*15);o.bL=6;o.hd=Math.sin(t*.9)*7;o.nod=-2+Math.sin(t*3.1)*3.5;o.lean=-3+Math.sin(t*1.2)*2;return}
+  if(m=='tingla'){o.hd*=.25;o.nod=-3-6*Math.max(0,Math.sin(t*4.4))*(Math.sin(t*.9+f)>.2?1:0);if(f<3)go(1,{sL:26,sR:32,eL:98,eR:98,bL:-9,bR:-9});else go(1,ORQA);return}
+  const c=t/7.5+f*3,z=c-Math.floor(c),e=Math.min(1,Math.max(0,Math.min(z*7,(.82-z)*7))),q=xs(c|0,f+9);
+  if(m=='phone'){o.nod=-5+Math.sin(t*2.7)*2;o.hd*=.5;go(q<.6?e:0,{sL:24+Math.sin(t*2.2)*13,eL:62+Math.sin(t*3.1)*20,bL:8});return}
+  o.sL=2+Math.sin(t*.9+f)*2.5;o.sR=2-Math.sin(t*.8+f)*2.5;
+  go(e,q<.2?{sL:31,eL:84,bL:-8,nod:-18,hd:-12}:q<.42?ORQA:q<.60?{sL:26,sR:32,eL:98,eR:98,bL:-9,bR:-9}:q<.70?{sR:62,eR:132,bR:26,nod:-6}:{})}
 // bo'g'imlar: h son, k tizza, a to'piq, s yelka, e tirsak, b qo'lni chetga ochish; tana: lean, yaw, roll, tw, hd
 function motion(J,mode,sp,dt){const G=J.G||BG,TH=G.TH,SHK=G.SHK,FT=G.FT,M=J.M??={w:0,p:Math.random(),c:{},y:0},t=J.t+=dt,walk=WK.has(mode)&&sp>.05,r=Math.max(0,Math.min(1,(sp-2.1)/1.3)),amp=(Math.max(.55,Math.min(1.08,.50+.40*sp)))*(1-r)+Math.min(1.1,.78+.075*sp)*r;
   M.w+=((walk?1:0)-M.w)*Math.min(1,dt*(walk?7:6));if(walk){M.sp=sp;M.r=r;M.amp=amp}const R=M.r||0,A0=M.amp||1,st=((1.10*A0+.10)*(1-R)+(1.42+.29*(M.sp||0))*R)*(TH+SHK)/.85;M.p+=(M.w>.02?(M.sp||0)*Math.max(.35,M.w)/st:0)*dt;
   const br=Math.sin(t*1.5),sw=Math.sin(t*.55+(J.ph||0)),o={hL:1.5+sw*1.2,kL:3+Math.max(0,sw)*5,aL:1.5,hR:1.5-sw*1.2,kR:3+Math.max(0,-sw)*5,aR:1.5,sL:2+br*.8,sR:2-br*.8,eL:13,eR:13,bL:7,bR:7,lean:-1+br*.5,yaw:sw*2,roll:sw*1.4,tw:-sw*2,hd:Math.sin(t*.31+(J.ph||0)*2)*13,nod:0,wr:0,sx:sw*.018,to:7,fw:0,cf:0};
-  const D=DOF[mode];if(D)D(o,t);
-  const w=M.w;if(w>.004){const p=M.p,P=p+.5,c=Math.cos(p*6.2832),sn=Math.sin(p*6.2832),arm=(17+Math.min(9,(M.sp||0)*4))*(1-R)+44*R,g={hL:mixT('h',p,R)*A0,kL:mixT('k',p,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aL:mixT('a',p,R)*A0,hR:mixT('h',P,R)*A0,kR:mixT('k',P,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aR:mixT('a',P,R)*A0,
-     sL:-2-arm*Math.cos(p*6.2832-.16)*1.02,sR:-2+arm*Math.cos(p*6.2832-.16),eL:(20-13*Math.cos(p*6.2832-.62))*(1-R)+(86-14*c)*R,eR:(20+13*Math.cos(p*6.2832-.62))*(1-R)+(86+14*c)*R,bL:6+1.6*sn+3*R,bR:6-1.6*sn+3*R,lean:-(3+7*R),yaw:c*-(6-1.5*R)*A0,roll:(sn*3.6+Math.sin(p*12.566+.6)*.5)*(1-R*.45),tw:c*10*(.8+.5*R),hd:Math.sin(t*.4+(J.ph||0))*5*(1-R),nod:Math.cos(p*12.566+.5)*1.1*(1-R),wr:0,sx:-sn*.030*(1-R*.6)*A0,to:6-3*R,fw:Math.sin(p*12.566)*.010*(1-R)};const up=mode=='walk'||!D;for(const k in g){if(!up&&'sLsReLeRbLbRhdnodwr'.includes(k)&&k!='h')continue;o[k]+=(g[k]-o[k])*w}}
+  const D=DOF[mode];if(D)D(o,t);if(J.tirik&&TIR.has(mode))tirik(o,t,J,mode);const us=J.tirik?J.us??=[.72+Math.random()*.5,Math.random()*5-2.5,.75+Math.random()*.6]:US0;
+  const w=M.w;if(w>.004){const p=M.p,P=p+.5,c=Math.cos(p*6.2832),sn=Math.sin(p*6.2832),arm=(17+Math.min(9,(M.sp||0)*4))*us[0]*(1-R)+44*R,g={hL:mixT('h',p,R)*A0,kL:mixT('k',p,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aL:mixT('a',p,R)*A0,hR:mixT('h',P,R)*A0,kR:mixT('k',P,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aR:mixT('a',P,R)*A0,
+     sL:-2-arm*Math.cos(p*6.2832-.16)*1.02,sR:-2+arm*Math.cos(p*6.2832-.16),eL:(20-13*Math.cos(p*6.2832-.62))*(1-R)+(86-14*c)*R,eR:(20+13*Math.cos(p*6.2832-.62))*(1-R)+(86+14*c)*R,bL:6+1.6*sn+3*R,bR:6-1.6*sn+3*R,lean:-(3+7*R)+us[1]*(1-R),yaw:c*-(6-1.5*R)*A0,roll:(sn*3.6*us[2]+Math.sin(p*12.566+.6)*.5)*(1-R*.45),tw:c*10*(.8+.5*R),hd:(J.tirik?(xs(t/2.8+J.ph|0,J.ph)<.55?0:(xs(t/2.8+J.ph|0,J.ph)-.775)*150):Math.sin(t*.4+(J.ph||0))*5)*(1-R),nod:Math.cos(p*12.566+.5)*1.1*(1-R),wr:0,sx:-sn*.030*(1-R*.6)*A0,to:6-3*R,fw:Math.sin(p*12.566)*.010*(1-R)};const up=mode=='walk'||!D;for(const k in g){if(!up&&'sLsReLeRbLbRhdnodwr'.includes(k)&&k!='h')continue;o[k]+=(g[k]-o[k])*w}}
   // silliq o'tish
   const c=M.c,q=Math.min(1,dt*(walk?22:mode=='jump'||mode=='land'?17:8));for(const k in o)c[k]=c[k]===undefined?o[k]:c[k]+(o[k]-c[k])*q;
   if(mode=='bike'){const f=J.cr||0,hx=-.17,hy=.965;for(const[s,p]of[['R',f+Math.PI],['L',f]]){const ax=-.018+Math.cos(p)*.152-.05-hx,ay=.289+Math.sin(p)*.152+.10-hy,D=Math.min(TH+SHK-.012,Math.hypot(ax,ay)),al=Math.atan2(ax,-ay),h=al+Math.acos((TH*TH+D*D-SHK*SHK)/(2*TH*D)),k=Math.PI-Math.acos((TH*TH+SHK*SHK-D*D)/(2*TH*SHK));c['h'+s]=h/RD;c['k'+s]=k/RD;c['a'+s]=k/RD-h/RD-6+Math.sin(p)*8}c.fw=0;c.py=0;return c}
