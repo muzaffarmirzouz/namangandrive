@@ -26,6 +26,8 @@ const sha=s=>createHash('sha256').update(s).digest(),scr=promisify(scrypt),xeshl
 // Nom katta-kichik harf, bo'sh joy va tutuq belgisiga qaramaydi: "O‘tkir 07" bilan "otkir07" bitta akkaunt
 const kalit=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const nomi=s=>{const n=String(s??'').normalize('NFC').replace(/[^\p{L}\p{N} ._'‘’-]/gu,'').replace(/\s+/g,' ').trim(),k=[...kalit(n)].length;if(k<3||[...n].length>20)throw new Xato(400,'Nom 3 tadan 20 tagacha harf yoki raqam bo‘lsin.');return n};
+// band nom o'rniga uchta bo'sh nom: Ali -> Ali07, Ali52, Ali318
+const bosh=n=>{const a=[...n].slice(0,16).join('').trim(),L=[];for(let i=0;i<40&&L.length<3;i++){const x=a+(i<12?String(randomInt(1,100)).padStart(2,'0'):randomInt(100,10000));if(!L.includes(x)&&!S.nom.get(kalit(x)))L.push(x)}return L};
 const parolT=s=>{if(typeof s!='string'||s.length<6||s.length>100)throw new Xato(400,'Parol kamida 6 ta belgi bo‘lsin.');return s};
 const qurT=s=>{if(typeof s!='string'||!/^[a-z0-9-]{8,40}$/i.test(s))throw new Xato(400,'So‘rov noto‘g‘ri.');return s};
 const saveT=s=>{if(!s||typeof s!='object'||Array.isArray(s)||!Array.isArray(s.own)||!s.own.every(i=>Number.isInteger(i)&&i>=0&&i<100)||typeof s.money!='number'||!(s.money>=0))throw new Xato(400,'So‘rov noto‘g‘ri.');s.money=Math.min(9999999999,Math.round(s.money));const j=JSON.stringify(s);if(j.length>KATTA)throw new Xato(413,'Ma’lumot juda katta.');return j};
@@ -45,7 +47,7 @@ const token=id=>{const t=randomBytes(24).toString('base64url');S.sesQ.run(sha(t)
 const kim=m=>{const a=typeof m.token=='string'&&S.ses.get(sha(m.token));if(!a)throw new Xato(401,'Akkauntga qayta kiring.');return a};
 const tuzY=randomBytes(16),oqi=a=>a.save?JSON.parse(a.save):null;
 const Y={
-  async '/ochish'(m,ip){const n=nomi(m.nom),k=kalit(n),p=parolT(m.parol),d=qurT(m.qur),s=saveT(m.save),bor=()=>{if(S.nom.get(k))throw new Xato(409,'Bu nom band. Boshqasini tanlang yoki «Akkauntim bor» orqali kiring.')};
+  async '/ochish'(m,ip){const n=nomi(m.nom),k=kalit(n),p=parolT(m.parol),d=qurT(m.qur),s=saveT(m.save),bor=()=>{if(S.nom.get(k))throw new Xato(409,'Bu nom band. Bo‘sh nomlardan birini tanlang yoki boshqasini yozing. Bu sizning akkauntingiz bo‘lsa, «Akkauntim bor» orqali kiring.',{taklif:bosh(n)})};
     if(soni('o'+ip)>=60||soni('k'+ip)>=40)kop();bor();
     // bot ishlayotgan bo'lsa, kodsiz akkaunt ochilmaydi: bitta Telegram bilan bitta akkaunt, sovg'a puli ham bir marta
     const kodT=()=>{if(!BOT.faol)return null;if(!m.kod)throw new Xato(428,'Telegram botdan olingan kodni kiriting. Kod joyi ko‘rinmasa, sahifani yangilang.',{bot:BOT.nomi});const r=BOT.kod(m.kod);if(!r){sana('k'+ip,6e5);throw new Xato(403,'Kod noto‘g‘ri yoki eskirgan. Botdan yangisini oling.')}const a=BOT.bormi(r.tg);if(a)throw new Xato(409,`Bu Telegram bilan «${a}» akkaunti ochilgan. «Akkauntim bor» orqali kiring.`);return r};
