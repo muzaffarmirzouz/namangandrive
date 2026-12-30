@@ -7,6 +7,7 @@ import {promisify} from 'node:util';
 import {mkdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {makeBot} from './bot.js';
+import {tolov} from './tolov.js';
 const PORT=process.env.PORT||8090,DIR=process.env.RAILWAY_VOLUME_MOUNT_PATH||process.env.BAZA||'./baza',KATTA=16000,QURILMA=10;
 // diskka ulanmagan bo'lsa, akkauntlar keyingi yangilanishda o'chib ketardi: bunday holda umuman ishga tushmaydi
 if(process.env.RAILWAY_ENVIRONMENT_ID&&!process.env.RAILWAY_VOLUME_MOUNT_PATH){console.error('Disk (volume) ulanmagan');process.exit(1)}
@@ -63,9 +64,10 @@ const Y={
     return{nom:a.nom,parol:await yangiParol(a.id)}},
   // O'yin egasini botga ulash: bir martalik havola, 15 daqiqa ishlaydi
   '/ega'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}if(!process.env.BOT_TOKEN)throw new Xato(503,'Bot hali ulanmagan: Railway’da BOT_TOKEN yo‘q.');return{havola:BOT.egaHavola()}}};
+const TOLOV=tolov({db,kim,Xato,soni,sana,BOT});Object.assign(Y,TOLOV.Y);
 const srv=http.createServer((r,w)=>{const o=r.headers.origin||'',ruxsat=ORIGINS.includes('*')||ORIGINS.includes(o),ber=(k,j)=>{if(w.headersSent)return;w.writeHead(k,{'content-type':'application/json','cache-control':'no-store',vary:'origin',...(ruxsat&&o?{'access-control-allow-origin':o}:{})});w.end(JSON.stringify(j))};
-  if(r.method=='GET')return ber(200,{ok:true,bot:BOT.faol?BOT.nomi:'',sovga:BOT.faol?SOVGA:0});const f=Object.hasOwn(Y,r.url)?Y[r.url]:null;if(r.method!='POST'||!f){r.resume();return ber(404,{xato:'Yo‘q'})}if(!ruxsat){r.resume();return ber(403,{xato:'Ruxsat yo‘q'})}
-  const B=[];let n=0;r.on('error',()=>{});r.on('data',b=>{n+=b.length;if(n<=KATTA*4)B.push(b)});r.on('end',async()=>{try{if(n>KATTA*4)throw new Xato(413,'Ma’lumot juda katta.');let m;try{m=JSON.parse(Buffer.concat(B))}catch{}if(!m||typeof m!='object')throw new Xato(400,'So‘rov noto‘g‘ri.');
+  if(r.method=='GET')return ber(200,{ok:true,bot:BOT.faol?BOT.nomi:'',sovga:BOT.faol?SOVGA:0});const xom=Object.hasOwn(TOLOV.xom,r.url)?TOLOV.xom[r.url]:null,f=Object.hasOwn(Y,r.url)?Y[r.url]:null;if(r.method!='POST'||!f&&!xom){r.resume();return ber(404,{xato:'Yo‘q'})}if(!ruxsat&&!xom){r.resume();return ber(403,{xato:'Ruxsat yo‘q'})}
+  const B=[];let n=0;r.on('error',()=>{});r.on('data',b=>{n+=b.length;if(n<=KATTA*4)B.push(b)});r.on('end',async()=>{try{if(n>KATTA*4)throw new Xato(413,'Ma’lumot juda katta.');if(xom)return ber(200,xom(Buffer.concat(B).toString(),r));let m;try{m=JSON.parse(Buffer.concat(B))}catch{}if(!m||typeof m!='object')throw new Xato(400,'So‘rov noto‘g‘ri.');
     ber(200,await f(m,String(r.headers['x-real-ip']||r.socket.remoteAddress)))}catch(e){if(!(e instanceof Xato))console.error(r.url,e);ber(e.kod||500,{...e.qosh,xato:e instanceof Xato?e.message:'Serverda xato bo‘ldi. Birozdan keyin qayta urinib ko‘ring.'})}})});
 srv.listen(PORT,'0.0.0.0',()=>console.log('akkaunt serveri tayyor',PORT));
 for(const s of['SIGTERM','SIGINT'])process.on(s,()=>{srv.close(()=>{db.close();process.exit(0)});srv.closeIdleConnections();setTimeout(()=>process.exit(0),3000)});
