@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   const kun=()=>{const T=5*36e5,d=864e5;return Math.floor((Date.now()+T)/d)*d-T}; // Toshkent vaqti bilan bugun boshlanishi
   async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}`}
   const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
+  let guruh=null; // guruhda boshqa bot yozgan xabar yoki egasi botga yuborgan xabar (to'lov xabarnomasi): tolov.js o'qiydi
   let boshqa=null; // boshqa bo'limning egaga ko'rsatadigan tugmalari (to'lov): kalit 'tl' bilan boshlanadi
   async function amal(u,k){
     if(k.startsWith('tl')&&boshqa&&u.id==+ol('ega')){for(const[t,b]of await boshqa(k))await yoz(u.id,t,b);return}
@@ -50,10 +51,14 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
     if(k=='parolha'){const p=await parolla(a.id);return yoz(u.id,`Akkaunt: <b>${e(a.nom)}</b>\nYangi parol: <code>${p}</code>\n\nO‘yinda «Akkauntim bor» orqali kiring.`,[[M.oyin]])}
     let s={};try{s=JSON.parse(a.save)||{}}catch{}return yoz(u.id,`👤 <b>${e(a.nom)}</b>\nPul: ${fmt(s.money)} so‘m\nMashinalar: ${s.own?.length||0} ta\nTaksi buyurtmalari: ${fmt(s.rides)}\n\nMa’lumot o‘yin oxirgi saqlangan paytdagi holat.`,menyu(u.id))}
   const tez=new Map();
-  async function yangilik(y){const c=y.callback_query,m=y.message,u=(c||m)?.from;if(!u||u.is_bot)return;if(c)tg('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});else if(m.chat?.type!='private')return;
+  async function yangilik(y){const g=y.message||y.edited_message;
+    // guruhlarda bot faqat o'qiydi, hech narsa yozmaydi. Yashirin admin va kanal nomidan yozilgan xabar ham is_bot bo'lib keladi, ular sender_chat bilan ajraladi
+    if(g&&/group$/.test(g.chat?.type)){if(guruh&&g.from?.is_bot&&!g.sender_chat&&!g.forward_origin&&!g.via_bot)guruh(g);return}if(y.edited_message)return;
+    const c=y.callback_query,m=y.message,u=(c||m)?.from;if(!u||u.is_bot)return;if(c)tg('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});else if(m.chat?.type!='private')return;
     const n=Date.now(),v=tez.get(u.id);if(v&&n-v.t<60000){if(++v.n>20)return}else tez.set(u.id,{t:n,n:1});
     const t=c?'':String(m.text||'').trim(),b=/^\/start(?:\s+(\S+))?/.exec(t);
     if(b?.[1]?.startsWith('ega_')){const[k,d]=ol('egakod').split('|');if(k&&b[1]=='ega_'+k&&+d>n){qoy('ega',u.id);qoy('egakod','');return yoz(u.id,'Siz o‘yin egasi sifatida ulandingiz. Yangi akkauntlar, muammolar va har kuni soat 21:00 da kunlik hisobot shu yerga keladi.',menyu(u.id))}return yoz(u.id,'Havola eskirgan. Admin panelidan yangisini oling.')}
+    if(!c&&guruh&&u.id==+ol('ega')){const j=guruh(m,true);if(j)return yoz(u.id,j)}
     if(!await eshik(u))return;if(c&&c.data!='tek')return amal(u,String(c.data));if(c&&!S.akk.get(u.id))return kodBer(u);
     if(b?.[1]=='kod'||t=='/kod')return kodBer(u);if(t=='/akkaunt')return amal(u,'akk');if(t=='/haqida')return amal(u,'haqida');if(t=='/hisobot'&&u.id==+ol('ega'))return amal(u,'hisob');
     return yoz(u.id,`Assalomu alaykum, ${e(u.first_name)}! Bu Namangan Drive o‘yinining boti. Shu yerda akkaunt ochish uchun kod olasiz.`,menyu(u.id))}
@@ -64,11 +69,11 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
       if(!boshi){const b=await tg('getMe');nomi=b.username;qoy('bot',nomi);console.log('bot ulandi: @'+nomi);
         await tg('setMyCommands',{commands:[{command:'kod',description:'Akkaunt ochish uchun kod'},{command:'akkaunt',description:'Akkauntim: pul va mashinalar'},{command:'haqida',description:'O‘yin haqida'}]});await tg('setMyDescription',{description:'Namangan Drive: Namangan ko‘chalarida mashina haydash o‘yini. Shu bot orqali akkaunt oching, pulingiz va mashinalaringiz saqlansin.'});await tg('setMyShortDescription',{short_description:'Namangan Drive o‘yini: akkaunt ochish va yordam. namangandrive.uz'});boshi=1}
       if(!faol)try{const a=await tg('getChatMember',{chat_id:KANAL,user_id:+TOKEN.split(':')[0]});if(!['administrator','creator'].includes(a.status))throw new Error('bot kanalda admin emas: '+a.status);faol=true;qoy('faol',1);console.log('bot faol: kod endi majburiy')}catch(x){const s=String(x.message);if(s!=oq){oq=s;xat(x)}}
-      const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','callback_query']},65000);
+      const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','edited_message','callback_query']},65000);
       for(const y of L){qoy('offset',y.update_id+1);yangilik(y).catch(xat)}
     }catch(x){xat(x);await kut(TEST?50:(x.kutish||5)*1000)}}
   if(TOKEN)yur();else console.log('BOT_TOKEN yo‘q: akkaunt kodsiz ochiladi');
-  return{get faol(){return faol},get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f){boshqa=f},
+  return{get faol(){return faol},get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f,g){boshqa=f;guruh=g},
     // kod to'g'rimi: {tg, tgn} yoki null
     kod(k){const r=S.kod.get(String(k??'').replace(/\D/g,''));return r&&Date.now()-r.t<KODV?r:null},
     // kod olgandan keyin kanaldan chiqib ketganmi. Telegram javob bermasa, o'yinchi to'xtatilmaydi
