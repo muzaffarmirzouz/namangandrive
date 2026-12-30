@@ -1,0 +1,66 @@
+// @namangandrive_bot: akkaunt ochish uchun kod beradi (faqat kanal obunachilariga), akkaunt ma'lumotini ko'rsatadi,
+// unutilgan parolni yangilaydi va o'yin egasiga xabar beradi. Kaliti (token) faqat Railway'dagi BOT_TOKEN da turadi.
+import {randomInt,randomBytes} from 'node:crypto';
+const TOKEN=process.env.BOT_TOKEN||'',API=(process.env.TG_API||'https://api.telegram.org')+'/bot'+TOKEN+'/',KANAL='@namanganliklar_uz',SAYT='https://namangandrive.uz',KODV=6e5,TEST=!!process.env.TG_API;
+const ONLAYN=process.env.ONLAYN||'https://oyin-server-production.up.railway.app/';
+const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),fmt=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+$)/g,' '),kut=ms=>new Promise(r=>setTimeout(r,ms));
+export function makeBot({db,parolla,sovga}){
+  db.exec(`CREATE TABLE IF NOT EXISTS kod(kod TEXT PRIMARY KEY,tg INTEGER NOT NULL UNIQUE,tgn TEXT NOT NULL,t INTEGER NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`);
+  if(!db.prepare('PRAGMA table_info(akk)').all().some(c=>c.name=='tg'))db.exec('ALTER TABLE akk ADD COLUMN tg INTEGER;ALTER TABLE akk ADD COLUMN tgn TEXT;');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS akk_tg ON akk(tg) WHERE tg IS NOT NULL');
+  const q=s=>db.prepare(s),S={ol:q('SELECT v FROM sozlama WHERE k=?'),qoy:q('INSERT INTO sozlama(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v'),akk:q('SELECT * FROM akk WHERE tg=?'),id:q('SELECT * FROM akk WHERE id=?'),
+    kod:q('SELECT * FROM kod WHERE kod=?'),kodT:q('SELECT * FROM kod WHERE tg=?'),kodQ:q('INSERT INTO kod(kod,tg,tgn,t) VALUES(?,?,?,?)'),kodY:q('DELETE FROM kod WHERE tg=?'),kodE:q('DELETE FROM kod WHERE t<?'),bogla:q('UPDATE akk SET tg=?,tgn=? WHERE id=?'),
+    son:q('SELECT count(*) n FROM akk'),yangi:q('SELECT count(*) n FROM akk WHERE ochilgan>=?'),faol:q('SELECT count(*) n FROM akk WHERE oxirgi>=?')};
+  const ol=k=>S.ol.get(k)?.v||'',qoy=(k,v)=>S.qoy.run(k,String(v));
+  // Bot bir marta to'liq ishga tushgach (kalit to'g'ri, kanalda admin) kod majburiy bo'ladi va server qayta yonganda ham shunday qoladi
+  let faol=!!TOKEN&&ol('faol')=='1',nomi=ol('bot')||'namangandrive_bot';
+  async function tg(usul,m={},ms=15000){const r=await fetch(API+usul,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),signal:AbortSignal.timeout(ms)}),j=await r.json().catch(()=>({}));if(!j.ok){const x=new Error(`${usul}: ${j.error_code||r.status} ${j.description||''}`);x.kod=j.error_code||r.status;x.kutish=j.parameters?.retry_after;throw x}return j.result}
+  const xat=x=>console.error('bot:',String(x?.message||x).replaceAll(TOKEN||'\0','***'));
+  const yoz=(chat,text,tugma)=>tg('sendMessage',{chat_id:chat,text:text.slice(0,4000),parse_mode:'HTML',link_preview_options:{is_disabled:true},...(tugma?{reply_markup:{inline_keyboard:tugma}}:{})});
+  // Boshqa bo'limlar (masalan, to'lov) uchun: HTML matn yuboradi. true - yetib bordi. Matndagi begona so'zlar botE bilan tozalansin
+  const yubor=async(chat,t,b)=>{if(!TOKEN||!chat)return false;for(let i=0;i<3;i++)try{await yoz(chat,t,b);return true}catch(x){if(x.kod==403||x.kod==400){xat(x);return false}await kut(TEST?10:(x.kutish||2)*1000)}return false};
+  const egasiga=(t,b)=>yubor(+ol('ega'),t,b),oyinchiga=(id,t,b)=>yubor(S.id.get(id)?.tg,t,b);
+  const M={kod:{text:'🔑 Kod olish',callback_data:'kod'},akk:{text:'👤 Akkauntim',callback_data:'akk'},oyin:{text:'🎮 O‘yinni ochish',url:SAYT},haqida:{text:'ℹ️ O‘yin haqida',callback_data:'haqida'},parol:{text:'🔁 Parolni yangilash',callback_data:'parol'},hisob:{text:'📊 Hisobot',callback_data:'hisob'}};
+  const menyu=id=>[S.akk.get(id)?[M.akk,M.parol]:[M.kod],[M.oyin,M.haqida],...(id==+ol('ega')?[[M.hisob]]:[])];
+  const OBUNA=[[{text:'📢 Kanalga obuna bo‘lish',url:'https://t.me/'+KANAL.slice(1)}],[{text:'✅ Obuna bo‘ldim',callback_data:'kod'}]];
+  let shik=0;const obuna=async id=>{try{const m=await tg('getChatMember',{chat_id:KANAL,user_id:id});return['creator','administrator','member'].includes(m.status)||m.status=='restricted'&&m.is_member===true}catch(x){if(/user not found|participant_id_invalid/i.test(x.message))return false;xat(x);if(Date.now()-shik>36e5){shik=Date.now();egasiga(`⚠️ Kanal obunasini tekshirib bo‘lmayapti, yangi akkaunt ochilmayapti. Bot ${KANAL} kanalida admin ekanini tekshiring.`)}throw x}};
+  async function kodBer(u){const a=S.akk.get(u.id);if(a)return yoz(u.id,`Sizda akkaunt bor: <b>${e(a.nom)}</b>. Bitta Telegram bilan bitta akkaunt ochiladi.\nParolni unutgan bo‘lsangiz, «Parolni yangilash» tugmasini bosing.`,menyu(u.id));
+    let bor;try{bor=await obuna(u.id)}catch{return yoz(u.id,'Obunani hozir tekshirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.',[[M.kod]])}
+    if(!bor)return yoz(u.id,`Akkaunt ochish uchun avval ${KANAL} kanaliga obuna bo‘ling, keyin «Obuna bo‘ldim» tugmasini bosing.`,OBUNA);
+    const n=Date.now();S.kodE.run(n-KODV);let k=S.kodT.get(u.id);if(!k||n-k.t>KODV/2){S.kodY.run(u.id);let c;do c=String(randomInt(1e6)).padStart(6,'0');while(S.kod.get(c));S.kodQ.run(c,u.id,JSON.stringify([u.username||'',[u.first_name,u.last_name].filter(Boolean).join(' ').slice(0,60)]),n);k={kod:c}}
+    return yoz(u.id,`Kodingiz: <code>${k.kod}</code>\n\nO‘yinga qayting, «Akkaunt ochish» oynasida nom va parol o‘ylab toping va shu kodni kiriting. Yangi akkauntga <b>${fmt(sovga)} so‘m</b> o‘yin puli beriladi.\n\nKod kamida 5 daqiqa ishlaydi. Uni hech kimga bermang.`,[[M.oyin]])}
+  const kun=()=>{const T=5*36e5,d=864e5;return Math.floor((Date.now()+T)/d)*d-T}; // Toshkent vaqti bilan bugun boshlanishi
+  async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}`}
+  const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
+  async function amal(u,k){
+    if(k=='kod')return kodBer(u);if(k=='haqida')return yoz(u.id,HAQ,menyu(u.id));
+    if(k=='hisob'&&u.id==+ol('ega'))return yoz(u.id,await hisobot(),[[M.hisob]]);
+    const a=S.akk.get(u.id);if(!a)return yoz(u.id,'Bu Telegram bilan hali akkaunt ochilmagan. Kod oling va o‘yinda akkaunt oching.\n\nIlgari faqat nom va parol bilan ochgan bo‘lsangiz, u ishlayveradi: o‘yinda «Akkauntim bor» orqali kiring.',menyu(u.id));
+    if(k=='parol')return yoz(u.id,`<b>${e(a.nom)}</b> uchun yangi parol olasizmi? Eski parol ishlamay qoladi va hamma qurilmada qayta kirish kerak bo‘ladi.`,[[{text:'Ha, yangi parol',callback_data:'parolha'}],[M.akk]]);
+    if(k=='parolha'){const p=await parolla(a.id);return yoz(u.id,`Akkaunt: <b>${e(a.nom)}</b>\nYangi parol: <code>${p}</code>\n\nO‘yinda «Akkauntim bor» orqali kiring.`,[[M.oyin]])}
+    let s={};try{s=JSON.parse(a.save)||{}}catch{}return yoz(u.id,`👤 <b>${e(a.nom)}</b>\nPul: ${fmt(s.money)} so‘m\nMashinalar: ${s.own?.length||0} ta\nTaksi buyurtmalari: ${fmt(s.rides)}\n\nMa’lumot o‘yin oxirgi saqlangan paytdagi holat.`,menyu(u.id))}
+  const tez=new Map();
+  async function yangilik(y){const c=y.callback_query,m=y.message,u=(c||m)?.from;if(!u||u.is_bot)return;if(c)tg('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});else if(m.chat?.type!='private')return;
+    const n=Date.now(),v=tez.get(u.id);if(v&&n-v.t<60000){if(++v.n>20)return}else tez.set(u.id,{t:n,n:1});
+    if(c)return amal(u,String(c.data));const t=String(m.text||'').trim(),b=/^\/start(?:\s+(\S+))?/.exec(t);
+    if(b?.[1]?.startsWith('ega_')){const[k,d]=ol('egakod').split('|');if(k&&b[1]=='ega_'+k&&+d>n){qoy('ega',u.id);qoy('egakod','');return yoz(u.id,'Siz o‘yin egasi sifatida ulandingiz. Yangi akkauntlar, muammolar va har kuni soat 21:00 da kunlik hisobot shu yerga keladi.',menyu(u.id))}return yoz(u.id,'Havola eskirgan. Admin panelidan yangisini oling.')}
+    if(b?.[1]=='kod'||t=='/kod')return kodBer(u);if(t=='/akkaunt')return amal(u,'akk');if(t=='/haqida')return amal(u,'haqida');if(t=='/hisobot'&&u.id==+ol('ega'))return amal(u,'hisob');
+    return yoz(u.id,`Assalomu alaykum, ${e(u.first_name)}! Bu Namangan Drive o‘yinining boti. Shu yerda akkaunt ochish uchun kod olasiz.`,menyu(u.id))}
+  // Yangi akkauntlar egasiga daqiqada bitta xabar bo'lib boradi: ko'p odam birdan kirsa ham Telegram chegarasidan oshmaydi
+  let navbat=[];setInterval(()=>{if(!navbat.length||!ol('ega'))return navbat.length=0;const L=navbat;navbat=[];egasiga(`🆕 Yangi akkauntlar: ${L.length}\n${L.slice(0,30).map(a=>'• '+a).join('\n')}${L.length>30?`\n…va yana ${L.length-30} ta`:''}\n\nJami: ${fmt(S.son.get().n)}`)},TEST?300:60000).unref();
+  setInterval(()=>{const d=new Date(Date.now()+5*36e5),k=d.toISOString().slice(0,10);if(d.getUTCHours()==21&&ol('ega')&&ol('hisobot')!=k){qoy('hisobot',k);hisobot().then(egasiga)}for(const[i,v]of tez)if(Date.now()-v.t>60000)tez.delete(i)},60000).unref();
+  async function yur(){let boshi=0,oq='';for(;;)try{
+      if(!boshi){const b=await tg('getMe');nomi=b.username;qoy('bot',nomi);console.log('bot ulandi: @'+nomi);
+        await tg('setMyCommands',{commands:[{command:'kod',description:'Akkaunt ochish uchun kod'},{command:'akkaunt',description:'Akkauntim: pul va mashinalar'},{command:'haqida',description:'O‘yin haqida'}]});await tg('setMyDescription',{description:'Namangan Drive: Namangan ko‘chalarida mashina haydash o‘yini. Shu bot orqali akkaunt oching, pulingiz va mashinalaringiz saqlansin.'});await tg('setMyShortDescription',{short_description:'Namangan Drive o‘yini: akkaunt ochish va yordam. namangandrive.uz'});boshi=1}
+      if(!faol)try{const a=await tg('getChatMember',{chat_id:KANAL,user_id:+TOKEN.split(':')[0]});if(!['administrator','creator'].includes(a.status))throw new Error('bot kanalda admin emas: '+a.status);faol=true;qoy('faol',1);console.log('bot faol: kod endi majburiy')}catch(x){const s=String(x.message);if(s!=oq){oq=s;xat(x)}}
+      const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','callback_query']},65000);
+      for(const y of L){qoy('offset',y.update_id+1);yangilik(y).catch(xat)}
+    }catch(x){xat(x);await kut(TEST?50:(x.kutish||5)*1000)}}
+  if(TOKEN)yur();else console.log('BOT_TOKEN yo‘q: akkaunt kodsiz ochiladi');
+  return{get faol(){return faol},get nomi(){return nomi},egasiga,oyinchiga,e,
+    // kod to'g'rimi: {tg, tgn} yoki null
+    kod(k){const r=S.kod.get(String(k??'').replace(/\D/g,''));return r&&Date.now()-r.t<KODV?r:null},
+    bormi:tg=>S.akk.get(tg)?.nom||'',
+    ochildi(id,nom,k){if(k){S.bogla.run(k.tg,k.tgn,id);S.kodY.run(k.tg)}const[u,i]=k?JSON.parse(k.tgn):['',''];navbat.push(`<b>${e(nom)}</b>${i?', '+e(i):''}${u?' @'+e(u):''}`)},
+    egaHavola(){const k=randomBytes(12).toString('hex');qoy('egakod',k+'|'+(Date.now()+9e5));return`https://t.me/${nomi}?start=ega_${k}`}}}
