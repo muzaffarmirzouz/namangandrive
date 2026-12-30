@@ -1,0 +1,62 @@
+// Namangan Drive: akkauntlar serveri. O'yinchining puli, mashinalari va boshqa yutuqlari shu yerda doimiy saqlanadi.
+// O'yin serveridan (server/) alohida turadi: buni yangilash o'ynayotganlarni uzib qo'ymaydi.
+// Parol ochiq saqlanmaydi (scrypt), kirish kalitining (token) ham faqat xeshi saqlanadi.
+import http from 'node:http';
+import {createHash,randomBytes,randomInt,scrypt,timingSafeEqual} from 'node:crypto';
+import {promisify} from 'node:util';
+import {mkdirSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+const PORT=process.env.PORT||8090,DIR=process.env.RAILWAY_VOLUME_MOUNT_PATH||process.env.BAZA||'./baza',KATTA=16000,QURILMA=10;
+// diskka ulanmagan bo'lsa, akkauntlar keyingi yangilanishda o'chib ketardi: bunday holda umuman ishga tushmaydi
+if(process.env.RAILWAY_ENVIRONMENT_ID&&!process.env.RAILWAY_VOLUME_MOUNT_PATH){console.error('Disk (volume) ulanmagan');process.exit(1)}
+const ORIGINS=(process.env.ORIGINS||'https://namangandrive.uz,https://www.namangandrive.uz,http://namangandrive.uz,http://www.namangandrive.uz').split(',').map(s=>s.trim());
+mkdirSync(DIR,{recursive:true});const db=new DatabaseSync(DIR+'/akkaunt.db');
+db.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA busy_timeout=5000;PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS akk(id INTEGER PRIMARY KEY,kalit TEXT NOT NULL UNIQUE,nom TEXT NOT NULL,tuz BLOB NOT NULL,xesh BLOB NOT NULL,save TEXT,qur TEXT,t INTEGER NOT NULL DEFAULT 0,ochilgan INTEGER NOT NULL,oxirgi INTEGER NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS sessiya(xesh BLOB PRIMARY KEY,akk INTEGER NOT NULL REFERENCES akk(id) ON DELETE CASCADE,t INTEGER NOT NULL) STRICT;
+CREATE INDEX IF NOT EXISTS sessiya_akk ON sessiya(akk);`);
+const q=s=>db.prepare(s),S={
+  nom:q('SELECT * FROM akk WHERE kalit=?'),qosh:q('INSERT INTO akk(kalit,nom,tuz,xesh,save,qur,t,ochilgan,oxirgi) VALUES(?,?,?,?,?,?,?,?,?)'),
+  ses:q('SELECT a.* FROM sessiya s JOIN akk a ON a.id=s.akk WHERE s.xesh=?'),sesQ:q('INSERT INTO sessiya(xesh,akk,t) VALUES(?,?,?)'),sesT:q('UPDATE sessiya SET t=? WHERE xesh=?'),sesY:q('DELETE FROM sessiya WHERE xesh=?'),
+  sesE:q('DELETE FROM sessiya WHERE akk=? AND xesh NOT IN (SELECT xesh FROM sessiya WHERE akk=? ORDER BY t DESC LIMIT ?)'),sesH:q('DELETE FROM sessiya WHERE akk=?'),
+  yoz:q('UPDATE akk SET save=?,t=?,oxirgi=? WHERE id=?'),egasi:q('UPDATE akk SET qur=?,t=0,oxirgi=? WHERE id=?'),parol:q('UPDATE akk SET tuz=?,xesh=? WHERE id=?')};
+class Xato extends Error{constructor(kod,s,qosh){super(s);this.kod=kod;this.qosh=qosh}}
+const sha=s=>createHash('sha256').update(s).digest(),scr=promisify(scrypt),xeshla=(p,tuz)=>scr(p.normalize('NFKC'),tuz,32);
+// Nom katta-kichik harf, bo'sh joy va tutuq belgisiga qaramaydi: "O‘tkir 07" bilan "otkir07" bitta akkaunt
+const kalit=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const nomi=s=>{const n=String(s??'').normalize('NFC').replace(/[^\p{L}\p{N} ._'‘’-]/gu,'').replace(/\s+/g,' ').trim(),k=[...kalit(n)].length;if(k<3||[...n].length>20)throw new Xato(400,'Nom 3 tadan 20 tagacha harf yoki raqam bo‘lsin.');return n};
+const parolT=s=>{if(typeof s!='string'||s.length<6||s.length>100)throw new Xato(400,'Parol kamida 6 ta belgi bo‘lsin.');return s};
+const qurT=s=>{if(typeof s!='string'||!/^[a-z0-9-]{8,40}$/i.test(s))throw new Xato(400,'So‘rov noto‘g‘ri.');return s};
+const saveT=s=>{if(!s||typeof s!='object'||Array.isArray(s)||!Array.isArray(s.own)||!s.own.every(i=>Number.isInteger(i)&&i>=0&&i<100)||typeof s.money!='number'||!(s.money>=0))throw new Xato(400,'So‘rov noto‘g‘ri.');s.money=Math.min(9999999999,Math.round(s.money));const j=JSON.stringify(s);if(j.length>KATTA)throw new Xato(413,'Ma’lumot juda katta.');return j};
+const vaqt=t=>Number.isSafeInteger(t)&&t>0?t:0;
+// Urinishlar chegarasi. Bitta manzil ortida klub yoki mobil tarmoqdagi ko'p odam bo'lishi mumkin, shuning uchun manzil bo'yicha chegara kengroq
+const U=new Map();setInterval(()=>{const n=Date.now();for(const[k,v]of U)if(v.t<n)U.delete(k)},60000).unref();
+const soni=k=>{const v=U.get(k);return v&&v.t>Date.now()?v.n:0},sana=(k,ms)=>{const v=U.get(k),n=Date.now();if(v&&v.t>n)v.n++;else U.set(k,{n:1,t:n+ms})};
+const kop=()=>{throw new Xato(429,'Juda ko‘p urinish bo‘ldi. 10 daqiqadan keyin qayta urinib ko‘ring.')};
+// parol xeshi og'ir ish: navbat uzayib ketsa, yangisi olinmaydi
+let band=0;const og=async f=>{if(band>40)throw new Xato(503,'Server band, birozdan keyin qayta urinib ko‘ring.');band++;try{return await f()}finally{band--}};
+const XESH=Buffer.from(process.env.ADMIN_XESH||'68ef61f71d2355b25948ebd46fe4114fb9a693e8af923f0592158bf67e1d9653','hex'); // server/oyin.js dagi admin kalitining xeshi
+const adminmi=c=>timingSafeEqual(sha('namangandrive:'+String(c??'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40)),XESH);
+const token=id=>{const t=randomBytes(24).toString('base64url');S.sesQ.run(sha(t),id,Date.now());S.sesE.run(id,id,QURILMA);return t};
+const kim=m=>{const a=typeof m.token=='string'&&S.ses.get(sha(m.token));if(!a)throw new Xato(401,'Akkauntga qayta kiring.');return a};
+const tuzY=randomBytes(16),oqi=a=>a.save?JSON.parse(a.save):null;
+const Y={
+  async '/ochish'(m,ip){const n=nomi(m.nom),k=kalit(n),p=parolT(m.parol),d=qurT(m.qur),s=saveT(m.save),bor=()=>{if(S.nom.get(k))throw new Xato(409,'Bu nom band. Boshqasini tanlang yoki «Kirish» orqali kiring.')};
+    if(soni('o'+ip)>=60)kop();bor();const tuz=randomBytes(16),x=await og(()=>xeshla(p,tuz));bor();sana('o'+ip,36e5);
+    const t=Date.now(),r=S.qosh.run(k,n,tuz,x,s,d,vaqt(m.t),t,t);return{token:token(Number(r.lastInsertRowid)),nom:n}},
+  async '/kir'(m,ip){const k=kalit(m.nom).slice(0,40),p=typeof m.parol=='string'?m.parol.slice(0,100):'',d=qurT(m.qur);if(soni('n'+k+ip)>=8||soni('n'+k)>=60||soni('i'+ip)>=100)kop();
+    const a=S.nom.get(k),x=await og(()=>xeshla(p,a?a.tuz:tuzY));if(!a||!timingSafeEqual(x,a.xesh)){for(const u of['n'+k+ip,'n'+k,'i'+ip])sana(u,6e5);throw new Xato(403,'Nom yoki parol noto‘g‘ri.')}
+    U.delete('n'+k+ip);S.egasi.run(d,Date.now(),a.id);return{token:token(a.id),nom:a.nom,save:oqi(S.nom.get(k))}},
+  // Sahifa ochilganda. Shu qurilmada yuborilmay qolgan o'zgarish bo'lsa va akkaunt boshqa joyda ochilmagan bo'lsa, u qabul qilinadi
+  '/davom'(m){const a=kim(m),d=qurT(m.qur),n=Date.now(),oz=a.qur==d;if(oz&&m.save&&vaqt(m.t)>=a.t)S.yoz.run(saveT(m.save),vaqt(m.t),n,a.id);else if(!oz)S.egasi.run(d,n,a.id);S.sesT.run(n,sha(m.token));return{nom:a.nom,save:oqi(S.nom.get(a.kalit)),almash:!oz}},
+  '/saqla'(m){const a=kim(m),d=qurT(m.qur),s=saveT(m.save);if(a.qur!=d)throw new Xato(409,'Akkaunt boshqa qurilmada ochildi.');if(vaqt(m.t)>=a.t)S.yoz.run(s,vaqt(m.t),Date.now(),a.id);return{}},
+  '/chiq'(m){if(typeof m.token=='string')S.sesY.run(sha(m.token));return{}},
+  // O'yin egasi parolini unutgan o'yinchiga yangi parol beradi; eski qurilmalardagi kirishlar bekor bo'ladi
+  async '/tiklash'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}const a=S.nom.get(kalit(m.nom));if(!a)throw new Xato(404,'Bunday akkaunt yo‘q.');
+    const H='abcdefghjkmnpqrstuvwxyz23456789',p=Array.from({length:8},()=>H[randomInt(H.length)]).join(''),tuz=randomBytes(16),x=await og(()=>xeshla(p,tuz));S.parol.run(tuz,x,a.id);S.sesH.run(a.id);return{nom:a.nom,parol:p}}};
+const srv=http.createServer((r,w)=>{const o=r.headers.origin||'',ruxsat=ORIGINS.includes('*')||ORIGINS.includes(o),ber=(k,j)=>{if(w.headersSent)return;w.writeHead(k,{'content-type':'application/json','cache-control':'no-store',vary:'origin',...(ruxsat&&o?{'access-control-allow-origin':o}:{})});w.end(JSON.stringify(j))};
+  if(r.method=='GET')return ber(200,{ok:true});const f=Object.hasOwn(Y,r.url)?Y[r.url]:null;if(r.method!='POST'||!f){r.resume();return ber(404,{xato:'Yo‘q'})}if(!ruxsat){r.resume();return ber(403,{xato:'Ruxsat yo‘q'})}
+  const B=[];let n=0;r.on('error',()=>{});r.on('data',b=>{n+=b.length;if(n<=KATTA*4)B.push(b)});r.on('end',async()=>{try{if(n>KATTA*4)throw new Xato(413,'Ma’lumot juda katta.');let m;try{m=JSON.parse(Buffer.concat(B))}catch{}if(!m||typeof m!='object')throw new Xato(400,'So‘rov noto‘g‘ri.');
+    ber(200,await f(m,String(r.headers['x-real-ip']||r.socket.remoteAddress)))}catch(e){if(!(e instanceof Xato))console.error(r.url,e);ber(e.kod||500,{xato:e instanceof Xato?e.message:'Serverda xato bo‘ldi. Birozdan keyin qayta urinib ko‘ring.'})}})});
+srv.listen(PORT,'0.0.0.0',()=>console.log('akkaunt serveri tayyor',PORT));
+for(const s of['SIGTERM','SIGINT'])process.on(s,()=>{srv.close(()=>{db.close();process.exit(0)});srv.closeIdleConnections();setTimeout(()=>process.exit(0),3000)});
