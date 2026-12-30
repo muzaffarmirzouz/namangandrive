@@ -2,7 +2,7 @@
 // viloyat shifoxonasi va bekati, IT Park, viloyat sudi, Avalon. O'rni OpenStreetMap ishtirokchilari (ODbL) bo'yicha,
 // yangi shifoxonaning o'rni, balandliklar va mayda qismlar suratdan taxminiy.
 import * as T from 'three';
-import {PI,HP,box,cyl,beam,joy,tosh,qopla,devorAtlas,yozuvAtlas,dastgoh,blok,uy} from './jihoz.js';
+import {PI,HP,box,cyl,beam,joy,tosh,qopla,devorAtlas,yozuvAtlas,dastgoh,blok,kopb,uy} from './jihoz.js';
 const IIB=joy(1866.5,-738.2,31.8),SUD=joy(1459.3,-521,132.2),NTD=joy(1700.6,-553.3,214.6),ITP=joy(1518,-579.5,2),AVA=joy(1399.5,-522.4,181.5),BEK=joy(1631,-530,199),NEO=joy(1002,-655.8,343.5),NEY=joy(1053.3,-688.7,73.5),NEB=joy(1040,-657.5,16);
 // yumaloq burchakli dom va shifoxona: xarita bo'yicha ko'pburchaklar (soat miliga teskari)
 const DOM=[1733,-587,1759,-602,1766,-604,1795,-599,1789,-582,1767,-586,1742,-572],SH=[1597,-483,1643,-470,1649,-467.5,1655,-474,1680,-506,1692,-497,1667,-465,1652,-452,1638,-454.5,1592.5,-467.5];
@@ -45,15 +45,10 @@ y_('yul',72,72,g=>{g.translate(36,36);g.fillStyle='#e2b63a';g.beginPath();for(le
 t('neo','NEO CLASSIC',420,56,'#b98a2c',0,SE);t('kiy','KIYIMLAR',200,40,'#ffffff','#3a3f45');t('oz','OZIQ-OVQAT',230,40,'#ffffff','#2f6a4a');
 
 export function buildNamangoniy(W,X){
-  const{near,lowQ}=X,K=dastgoh(W,X,{fas:fasM(W),yoz:yozM(W),F,Y,YZ}),{asf,pav,may,site,dun,qar,harf,mashq}=K,B=(...a)=>blok(F,...a);
+  const{near,lowQ}=X,K=dastgoh(W,X,{fas:fasM(W),yoz:yozM(W),F,Y,YZ}),{asf,pav,may,site,dun,qar,harf,mashq}=K,B=(...a)=>blok(F,...a),kop=kopb(W,F);
   const bosh=(j,...L)=>{for(const[u,v,r]of L){const p=j.L(u,v);W.bare.push({x:p[0],z:p[1],r})}};
   const pog=(S,u,v,w,n,c='#cdc8bb',q=.36)=>{for(let i=0;i<n;i++)S.r(i%2?'#c2bdaf':c,box(w,.16,q*(n-i),u,i*.16,v+q*(n-i)/2))};
   const bayroq=(S,u,v,h=9)=>{S.t('#c9cdce',cyl(.05,.08,h,u,0,v,8));for(const[c,y]of[['#1eb53a',0],['#f4f4f2',.42],['#0099b5',.84]])S.r(c,box(2.2,.42,.03,u+1.15,h-1.45+y,v));for(const y of[.42,.84])S.r('#ce1126',box(2.2,.05,.04,u+1.15,h-1.475+y,v))};
-  // ko'pburchak bino: burchaklari r radius bilan yumaloqlanadi (kerak bo'lganlari), devor atlas bo'lagidan uzluksiz o'raladi
-  const kop=(S,o,P,h,n,W0,{r={},y0=0,c='#ddd8cc',tom=.8,faqat}={})=>{const N=P.length/2,Q=[],q=i=>{i=(i+N)%N;return[P[i*2]-o[0],o[1]-P[i*2+1],i]};for(let i=0;i<N;i++){const p=q(i),R0=r[i];if(!R0){Q.push(p);continue}const a=q(i-1),b=q(i+1),m=(e)=>{const l=Math.hypot(e[0]-p[0],e[1]-p[1]),k=Math.min(R0,l*.48)/l;return[p[0]+(e[0]-p[0])*k,p[1]+(e[1]-p[1])*k]},A=m(a),Z=m(b);for(let k=0;k<=7;k++){const f=k/7,g=1-f;Q.push([A[0]*g*g+p[0]*2*f*g+Z[0]*f*f,A[1]*g*g+p[1]*2*f*g+Z[1]*f*f,i])}}
-    let s=0;Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.02)return;const ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);W.bAdd({x:o[0]+(a[0]+b[0])/2-Math.sin(ry)*.4,z:-o[1]+(a[1]+b[1])/2-Math.cos(ry)*.4,w:L/2,d:.4,c:Math.cos(ry),s:Math.sin(ry),h});let z=0;while(z<L-.01){const f=(s%W0),e=Math.min(L-z,W0-f),k=(z+e/2)/L,nn=faqat?.(a[2],b[2])||n;S.f(F(nn,e,h,a[0]+(b[0]-a[0])*k,y0,a[1]+(b[1]-a[1])*k,ry,f/W0,Math.min(1,(f+e)/W0)));z+=e;s+=e}});
-    const sh=k=>{const g=new T.Shape();let mx=0,mz=0;for(const a of Q){mx+=a[0]/Q.length;mz+=a[1]/Q.length}Q.forEach((a,i)=>{const e=Math.hypot(a[0]-mx,a[1]-mz),f=1+k/e;g[i?'lineTo':'moveTo'](mx+(a[0]-mx)*f,-(mz+(a[1]-mz)*f))});return g};S.r(c,new T.ExtrudeGeometry(sh(.35),{depth:tom,bevelEnabled:false}).rotateX(-HP).translate(0,y0+h-.05,0));return Q};
-
   /* ---------- viloyat ichki ishlar boshqarmasi ---------- */
   {const S=site(IIB,980),H=17.4;S.r('#dfe2e2',box(73,H,13,0,0,-6.5));S.f(F('iib',73,H,0,0,.03),F('iib',73,H,0,0,-13.03,PI),F('iib1',13,H,36.53,0,-6.5,HP),F('iib1',13,H,-36.53,0,-6.5,-HP));S.r('#f2f3f2',box(74,.9,14,0,H,-6.5),box(24,2.2,12,0,H+.9,-6.5),box(9,1.6,14.2,-31,H+.9,-6.5));S.col(0,-6.5,73,13,H);
    // orqa qanot

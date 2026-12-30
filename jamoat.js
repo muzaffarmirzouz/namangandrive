@@ -6,6 +6,7 @@ import {fac} from './mashhur.js';
 import {word} from './joylar.js';
 import {JAM,CHB,ONA} from './jamoat_data.js';
 import {NNYOP} from './namangoniy.js';
+import {MASHYOP} from './mashrab.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const PI=Math.PI,inP=(p,x,y)=>{let r=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const a=p[i],b=p[i+1],c=p[j],d=p[j+1];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
 const bb=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.max(b,p[i]);c=Math.min(c,p[i+1]);d=Math.max(d,p[i+1])}return[a,b,c,d]};
@@ -35,7 +36,7 @@ export function buildJam(W,{scene,paver,near,lowQ}){
   JAM.forEach((j,ji)=>{const san=j.n=='SAN’AT MAKTABI',o=mk(j.x,-j.y,lowQ?420:700),pe=edges(j.p),rf=[M.ko,M.qi,M.ya][ji%3],busyP=j.b.map(b=>b[1]);
     flat(j.p,.02,M.grass,o);
     if(j.n=='VILOYAT ICHKI ISHLAR BOSHQARMASI'){o.end();return}// bu bino namangoniy.js da
-    const yop=j.t=='s'&&j.x==1762?NNYOP:()=>false;
+    const yop=j.t=='s'&&j.x==1762?NNYOP:j.n=='DAVLAT PEDAGOGIKA INSTITUTI'?MASHYOP:()=>false;
     let main=null;
     j.b=j.b.filter(([,p])=>{if(p[0]==1632)return false;for(const e of edges(p))for(const t of[0,.25,.5,.75])if(near(e.ax+(e.bx-e.ax)*t,-(e.ay+(e.by-e.ay)*t)).d<1.6)return false;return true});
     j.b.forEach(([lv,p],bi)=>{const A=Math.abs(area(p)),E=edges(p),f=Math.max(1,Math.min(san?2:5,lv||(j.t=='s'?bi<2&&A>420?4:A>380?3:A>170?2:1:j.t=='u'||j.t=='p'?bi==0?4:A>700?3:A>250?2:1:bi==0?3:A>600?2:A>330?2:1))),st=san||j.n=='18-MAKTAB'?'cream':j.t=='s'?'white':j.t=='p'?'white':j.t=='u'?(ji%2?'cream':'white'):['cream','white'][ji%2],H=f*3.5+.5,sq=E.length==4&&A<1300,m=fc(st,f);
@@ -49,6 +50,7 @@ export function buildJam(W,{scene,paver,near,lowQ}){
         j.cx=cx+e.nx*5;j.cy=cy+e.ny*5}});
     /* darvoza: hovli chetining yo'lga eng yaqin joyi */
     let gt=null,gm=1e9;for(const e of pe)for(let s=6;s<e.L-6;s+=4){const x=e.ax+e.dx*s,y=e.ay+e.dy*s,d=near(x,-y).d;if(d<4.6||busyP.some(p=>inP(p,x-e.nx*7,y-e.ny*7)))continue;const k=d+Math.hypot(x-j.cx,y-j.cy)*.12;if(k<gm){gm=k;gt={x,y,e}}}
+    if(j.n=='DAVLAT PEDAGOGIKA INSTITUTI')gt=null;// darvozasi mashrab.js da
     if(gt){const e=gt.e,a=Math.atan2(e.dy,e.dx),ry=Math.atan2(e.nx,-e.ny),X=(u,v=0)=>[gt.x+e.dx*u+e.nx*v,-(gt.y+e.dy*u+e.ny*v)];for(const u of[-4.6,4.6]){const[x,z]=X(u);o.add(M.oq,box(1,4.6,1,x,0,z,a));o.add(rf,box(1.3,.25,1.3,x,4.6,z,a));W.bAdd({x,z,w:.5,d:.5,c:e.dx,s:e.dy,h:4.6})}{const[x,z]=X(0);o.add(M.oq,box(8.4,1.15,.5,x,4.1,z,a));o.add(rf,box(9,.2,.8,x,5.25,z,a))}if(j.n)for(const q of[1,-1]){const[x,z]=X(0,q*.28);o.add(sm,sign(j.n,8,.95,x,4.67,z,ry+(q<0?PI:0)))}
       // yo'lak va ikki chetidagi gullar
       const dx=j.cx-gt.x,dy=j.cy-gt.y,L=Math.hypot(dx,dy),h=Math.atan2(dy,dx),mx=(gt.x+j.cx)/2,my=(gt.y+j.cy)/2;{const g=new T.PlaneGeometry(L+6,7).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*L/5,u.getY(i)*1.4);o.add(M.pave,g.rotateY(h).translate(mx,.035,-my))}

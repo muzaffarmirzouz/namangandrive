@@ -21,7 +21,6 @@ export const LM=[
  {k:'bino',x:-431.5,y:-150,w:36.5,d:13.5,a:12.7,fl:3,s:'glass',n:'SANOATQURILISHBANK'},
  {k:'bino',x:1804,y:-709,w:39.5,d:15.5,a:148.4,fl:3,s:'white',n:'STATISTIKA BOSHQARMASI',por:4,flag:1},
  {k:'bino',x:-309,y:407.5,w:50.5,d:15,a:137.8,fl:3,s:'white',n:'FAVQULODDA VAZIYATLAR',flag:1},
- {k:'bino',x:2827,y:-377,w:74.5,d:17.5,a:68.2,fl:2,s:'glass',n:'DAVLAT XIZMATLARI MARKAZI',flag:1},
  {k:'bino',x:2319.5,y:-563,w:77,d:37,a:28.1,fl:2,s:'cream',n:'MUSIQA VA SAN’AT MAKTABI',por:6},
  {k:'bino',x:2514.5,y:-740,w:56.5,d:15,a:4.9,fl:4,s:'white',n:'UZTELECOM'},
  {k:'masjid',x:1047.5,y:-863,w:51,d:48.5,a:25.3},
