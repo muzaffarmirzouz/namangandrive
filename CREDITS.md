@@ -22,6 +22,7 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "SAMAUTO Avtobus Uz otayo'l ISUZU SAZ HC 40", ItsDiyor: https://sketchfab.com/3d-models/samauto-avtobus-uz-otayol-isuzu-saz-hc-40-3265b28d8ab048ecbe10db29616f7c9c (cars/bus.js: soddalashtirildi, zavod yozuvi olib tashlandi, bo'yog'i o'zgartirildi)
 - "Gbus Bus Stop", sheba1998: https://sketchfab.com/3d-models/gbus-bus-stop-ba4808305d8544eca08c0dcffda79ef4 (cars/bekat.js: yozuvlari almashtirildi, bir qismi olib tashlandi)
 - "Brabus G900 Rocket Edition", Black Snow: https://sketchfab.com/3d-models/brabus-g900-rocket-edition-d760bc7f075345f3acf49c13c8fb3f1e (cars/g900.js: soddalashtirildi, belgi va yozuvlari olib tashlandi)
+- "2024 Porsche 992 GT3 R", Dave Love SketchFab: https://sketchfab.com/3d-models/2024-porsche-992-gt3-r-b76c9b2ae2d548c3869426eac4ab8a19 (cars/porsh.js: soddalashtirildi, belgi, yozuv va reklama naqshlari olib tashlandi, bir xil rangga bo'yaladigan qilindi)
 - "Electric scooter", Res1n: https://sketchfab.com/3d-models/electric-scooter-8f69080a75264007b026d98c69cc963d (cars/skuter.js: soddalashtirildi, yozuvi olib tashlandi)
 - "Old Bicycle", Tidominer: https://sketchfab.com/3d-models/old-bicycle-17ab00cb733443a2b552a2b620a68087 (cars/velo.js: soddalashtirildi, qismlarga ajratildi)
 - "Iphone 14 Pro", mister dude: https://sketchfab.com/3d-models/iphone-14-pro-5cb0778041a34f09b409a38c687bb1d4 (cars/tel.js: soddalashtirildi, belgisi olib tashlandi)

@@ -37,7 +37,7 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
-export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-7000,-1560)},ms:{value:new T.Vector2(12000,5000)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc};
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-7000,-1560)},ms:{value:new T.Vector2(12800,5000)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc};
 // Bo'rtma va yaltirash: rasmning och-to'qligidan, devorda esa suvoq donachalaridan yuza egriligi hisoblanadi
 const bort=(f,o)=>f.replace('void main() {',`float bH=0.;vec3 pN_(vec3 p,vec3 N,float H){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(H)*r+dFdy(H)*q);float l=length(g),m=abs(d)*.75;if(l>m)g*=m/max(l,1e-12);vec3 v=abs(d)*N-g;l=length(v);return l>1e-14?v/l:N;}
 void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

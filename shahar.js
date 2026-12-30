@@ -55,7 +55,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     const B=new QB(ox,oz,1),P=new QB(ox,oz),RF=new QB(ox,oz),DT=new QB(ox,oz),A=new QB(ox,oz),TU=new QB(ox,oz),WK=new QB(ox,oz),CB=new QB(ox,oz),MK=new QB(ox,oz),MY=new QB(ox,oz),MD=new QB(ox,oz),SV=new QB(ox,oz),MA=touch?TU:new QB(ox,oz),trees=[[],[],[]],YZ=[];BK=P;
     /* 1. katta ko'chalar */
     let n=0;for(const[r,i]of ST.get(k0)||[]){const p=r.pts[i],q=r.pts[i+1],h=r.hw,N=r.pts.length-1,f=(k,o,y)=>[k.x-k.dz*o,y+H(k.x,k.z),k.z+k.dx*o],st=(b,o1,o2,y,sc=8)=>b.q(f(p,o2,y),f(q,o2,y),f(q,o1,y),f(p,o1,y),[0,1,0],[o2/sc,p.s/sc,o2/sc,q.s/sc,o1/sc,q.s/sc,o1/sc,p.s/sc]),m={x:(p.x+q.x)/2,z:(p.z+q.z)/2,dx:p.dx,dz:p.dz};
-      st(A,-h,h,0);if(!r.lk3)for(const s of[-1,1]){const inner=r.one&&s<0,w=inner?2.2:3.4,mo=s*(h+w/2),x=m.x-m.dz*mo,z=m.z+m.dx*mo;if(near(x,z,r.id).d<(inner?.2:.6)||near(m.x-m.dz*s*(h+.3),m.z+m.dx*s*(h+.3),r.id).d<.4)continue;
+      st(A,-h,h,0);if(!r.lk3)for(const s of[-1,1]){if(r.one&&s<0&&(r.id=='q24'||r.id=='q25'))continue;const inner=r.one&&s<0,w=inner?2.2:3.4,mo=s*(h+w/2),x=m.x-m.dz*mo,z=m.z+m.dx*mo;if(near(x,z,r.id).d<(inner?.2:.6)||near(m.x-m.dz*s*(h+.3),m.z+m.dx*s*(h+.3),r.id).d<.4)continue;
         const top=.17,nn=[p.dz*s,0,-p.dx*s],u0=p.s/2,u1=q.s/2,a=s*h,b=s*(h+.3),c=s*(h+w);s>0?st(CB,a,b,top,2):st(CB,b,a,top,2);
         s>0?CB.q(f(q,a,0),f(p,a,0),f(p,a,top),f(q,a,top),nn,[.1,u1,.1,u0,.4,u0,.4,u1]):CB.q(f(p,a,0),f(q,a,0),f(q,a,top),f(p,a,top),nn,[.1,u0,.1,u1,.4,u1,.4,u0]);const wb=inner?MD:WK;s>0?st(wb,b,c,top-.005,4):st(wb,c,b,top-.005,4);if(!inner){const n2=[-p.dz*s,0,p.dx*s];s>0?CB.q(f(p,c,-.05),f(q,c,-.05),f(q,c,top),f(p,c,top),n2,[.1,u0,.1,u1,.4,u1,.4,u0]):CB.q(f(q,c,-.05),f(p,c,-.05),f(p,c,top),f(q,c,top),n2,[.1,u1,.1,u0,.4,u0,.4,u1]);
           if(R()<(r.k<2?.42:.30)&&!inJ(m.x,m.z,6)){const o=s*(h+4.4+R()*1.2),X=m.x-m.dz*o,Z=m.z+m.dx*o;if(near(X,Z).d>3.7&&!saytda(X,Z,1,8))trees[R()<.55?0:1].push([X,Z,.75+R()*.4])}
@@ -140,6 +140,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     add(DT,MT.plm,{c:0,d:1});yield;
     /* daraxtlar: hovlilarda va ko'cha bo'yida */
     const nt=low?10:touch?26:70;for(let q=0,e=0;q<nt*3&&e<nt;q++){const u=bor[R()*bor.length|0];if(!u)break;const X=u[0]+(R()-.5)*26,Z=u[1]+(R()-.5)*26;if(near(X,Z).d<4.4||yaqin(X,Z).d<1.7||hovli(X,Z)||yopiq(X,Z,2))continue;trees[R()<.7?0:R()<.6?1:2].push([X,Z,.55+R()*.42]);e++}
+    for(const l of trees)for(let q=l.length-1;q>=0;q--)if(W.bare.some(f=>Math.hypot(f.x-l[q][0],f.z-l[q][1])<f.r))l.splice(q,1);// suratdagi binolar oldi ochiq turadi
     // telefonda har bo'lakda bitta tur daraxt: chizish buyruqlari uch baravar kam
     if(touch||low){const k=(i+j)%2;trees[k]=trees.flat();for(let q=0;q<3;q++)if(q!=k)trees[q]=[]}
     if(D)trees.forEach((l,k)=>{const mx=touch||low?84:160;if(l.length>mx)l.length=mx;if(!l.length)return;for(const[G,m]of[[D.tk,D.tM],[D.kinds[k],k==2?D.lE:D.lM]]){const o=new T.InstancedMesh(G,m,l.length);l.forEach(([x,z,s],i)=>{M4.compose(V.set(x-ox,H(x,z)-.1,z-oz),Q.setFromEuler(E.set(0,i*2.4,0)),V2.set(s,s*(.9+(i*7%5)*.05),s));o.setMatrixAt(i,M4);if(m!=D.tM){const q=.75+((i*13)%10)/22;o.setColorAt(i,CL.setRGB(q*(1+((i*5)%7)/30),q,q*.9))}});o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.computeBoundingSphere();g.add(o)}});yield;

@@ -2,7 +2,7 @@
 // Ishlatish: node yasa/siqish.mjs. Joylashuv 0,5 mm gacha yaxlitlanadi, uchlar ishlatilish tartibida qayta raqamlanadi va
 // farqlar baytlari alohida yoziladi, shunda gzip yaxshi siqadi. O'qiydigan joyi: models.js dagi geo().
 import fs from 'fs';import zlib from 'zlib';
-const D=new URL('../cars/',import.meta.url),NOM=['lo','places','gentra','malibu','sparkn','evak'],PS=5,QS=4;
+const D=new URL('../cars/',import.meta.url),NOM=['lo','places','gentra','malibu','sparkn','evak','porsh'],PS=5,QS=4;
 const buf=s=>{const b=Buffer.from(s,'base64');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
 const farq=(A,w)=>{const n=A.length,B=w*8,o=new Uint8Array(n*w);let k=0;for(let j=0;j<3;j++){let p=0;for(let i=j;i<n;i+=3,k++){const d=(A[i]-p)<<(32-B)>>(32-B),z=(d<<1)^(d>>31);p=A[i];for(let b=0;b<w;b++)o[b*n+k]=z>>>(8*b)}}return o};
 const b64=u=>Buffer.from(u).toString('base64');

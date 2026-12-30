@@ -54,4 +54,4 @@ export function buildYon(W,{scene,near,paver,R,lowQ}){const G=new T.Group();scen
   /* --- Yo'l halqalari ichidagi daraxtzor --- */
   for(const[id,far]of[['L2',0],['L3',0],['L4',0],['L5',0]]){const p=R[id].pts;let cx=0,cz=0;for(const k of p){cx+=k.x/p.length;cz+=k.z/p.length}for(let x=-46;x<=46;x+=lowQ?11:7.5)for(let z=-46;z<=46;z+=lowQ?11:7.5){const X=cx+x+(r()-.5)*3,Z=cz+z+(r()-.5)*3;if(near(X,Z).d<4.5||near(X,Z).d>26)continue;let c=0;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].z>Z)!=(p[j].z>Z)&&X<(p[j].x-p[i].x)*(Z-p[i].z)/(p[j].z-p[i].z)+p[i].x)c^=1;if(c)W.moreTrees.push([X,Z,1+(r()<.35?1:0),.6+r()*.35])}}
   for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].map(nq)),M[k]);o.castShadow=!/lawn|pave|asp|line|red/.test(k);o.receiveShadow=true;G.add(o)}
-  W.yon={names:[['Uch favvora',2613,652,9,1],['Chorsu bog‘i',3225,490,12,1],['Chorsu stoyankasi',SL(0,30)[0],-SL(0,30)[1],9,1],['Chorsu Grand',3083,451.5,16,0]]}}
+  W.yon={names:[['Uch favvora',2613,652,9,1],['Chorsu bog‘i',3225,490,12,1],['Chorsu stoyankasi',SL(0,30)[0],-SL(0,30)[1],9,1],['Chorsu Grand',3087,463.4,30,0]]}}
