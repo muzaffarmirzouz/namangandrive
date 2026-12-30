@@ -14,11 +14,11 @@ export function makeAylan({near,R:project,at}){
       const d=(o.h||0)-H,C=Math.abs(Math.cos(d)),S=Math.abs(Math.sin(d)),A=yl(o),B=yw(o);L.push({o,f,l,v:(o.v||0)*Math.cos(d),a:A*C+B*S,b:A*S+B*C,t:o.ay?o.ay.o-(o.o||0):0})}return L}
   // bo'sh qatorni qidiradi. Qaytaradi: yo'nalish o'qidan necha metr yonga
   function izla(q,OL,to,maj){const L=atrof(q,OL,62),o0=q.o||0,W=yw(q),A=yl(q),r=q.r,T=L.find(e=>e.o==to);if(!T)return null;const uz=Math.min(34,Math.max(20,T.f+T.a+A+5)),ks=q.bus?.55:OG;
-    const C=[];for(let d=1.2;d<=7.2;d+=.4)C.push(d,-d);let e=null,bn=1e9;
+    const C=[];for(let d=.4;d<=7.2;d+=.4)C.push(d,-d);let e=null,bn=1e9;
     for(const d of C){const o=o0+d;if(Math.abs(o)>9.5)continue;let ok=1;
       for(const k of L){const kn=W+k.b+(k.o.gz||k.o.cr||k.o.odam?.45:.28),yo=k.v>2.5&&k.f>4,bor=Math.min(Math.abs(k.l-o),Math.abs(k.l+k.t-o));
         if(k.v<-1.5&&k.f>0){if(bor<kn+.3&&k.f<62)ok=0;continue}
-        if(k.f+k.a<-A-1.2&&(k.v<1||k.f<-A-k.a-4-Math.max(0,k.v-q.v)*2.2)||k.f-k.a>uz||yo)continue;
+        if(k.f+k.a<-A+.3&&(k.v<1||k.f<-A-k.a-4-Math.max(0,k.v-q.v)*2.2)||k.f-k.a>uz||yo)continue;
         if(bor<kn){ok=0;break}
         // siljib ulgurmasdan urilib qoladimi: burilishga joy bormi
         const g=k.f-k.a-A;if(g>-1&&Math.abs(k.l-o0)<kn){const sj=kn+Math.sign(d)*(k.l-o0);if(sj>ks*(Math.max(0,g)+.9)){ok=0;break}}
