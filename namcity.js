@@ -40,7 +40,7 @@ export function buildNamcity(W,{scene,R,at,lowQ}){
     for(const x of[-25+.5,-19.6,-11.6,2.6,13.6,18.7,24.5])P('stone',B(1.1,4.6,1.0,x,3.1,Z-1.5));
     // peshtoq karnizi
     P('trim',B(52,.35,4.0,0,7.5,Z-.2),B(52.4,.45,4.4,0,9.05,Z-.2));P('stone',B(51.6,1.3,3.7,0,7.8,Z-.2));P('conc',B(50,.4,17,0,9.1,-1));for(const x of[-19.6,-11.6,2.6,13.6])P('trim',B(1.2,.7,2.2,x,6.9,Z+.4));for(let i=0;i<64;i++)P('trim',B(.22,.16,.1,-25.5+i*.81,8.86,Z+1.72));
-    o.sign('sinsay',{w:4.6,h:1.25,fg:'#20304e',em:.15},-15.8,8.42,Z+1.75);
+    o.sign('Do‘kon',{w:4.6,h:1.25,fg:'#20304e',em:.15},-15.8,8.42,Z+1.75);
     // zina
     for(let i=0;i<9;i++)P('step',B(6.4,.35*(9-i),.42,-14.6,0,Z+2.4+i*.42));for(const x of[-17.9,-11.3]){P('steel',rod([x,4.1,Z+2.2],[x,1.0,Z+6.1],.03),rod([x,3.7,Z+2.2],[x,.6,Z+6.1],.02));for(let i=0;i<4;i++)P('iron',B(.06,1.05,.06,x,3.05-i*.98,Z+2.3+i*1.25))}o.col(-14.6,Z+4,6.6,4,3);
     // burchakdagi yarim doira ayvon: qora supa, ikki tomonga aylanib tushadigan zina, krem balyustra
@@ -60,7 +60,7 @@ export function buildNamcity(W,{scene,R,at,lowQ}){
     P('stone',C(cr,HR,cx,y0,cz,40));for(let i=0;i<5;i++){const a=.157+i*.314;for(let f=0;f<6;f++){const y=y0+f*fh+.75,ar=f==5;P('white',B(1.7,1.8,.1,0,0,cr).rotateY(a).translate(cx,y,cz));P(ar?'glass':lw(),B(1.5,1.62,.14,0,.08,cr).rotateY(a).translate(cx,y,cz));P('trim',B(1.95,.16,.26,0,-.2,cr).rotateY(a).translate(cx,y,cz));if(ar)P('trim',new T.TorusGeometry(.98,.1,5,12,Math.PI).scale(1,.5,1).translate(0,1.9,cr).rotateY(a).translate(cx,y,cz))}}
     for(const y of[y0-.1,y0+fh*3-.2,y0+fh*5-.35,y0+HR]){P('trim',C(cr+.4,.4,cx,y,cz,40),B(cx-XB+.3,.4,.5,(cx+XB)/2,y,zf+.15),B(.5,.4,cz-ZB,XR+.15,y,(cz+ZB)/2))}P('trim',B(XB+16.9,.4,13.2,(XB-16.5)/2,y0+HL,zf-6.2),C(cr+.8,.3,cx,y0+HR+.4,cz,40),B(cx-XB+.8,.3,21,(cx+XB)/2,y0+HR+.4,zf-10),B(cr+.8,.3,cz-ZB+.5,cx+cr/2+.4,y0+HR+.4,(cz+ZB)/2));P('stone',C(cr+.1,.9,cx,y0+HR+.6,cz,40),B(XB+16.2,.9,12,(XB-16.5)/2,y0+HL+.4,zf-6.4),B(cx-XB,.9,20,(cx+XB)/2,y0+HR+.6,zf-10.2),B(cr,.9,cz-ZB,cx+cr/2,y0+HR+.6,(cz+ZB)/2));for(let i=0;i<40;i++){const x=-16.2+i*.77;P('trim',B(.3,.2,.22,x,y0+(x>XB?HR:HL)-.24,zf+.35))}
     P('black',B(14,1.5,9,-8,y0+HL+1.2,zf-7),B(12,1.5,12,12,y0+HR+1.4,zf-12));for(let i=0;i<8;i++)P('iron',B(.08,1.8,.08,-14+i*1.9,y0+HL+1.3,zf-1),B(.08,.08,5,-14+i*1.9,y0+HL+3,zf-3));P('iron',B(14,.08,.08,-7.4,y0+HL+3,zf-1),B(14,.08,.08,-7.4,y0+HL+3,zf-5));
-    o.sign('sinsay',{w:9.6,h:2.7,fg:'#ffffff',em:.75,font:'900 190px "Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif'},px+3.2,9.75,pz+3.2,A0);
+    o.sign('Do‘kon',{w:9.6,h:2.7,fg:'#ffffff',em:.75,font:'900 190px "Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif'},px+3.2,9.75,pz+3.2,A0);
     // chetdagi yo'lak panjarasi va bayroqlar
     rail(o,-8.5,7.4,Z+6.4,0,1.15,2.3);rail(o,10.6,16,Z+6.4,0,1.15,2.3);
     // klub eshigi: oyna, qora-sariq hoshiya va yozuv
