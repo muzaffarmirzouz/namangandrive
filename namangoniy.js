@@ -59,7 +59,7 @@ export function buildNamangoniy(W,X){
    const p=[],q=(a,b)=>{S.r('#8f4a38',box(b-a,.62,.4,(a+b)/2,0,10.9));S.r('#d8d2c4',box(b-a+.05,.08,.5,(a+b)/2,.62,10.9));p.push(box(b-a,.05,.05,(a+b)/2,.95,10.9),box(b-a,.05,.05,(a+b)/2,2.35,10.9));for(let u=a+.1;u<b;u+=lowQ?.36:.2)p.push(box(.025,1.75,.025,u,.7,10.9));for(let u=a;u<=b+.01;u+=(b-a)/12){p.push(box(.12,2.1,.12,u,.6,10.9));S.y(Y('yul',.5,Math.min(b-1.3,u+1.3),1.65,10.96),Y('yul',.5,Math.min(b-1.3,u+1.3),1.65,10.84,PI))}S.col((a+b)/2,10.9,b-a,.4,2.5)};q(-37,-4);q(4,37);for(const e of[-37,37]){S.r('#8f4a38',box(.4,.62,10.9,e,0,5.45));for(let v=.2;v<10.8;v+=lowQ?.4:.24)p.push(box(.025,1.75,.025,e,.7,v));p.push(box(.05,.05,10.9,e,.95,5.45),box(.05,.05,10.9,e,2.35,5.45));S.col(e,5.45,.4,10.9,2.4)}S.t('#24272b',...p);
    for(const u of[-4.3,4.3]){S.r('#8f4a38',box(.8,2.9,.8,u,0,10.9));S.r('#d8d2c4',box(1,.18,1,u,2.9,10.9));S.n(new T.SphereGeometry(.24,10,8).translate(u,3.35,10.9));S.col(u,10.9,.8,.8,3)}
    // qorovulxona va shlagbaum (ochiq)
-   S.r('#eceeed',box(2.4,2.7,2.4,6.4,0,9.1));S.t('#2b4a78',box(2.44,1.1,2.44,6.4,1.1,9.1));S.r('#2f5aa8',box(2.8,.2,2.8,6.4,2.7,9.1));S.col(6.4,9.1,2.4,2.4,2.8);S.r('#d8a020',box(.4,1.05,.4,-3.6,0,10));for(let i=0;i<9;i++)S.r(i%2?'#f2f2f0':'#c8262e',box(.12,.62,.08,-3.6,1.05+i*.62,10));
+   S.r('#eceeed',box(2.4,2.7,2.4,6.4,0,9.1));S.t('#2b4a78',box(2.44,1.1,2.44,6.4,1.1,9.1));S.r('#2f5aa8',box(2.8,.2,2.8,6.4,2.7,9.1));S.col(6.4,9.1,2.4,2.4,2.8);S.r('#d8a020',box(.4,1.05,.4,-3.6,0,10));for(let i=0;i<4;i++)S.r(i%2?'#f2f2f0':'#c8262e',box(.12,.62,.08,-3.6,1.05+i*.62,10));
    S.yer(asf,73,10.5,0,5.5,.016,8);S.yer(asf,7.4,6.6,0,14,.03,8);S.yer(pav,73,1.8,0,.9,.03,4);for(const e of[-1,1])for(let i=0;i<=5;i++)S.r('#e6e6e2',box(.1,.02,5,e*(4.4+i*3.2),.03,7));
    for(const u of[-24,-8,8,24])S.lamp(u,6,14);bayroq(S,-9.5,2.4,11);bosh(IIB,[-30,14,11],[-10,14,11],[10,14,11],[30,14,11]);S.done();
    for(let u=-35;u<37;u+=lowQ?8:5.4)if(u<-11.8||u>6.5){const w=IIB.L(u,12.15);if(near(w[0],w[1]).d>1.6)qar(w[0],-w[1],1.15+((u*7|0)%4)*.06)}
@@ -123,7 +123,7 @@ export function buildNamangoniy(W,X){
    bayroq(S,-12.2,5.7,10);
    // sharli ustunchalar va pastki panjara, o'rtasi ochiq
    const J=[],q=(a,b,v)=>{for(let u=a;u<=b;u+=2.4){S.r('#e6e3da',cyl(.09,.12,1.1,u,0,v,8));S.n(new T.SphereGeometry(.17,10,8).translate(u,1.25,v))}J.push(box(b-a,.05,.05,(a+b)/2,.85,v),box(b-a,.05,.05,(a+b)/2,.35,v));S.col((a+b)/2,v,b-a,.3,1.2)};q(-13.6,-11,13.4);q(2.8,12.4,13.4);S.t('#3a3f45',...J);
-   S.yer(pav,24,5.4,0,2.8,.03,4);S.yer(asf,25,8.6,0,9.6,.016,8);for(const u of[-10,0,9])S.lamp(u,5,14);bosh(SUD,[-9,9,10],[4,9,10],[12,9,9]);S.done();
+   S.yer(pav,24,5.4,0,2.8,.03,4);S.yer(asf,25,8.6,0,9.6,.016,8);for(const u of[-10,0,9])S.lamp(u,5,14);bosh(SUD,[-9,9,10],[-9,20,8],[4,9,10],[12,9,9]);S.done();
    const ch=-SUD.a+HP;W.sudV={x:SUD.x,z:SUD.z,a:SUD.a,h:ch,joy:[...[3.6,6.8,10,13.2].map((u,i)=>[...SUD.L(u,9.8),0,i>2?1:0,ch]),...[-10.8,-14,-17.2].map(u=>[...SUD.L(u,9.8),0,1,ch])],eshik:()=>SUD.L(cu+(Math.random()-.5)*2.4,3+Math.random()*1.4),yol:(x,z)=>{const d=x-SUD.x,e=z-SUD.z,u=d*SUD.c-e*SUD.n,v=d*SUD.n+e*SUD.c;return Math.abs(u-cu)<3&&v>2.4&&v<24}}}
 
   /* ---------- Neo Classic: suratga qarab yangilandi ---------- */
