@@ -97,6 +97,8 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
     s.fragmentShader=f};
   m.customProgramCacheKey=()=>JSON.stringify([o.ns,o.gr,o.sn,o.ev,o.leaf,o.wet,o.color,o.rough,o.emis,o.vMain,o.bp,o.win,o.fas,o.metal]);
   return m}
+// Fara nurlari: ustma-ust tushganda qo'shilib oqarib ketmaydi, yorug'lik chegaraga yaqinlashgan sari kamroq qo'shiladi
+export const yumshoq=m=>{m.blending=T.CustomBlending;m.blendSrc=T.OneMinusDstColorFactor;m.blendDst=T.OneFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor;m.premultipliedAlpha=true;return m};
 export const std=(p,o)=>lit(new T.MeshStandardMaterial(p),o);
 // qor yog'maydigan (mashina, odam) sirtlar
 export const lit0=(m,o)=>lit(m,{...o,ns:1}),std0=(p,o)=>lit(new T.MeshStandardMaterial(p),{...o,ns:1});
