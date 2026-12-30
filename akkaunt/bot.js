@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   async function tg(usul,m,ms){for(let i=0;;i++)try{return await tgBir(usul,m,ms)}catch(x){if(x.kod||i>1||usul=='getUpdates')throw x;await kut(TEST?10:1000*(i+1))}}
   async function tgBir(usul,m={},ms=15000){const r=await fetch(API+usul,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),signal:AbortSignal.timeout(ms)}),j=await r.json().catch(()=>({}));if(!j.ok){const x=new Error(`${usul}: ${j.error_code||r.status} ${j.description||''}`);x.kod=j.error_code||r.status;x.kutish=j.parameters?.retry_after;throw x}return j.result}
   const xat=x=>console.error('bot:',(String(x?.message||x)+(x?.cause?` (${x.cause.code||x.cause.message})`:'')).replaceAll(TOKEN||'\0','***'));
-  const yoz=(chat,text,tugma)=>tg('sendMessage',{chat_id:chat,text:text.slice(0,4000),parse_mode:'HTML',link_preview_options:{is_disabled:true},...(tugma?{reply_markup:{inline_keyboard:tugma}}:{})});
+  const yoz=(chat,text,tugma)=>tg('sendMessage',{chat_id:chat,text:text.slice(0,4000).toWellFormed(),parse_mode:'HTML',link_preview_options:{is_disabled:true},...(tugma?{reply_markup:{inline_keyboard:tugma}}:{})});
   // Boshqa bo'limlar (masalan, to'lov) uchun: HTML matn yuboradi. true - yetib bordi. Matndagi begona so'zlar botE bilan tozalansin
   const yubor=async(chat,t,b)=>{if(!TOKEN||!chat)return false;for(let i=0;i<3;i++)try{await yoz(chat,t,b);return true}catch(x){if(x.kod==403||x.kod==400){xat(x);return false}await kut(TEST?10:(x.kutish||2)*1000)}return false};
   const egasiga=(t,b)=>yubor(+ol('ega'),t,b),oyinchiga=(id,t,b)=>yubor(S.id.get(id)?.tg,t,b);
