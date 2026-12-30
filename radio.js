@@ -41,6 +41,8 @@ export class Radio{
     // hamma bilan bir vaqtda bo'lsin: 2 soniyadan ko'p farq bo'lsa, soatga to'g'rilanadi
     const p=((this.hozir()-this.sh-this.T[this.k])%this.U+this.U*1.5)%this.U-this.U/2;if(Math.abs(p)>2)return this.ula();
     this.chal(el);const o=this.e[1-this.c],m=this.id(this.k+1);setTimeout(()=>{if(this.i&&o!==this.e[this.c]&&!this.zp)this.yukla(o,m,S+m+'.mp3')},900);this.onUI()}
+  // hozir radioda odam gapiryaptimi (boshlovchi, yangilik, reklama yoki tezkor xabar)
+  gapda(){if(!this.i||!this.e)return false;if(this.zon)return true;const n=this.e[this.c].nom;return!!n&&'nsyx'.includes(n[0])}
   duck(v){if(this.mg)this.mg.gain.setTargetAtTime(v?.16:1,this.s.a.currentTime,v?.18:.5)}
   // o'yindagi voqea: qulay payt kelganda musiqa ustidan aytiladi
   xabar(n,{kech=3,oxir=60,oraliq=240}={}){const t=this.hozir();if(!this.i||!D.d[n]||(this.bo??={})[n]>t-oraliq)return;if(this.navbat&&this.navbat.n!=n&&this.navbat.oxir>t&&n!='zu')return;this.navbat={n,vaqt:t+kech,oxir:t+oxir}}

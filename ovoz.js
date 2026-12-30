@@ -2,7 +2,7 @@
 import D from './ovoz/royxat.js';
 const MAX=70;
 export function makeOvoz(snd,ear){
-  let xt=0;const O={uz:0,now:null,q:[],nq:null},C=new Map(),bus={};let tk=0;
+  let xt=0,dk=0,dkT=0;const O={uz:0,now:null,q:[],nq:null},C=new Map(),bus={};let tk=0;
   const flat=(l,o=[])=>{if(!l)return o;if(l.id&&l.t)o.push(l);else if(typeof l=='object')for(const k in l)flat(l[k],o);return o};
   const get=o=>{let p=C.get(o.id);if(p){C.delete(o.id);C.set(o.id,p);return p}const[k,i,n]=D[o.id];p=import(`./ovoz/t${k}.js`).then(m=>{const a=i%3,s=atob(m.default.slice((i-a)/3*4,Math.ceil((i+n)/3)*4)),b=new Uint8Array(n);for(let j=0;j<n;j++)b[j]=s.charCodeAt(a+j);return new Promise((y,x)=>snd.a.decodeAudioData(b.buffer,y,x))});p.catch(()=>{C.delete(o.id);if(++xt>2)O.uz=1});C.set(o.id,p);while(C.size>MAX)C.delete(C.keys().next().value);return p};
   const curve=(()=>{const c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.6);return c})();
@@ -15,16 +15,22 @@ export function makeOvoz(snd,ear){
     else if(fx=='xona'){const d=a.createDelay(.3),h=gn(.20),l=f('lowpass',2400);d.delayTime.value=.047;ch();i.connect(d);d.connect(l);l.connect(h);h.connect(d);h.connect(bus.out)}
     else ch();return bus[fx]=i};
   O.ok=()=>!!snd.a&&!snd.mt&&!O.uz;O.has=o=>!!(o&&o.id&&D[o.id])&&O.ok();O.len=o=>D[o.id]?.[3]||1.2+o.t.length*.055;O.pre=l=>{if(O.ok())for(const o of flat(l))if(D[o.id])get(o)};
-  const duck=v=>{if(!snd.a)return;const t=snd.a.currentTime;snd.eng.gain.setTargetAtTime(v?.5:1,t,.12);snd.mus?.gain.setTargetAtTime(v?.28:1,t,.15)};
-  const hush=(w)=>{const n=O.now;if(!n)return;O.now=null;if(n.s){const t=snd.a.currentTime;n.g.gain.setTargetAtTime(0,t,.03);try{n.s.stop(t+.15)}catch{}}};
+  // gap ketayotganda radio: 1 - musiqa zo'rg'a eshitilib turadi, 2 - radioda ham gapirishyapti, u butunlay jim bo'ladi (ikki kishi baravar gapirmasin)
+  const duck=v=>{if(dk==v||!snd.a)return;const t=snd.a.currentTime;snd.eng.gain.setTargetAtTime(v?.5:1,t,.12);snd.mus?.gain.setTargetAtTime([1,.07,0][v],t,v?.06:.4);dk=v};O.radGap=()=>0;
+  // to'xtatish: gap ham, uning ratsiya shovqini ham birga o'chadi
+  const hush=()=>{const n=O.now;if(!n)return;O.now=null;n.uz=1;if(n.s){const a=snd.a,t=a.state=='running'?a.currentTime+.15:0;n.g.gain.setTargetAtTime(0,a.currentTime,.03);for(const s of[n.s,n.z])try{s?.stop(t)}catch{}}};
+  // yuklanmagan gap: ovozi o'rniga matni chiqadi
+  const xato=n=>{if(O.now!=n)return;O.now=null;O.matn?.(n.o,n.kind)};
+  // yozuv hali yuklanyaptimi (navbat shu paytda kutadi, aks holda gap yarmida uziladi)
+  O.kut=()=>!!O.now&&!O.now.s;
   // bitta gap; davomiyligini (soniya) qaytaradi, ovoz bo'lmasa 0
-  O.play=(o,{fx='',at=null,vol=1,kind='gap'}={})=>{if(!O.has(o))return 0;hush();const n=O.now={o,kind,id:++tk,end:performance.now()/1000+D[o.id][3]+.05};duck(1);const t0=performance.now();
-    get(o).then(b=>{if(O.now!=n)return;const late=(performance.now()-t0)/1000;if(late>4){O.now=null;return}n.end+=late;const a=snd.a,s=a.createBufferSource(),g=a.createGain();s.buffer=b;let v=vol,p=0;if(at&&ear){const e=ear(),dx=at[0]-e[0],dz=at[1]-e[1],d=Math.hypot(dx,dz);v*=Math.max(.35,Math.min(1,9/Math.max(6,d)));p=Math.max(-.6,Math.min(.6,(-dx*e[3]+dz*e[2])/Math.max(4,d)*.7))}
+  O.play=(o,{fx='',at=null,vol=1,kind='gap'}={})=>{if(!O.has(o))return 0;hush();const n=O.now={o,kind,id:++tk,t0:performance.now()/1000,end:0};duck(O.radGap()?2:1);
+    get(o).then(b=>{if(O.now!=n)return;n.end=performance.now()/1000+D[o.id][3]+.05;const a=snd.a,s=a.createBufferSource(),g=a.createGain();s.buffer=b;let v=vol,p=0;if(at&&ear){const e=ear(),dx=at[0]-e[0],dz=at[1]-e[1],d=Math.hypot(dx,dz);v*=Math.max(.35,Math.min(1,9/Math.max(6,d)));p=Math.max(-.6,Math.min(.6,(-dx*e[3]+dz*e[2])/Math.max(4,d)*.7))}
       g.gain.value=v;s.connect(g);if(p&&a.createStereoPanner){const q=a.createStereoPanner();q.pan.value=p;g.connect(q);q.connect(path(fx))}else g.connect(path(fx));let w=a.currentTime+.02;
-      if(fx=='rat'){snd.burst(2300,.8,.20,.09);w+=.10;const z=a.createBufferSource(),h=a.createGain();z.buffer=snd.nb;z.loop=true;h.gain.value=.018;z.connect(h);h.connect(path('rat'));z.start(w);z.stop(w+b.duration+.08);setTimeout(()=>{if(O.now==n||!O.now)snd.burst(1800,.8,.16,.12)},(b.duration+.14)*1000)}
-      s.start(w);n.s=s;n.g=g}).catch(()=>{if(O.now==n)O.now=null});return D[o.id][3]};
-  O.busy=()=>!!O.now||O.q.length>0;O.stop=()=>{O.q=[];O.w=0;hush();duck(0)};
+      if(fx=='rat'){snd.burst(2300,.8,.20,.09);w+=.10;n.end+=.1;const z=n.z=a.createBufferSource(),h=a.createGain();z.buffer=snd.nb;z.loop=true;h.gain.value=.018;z.connect(h);h.connect(path('rat'));z.start(w);z.stop(w+b.duration+.08);setTimeout(()=>{if(!n.uz&&(O.now==n||!O.now))snd.burst(1800,.8,.16,.12)},(b.duration+.14)*1000)}
+      s.start(w);n.s=s;n.g=g}).catch(()=>xato(n));return D[o.id][3]};
+  O.busy=()=>!!O.now||O.q.length>0;O.stop=()=>{O.q=[];O.w=0;hush();dkT=0};
   // navigator: boshqa gap ketayotgan bo'lsa, biroz kutadi
   O.nav=(o,wait=2.5)=>{if(O.has(o))O.nq={o,t:wait}};
-  O.tick=dt=>{if(!snd.a)return;if(O.now&&performance.now()/1000>O.now.end){O.now=null;if(!O.q.length)duck(0)}if(O.nq){if(!O.now&&!O.q.length){const o=O.nq.o;O.nq=null;O.play(o,{kind:'nav'})}else if((O.nq.t-=dt)<0)O.nq=null}};
+  O.tick=dt=>{if(!snd.a)return;const t=performance.now()/1000,n=O.now;if(n&&!n.s){if(t-n.t0>4)xato(n)}else if(n&&t>n.end)O.now=null;if(O.now||O.q.length){dkT=.45;duck(O.radGap()?2:1)}else if((dkT-=dt)<=0)duck(0);if(O.nq){if(!O.now&&!O.q.length){const o=O.nq.o;O.nq=null;O.play(o,{kind:'nav'})}else if((O.nq.t-=dt)<0)O.nq=null}};
   return O}
