@@ -7,6 +7,7 @@ import {makeYol} from './yolov.js';
 import {makeKirish} from './kirish.js';
 import {makeAdmin} from './admin.js';
 import {AK,store,akkOyna} from './akkaunt.js';
+import {makeTolov} from './tolov.js';
 import {makeShahar} from './shahar.js';
 import {makeNav} from './nav.js';
 import * as T from 'three';
@@ -1095,7 +1096,7 @@ const chiz=dt=>{if(rpass.scene!==scene){RG.kn.value.y=0;EN.asl();EN.boshqa();com
 // kirish mumkin bo'lgan ikki joy: Namcity Games klubi va GTA Avtomoyka
 const BG=(()=>{const L=[],e=W.ncDoor;L.push({k:'klub',x:e[0]+Math.cos(e[2])*.35,z:e[1]+Math.sin(e[2])*.35,y:.17+W.hill(e[0],e[1]),sx:e[0]+Math.cos(e[2])*2.3,sz:e[1]+Math.sin(e[2])*2.3,r:1.15,c1:0xff3ddc,c2:0x35d6ff});if(W.moyka){const m=W.moyka.L(6,5.7);L.push({k:'moyka',x:m[0],z:m[1],y:.02+W.hill(...m),r:1.95,c1:0x35b6ff,c2:0xffd83a,ko:()=>!WS.on})}{const q=W.xotira,c={k:'gul',c1:0xff5a7a,c2:0xffd9a0};L.push({...c,x:q.GUL[0],z:q.GUL[1],y:.08,r:1.5,t:'GUL OLISH',ko:()=>!XT.bor&&!XT.on},{...c,x:q.QOY[0],z:q.QOY[1],y:.02+W.hill(...q.QOY),r:1.1,t:'GUL QO‘YISH',ko:()=>XT.bor&&!XT.on})}return makeBelgi({scene,U,cam,L})})();
 window.__g={XT,maskan,sudIn,sudHukm,sudOut,mkJoy,KAYF,huqT,YM,JL,joyBer,ochiqqa,come,moslash,radV,towStart,sorry,toza,fotoSet,officeIn,bust,ren,get OX(){return OX},hero,YL,get BJ(){return BJ},bjTanla,joyQoy,get JY(){return JY},get ADM(){return ADM},get KIR(){return KIR},get ich(){return ich},getIn,getOut,BG,YU,yukla,chiz,KV,amb,EN,quyosh,vaqtTick,get AV(){return AV},ML,burch,get look(){return look},yengil,ao,OV,gapir,gapda,XB,xabar,NV,TH,ND,near,inJ,route,KL,klubGo,WS,CH,TX,RN,SH,bust,chaseGo,dof2,snd,inp,VIS,setFasl,get fasl(){return fasl},U,impDesk,impSet,impPlace,tanish,JM,get SHA(){return SHA&&{band:SHA.band,tick:ms=>SHA.tick(ms,me().x,me().z),s:SHA}},save_:save,VL,SC,DA,openDoor,arrest,get car(){return car},hero,dpc,odr,GS,RT,LK,STP,carFree,fleet,flow,BP,BUSR,bekat,pj:project,att:at,net,Q,OF,ZB,xing,offLoad,officeStep,proto,D,dtp,onHit,setDmg,radio,carAct,PRICE,T,bloom,F,action,talk,rideOn,rideOff,peds,prompts,setCar,carUI,GAR,menuPos,Y,J,P,W,R,cam,step,keys,start,setTime,violate,FINE,posts,cars,place,SB,ren,comp,save,startStop,scene,camP,camT,get mode(){return mode},render(){EN.tick(1);chiz(.016)},noLoop:false};
-akkOyna({$,save,fmt,toast,qayta:keepGo,pul:n=>{money(n);snd.cash?.();carUI()}});const KIR=makeKirish({$,save,store,yangi:()=>{const v=car.visible;setCar(save.car);car.visible=v;try{fixN(car)}catch{}net.raqam=save.raqam;RASM.raqam(save.raqam);RASM.mash(save.car,save.color)}});
+akkOyna({$,save,fmt,toast,qayta:keepGo,pul:n=>{money(n);snd.cash?.();carUI()}});makeTolov({$,save,money:n=>{money(n);carUI()},fmt,toast,snd});const KIR=makeKirish({$,save,store,yangi:()=>{const v=car.visible;setCar(save.car);car.visible=v;try{fixN(car)}catch{}net.raqam=save.raqam;RASM.raqam(save.raqam);RASM.mash(save.car,save.color)}});
 // admin va sovg'alar
 const bosh=()=>mode=='play'&&!KL.on&&!OF.on&&!WS.on&&!JM.on&&D.st=='off'&&Y.st=='off'&&!Q.st&&!F.tx&&!F.ride&&!RN.on&&!RN.app&&!TX.ph&&!XT.on&&!impHere()&&!huqT();
 const ich={

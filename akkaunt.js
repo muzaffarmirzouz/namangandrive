@@ -32,6 +32,8 @@ AK.ochish=async(nom,parol,kod)=>{const s=ajrat(ol(K),false),j=await sora('/ochis
 // Bor akkauntga kirish: qurilmadagi akkauntsiz o'yin chetga olib qo'yiladi va akkauntdan chiqilganda qaytadi. Keyin sahifa qayta ochiladi
 AK.kir=async(nom,parol)=>{const j=await sora('/kir',{nom,parol});qoy(KM,ajrat(ol(K),false));if(j.save)yozib(j.save);A={token:j.token,nom:j.nom,yangi:0};qoy(KA,A);muz=1};
 AK.chiq=async()=>{if(A?.yangi)await yubor({qat:1});const a=A;sora('/chiq',{token:a.token}).catch(()=>{});const m=ol(KM),q=ajrat(ol(K),true);uz();qoy(KM,null);qoy(K,m?.own?{...m,...q}:q);muz=1};
+// boshqa modullar (tolov.js) uchun: akkaunt kaliti bilan so'rov
+AK.sora=(y,m)=>sora(y,{...m,...(A?{token:A.token}:{})});Object.defineProperty(AK,'muz',{get:()=>!!muz});
 AK.tikla=(kalit,nom)=>sora('/tiklash',{kalit,nom});
 AK.ega=kalit=>sora('/ega',{kalit});
 // bot ishlayaptimi: ishlasa, yangi akkauntga botdan olingan kod kerak
