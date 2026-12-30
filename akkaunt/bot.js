@@ -1,7 +1,11 @@
 // @namangandrive_bot: akkaunt ochish uchun kod beradi (faqat kanal obunachilariga), akkaunt ma'lumotini ko'rsatadi,
 // unutilgan parolni yangilaydi va o'yin egasiga xabar beradi. Kaliti (token) faqat Railway'dagi BOT_TOKEN da turadi.
 import {randomInt,randomBytes} from 'node:crypto';
-const TOKEN=process.env.BOT_TOKEN||'',API=(process.env.TG_API||'https://api.telegram.org')+'/bot'+TOKEN+'/',KANAL='@namanganliklar_uz',SAYT='https://namangandrive.uz',KODV=6e5,TEST=!!process.env.TG_API;
+import net from 'node:net';
+import dns from 'node:dns';
+// Railway'da tashqariga faqat IPv4 bor. Node ikkala manzilni 250 ms dan sinab, Telegram'ga ba'zan ulana olmay qolardi
+net.setDefaultAutoSelectFamily(false);dns.setDefaultResultOrder('ipv4first');
+const TOKEN=process.env.BOT_TOKEN||'',API=(process.env.TG_API||'https://api.telegram.org')+'/bot'+TOKEN+'/',KANAL='@namanganliklar_uz',SAYT='https://namangandrive.uz',KODV=18e5,TEST=!!process.env.TG_API;
 const ONLAYN=process.env.ONLAYN||'https://oyin-server-production.up.railway.app/';
 const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),fmt=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+$)/g,' '),kut=ms=>new Promise(r=>setTimeout(r,ms));
 export function makeBot({db,parolla,sovga}){
@@ -15,8 +19,10 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   const ol=k=>S.ol.get(k)?.v||'',qoy=(k,v)=>S.qoy.run(k,String(v));
   // Bot bir marta to'liq ishga tushgach (kalit to'g'ri, kanalda admin) kod majburiy bo'ladi va server qayta yonganda ham shunday qoladi
   let faol=!!TOKEN&&ol('faol')=='1',nomi=ol('bot')||'namangandrive_bot';
-  async function tg(usul,m={},ms=15000){const r=await fetch(API+usul,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),signal:AbortSignal.timeout(ms)}),j=await r.json().catch(()=>({}));if(!j.ok){const x=new Error(`${usul}: ${j.error_code||r.status} ${j.description||''}`);x.kod=j.error_code||r.status;x.kutish=j.parameters?.retry_after;throw x}return j.result}
-  const xat=x=>console.error('bot:',String(x?.message||x).replaceAll(TOKEN||'\0','***'));
+  // tarmoq uzilsa (Telegram javob bermasa), ikki marta qayta uriniladi: o'yinchining kodi yo'lda yo'qolmasin
+  async function tg(usul,m,ms){for(let i=0;;i++)try{return await tgBir(usul,m,ms)}catch(x){if(x.kod||i>1||usul=='getUpdates')throw x;await kut(TEST?10:1000*(i+1))}}
+  async function tgBir(usul,m={},ms=15000){const r=await fetch(API+usul,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),signal:AbortSignal.timeout(ms)}),j=await r.json().catch(()=>({}));if(!j.ok){const x=new Error(`${usul}: ${j.error_code||r.status} ${j.description||''}`);x.kod=j.error_code||r.status;x.kutish=j.parameters?.retry_after;throw x}return j.result}
+  const xat=x=>console.error('bot:',(String(x?.message||x)+(x?.cause?` (${x.cause.code||x.cause.message})`:'')).replaceAll(TOKEN||'\0','***'));
   const yoz=(chat,text,tugma)=>tg('sendMessage',{chat_id:chat,text:text.slice(0,4000),parse_mode:'HTML',link_preview_options:{is_disabled:true},...(tugma?{reply_markup:{inline_keyboard:tugma}}:{})});
   // Boshqa bo'limlar (masalan, to'lov) uchun: HTML matn yuboradi. true - yetib bordi. Matndagi begona so'zlar botE bilan tozalansin
   const yubor=async(chat,t,b)=>{if(!TOKEN||!chat)return false;for(let i=0;i<3;i++)try{await yoz(chat,t,b);return true}catch(x){if(x.kod==403||x.kod==400){xat(x);return false}await kut(TEST?10:(x.kutish||2)*1000)}return false};
@@ -28,8 +34,8 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   async function kodBer(u){const a=S.akk.get(u.id);if(a)return yoz(u.id,`Sizda akkaunt bor: <b>${e(a.nom)}</b>. Bitta Telegram bilan bitta akkaunt ochiladi.\nParolni unutgan bo‘lsangiz, «Parolni yangilash» tugmasini bosing.`,menyu(u.id));
     let bor;try{bor=await obuna(u.id)}catch{return yoz(u.id,'Obunani hozir tekshirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.',[[M.kod]])}
     if(!bor)return yoz(u.id,`Akkaunt ochish uchun avval ${KANAL} kanaliga obuna bo‘ling, keyin «Obuna bo‘ldim» tugmasini bosing.`,OBUNA);
-    const n=Date.now();S.kodE.run(n-KODV);let k=S.kodT.get(u.id);if(!k||n-k.t>KODV/2){S.kodY.run(u.id);let c;do c=String(randomInt(1e6)).padStart(6,'0');while(S.kod.get(c));S.kodQ.run(c,u.id,JSON.stringify([u.username||'',[u.first_name,u.last_name].filter(Boolean).join(' ').slice(0,60)]),n);k={kod:c}}
-    return yoz(u.id,`Kodingiz: <code>${k.kod}</code>\n\nO‘yinga qayting, «Akkaunt ochish» oynasida nom va parol o‘ylab toping va shu kodni kiriting. Yangi akkauntga <b>${fmt(sovga)} so‘m</b> o‘yin puli beriladi.\n\nKod kamida 5 daqiqa ishlaydi. Uni hech kimga bermang.`,[[M.oyin]])}
+    const n=Date.now();S.kodE.run(n-KODV);let k=S.kodT.get(u.id);if(!k||n-k.t>12e5){S.kodY.run(u.id);let c;do c=String(randomInt(1e6)).padStart(6,'0');while(S.kod.get(c));S.kodQ.run(c,u.id,JSON.stringify([u.username||'',[u.first_name,u.last_name].filter(Boolean).join(' ').slice(0,60)]),n);k={kod:c}}
+    return yoz(u.id,`Kodingiz: <code>${k.kod}</code>\n\nO‘yinga qayting, «Akkaunt ochish» oynasida nom va parol o‘ylab toping va shu kodni kiriting. Yangi akkauntga <b>${fmt(sovga)} so‘m</b> o‘yin puli beriladi.\n\nKod kamida 10 daqiqa ishlaydi. Uni hech kimga bermang.`,[[M.oyin]])}
   const kun=()=>{const T=5*36e5,d=864e5;return Math.floor((Date.now()+T)/d)*d-T}; // Toshkent vaqti bilan bugun boshlanishi
   async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}`}
   const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
