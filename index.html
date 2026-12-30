@@ -293,7 +293,7 @@ if(window.vkKut)await vkKut;
 // O'yin fayllari oldindan olinadi: internet uzilib, fayl to'xtab qolsa, o'sha fayl qaytadan so'raladi. Keyin import() ularni brauzer xotirasidan oladi.
 // Fayl faqat butun yuklanish ham to'xtaganda (yoki o'zi 45 soniya jim tursa) qayta so'raladi: sekin internetda navbat kutayotgani uzilmaydi.
 // Ro'yxat import qatorlaridan o'zi topiladi; BOSH - o'yin ochilishida import() bilan so'raladiganlari
-const BOSH=['./game.js','./cars/z/sparkn.js','./cars/z/gentra.js','./cars/z/malibu.js','./cars/z/evak.js','./shahar/ichki.js'],JAMI=11.05e6,lt=document.getElementById('lt');
+const BOSH=['./game.js','./cars/z/sparkn.js','./cars/z/gentra.js','./cars/z/malibu.js','./cars/z/evak.js','./shahar/ichki.js'],JAMI=11.15e6,lt=document.getElementById('lt');
 const ol=async()=>{const bor=new Set,Q=[],kech=[];let bayt=0,ish=0,xato=0,eng=0,oxir=performance.now(),tug;const tayyor=new Promise(r=>tug=r);
   const qosh=u=>{if(!bor.has(u)){bor.add(u);Q.push(u)}};
   const yoz=()=>{const p=eng=Math.max(eng,Math.min(1,bayt/JAMI));RASM.yuk(p);lt.textContent=performance.now()-oxir>6000||xato>2?'Internet sekin, kutilmoqda: '+Math.floor(p*100)+'%':'Yuklanmoqda: '+Math.floor(p*100)+'%'};
