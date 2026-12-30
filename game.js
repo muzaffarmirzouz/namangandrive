@@ -685,7 +685,7 @@ function bustStep(dt){if(D.ph=='bx')return;D.pt+=dt;yordStep(dt);const W2=cu.S.W
 // olib boriladigan joylar: odam urgan - viloyat IIB, faqat qochgan - viloyat YHXB, uchinchi marta odam urgan - viloyat sudi
 const MKN={iib:'Namangan viloyati IIB',yhxb:'Viloyat YHXB',sud:'Namangan viloyat sudi'},MKX={iib:'NAMANGAN VILOYATI IIB',yhxb:'NAMANGAN VILOYATI YHXB'},mkJoy=k=>k=='yhxb'?W.ypxOut:k=='sud'&&W.sudV||W.iibV||W.mil,mkTur=()=>Q.n?'iib':'yhxb',sudmi=()=>(save.urg|0)>=3;
 // ekipaj hovliga kirib keladigan yo'lak: [x, boshi, oxiri]
-const mkKir=m=>m==W.mil?[4.2,20,5.5]:m==W.ypxOut?[0,20,6]:m==W.sudV?[0,15.5,8]:[0,16,7];
+const mkKir=m=>m==W.mil?[4.2,20,5.5]:m==W.ypxOut?[0,24,8]:m==W.sudV?[0,15.5,8]:[0,16,7];
 function iibShow(){$('fade').classList.add('on');setTimeout(()=>{if(D.st!='parr')return $('fade').classList.remove('on');CH.clear();yordYash();maskan(mkTur())},600)}
 function maskan(k){const m=mkJoy(k);D.mj=k;dof.visible=dof2.visible=false;hero.visible=false;P.e=P.y=0;joyQoy(m,20);$('toast').hidden=true;D.st='iib';D.t=-.6;D.sh=0;shutAll(dpc);snd.siren(1);snd.sirenVol(.25);cine(true);
   // parda ochilishidan oldin shu yerdagi o'yinchilar ko'rinib ulguradi: o'rin band chiqsa, boshqasiga o'tiladi
@@ -766,7 +766,7 @@ const sanoq=()=>`<p class="note" style="margin:10px 0 0">Odam urib yuborish: ${s
 function ichYop(){uzrYop();sudYop();FB?.removeFromParent();OF.on=false;OF.sh=0;rpass.scene=scene;ren.toneMappingExposure=tm.exp;esc.removeFromParent();clerk.removeFromParent();scene.add(hero);hero.visible=false;$('dlg').hidden=true}
 function officeOut(ok){if(ok)gapir([IIB.bor]);else jim();const ch=OF.ch,mj=OF.mj||mkTur(),n=Q.n;OF.ch=0;ichYop();cine(false);qEnd();if(!ok){$('fade').classList.remove('on');return}
   if(!ch&&save.debt>0){snd.winch();impSet(100000);impPlace();toast('Jarimani to‘liq to‘lay olmadingiz. Mashinangiz jarima maydoniga olib qo‘yildi.')}
-  else{const m=mkJoy(mj);Y.viol=[];Y.over=0;P.e=P.y=0;joyQoy(m);getOut();[F.x,F.z]=m.eshik();F.h=F.cy=m.face??Math.atan2(P.z-F.z,P.x-F.x);F.snap=true;toast(`Qo‘yib yuborildingiz. Mashinangiz ${MKN[mj]} oldida turibdi. ${n?'Piyodalarga ehtiyot bo‘ling!':'Endi ehtiyot bo‘ling!'}`)}
+  else{const m=mkJoy(mj);Y.viol=[];Y.over=0;P.e=P.y=0;joyQoy(m);getOut();[F.x,F.z]=JL.eshik(m);F.h=F.cy=m.face??Math.atan2(P.z-F.z,P.x-F.x);F.snap=true;toast(`Qo‘yib yuborildingiz. Mashinangiz ${MKN[mj]} oldida turibdi. ${n?'Piyodalarga ehtiyot bo‘ling!':'Endi ehtiyot bo‘ling!'}`)}
   P.lights=save.time!='kun';Y.cool=8;camSnap=true;goal('Erkin haydash','Tezlik chegarasi 60 km/soat');$('fade').classList.remove('on');$('c').focus()}
 
 /* ---------- Viloyat sudi: uchinchi marta odam urgandan keyin. Jazo sudyaning kayfiyatiga bog'liq ---------- */
@@ -804,7 +804,7 @@ function sudHukm(){const m=OF.m=kayfYakun(OF.m,OF.b),k=KAYF[m],L=[[m==4?'Jarima 
   panel('Sud hukmi',{t:SUD.hukm[m].t,v:[SUD.hukm[m]],fx:'xona'},`${kayfBar(m)}<ul>${L.map(l=>`<li><span>${l[0]}</span><b>${fmt(l[1])} so‘m</b></li>`).join('')}<li><span>Haydash huquqi</span><b>${k.huq?`${k.huq} daqiqaga to‘xtatiladi`:'saqlanadi'}</b></li><li><span>Mashina</span><b>${k.may?'jarima maydoniga':'o‘zingizda qoladi'}</b></li></ul><p class="tiny">${pay<s?`Pulingiz yetmadi: ${fmt(pay)} so‘m to‘laysiz, qolgani kechirildi. `:''}O‘yin hujjati, haqiqiy emas.</p>`,[['Hukmni qabul qilish',()=>{$('dlg').hidden=true;jim();save.fines++;money(-pay);save.urg=0;save.huq=k.huq?Date.now()+k.huq*60e3+1500:0;snd.stamp();store.set(save);$('fade').classList.add('on');setTimeout(()=>{if(mode=='play')sudOut(k)},800)},1]])}
 function sudOut(k){OF.ch=0;ichYop();cine(false);qEnd();D.qoch=0;Y.viol=[];Y.over=0;P.e=P.y=0;const hq=k.huq?` Haydash huquqingiz ${k.huq} daqiqaga to‘xtatildi.`:'';
   if(k.may){snd.winch();impSet(100000);impPlace();toast('Sud hukmi bilan mashinangiz jarima maydoniga qo‘yildi.'+hq)}
-  else{const m=mkJoy('sud');joyQoy(m);getOut();[F.x,F.z]=m.eshik();F.h=F.cy=m.face??Math.atan2(P.z-F.z,P.x-F.x);F.snap=true;toast('Sud tugadi. Mashinangiz sud binosi oldida.'+(hq||' Piyodalarga ehtiyot bo‘ling!'))}
+  else{const m=mkJoy('sud');joyQoy(m);getOut();[F.x,F.z]=JL.eshik(m);F.h=F.cy=m.face??Math.atan2(P.z-F.z,P.x-F.x);F.snap=true;toast('Sud tugadi. Mashinangiz sud binosi oldida.'+(hq||' Piyodalarga ehtiyot bo‘ling!'))}
   P.lights=save.time!='kun';Y.cool=8;camSnap=true;goal('Erkin haydash','Tezlik chegarasi 60 km/soat');$('fade').classList.remove('on');$('c').focus()}
 // tepadan ko'rinish: gap ketayotganda kamera ohista yuqoriga ko'tariladi va voqea joyi atrofida sekin aylanadi
 let tpT=-9,tpA=0;function topC(x,z,h,H=16.5,back=9){const n=innerWidth<innerHeight,dt=Math.min(.1,time-tpT);if(dt<0||time-tpT>.4){tpA=h+Math.PI-.55;tpT=time;const l=Math.hypot(camP.x-x,camP.z-z);if(l>40)camP.set(x+Math.cos(tpA)*7,2.6,z+Math.sin(tpA)*7),camT.set(x,.8,z)}else{tpT=time;tpA+=dt*.07}

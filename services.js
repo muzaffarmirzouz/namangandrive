@@ -4,7 +4,7 @@ import {std,cv,tex} from './util.js';
 import {parkedCars} from './car.js';
 import {word} from './joylar.js';
 import {buildMoyka} from './moyka.js';
-import {jarimaBino} from './jarima.js';
+import {jarimaBino,YP,YK,YE} from './jarima.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt}){
   const G=new T.Group();scene.add(G);W.zones=[];
@@ -53,11 +53,15 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       const mk=std({color:0xa9adaa,roughness:.9});for(let i=0;i<=4;i++)b.add(B(.12,.02,5.4),mk,-13.6+i*3.1,.03,4,0);lampAt(b,0,1,15,[.5,.45,.36]);lampAt(b,-9,3,11,[.35,.32,.26]);lampAt(b,9,3,11,[.35,.32,.26]);
       // o'rinlar: chizilgan kataklar va o'ng tomon, keyin old qator (yo'lga yonlama). x=4.2 yo'lagi YPX mashinasi kirishi uchun bo'sh
       const mh=-s.a+Math.PI/2;W.mil={...s,h:mh,joy:[...[-2.75,-5.85,-8.95,-12.05,7.5,10.6,13.5].map(x=>[...b.L(x,4.3),0,0,mh]),...[-12,-6].map(x=>[...b.L(x,11.4),0,1,mh+Math.PI/2]),[...b.L(11.2,11.4),0,1,mh-Math.PI/2]],eshik:()=>b.L((Math.random()-.5)*2.4,.9+Math.random()*.8),yol:(x,z)=>{const c=Math.cos(s.a),n=Math.sin(s.a),X=(x-s.x)*c-(z-s.z)*n;return X>-3.5&&X<8&&(x-s.x)*n+(z-s.z)*c>0}}}
-    else{b.floor(34,26,0);for(let i=-17;i<=17;i+=3.4)for(const z of[-13,13]){if(z>0&&Math.abs(i)<5)continue;b.add(B(.09,2.2,.09),grey,i,1.1,z)}for(const z of[-13,13])for(const y of[.5,1.25,2]){if(z<0)b.add(B(34,.06,.05),grey,0,y,z);else for(const q of[-1,1])b.add(B(12,.06,.05),grey,q*11,y,z)}for(const x of[-17,17]){for(const y of[.5,1.25,2])b.add(B(.05,.06,26),grey,x,y,0);for(let z=-13;z<=13;z+=3.7)b.add(B(.09,2.2,.09),grey,x,1.1,z)}
-      b.col(0,-13,17,.2,2);b.col(-17,0,.2,13,2);b.col(17,0,.2,13,2);b.col(-11,13,6,.2,2);b.col(11,13,6,.2,2);
+    else{// devor chizig'i jarima.js da: old hovli va orqadagi ikkinchi hovli
+      const am2=std({map:asphalt,roughness:.8,color:0xb6b7bc},{wet:1}),ck=std({color:0xd9dbd8,roughness:.9});for(const[m,k]of[[am2,-2],[ck,-4]]){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=k}// yo'l chetidagi maysa ustida
+      {const o=new T.Mesh(new T.ShapeGeometry(new T.Shape(YP.map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-Math.PI/2),am2),u=o.geometry.attributes.uv,p=o.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/8,p.getZ(i)/8);o.position.y=.04;o.receiveShadow=true;b.g.add(o)}
+      {const fe=[];YP.forEach(([x0,z0],i)=>{const[x1,z1]=YP[(i+1)%YP.length];if(i==YP.length-1)return;/* darvoza */const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/3.5)),bx=!!(x1-x0),mx=(x0+x1)/2,mz=(z0+z1)/2;for(let k=0;k<=n;k++)fe.push(B(.09,2.2,.09).translate(x0+(x1-x0)*k/n,1.1,z0+(z1-z0)*k/n));for(const y of[.5,1.25,2])fe.push(B(bx?L:.05,.06,bx?.05:L).translate(mx,y,mz));b.col(mx,mz,bx?L/2:.2,bx?.2:L/2,2)});b.add(mergeGeometries(fe),grey,0,0,0)}
+      {const cz=[];for(const[x,z]of YK)for(const e of[-1.6,1.6])cz.push(B(.10,.02,4.7).translate(x+e,.04,z));const o=b.add(mergeGeometries(cz),ck,0,0,0,0);o.receiveShadow=true}
       // kirish yo'lagi: maydondan yo'lgacha asfalt
       {const r=new T.BoxGeometry(9.2,.19,.8),v=r.attributes.position;for(let i=0;i<v.count;i++)if(v.getY(i)>0&&v.getZ(i)<0)v.setY(i,-.085);for(const[g,z]of[[new T.BoxGeometry(9.2,.19,4.1),16.45],[r,14]]){const o=new T.Mesh(g,am);o.position.set(0,.095,z);o.receiveShadow=true;b.g.add(o)}const q=new T.Mesh(new T.PlaneGeometry(9.2,1.2).rotateX(-Math.PI/2),am);q.position.set(0,.02,13.45);q.receiveShadow=true;b.g.add(q)}
       const t=sign('JARIMA MAYDONI','#123f86','#fff',9,1.1,84);b.add(t,0,0,4.7,13.1,0);b.add(B(9.2,1.3,.14),dark,0,4.7,13);for(const x of[-4.6,4.6])b.add(B(.2,5.3,.2),grey,x,2.65,13);
-      const L=[];for(let i=0;i<9;i++)if(i!=4){const p=b.L(-13.5+i*3.3,-8.5);L.push({t:['sedan','lux','hatch','van','suv'][i%5],x:p[0],z:p[1],h:-s.a-Math.PI/2,c:rand()});b.col(-13.5+i*3.3,-8.5,.9,2.2,1.5)}G.add(parkedCars(L));lampAt(b,0,0,20);lampAt(b,-9,-6,14);lampAt(b,9,-6,14);
+      // egasi kelmagan mashinalar: orqa hovlining chetida, yo'lni to'smaydi
+      const L=YE.map(([x,z],i)=>{const p=b.L(x,z);b.col(x,z,.9,2.2,1.5);return{t:['sedan','lux','hatch','van','suv'][i%5],x:p[0],z:p[1],h:-s.a-Math.PI/2,c:rand()}});for(let i=L.length;i<8;i++)rand();G.add(parkedCars(L));for(const[x,z,r]of[[0,0,20],[-10,-8,14],[12,-6,16],[27,-6,18],[41,-6,18],[41,8,14],[24,9,14],[-6,-23,16],[12,-23,18]])lampAt(b,x,z,r);
       jarimaBino(W,s,b,{sign,lampM,lampAt})}}
 }
