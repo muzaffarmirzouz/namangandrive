@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {Pass,FullScreenQuad} from './lib/Pass.js';
 import {HW,HS} from './relyef.js';
-import {U,SF,MOB} from './util.js';
+import {yumshoq,U,SF,MOB} from './util.js';
 
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const N=SF>1?12:8;
@@ -57,7 +57,7 @@ export function lampNur(L,col=.05){if(!SF||!L.length)return null;const g=new T.I
   const q=new T.Mesh(g,m);q.frustumCulled=false;q.renderOrder=9;q.userData.keep=1;g.userData.keep=1;return q}
 // mashina faralari
 let FG,FM;export function faraNur(y,z,x){if(!FG){FG=new T.CylinderGeometry(1.35,.10,11,14,5,true).rotateZ(-Math.PI/2).translate(5.5,0,0);FG.userData.keep=1;
-    FM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false,uniforms:{hT:HS.tx,hOn:HS.on,hc:U.hc,night:U.night},
+    FM=yumshoq(new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,uniforms:{hT:HS.tx,hOn:HS.on,hc:U.hc,night:U.night},
       vertexShader:HW+'uniform float hc;varying vec3 n,e,cl;varying float h,al;void main(){vec4 w=modelMatrix*vec4(position,1.);h=uv.y;n=mat3(modelMatrix)*normal;cl=vec3(1.,.90,.72);e=cameraPosition-vec3(0.,hc,0.)-w.xyz;al=1.-smoothstep(50.,90.,length(e));gl_Position=projectionMatrix*hW(w);}',
-      fragmentShader:'uniform float night;'+FS('al*night*.15*f*exp(-h*2.6)*(1.-smoothstep(.5,1.,h))')})}
+      fragmentShader:'uniform float night;'+FS('al*night*.085*f*exp(-h*2.6)*(1.-smoothstep(.5,1.,h))').replace(/}$/,'gl_FragColor.rgb*=gl_FragColor.a;}')}))}
   const G=new T.Group;for(const s of[-1,1]){const m=new T.Mesh(FG,FM);m.position.set(x,y,s*z);m.rotation.z=-.035;m.renderOrder=9;m.userData.keep=1;G.add(m)}return G}
