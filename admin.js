@@ -22,6 +22,8 @@ export function makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G
   $('adef').addEventListener('submit',e=>{e.preventDefault();const m=$('adei').value.trim();if(!m)return;if(yoz({k:'elon',m}))$('adei').value=''});
   // parolini unutgan o'yinchiga yangi parol: faqat shu yerda bir marta ko'rinadi, o'yinchiga egasi aytadi
   $('adrf').addEventListener('submit',async e=>{e.preventDefault();const n=$('adri').value.trim(),x=$('adrn');if(!n)return;if(!confirm(`${n} akkauntiga yangi parol qo‘yilsinmi? Eski paroli ishlamay qoladi.`))return;x.hidden=false;x.textContent='Kuting…';try{const j=await AK.tikla(ls(),n);x.textContent=`${j.nom} uchun yangi parol: ${j.parol}`;$('adri').value=''}catch(v){x.textContent=v.message}});
+  // havola bosiladigan bo'lib chiqadi: brauzerlar kutishdan keyin ochilgan yangi oynani to'sadi
+  $('adbt').onclick=async()=>{const x=$('adbn');x.hidden=false;x.textContent='Kuting…';try{const j=await AK.ega(ls()),a=document.createElement('a');a.href=j.havola;a.target='_blank';a.rel='noopener';a.textContent='Telegram’da ochish va «Start» bosish';x.replaceChildren(a)}catch(v){x.textContent=v.message}};
   const toast2=t=>{const e=$('adx');e.textContent=t;e.hidden=false;clearTimeout(et);et=setTimeout(()=>e.hidden=true,4500)};
   D.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-y],[data-v],[data-o],[data-p]');if(!b||b.disabled)return;const d=b.dataset;
     if(d.a=='tamir')yoz({k:'tamir',id:sel});else if(d.v)yoz({k:'vaqt',v:d.v});
