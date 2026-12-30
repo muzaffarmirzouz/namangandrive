@@ -17,7 +17,6 @@ export const LM=[
  {k:'univ',x:-722,y:-23,w:153,d:55,a:0,yard:1,n:'2-O‘QUV BINOSI',v:2},
  {k:'bino',x:-544.5,y:-12.5,w:93,d:40,a:-.7,fl:3,s:'cream',n:'AKADEMIK LITSEY',por:4},
  {k:'bino',x:-1151.5,y:47.5,w:55.5,d:15,a:80.2,fl:4,s:'hotel',n:'ISTANBUL HOTEL',can:1},
- {k:'bino',x:1706,y:-545.5,w:67,d:19,a:145.5,fl:4,s:'hotel',n:'SAYHUN MEHMONXONASI',can:1},
  {k:'bino',x:-1480,y:101,w:53.5,d:22.5,a:162.4,fl:3,s:'glass',n:'AGROBANK'},
  {k:'bino',x:-431.5,y:-150,w:36.5,d:13.5,a:12.7,fl:3,s:'glass',n:'SANOATQURILISHBANK'},
  {k:'bino',x:1804,y:-709,w:39.5,d:15.5,a:148.4,fl:3,s:'white',n:'STATISTIKA BOSHQARMASI',por:4,flag:1},
@@ -37,7 +36,6 @@ export const LM=[
  {k:'ypx',x:-1446.5,y:-61.3,w:41.6,d:12.6,a:163.3,yard:1,n:'YO‘L HARAKATI XAVFSIZLIGI BOSHQARMASI'},
  // Amir Temur ko'chasi: to'yxona va uy-joy majmuasi
  {k:'toy',x:912,y:-702,w:43,d:32,a:21.8,yard:1,n:'SHODIYONA'},
- {k:'neo',x:1018,y:-705,w:78,d:76,a:16.5,yard:1,n:'NEO CLASSIC'},
  // Islom Karimov ko'chasining aeroport tomoni
  {k:'bino',x:-2822,y:-586,w:36,d:19,a:0,fl:3,s:'white',n:'DAVLATOBOD TUMANI HOKIMLIGI',por:4,flag:1,tx:1},
  {k:'bino',x:-2691,y:-713,w:51,d:22,a:4,fl:3,s:'glass',n:'TRASTBANK'},
@@ -135,18 +133,6 @@ export function buildLM(W,{scene,paver,lowQ,rd}){const G=new T.Group();scene.add
       for(const x of[-14,0,14])flag(x-(x?0:0),x?-2:0,h+(x?5:8));for(const x of[-8,8])lamp(x,d/2+10,16);lamp(0,d/2+4,14);P('warm',box(17,.08,.10,0,7.42,d/2+8.5));
       path(0,w*.96,d/2+8.5,zf-3.4);lawn(-w/2-3,w/2+3,zf-3.2,zf+1.4);P('dark',box(w+6,.35,.3,0,0,zf+1.5));for(const x of[-16,-9,9,16]){P('iron',cyl(.06,.12,4,x,.4,zf-1,10),box(.5,.4,.5,x,0,zf-1));for(let k=0;k<4;k++){const a=k*PI/2;P('iron',box(.9,.05,.05,0,0,0).rotateY(a).translate(x+Math.cos(a)*.45,3.7,zf-1-Math.sin(a)*.45));P('warm',box(.26,.42,.26,x+Math.cos(a)*.85,3.3,zf-1-Math.sin(a)*.85));P('iron',new T.ConeGeometry(.24,.2,4).translate(x+Math.cos(a)*.85,3.85,zf-1-Math.sin(a)*.85))}P('warm',box(.28,.46,.28,x,4.4,zf-1));P('iron',new T.ConeGeometry(.26,.24,4).translate(x,5,zf-1));lamp(x,zf-1,11)}
       for(const x of[-12.5,-5,5,12.5]){P('wood',cyl(.10,.14,1.9,x,0,zf-1.6,7));for(let k=0;k<11;k++){const a=k/11*6.28;P('green',new T.PlaneGeometry(.22,1.3).translate(0,.6,0).rotateX(1.0+(k%3)*.22).rotateY(a).translate(x,1.9,zf-1.6))}}}
-    else if(l.k=='neo'){// uch blok: ko'cha bo'ylab, yon va orqa
-      const cz=(x,z,L,D0,ax)=>{const fl=9,fh=3.25,bw=ax?D0:L,bd=ax?L:D0,H=blk('neo',x,z,bw,bd,fl,fh),q=(u,v,a,hh,b,y)=>ax?box(b,hh,a,x+v,y,z+u):box(a,hh,b,x+u,y,z+v),sec=Math.round(L/19);P('ivory',box(bw+1.6,.55,bd+1.6,x,H-.75,z),box(bw+.7,.3,bd+.7,x,.6+fh*2-.1,z));
-        for(let i=0;i<sec;i++){const u=(i+.5-sec/2)*L/sec;for(const e of[-1,1]){const v=e*D0/2;P('ivory',q(u,v+e*.35,4.6,fl*fh+2.6,.8,.6));P('glass',q(u,v+e*.72,1.9,fl*fh-3,.16,1.6));P('ivory',q(u,v+e*.45,6,.5,1.3,fl*fh+3));for(const w0 of[-6.2,6.2])for(let k=2;k<fl;k++){P('ivory',q(u+w0,v+e*.7,3.6,.16,1.3,.6+k*fh-.08));if(k%2==0){P('iron',q(u+w0,v+e*1.3,3.5,.07,.06,1.55+k*fh));for(let j=-5;j<=5;j++)P('iron',q(u+w0+j*.34,v+e*1.3,.035,.92,.035,.65+k*fh))}}for(const w0 of[-9,-3.2,3.2,9])P('ivory',q(u+w0,v+e*.14,.5,fl*fh,.3,.6))}
-          P('ivory',box(3.6,2.2,3.6,ax?x:x+u,H-.1,ax?z+u:z));P('dark',ax?box(4.6,1.9,4,x+2.5,H-.1,z+u+6):box(4,1.9,4.6,x+u+6,H-.1,z+2.5))}return H};
-      cz(9,25.6,54,14,0);cz(-31.1,6.4,56,14,1);cz(9,-31,50,14,0);
-      // pastki qavat do'konlari
-      {const z=25.6+7,n=9;P('dark',box(52,6.4,1.6,9,.2,z+.8));for(let k=0;k<n;k++){const x=9+(k-(n-1)/2)*5.7;P('glass',box(4.4,4.8,.12,x,.7,z+1.66));P('warm',box(.10,5.2,.10,x-2.75,.7,z+1.78));if(k%2)P(['red','blue','green','gold'][k>>1],box(4.2,.8,.14,x,5.5,z+1.68))}P('ivory',box(53,.5,2.4,9,6.6,z+1));for(let k=0;k<=n;k++)P('ivory',box(.8,6.4,.5,9+(k-n/2)*5.7,.2,z+1.7));for(let k=0;k<3;k++)P('step',box(54+k*.6,.6*(3-k)/3,1.4+k*.7,9,0,z+2.6+k*.35))}
-      const t0=word('NEO CLASSIC',{w:15,h:2.4,fg:'#3d62ff',em:2.2});t0.position.set(9,9.4,25.6+8.1);g.add(t0);W.words.push(t0.material);P('steel',box(15.4,.1,.1,9,8.1,25.6+7.9));const t1=word('NEO CLASSIC',{w:20,h:3.2,fg:'#c9880f',em:1.6});t1.position.set(9,33.4,25.6+8.2);g.add(t1);W.words.push(t1.material);
-      // hovli: ayvon, maydoncha
-      lawn(-20,38,-20,15);path(9,6,-22,17);P('ivory',...[[-3,-3],[3,-3],[-3,3],[3,3]].map(([x,z])=>box(.6,3.6,.6,18+x,0,-3+z)),box(7.4,.6,7.4,18,3.6,-3));P('dark',new T.ConeGeometry(5.6,1.9,4).rotateY(PI/4).translate(18,5.1,-3));lamp(18,-3,12);for(const x of[-12,0,28])lamp(x,-2,13);P('red',cyl(1.3,1.3,.5,-6,0,-4,20));P('gold',box(.3,2.4,.3,-10,0,0),box(.3,2.4,.3,-10,0,-3));P('blue',box(2,.12,2.6,-10,2.4,-1.5));P('green',box(.8,.08,3.6,0,0,0).rotateX(.6).translate(-10,1.2,1.4));
-      path(4,w-4,d/2-2,zf-2.6);lawn(-w/2,w/2,zf-2.4,zf+1.6);{const C=['cobalt','gentra','sparkn','captiva','matiz','equinox','x6','damas','nexia2','sealu'],L=[];for(let k=0;k<(lowQ?6:12);k++){if(k%5==3)continue;const x=-24+k*5,z=zf-5.4;if(z<d/2+3)break;const[X,Z]=Q(x,z);L.push({t:C[k%10],x:X,z:Z,h:-l.A-PI/2+(k%2?0:PI),c:((k*37)%100)/100});col(x,z,1.8,4.4,1.5)}if(L.length)G.add(parkedCars(L))}
-      for(const x of[-34,-18,0,18,36])lamp(x,zf-2,13);for(let x=-34;x<=36;x+=10)P('iron',cyl(.05,.09,3.6,x,0,zf-1,8)),P('warm',box(.3,.5,.3,x,3.6,zf-1))}
     else if(l.k=='ypx'){const h=12.4;P('cream',box(w,h-1,d,0,.6,0));P('stone',box(w+.3,.8,d+.3,0,0,0));P('steel',box(w+1.2,1.7,d+1.2,0,h-.4,0));P('roof',box(w,.1,d,0,h+1.3,0));col(0,0,w,d,h);const n=11;for(const e of[-1,1])for(let k=0;k<n;k++){const x=(k-(n-1)/2)*w/(n+.3);if(e>0&&k==5)continue;P('bglass',box(2.05,8.6,.16,x,2,e*(d/2+.02)));P('white',box(.07,8.6,.10,x,2,e*(d/2+.13)));for(let y=0;y<=6;y++)P(y%2?'dark':'white',box(2.05,y%2?.5:.08,.10,x,2+y*1.38,e*(d/2+.11)))}for(const e of[-1,1])for(const z of[-3,3])P('bglass',box(.16,8.6,2,e*(w/2+.02),2,z));
       P('dark',box(3.4,3,.2,0,.6,d/2+.06));P('white',box(7,.35,3.4,0,3.9,d/2+1.7));for(const x of[-3.1,3.1])P('white',box(.35,3.9,.35,x,0,d/2+3.1));steps(6,2.2,d/2,.6);sign(l.n,{w:32,h:1.15,fg:'#8a6a2c',em:.5},0,h+.45,d/2+.66);
       // aloqa minorasi

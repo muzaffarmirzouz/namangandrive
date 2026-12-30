@@ -5,6 +5,7 @@ import {std,cv,tex,rng} from './util.js';
 import {fac} from './mashhur.js';
 import {word} from './joylar.js';
 import {JAM,CHB,ONA} from './jamoat_data.js';
+import {NNYOP} from './namangoniy.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const PI=Math.PI,inP=(p,x,y)=>{let r=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const a=p[i],b=p[i+1],c=p[j],d=p[j+1];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
 const bb=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.max(b,p[i]);c=Math.min(c,p[i+1]);d=Math.max(d,p[i+1])}return[a,b,c,d]};
@@ -33,8 +34,10 @@ export function buildJam(W,{scene,paver,near,lowQ}){
   const hip=(E,h,m,o)=>{const L=E[0].L>=E[1].L?0:1,a=E[L],b=E[(L+1)%4],w=a.L+1.2,d=b.L+1.2,cx=(E[0].ax+E[2].ax)/2,cy=(E[0].ay+E[2].ay)/2,rh=Math.min(3.4,d*.24),k=Math.max(0,w/2-d*.5),P=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2],[-k,rh,0],[k,rh,0]],T3=[[3,2,5],[3,5,4],[1,0,4],[1,4,5],[0,3,4],[2,1,5]],p=[],u=[];for(const t of T3)for(const i of t){p.push(...P[i]);u.push(P[i][0]/4,P[i][2]/4)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();o.add(m,g.rotateY(Math.atan2(a.dy,a.dx)).translate(cx,h,-cy))};
   JAM.forEach((j,ji)=>{const san=j.n=='SAN’AT MAKTABI',o=mk(j.x,-j.y,lowQ?420:700),pe=edges(j.p),rf=[M.ko,M.qi,M.ya][ji%3],busyP=j.b.map(b=>b[1]);
     flat(j.p,.02,M.grass,o);
+    if(j.n=='VILOYAT ICHKI ISHLAR BOSHQARMASI'){o.end();return}// bu bino namangoniy.js da
+    const yop=j.t=='s'&&j.x==1762?NNYOP:()=>false;
     let main=null;
-    j.b=j.b.filter(([,p])=>{for(const e of edges(p))for(const t of[0,.25,.5,.75])if(near(e.ax+(e.bx-e.ax)*t,-(e.ay+(e.by-e.ay)*t)).d<1.6)return false;return true});
+    j.b=j.b.filter(([,p])=>{if(p[0]==1632)return false;for(const e of edges(p))for(const t of[0,.25,.5,.75])if(near(e.ax+(e.bx-e.ax)*t,-(e.ay+(e.by-e.ay)*t)).d<1.6)return false;return true});
     j.b.forEach(([lv,p],bi)=>{const A=Math.abs(area(p)),E=edges(p),f=Math.max(1,Math.min(san?2:5,lv||(j.t=='s'?bi<2&&A>420?4:A>380?3:A>170?2:1:j.t=='u'||j.t=='p'?bi==0?4:A>700?3:A>250?2:1:bi==0?3:A>600?2:A>330?2:1))),st=san||j.n=='18-MAKTAB'?'cream':j.t=='s'?'white':j.t=='p'?'white':j.t=='u'?(ji%2?'cream':'white'):['cream','white'][ji%2],H=f*3.5+.5,sq=E.length==4&&A<1300,m=fc(st,f);
       for(const e of E){const n=Math.max(1,Math.round(e.L/3.5));quad(o,m,e,0,H-.5,n/8,1);col(e,H)}
       if(sq){hip(E,H-.45,bi%2?rf:M.roof,o)}else{flat(p,H-.25,M.roof,o);for(const e of E){const a=Math.atan2(e.dy,e.dx);o.add(bi==0?rf:M.oq,box(e.L+.5,.75,.5,(e.ax+e.bx)/2,H-.55,-(e.ay+e.by)/2,a))}}
@@ -55,9 +58,9 @@ export function buildJam(W,{scene,paver,near,lowQ}){
       names.push([j.n?j.n.toLowerCase().replace(/(^|\s)(shahar|viloyat|davlat|prezident|akademik|san)/,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1)).replace(/^./,c=>c.toUpperCase()):'',j.x,-j.y,j.t=='u'||j.t=='s'?18:14,j.t=='s'||j.t=='p'||/instituti|Prezident/i.test(j.n)?1:0])}
     /* panjara */
     for(const e of pe){const n=Math.max(1,Math.round(e.L/3)),st=e.L/n;let r0=-1;const run=(a,b)=>{if(b-a<1)return;const q={...e,ax:e.ax+e.dx*a*st,ay:e.ay+e.dy*a*st,bx:e.ax+e.dx*b*st,by:e.ay+e.dy*b*st,L:(b-a)*st};quad(o,pan[j.t],q,.42,2.05,q.L/1.1,1);o.add(M.tosh,box(q.L,.45,.22,(q.ax+q.bx)/2,0,-(q.ay+q.by)/2,Math.atan2(e.dy,e.dx)));W.bAdd({x:(q.ax+q.bx)/2,z:-(q.ay+q.by)/2,w:q.L/2,d:.15,c:e.dx,s:e.dy,h:2})};
-      for(let i=0;i<=n;i++){let ok=0;if(i<n){const x=e.ax+e.dx*(i+.5)*st,y=e.ay+e.dy*(i+.5)*st;ok=near(x,-y).d>4.2&&!(gt&&Math.hypot(x-gt.x,y-gt.y)<5.4)&&!busyP.some(p=>inP(p,x,y))}if(ok){if(r0<0)r0=i;if(i%2==0){const x=e.ax+e.dx*i*st,y=e.ay+e.dy*i*st;o.add(M.tosh,box(.36,2.25,.36,x,0,-y,Math.atan2(e.dy,e.dx)))}}else if(r0>=0){run(r0,i);r0=-1}}
+      for(let i=0;i<=n;i++){let ok=0;if(i<n){const x=e.ax+e.dx*(i+.5)*st,y=e.ay+e.dy*(i+.5)*st;ok=near(x,-y).d>4.2&&!yop(x,y)&&!(gt&&Math.hypot(x-gt.x,y-gt.y)<5.4)&&!busyP.some(p=>inP(p,x,y))}if(ok){if(r0<0)r0=i;if(i%2==0){const x=e.ax+e.dx*i*st,y=e.ay+e.dy*i*st;o.add(M.tosh,box(.36,2.25,.36,x,0,-y,Math.atan2(e.dy,e.dx)))}}else if(r0>=0){run(r0,i);r0=-1}}
       // ichkaridagi daraxtlar
-      for(let s=5;s<e.L-4;s+=lowQ?15:9.5){const x=e.ax+e.dx*s-e.nx*3.6,y=e.ay+e.dy*s-e.ny*3.6;if(!inP(j.p,x,y)||near(x,-y).d<6||gt&&Math.hypot(x-gt.x,y-gt.y)<9||busyP.some(p=>[[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(d=>inP(p,x+d[0],y+d[1]))))continue;W.moreTrees.push([x,-y,r()<.3?2:r()<.5?0:1,.75+r()*.4])}}
+      for(let s=5;s<e.L-4;s+=lowQ?15:9.5){const x=e.ax+e.dx*s-e.nx*3.6,y=e.ay+e.dy*s-e.ny*3.6;if(!inP(j.p,x,y)||yop(x,y)||near(x,-y).d<6||gt&&Math.hypot(x-gt.x,y-gt.y)<9||busyP.some(p=>[[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(d=>inP(p,x+d[0],y+d[1]))))continue;W.moreTrees.push([x,-y,r()<.3?2:r()<.5?0:1,.75+r()*.4])}}
     /* sport maydoni */
     if((j.t=='m'||j.t=='u')&&main){const c=main.dx,s=main.dy,[x0,x1,y0,y1]=bb(j.p),ok=(X,Y,w,d)=>{for(const u of[-1,-.5,0,.5,1])for(const v of[-1,0,1]){const x=X+c*u*w-s*v*d,y=Y+s*u*w+c*v*d;if(!inP(j.p,x,y)||near(x,-y).d<7||busyP.some(p=>inP(p,x,y))||gt&&Math.hypot(x-gt.x,y-gt.y)<11)return false}for(const p of busyP)for(let i=0;i<p.length;i+=2){const dx=p[i]-X,dy=p[i+1]-Y;if(Math.abs(dx*c+dy*s)<w+2&&Math.abs(-dx*s+dy*c)<d+2)return false}return true};let f=null;for(const[w,d]of[[19,10.5],[14,8],[10,5.5]]){for(let x=x0+8;x<x1&&!f;x+=5)for(let y=y0+8;y<y1&&!f;y+=5)if(ok(x,y,w,d))f=[x,y,w,d];if(f)break}
       if(f){const[x,y,w,d]=f,a=Math.atan2(s,c),pl=(W2,D2,u,v,yy,m)=>o.add(m,new T.PlaneGeometry(W2,D2).rotateX(-PI/2).rotateY(a).translate(x+c*u-s*v,yy,-(y+s*u+c*v)));pl(w*2,d*2,0,0,.04,M.court);const t=.12;for(const v of[-d+.6,d-.6])pl(w*2-1.2,t,0,v,.055,M.chiz);for(const u of[-w+.6,0,w-.6])pl(t,d*2-1.2,u,0,.055,M.chiz);o.add(M.chiz,new T.RingGeometry(2.2,2.34,28).rotateX(-PI/2).translate(x,.055,-y));
