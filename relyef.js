@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {DEM} from './relyef_data.js';
 const C=40,OX=-7600,OZ=-1560,NX=352,NZ=126,B0=500,H=new Float32Array(NX*NZ);
-export const HS={on:{value:0},tx:{value:new T.DataTexture(H,NX,NZ,T.RedFormat,T.FloatType)},hc:{value:0}};
+export const HS={on:{value:0},tx:{value:new T.DataTexture(H,NX,NZ,T.RedFormat,T.FloatType)},hc:{value:0},cm:new T.Matrix4};
 export const GRID={C,OX,OZ,NX,NZ};
 const st=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 // xom balandlik (200 m to'r)
@@ -47,7 +47,7 @@ export const HG=`uniform highp sampler2D hT;uniform float hOn;float hgt(vec2 p){
 /* ---- Render: kamera va chiroqlarni ham shu balandlikka ko'tarish ---- */
 export function hookRender(ren,scene,lights){const r0=ren.render.bind(ren),p=new T.Vector3,d=new T.Vector3,q=new T.Quaternion;
   ren.render=function(s,c){if(s!==scene){HS.on.value=0;return r0(s,c)}
-    HS.on.value=1;p.copy(c.position);q.copy(c.quaternion);const h=TH(p.x,p.z);d.set(0,0,-1).applyQuaternion(q);const L=Math.hypot(d.x,d.z),k=9;if(L>.05)c.rotateX(Math.atan((TH(p.x+d.x/L*k,p.z+d.z/L*k)-h)/k)*L);c.position.y+=h;c.updateMatrixWorld();HS.hc.value=h;
+    HS.on.value=1;p.copy(c.position);q.copy(c.quaternion);const h=TH(p.x,p.z);d.set(0,0,-1).applyQuaternion(q);const L=Math.hypot(d.x,d.z),k=9;if(L>.05)c.rotateX(Math.atan((TH(p.x+d.x/L*k,p.z+d.z/L*k)-h)/k)*L);c.position.y+=h;c.updateMatrixWorld();HS.hc.value=h;HS.cm.copy(c.matrixWorld);
     const sv=lights.map(l=>[l,l.position.y,l.target.position.y]);for(const[l]of sv){const a=l.isDirectionalLight?l.target.position:l.position;l.position.y+=TH(a.x,a.z);l.target.position.y+=TH(l.target.position.x,l.target.position.z);l.updateMatrixWorld();l.target.updateMatrixWorld()}
     try{r0(s,c)}finally{c.position.copy(p);c.quaternion.copy(q);c.updateMatrixWorld();for(const[l,a,b]of sv){l.position.y=a;l.target.position.y=b;l.updateMatrixWorld();l.target.updateMatrixWorld()}HS.on.value=0}}}
 
