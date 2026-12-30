@@ -22,7 +22,7 @@ export async function office(low){
   add(new T.BoxGeometry(W,2.8,.12),wall).position.set(0,1.4,7.86);
   // bayroq va yozuv
   const board=(w,h,X0,f,x,y,z,ry)=>{const o=add(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex(cv(X0,Math.round(X0*h/w),f),{clamp:1}),roughness:.6}));o.position.set(x,y,z);o.rotation.y=ry;return o};
-  board(3.2,.62,1024,(g,w,h)=>{g.fillStyle='#123f86';g.fillRect(0,0,w,h);g.strokeStyle='#d9b65a';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 70px Arial';g.fillText('ICHKI ISHLAR BO‘LIMI',w/2,h*.40);g.font='600 38px Arial';g.fillStyle='#ffe2a0';g.fillText('Navbatchi qism',w/2,h*.75)},-3.83,2.2,-1.6,-Math.PI/2);
+  const yoz={},yozuv=n=>yoz[n]??=tex(cv(1024,198,(g,w,h)=>{g.fillStyle='#123f86';g.fillRect(0,0,w,h);g.strokeStyle='#d9b65a';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 70px Arial';g.fillText(n,w/2,h*.40,w-60);g.font='600 38px Arial';g.fillStyle='#ffe2a0';g.fillText('Navbatchi qism',w/2,h*.75)}),{clamp:1}),taxta=add(new T.PlaneGeometry(3.2,.62),new T.MeshStandardMaterial({map:yozuv('NAMANGAN VILOYATI IIB'),roughness:.6}));taxta.position.set(-3.83,2.2,-1.6);taxta.rotation.y=-Math.PI/2;const nom=n=>{taxta.material.map=yozuv(n)};
   const flag=(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#0099b5';g.fillRect(0,0,w,h*.32);g.fillStyle='#1eb53a';g.fillRect(0,h*.68,w,h*.32);g.fillStyle='#ce1126';g.fillRect(0,h*.32,w,h*.02);g.fillRect(0,h*.66,w,h*.02);g.fillStyle='#fff';g.beginPath();g.arc(w*.14,h*.16,h*.12,0,7);g.fill();g.fillStyle='#0099b5';g.beginPath();g.arc(w*.165,h*.16,h*.12,0,7);g.fill();g.fillStyle='#fff';for(const[r,n]of[[0,3],[1,4],[2,5]])for(let i=0;i<n;i++){const x=w*(.40-(n-1)*.04+i*.04),y=h*(.07+r*.09);g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=h*(k%2?.013:.032);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()}};
   board(1.3,.65,512,flag,2.35,1.95,7.78,Math.PI);
   // xodimlar (qotib turgan modellar)
@@ -30,4 +30,4 @@ export async function office(low){
   const hemi=new T.HemisphereLight(0xf4f8ff,0xb9b2a4,1.9),sun=new T.DirectionalLight(0xfff6e8,1.5);sun.castShadow=true;sun.shadow.mapSize.set(low?1024:2048,low?1024:2048);const c=sun.shadow.camera;c.left=c.bottom=-6;c.right=c.top=6;c.near=.1;c.far=9;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sun.shadow.radius=6;S.add(hemi,sun,sun.target);
   // yorug'lik shift orqali o'tsin
   const look=(x,z)=>{sun.position.set(x+.7,7,OZ+z+.9);sun.target.position.set(x,0,OZ+z)};look(0,0);
-  return{S,G,men,look}}
+  return{S,G,men,look,nom}}

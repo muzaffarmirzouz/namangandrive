@@ -46,6 +46,15 @@ export const IIB={
  imzo:L('terg','Mana bu yerga imzo qo‘y. Jarimani to‘la-da, ko‘zimdan yo‘qol!','rude'),
  ped:L('terg','Odamni urib yuboribsan! Yaxshiyamki, tirik qolgan. Yozganlarimni o‘qi va imzo chek!','rude'),qoch:L('terg','Yerda yotgan odamni tashlab qochding-a! Uyalmaysanmi? Buning uchun ikki barobar javob berasan!','rude'),
  bor:L('nav1','Bo‘ldi, ozodsan. Yana shu yerga tushsang, bunaqa oson qutulmaysan!','rude')};
+/* ---- Viloyat sudi: sudya gapi kayfiyatiga qarab o'zgaradi (0 - g'azabda ... 4 - xushkayfiyat) ---- */
+export const SUD={
+ iib:L('terg','Bu uchinchi marta! Endi men bilan emas, sudya bilan gaplashasan. Ishingni viloyat sudiga oshirdim!','rude'),
+ tur:L('kot','Hamma o‘rnidan tursin! Sud keldi.'),
+ och:[L('sud','O‘tiring! Yana shu haydovchimi? Uch marta odam urgansiz! Sabrim tugadi!','angry'),L('sud','O‘tiring. Ertalabdan beri bunaqa ishlardan charchadim. Uch marta odam urib yuboribsiz!','angry'),L('sud','O‘tiringlar. Sud majlisini ochiq deb e’lon qilaman. Siz uch marta odam urib yuborganlikda ayblanyapsiz.'),L('sud','Marhamat, o‘tiringlar. Shoshmasdan ko‘rib chiqamiz. Uch marta odam urib yuborgansiz.'),L('sud','Assalomu alaykum, o‘tiringlar. Bugun kayfiyatim yaxshi, lekin ishingiz jiddiy: uch marta odam urib yuborgansiz.')],
+ sav:[L('sud','Aybingizga iqrormisiz?'),L('sud','Jabrlanganlarga nima deysiz?')],
+ jav:[[L('men','Ha, hurmatli sudya, aybimga to‘liq iqrorman.'),L('men','Ataylab qilmadim, bilmay qoldim.'),L('men','Ularning o‘zi yo‘lga chiqib qoldi!')],[L('men','Ulardan chin dildan kechirim so‘rayman, davolanishini ham to‘layman.'),L('men','Boshqa takrorlanmaydi.'),L('men','Shoshib turgandim, vaqtim yo‘q edi.')]],
+ rad:[L('sud','Iqror bo‘lganingiz hisobga olinadi.'),L('sud','Gapingiz bayonnomaga yozildi.'),L('sud','Bunday gap sizga yordam bermaydi!','angry')],
+ hukm:[L('sud','Sud hukmi: eng og‘ir jazo! Katta jarima, mashina jarima maydoniga, haydash huquqi to‘xtatiladi!','angry'),L('sud','Sud hukmi: katta jarima, mashina esa jarima maydoniga olib qo‘yiladi!','angry'),L('sud','Sud hukmi: jarima, haydash huquqi vaqtincha to‘xtatiladi.'),L('sud','Sud hukmi: jarima. Mashinangiz o‘zingizda qoladi.'),L('sud','Sud hukmi: yengil jarima va ogohlantirish. Boshqa bu yerga tushmang.')]};
 /* ---- Avariya ---- */
 export const AVA={
  ular:[L('odr','Hoy, nima qilyapsiz! Yo‘lga qaramaysizmi?','angry'),L('odr','Eh, mashinamni rasvo qildingiz-ku!','angry')],kech:L('odr','Uzr, aka, tormoz berishga ulgurmadim. Ayb menda.'),
