@@ -6,6 +6,15 @@ import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const B=(w,h,d,x=0,y=0,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
 // budka devori x=6.2 da, oynasi darvoza tomonga ochiq. z: 7.75..11.25
 const KX=6.2,KZ=9.5,EN=4.2,CH=3.5,QX=4.35,QZ=12.35,UCH=-3.7;
+// Maydon chegarasi (mahalliy metr, +z yo'l tomon). Oxirgi nuqta bilan birinchisi orasi darvoza
+export const YP=[[-5,13],[-17,13],[-17,-14.6],[-13.4,-14.6],[-13.4,-33],[21.6,-33],[21.6,-14.6],[48,-14.6],[48,13],[5,13]];
+export const ichkari=(x,z,m=0)=>x>-17-m&&x<48+m&&z>-14.6-m&&z<13+m||x>-13.4-m&&x<21.6+m&&z>-33-m&&z<0;
+// o'rinlar: [x, z, tumshug'i qaysi tomonga]. Qatorlar orasida 6 m dan keng yo'lak, darvozadan orqagacha o'rta yo'l bo'sh
+const qt=(z,k,x0,n)=>Array.from({length:n},(_,i)=>[+(x0+i*3.2).toFixed(1),z,k]);
+export const YK=[...qt(-11.9,1,-15.2,3),...qt(-11.9,1,8.2,12),...qt(-.4,-1,-15.2,3),...qt(4.6,1,-15.2,3),...qt(-.4,-1,16.4,9),...qt(4.6,1,16.4,9),...qt(-17.2,-1,-11.6,2),...qt(-17.2,-1,8.2,4),...qt(-29.9,1,-11.6,10)];
+export const YE=[[-11.6,-29.9],[-8.4,-29.9],[14,-29.9],[17.2,-29.9]];
+// avval bir oralatib, budkaga yaqin joylar to'ladi, qo'shni o'rinlar keyin
+const YJ=YK.filter(([x,z])=>!YE.some(e=>e[0]==x&&e[1]==z)).map(([x,z,k])=>[x,z,k,(Math.round(Math.abs(x+15.2)/3.2)%2)*2+(Math.hypot(x-6,z-6)>27?1:0)]);
 export function jarimaBino(W,s,b,{sign,lampM,lampAt}){
   const M={oq:std({color:0xeef0ec,roughness:.5}),ich:std({color:0xdcd6c6,roughness:.8}),kok:std({color:0x15479a,roughness:.4}),kul:std({color:0x8d949b,roughness:.45,metalness:.35}),qora:std({color:0x1c2026,roughness:.45}),yog:std({color:0x9a7047,roughness:.55}),bet:std({color:0xa9aaa6,roughness:.9})},Q={};
   const P=(m,...g)=>(Q[m]??=[]).push(...g),x1=KX+EN,cx=KX+EN/2,z0=KZ-CH/2,z1=KZ+CH/2;
@@ -36,9 +45,10 @@ export function jarimaBino(W,s,b,{sign,lampM,lampAt}){
   b.col(cx,KZ,EN/2+.05,CH/2+.05,3);lampAt(b,KX-.7,KZ,8);
   // shlagbaum qutisi va tayanchi
   b.add(mergeGeometries([B(.40,.98,.36,QX,.60,QZ),B(.48,.10,.44,QX,.05,QZ)]),M.oq,0,0,0);b.add(mergeGeometries([B(.42,.12,.38,QX,1.03,QZ),B(.42,.10,.38,QX,.42,QZ),B(.10,.86,.10,UCH,.43,QZ),B(.10,.16,.03,UCH,.93,QZ-.07),B(.10,.16,.03,UCH,.93,QZ+.07),B(.24,.04,.24,UCH,.03,QZ)]),M.kok,0,0,0);b.col(QX,QZ,.2,.18,1.1);b.col(UCH,QZ,.08,.1,1);
-  W.yard={...s,sc,L:b.L,slot:b.L(-.3,-6),out:b.L(2.6,-1),
+  const ich=(x,z,m=0)=>{const c=Math.cos(s.a),n=Math.sin(s.a);return ichkari((x-s.x)*c-(z-s.z)*n,(x-s.x)*n+(z-s.z)*c,m)};
+  W.yard={...s,sc,L:b.L,ich,slot:b.L(-.3,-6),out:b.L(2.6,-1),
     // har kimga alohida o'rin: [x,z, piyoda turadigan joy, navbat]
-    joy:[...[-14,-11,-8,-5,-2,1,4,7,10,13].map(x=>[x,-3.6,0]),...[-14,-11,-8,8.5,11.5,14.5].map(x=>[x,2.6,1]),...[-14,-11,-8].map(x=>[x,9.4,2]),[13.6,9.4,3],[-5,9.2,3],[-5,2.6,3],[5.5,2.6,3]].map(([x,z,k])=>[...b.L(x,z),b.L(x+1.5,z+3.5),k]),odam:1,yol:(x,z)=>{const c=Math.cos(s.a),n=Math.sin(s.a),X=(x-s.x)*c-(z-s.z)*n;return Math.abs(X)<7&&(x-s.x)*n+(z-s.z)*c>0},booth:b.L(KX-.7,KZ-.2),h:-s.a-Math.PI/2+Math.PI};
+joy:YJ.map(([x,z,k,q])=>[...b.L(x,z),b.L(x+1.3,z+k*3.4),q,-s.a+k*Math.PI/2]),odam:1,yol:(x,z)=>ich(x,z,3)||Math.abs((x-s.x)*Math.cos(s.a)-(z-s.z)*Math.sin(s.a))<7&&(x-s.x)*Math.sin(s.a)+(z-s.z)*Math.cos(s.a)>0,booth:b.L(KX-.7,KZ-.2),h:-s.a-Math.PI/2+Math.PI};
 }
 
 export function makeJarima(G){const{scene,P,F,W,makePerson,setObj,goTo,turnTo,hero,snd,gapir,OV,MAY,toast,say,dostlar,olib,ruxsat,skin}=G,y=W.yard,X={on:false,u:0};
@@ -61,9 +71,9 @@ export function makeJarima(G){const{scene,P,F,W,makePerson,setObj,goTo,turnTo,he
   const orada=(o,k,ty,rx)=>{qol(hero,va);qol(of,vb);o.position.copy(va).lerp(vb,k);o.position.y+=ty+Math.sin(k*Math.PI)*.03;o.rotation.order='YXZ';o.rotation.set(rx,-H(1,0)-Math.PI/2+Math.PI*k,0);o.visible=true};
 
   /* ---- shlagbaum: ruxsat berilsa ochiladi, mashina chiqib ketgach yopiladi ---- */
-  const ichida=(x,z)=>{const[a,b]=I(x,z);return Math.abs(a)<17&&b>-13.4&&b<QZ-.2},darv=(x,z,r)=>{const[a,b]=I(x,z);return Math.abs(a)<6&&Math.abs(b-QZ)<r},haydab=p=>p.car&&p.car.visible&&!(p.man&&p.man.visible)&&!p.kl;let op_=0,ct=0,nk=0,no_=0;
+  const ichida=(x,z)=>{const[a,b]=I(x,z);return ichkari(a,b)&&b<QZ-.2},darv=(x,z,r)=>{const[a,b]=I(x,z);return Math.abs(a)<6&&Math.abs(b-QZ)<r},haydab=p=>p.car&&p.car.visible&&!(p.man&&p.man.visible)&&!p.kl;let op_=0,ct=0,nk=0,no_=0;
   function shlag(dt){const d=Math.hypot(P.x-y.x,P.z-y.z),fd=F.on?Math.hypot(F.x-y.x,F.z-y.z):d;g.visible=Math.min(d,fd)<420;nk-=dt;no_-=dt;
-    if((ct-=dt)<=0){ct=.15;const bd=olib();let o=bd?bd>1:ichida(P.x,P.z)&&d<40;if(!o)for(const p of dostlar())if(haydab(p)&&darv(p.x,p.z,8)){o=true;break}
+    if((ct-=dt)<=0){ct=.15;const bd=olib();let o=bd?bd>1:ichida(P.x,P.z);if(!o)for(const p of dostlar())if(haydab(p)&&darv(p.x,p.z,8)){o=true;break}
       if(!o&&op_&&(darv(P.x,P.z,4.6)||dostlar().some(p=>haydab(p)&&darv(p.x,p.z,4.6))))o=true;
       if(o!=!!op_){op_=o?1:0;if(Math.min(d,fd)<45){snd.tone(1180,0,.11,.10);snd.tone(o?1560:880,.14,.16,.10);snd.burst(190,1.4,.16,1.5,'lowpass')}lm.emissive.setHex(o?0x24ff6a:0xff2a1a);lm.color.setHex(o?0x05300f:0x300505)}
       col.x=X.u>.55?1e7:mid[0];
@@ -92,7 +102,7 @@ export function makeJarima(G){const{scene,P,F,W,makePerson,setObj,goTo,turnTo,he
     else if(X.st=='ber'){a=t<.75?'phone':'ber';b=t>X.s-1.35?'ber':'idle';if(t>.95)orada(tl,sm(X.s-.48,X.s-.24,t),.03,-.2);if(t>X.s){bosq('xodim',OV.len(MAY.tan[2])+.75);X.f=0}}
     else if(X.st=='xodim'){a=t<.35?'ber':'idle';b='phone';if(t<.16)orada(tl,1,.03,-.2);if(t>.4&&!X.f){X.f=1;gapir([MAY.tan[2]])}if(t>X.s)bosq('qayt',1.5)}
     else if(X.st=='qayt'){a=t>.25?'ber':'idle';b='ber';if(t>.2)orada(tl,1-sm(.80,1.04,t),.03,-.2);if(t>X.s)bosq('qog',9)}
-    else if(X.st=='qog'){const g=MAY.tan[3],m=X.tur=='tel'?g:MAY.ol;b=t<1.5?'write':'ber';a=t>1.7?'ber':'idle';if(t>1.05&&!X.f){X.f=1;snd.stamp()}if(t>1.35&&X.f<2){X.f=2;gapir([m],{at:op})}if(t>1.72)orada(qo,1-sm(2.40,2.68,t),.06,-.35);if(t>Math.max(3.5,1.5+OV.len(m))){kes();[F.x,F.z]=L(KX-1.75,KZ-1.1);F.h=H(-.35,-1);F.cy=H(-.10,-1);F.snap=true;U.wave_=1.6;ruxsat(X.tur);return}}
+    else if(X.st=='qog'){const g=MAY.tan[3],m=X.tur=='tel'?g:MAY.ol;b=t<1.5?'write':'ber';a=t>1.7?'ber':'idle';if(t>1.05&&!X.f){X.f=1;snd.stamp()}if(t>1.35&&X.f<2){X.f=2;gapir([m],{at:op})}if(t>1.72)orada(qo,1-sm(2.40,2.68,t),.06,-.35);if(t>Math.max(3.5,1.5+OV.len(m))){kes();[F.x,F.z]=L(KX-1.75-Math.random()*2.2,KZ-1.1-Math.random()*2.6);F.h=H(-.35,-1);F.cy=H(-.10,-1);F.snap=true;U.wave_=1.6;ruxsat(X.tur);return}}
     J.pose(a,0,dt);U.pose(b,0,dt);if(X.st=='xodim')of.userData.bones.find(b=>b.name=='Head').rotation.z+=Math.max(0,Math.sin(t*3.1))*-.10};
   // kamera: ikkovi yonidan
   X.cam=(cp,ct,tik)=>{if(!X.on||X.st=='bor')return 0;const u=Math.min(1,X.t*.12),yq=X.st=='ber'||X.st=='qayt'||X.st=='qog',A=L(tik?3.1:3.95-(yq?0:.35),tik?6.0:6.75-u*.12),Z=L(KX+.05,KZ-.05);cp.set(A[0],1.72,A[1]);ct.set(Z[0],yq?1.24:1.32,Z[1]);const s=X.snap;X.snap=0;return s?2:1};

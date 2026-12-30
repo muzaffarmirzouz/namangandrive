@@ -18,4 +18,6 @@ export function makeJoylash({W,P,net,near,project,at,elev}){
   function ochiq(a,b){const n0=tor(P.x,P.z,P.h,a,b);if(n0<3&&orqa([-10.4],.1))return null;const r=near(P.x,P.z,0,1).r;if(!r)return null;const q=project(r,P.x,P.z);let e=null,m=Math.max(n0,1);for(const d of[0,5,-5,10,-10,16,-16,23,-23,31,-31,40,-40]){const s=q.s+d;if(s<16||s>r.len-16)continue;const t=at(r,s),h0=Math.atan2(t.dz,t.dx),k=r.one||Math.cos(P.h-h0)>=0?1:-1,p=at(r,s,r.one?0:k*r.hw/2),h=k>0?h0:h0+Math.PI;if((p.e||0)>.05||W.brd(p.x,p.z))continue;const n=tor(p.x,p.z,h,a,b);if(n<m){m=n;e=[p.x,p.z,h];if(!n)break}}return e}
   // ortdagi mashina: P dan f metr orqada devorga tegmaydigan masofa; yol - orqasida nechta metr ochiq
   const Lp=(f,r=0)=>[P.x+Math.cos(P.h)*f-Math.sin(P.h)*r,P.z+Math.sin(P.h)*f+Math.cos(P.h)*r],orqa=(L,r,l)=>L.find(f=>sigadi(...Lp(f,r),P.h,l)),yol=(f,r,m,l)=>{let d=0;while(d<m&&sigadi(...Lp(f-d-2,r),P.h,l))d+=2;return Math.min(d,m)};
-  return{sigadi,mashina,yaqin,band,orin,zaxira,tor,ochiq,orqa,yol}}
+  // eshikdan chiqqan odam: boshqalar turgan nuqtaga emas, eng bo'sh joyga
+  const eshik=y=>{let b=null,m=-1;for(let i=0;i<14&&m<1.4;i++){const q=y.eshik();let d=9;for(const p of net.pl.values())if(p.x!==undefined)d=Math.min(d,Math.hypot(p.x-q[0],p.z-q[1]));if(d>m){m=d;b=q}}return b};
+  return{eshik,sigadi,mashina,yaqin,band,orin,zaxira,tor,ochiq,orqa,yol}}
