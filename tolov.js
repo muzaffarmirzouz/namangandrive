@@ -16,7 +16,8 @@ export function makeTolov({$,save,money,fmt,toast,snd}){
     if(d){save.xar=[j.id,j.jami];money(d);if(d>0){kutQ();snd.cash?.();toast(`To‘lov qabul qilindi: +${fmt(d)} so‘m`);if(D.open&&!$('tlf').contains(document.activeElement))D.close()}else toast(`To‘lov bekor qilindi: −${fmt(-d)} so‘m`);ui()}
     else if(k&&j.oxirgi?.[0]==k.b&&j.oxirgi[1]==-1){kutQ();toast('To‘lovingiz topilmadi, o‘yin puli berilmadi')}}
   // Natija kutilayotgan bo'lsa, har 15 soniyada so'raladi (bir soatgacha), keyin esa o'yin har ochilganda
-  async function tekshir(){if(ketdi)return;ketdi=1;try{const j=await AK.sora('/tolov/holat');H=j;ui();qosh(j)}catch{}finally{ketdi=0}navbat()}
+  // Javob kelmasa (o'yin yuklanayotganda sekin telefonda so'rov uzilib qoladi), yana bir necha marta so'raladi: aks holda tugma ham, to'langan pul ham ko'rinmaydi
+  let xatoN=0;async function tekshir(){if(ketdi)return;ketdi=1;let ok=0;try{const j=await AK.sora('/tolov/holat');ok=1;xatoN=0;H=j;ui();qosh(j)}catch(e){if(ok)console.error(e)}finally{ketdi=0}if(ok)navbat();else if(xatoN<8){clearTimeout(tm);tm=setTimeout(tekshir,Math.min(60000,4000*2**xatoN++))}}
   async function och(u){if(band)return;band=1;xato();for(const b of $('tlu').children)b.disabled=true;
     try{const j=await AK.sora('/tolov/och',{usul:u}),a=$('tll');buy=j.buyurtma;$('tlu').hidden=true;$('tlf').hidden=!j.qol;kim=u=='payme';$('tlkl').hidden=!kim;a.hidden=false;a.href=j.havola;a.textContent=`${NOM[u]||u} orqali ${fmt(H.narx)} so‘m to‘lash`;
       $('tlh').textContent=j.qol?`${kim?`Tugmani bosing va summaga ${fmt(H.narx)} yozib to‘lang. Keyin shu yerga qaytib, kim to‘laganini yozing va`:`Tugmani bosib, ${fmt(H.narx)} so‘m to‘lang. Keyin shu yerga qaytib,`} «To‘ladim» ni bosing. To‘lov tekshirilgach, pul akkauntingizga qo‘shiladi.`:'To‘lov yangi oynada ochiladi. To‘lagach, shu yerga qayting: pul bir daqiqa ichida qo‘shiladi.';if(!j.qol){kutQ(buy);navbat()}}
