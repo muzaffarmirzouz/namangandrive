@@ -49,6 +49,7 @@ export class Sound{
   shutter(){if(this.ol('rasm',.5))return;this.burst(3200,1.2,.35,.05);setTimeout(()=>this.burst(2400,1.2,.3,.07),70)}
   pump(){if(this.ol('benzin',.6))return;for(let i=0;i<9;i++)setTimeout(()=>this.burst(300+i*20,2,.22,.16),i*150)}
   winch(){if(this.ol('chigir',.4))return;for(let i=0;i<16;i++)setTimeout(()=>this.burst(520,4,.16,.12),i*140)}
+  bolgacha(){this.burst(320,1.6,.8,.09,'lowpass');this.burst(1150,2.2,.34,.05);this.burst(140,.8,.5,.16,'lowpass')}
   stamp(){if(this.ol('muhr',.6))return;this.burst(140,.8,.7,.15,'lowpass')}
   pen(){if(this.ol('ruchka',.3))return;for(let i=0;i<13;i++)setTimeout(()=>this.burst(3800,1.4,.07,.10),i*240)}
   siren(v){if(!this.a)return;if(v&&!this.s){this.s=[this.srn(.42,0)];this.sgn=this.s[0].g}else if(!v&&this.s){this.s.forEach(q=>q.k());this.s=null}}
