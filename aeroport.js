@@ -147,7 +147,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
    for(const s of[-1,1])for(let k=0;k<R0-4;k++){const N=20;for(let i=0;i<N;i++){const a=-PI/2+PI*(i+.5)/N,r=45.5+k*.82,x=s*(45+Math.cos(a)*r),z=Math.sin(a)*r;if(k%2==0||true)o.P(k%2?'seat':'conc',new T.BoxGeometry(.84,.42+k*.42,PI*r/N*1.03).translate(0,(.42+k*.42)/2,0).rotateY(-(s>0?a:PI-a)).translate(x,0,z))}}
    for(const s of[-1,1])o.col(s*96,0,8,70,5);
    {const z=-1;o.P('white',new T.BoxGeometry(112,.35,14).rotateX(.10).translate(0,14.2,z*51));for(let x=-54;x<=54;x+=9)o.P('steel',cyl(.18,.2,14.4,x,0,z*56.5,8),beam([x,9,z*56.5],[x,13.6,z*47],.09));o.P('glass',box(30,2.6,3,0,6.6,z*54));o.word('NAVBAHOR',{w:26,h:4,fg:'#0d3f8a',em:.9},0,9.5,-56.9,PI);o.word('MARKAZIY STADION',{w:22,h:1.7,fg:'#0d3f8a',em:.7},0,6.4,-56.9,PI)}
-   for(const x of[-74,74])for(const z of[-62,62]){o.P('steel',cyl(.35,.8,36,x,0,z,10));o.P('dark',new T.BoxGeometry(8,5,.6).translate(x,38,z));const t=-Math.sign(z);for(let i=0;i<6;i++)for(let j=0;j<3;j++)o.P('lamp',box(.9,.9,.12,x-3.1+i*1.24,36.3+j*1.35,z+t*.36));o.col(x,z,1.6,1.6,10)}for(const x of[-50,0,50])o.lamp(x,0,48,[.8,.9,1]);
+   for(const x of[-50,0,50])o.lamp(x,0,48,[.8,.9,1]);
    o.done()}
 
   /* ---------- Aeroport ---------- */
