@@ -6,7 +6,7 @@ const BAZA=['0000','0002','0004','0005','0006'],PEDAL=['0001','0003'];
 // MOZA ruli tugmalarining yozuvi. Brauzer faqat birinchi 32 tugmani ko'radi (START, S2, BOX, PL ko'rinmaydi)
 const YOZUV={0:'A',1:'B',2:'X',3:'Y',4:'Xoch tepaga',5:'Xoch o‘ngga',6:'Xoch pastga',7:'Xoch chapga',12:'Chap kurakcha',13:'O‘ng kurakcha',19:'WIP',20:'FL',21:'CAM',24:'HOME'};
 // [nomi, yozuvi, klaviaturadagi tugmasi, MOZA'da boshlang'ich tugma]
-export const ISH=[['old','Oldinga (D)',null,13],['orqa','Orqaga (R)',null,12],['ish','Tushish, o‘tirish','KeyE',0],['qol','Qo‘l tormozi','Space',1],['sig','Signal','KeyH',2],['gap','Gaplashish','KeyY',3],['chap','Chapga burilish chirog‘i','KeyZ',7],['ong','O‘ngga burilish chirog‘i','KeyB',5],['far','Faralar','KeyL',4],['ava','Avariya chirog‘i','KeyX',6],['kam','Kamera','KeyC',21],['rad','Radio','KeyN',24],['pau','Pauza','KeyP',20],['yol','Yo‘lga qaytish','KeyR',19],['mik','Mikrofon','KeyV'],['tak','Taksi chaqirish','KeyT']];
+export const ISH=[['orqa','Orqaga, yana bossa oldinga (R, D)',null,1],['old','Faqat oldinga (D)',null,13],['ish','Tushish, o‘tirish','KeyE',0],['qol','Qo‘l tormozi','Space',12],['sig','Signal','KeyH',2],['mik','Mikrofonni yoqish, o‘chirish','KeyV',20],['gap','Gaplashish','KeyY',3],['chap','Chapga burilish chirog‘i','KeyZ',7],['ong','O‘ngga burilish chirog‘i','KeyB',5],['far','Faralar','KeyL',4],['ava','Avariya chirog‘i','KeyX',6],['kam','Kamera','KeyC',21],['rad','Radio','KeyN',24],['pau','Pauza','KeyP'],['yol','Yo‘lga qaytish','KeyR',19],['tak','Taksi chaqirish','KeyT']];
 // piyodada xoch bilan yuriladi, qo'l tormozi tugmasi sakratadi
 const YUR={far:'ArrowUp',ava:'ArrowDown',chap:'ArrowLeft',ong:'ArrowRight'};
 const belgi=id=>{let m=/Vendor:\s*([0-9a-f]{4}).*Product:\s*([0-9a-f]{4})/i.exec(id)||/^([0-9a-f]{1,4})-([0-9a-f]{1,4})-/i.exec(id);return m?(m[1].padStart(4,'0')+':'+m[2].padStart(4,'0')).toLowerCase():id};
@@ -31,15 +31,15 @@ export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
   const yubor=(n,code,v)=>{if(v){bosK[n]=code;dispatchEvent(new KeyboardEvent('keydown',{code}))}else if(bosK[n]){dispatchEvent(new KeyboardEvent('keyup',{code:bosK[n]}));bosK[n]=null}};
   const oqi=()=>{pads=touch?[]:ol();const st=kanal('st');ok=!!(st||kanal('g'));RL.on=ok&&!S.off&&document.hasFocus();RL.st=!!st;
     if(!RL.on){RL.l=RL.g=RL.b=0;if(S.off)RL.orqa=kut=false}else{const v=st?qiymat(st.q.p,st.i)*st.s||0:0;RL.l=clamp((Math.abs(v)<.006?0:v)*(S.sez||1),-1,1);RL.g=pedal('g')**.75;RL.b=pedal('b');if(RL.b<.3&&RL.g>RL.b)RL.b=0}
-    RL.orqaBor=RL.on&&!!tugma('orqa')&&!!tugma('old')};
+    RL.orqaBor=RL.on&&!!tugma('orqa')};
   RL.tick=()=>{oqi();const oyna=!!document.querySelector('dialog[open]');
-    const k=pads.map(a=>a.k).join();if(k!=aytildi&&(!k||oyinda())){aytildi=k;if(ok&&!S.off)toast(RL.orqaBor?'Rul ulandi. Orqaga yurish: to‘xtab, chap kurakchani bosing. Oldinga: o‘ng kurakcha.':'Rul ulandi.');else if(!ok&&pads.some(a=>a.p.mapping!='standard'))toast('Rul topildi. Pauzadagi «Rul va pedal» oynasida bir marta sozlang.')}
+    const k=pads.map(a=>a.k).join();if(k!=aytildi&&(!k||oyinda())){aytildi=k;if(ok&&!S.off)toast(RL.orqaBor?`Rul ulandi. Orqaga yurish: to‘xtab, ruldagi «${nomi(tugma('orqa'))}» tugmasini bosing. Yana bossangiz, oldinga.`:'Rul ulandi.');else if(!ok&&pads.some(a=>a.p.mapping!='standard'))toast('Rul topildi. Pauzadagi «Rul va pedal» oynasida bir marta sozlang.')}
     if(piyoda())RL.orqa=kut=false;
     // orqaga o'tish yurib ketayotganda so'ralsa, mashina to'xtagan zahoti o'tadi
     if(kut&&Math.abs(tezlik())<1.5){kut=false;RL.orqa=true;toast('Orqaga (R). Gazni bossangiz, mashina orqaga yuradi.')}
     for(const[n,,code]of ISH){const v=RL.on&&!oyna&&bosilgan(tugma(n));if(v==!!bos[n])continue;bos[n]=v;
       if(code){yubor(n,piyoda()&&YUR[n]||code,v);continue}
-      if(!v||!oyinda()||piyoda())continue;if(n=='old'){if(RL.orqa||kut)toast('Oldinga (D).');RL.orqa=kut=false}else if(!RL.orqa){kut=true;if(Math.abs(tezlik())>=1.5)toast('Mashina to‘xtagach, orqaga (R) o‘tadi.')}}};
+      if(!v||!oyinda()||piyoda())continue;if(n=='old'||RL.orqa||kut){if(RL.orqa||kut)toast('Oldinga (D). Gazni bossangiz, mashina oldinga yuradi.');RL.orqa=kut=false}else{kut=true;if(Math.abs(tezlik())>=1.5)toast('Mashina to‘xtagach, orqaga (R) o‘tadi.')}}};
   /* ---------- Sozlash oynasi ---------- */
   const QAD=[['st','Rulni chapga bir chorak burab, shunday ushlab turing.'],['g','Rulni qo‘yib yuboring. Gaz pedalini oxirigacha bosib turing.'],['b','Tormoz pedalini oxirigacha bosib turing.']];
   const hol=s=>{if($('rlh').textContent!=s)$('rlh').textContent=s};
