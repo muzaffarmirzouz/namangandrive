@@ -55,9 +55,16 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
   if(SF&&!o.ns&&!o.leaf&&o.bp===undefined&&m.isMeshStandardMaterial&&m.roughness>=.55&&m.metalness<.3&&!m.transparent&&!m.alphaTest&&!(m.map&&!m.emissiveMap&&!m.normalMap&&m.map.wrapS==T.ClampToEdgeWrapping))o={...o,bp:m.normalMap||m.map&&m.roughness<.62||m.userData.em!==undefined?2:1,win:!!m.emissiveMap};
   m._lo=o;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
+    s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr,vNy;uniform float time;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n vNy=normal.y;\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
+    // shabada: uchlari yengil tebranadi, har daraxt o'z maromida
+    if(o.leaf)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ {float wt=0.;
+#ifdef USE_INSTANCING
+  wt=dot(instanceMatrix[3].xz,vec2(.13,.09));
+#endif
+  float wk=min(1.,position.y*.16)*uv.y;transformed+=vec3(sin(time*1.3+wt+position.y*.6),.5*sin(time*2.1+wt+position.x*2.),cos(time*1.1+wt*1.7+position.z*.8))*(.055+.045*sin(time*.37+wt))*wk;transformed.x+=sin(time*3.1+position.z*3.+wt)*.022*uv.y;}`);
     let f=s.fragmentShader;
-    f=`varying vec3 vWP;${o.wet?'float mW=0.,rW=0.;':''}${o.leaf?'varying float vTr;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform float hc,sr;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
+    f=`varying vec3 vWP;${o.wet?'float mW=0.,rW=0.;':''}${o.leaf?'varying float vTr,vNy;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform float hc,sr;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
     f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     {vec3 wn=inverseTransformDirection(normal,viewMatrix);
      vec3 Lm=texture2D(lampMap,(vWP.xz+wn.xz*2.2-mm)/ms).rgb*lampOn;
@@ -70,13 +77,18 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
     if(o.wet&&!m.transparent)f=f.replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=1.-mW*sr;');
     if(!o.ns){const N='float fh_(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float fn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh_(i),fh_(i+vec2(1,0)),f.x),mix(fh_(i+vec2(0,1)),fh_(i+vec2(1,1)),f.x),f.y);}\n';
       if(o.wet)f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n if(mW>0.)normal=normalize(mix(normal,normalize(vNormal),max(qW*.9,mW*.62)));');
-      f=f.replace('void main() {',N+(o.wet?'float qW=0.;\n':'')+'void main() {').replace('#include <roughnessmap_fragment>',`{${o.leaf?`float h=vTr,h2=fn_(vWP.xz*2.3+vWP.y*1.7),lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+      f=f.replace('void main() {',N+(o.wet?'float qW=0.;\n':'')+'void main() {').replace('#include <roughnessmap_fragment>',`{${o.leaf?`float h=vTr,h2=fn_(vWP.xz*2.3+vWP.y*1.7),lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 qr_=diffuseColor.rgb;
         ${o.ev?'':`vec3 au=h<.3?vec3(1.35,.62,.10):h<.62?vec3(1.45,1.0,.14):h<.8?vec3(1.05,.26,.10):vec3(.85,.80,.22);diffuseColor.rgb=mix(diffuseColor.rgb,au*lu*2.3*(.7+.6*h2),fasl.y*(.72+.28*h2));
-        vec3 sp=h>.62?mix(vec3(1.,.74,.82),vec3(1.,.95,.95),step(.8,h))*(.62+.5*h2):diffuseColor.rgb*vec3(1.35,1.45,1.0);diffuseColor.rgb=mix(diffuseColor.rgb,sp,fasl.z*(h>.62?step(.28,h2):1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.080,.062),fasl.x);`}
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93),fasl.x*smoothstep(.45,.75,h2)*${o.ev?'.62':'.55'});`:`${o.gr?'diffuseColor.rgb*=mix(vec3(1.),vec3(1.25,.95,.55),fasl.y)*mix(vec3(1.),vec3(.88,1.28,.72),fasl.z);':''}
+        vec3 sp=h>.62?mix(vec3(1.,.74,.82),vec3(1.,.95,.95),step(.8,h))*(.62+.5*h2):diffuseColor.rgb*vec3(1.35,1.45,1.0);diffuseColor.rgb=mix(diffuseColor.rgb,sp,fasl.z*(h>.62?step(.28,h2):1.));diffuseColor.rgb=fasl.x<=.5?mix(diffuseColor.rgb,vec3(.105,.080,.062),fasl.x*1.6):mix(vec3(.085,.066,.052),qr_,smoothstep(.5,.9,fasl.x));`}
+        ${o.ev?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.89),fasl.x*smoothstep(.50,.72,h2*.34+fn_(vWP.xz*8.+vWP.y*5.)*.36+lu*1.6+vNy*.34)*.85);':''}`:`${o.gr?'diffuseColor.rgb*=mix(vec3(1.),vec3(1.25,.95,.55),fasl.y)*mix(vec3(1.),vec3(.88,1.28,.72),fasl.z);':''}
         if(fasl.x>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),up=nl>1e-9?n.y/nl:0.,q=fn_(vWP.xz*.55)*.55+fn_(vWP.xz*2.1)*.30+fn_(vWP.xz*7.)*.15;float k=smoothstep(.55,.86,up)*fasl.x*${o.sn!==undefined?`smoothstep(${(1-o.sn*.62).toFixed(2)},${(1.12-o.sn*.62).toFixed(2)},q+.18)`:'smoothstep(.05,.22,q)'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88)*(.88+.16*q),k*.94);}`}}
       #include <roughnessmap_fragment>
       ${o.leaf?'':`if(fasl.w>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),k=smoothstep(.55,.9,nl>1e-9?n.y/nl:0.)*fasl.w;${o.wet?`float qf=fn_(vWP.xz*.21)*.55+fn_(vWP.xz*.83)*.28+fn_(vWP.xz*3.7)*.17+rW,q=smoothstep(.47,.74,qf)*k;q*=q*(2.-q);diffuseColor.rgb*=1.-.42*k-.16*q;roughnessFactor=mix(roughnessFactor*(1.-.46*k),.10,q);qW=q;mW=k*mix(.58,1.,q);`:'diffuseColor.rgb*=1.-.26*k;roughnessFactor*=1.-.25*k;'}}`}`)}
+    // bargning orqa yuzi ham old yuzidek yoritiladi: toj yaxlit ko'rinadi, ola-bula bo'lmaydi
+    if(o.leaf)f=f.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);');
+    // uzoqda mayda barglar yo'qolib ketmaydi: rang shaffof chetdan tozalanadi, qoplama kichraygan rasmga qarab oshiriladi
+    if(o.leaf)f=f.replace('#include <map_fragment>',`#include <map_fragment>
+ {vec2 tp=vec2(textureSize(map,0))*vMapUv,tx=dFdx(tp),ty=dFdy(tp);float ml=max(0.,.5*log2(max(max(dot(tx,tx),dot(ty,ty)),1e-6)));diffuseColor.rgb/=max(diffuseColor.a,.06);diffuseColor.a=min(1.,diffuseColor.a*(1.+ml*.30));}`);
     if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
     if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
     if(o.metal)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+o.metal);
