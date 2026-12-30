@@ -16,30 +16,35 @@ const qiymat=(p,i)=>i<100?p.axes[i]:p.buttons[i-100]?.value;
 export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
   let S={};try{S=JSON.parse(localStorage.getItem(KALIT))||{}}catch{}S.t=S.t||{};
   const saqla=()=>{try{localStorage.setItem(KALIT,JSON.stringify(S))}catch{}};
-  const jonli={},bos={},bosK={};let pads=[],aytildi='',ok=false,sz=null,tut=null;
+  const jonli={},past={},bos={},bosK={};let kut=false;let pads=[],aytildi='',ok=false,sz=null,tut=null;
   const RL={on:false,st:false,l:0,g:0,b:0,orqa:false,orqaBor:false,get S(){return S}};
   const ol=()=>{let L=[];try{L=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length)}catch{}return L.map(p=>({p,k:belgi(p.id)}))};
   // kanal: st - rul, g - gaz, b - tormoz. Avval o'yinchi o'rgatgani, bo'lmasa MOZA'ning o'zinikilar
   const kanal=n=>{const s=S[n],q=s&&pads.find(a=>a.k==s.k);if(q)return{...s,q};const B=pads.find(a=>BAZA.includes(moza(a.k))),D=pads.find(a=>PEDAL.includes(moza(a.k)));if(n=='st')return B&&{q:B,i:0,s:1};if(D)return{q:D,i:n=='g'?3:4,r:-1,p:1};return B&&{q:B,i:n=='g'?2:5,r:-1,p:1}};
   // pedal birinchi marta qimirlamaguncha brauzer uni 0 deb ko'rsatishi mumkin: bu yarim bosilgan gaz emas
-  const pedal=n=>{const c=kanal(n);if(!c)return 0;const v=qiymat(c.q.p,c.i),j=n+c.q.k+c.i;if(!Number.isFinite(v))return 0;if(v!==0||c.r===0)jonli[j]=1;return jonli[j]?clamp(((v-c.r)/(c.p-c.r)-.03)/.94,0,1):0};
+  const pedal=n=>{const c=kanal(n);if(!c)return 0;const v=qiymat(c.q.p,c.i),j=n+c.q.k+c.i;if(!Number.isFinite(v))return 0;if(v!==0||c.r===0)jonli[j]=1;if(!jonli[j])return 0;
+    // qo'yib yuborilgan pedal to'liq nolga qaytmasa ham, eng past ko'rilgan joyi nol hisoblanadi (aks holda tormoz doim ozgina bosilgandek turadi)
+    const x=clamp((v-c.r)/(c.p-c.r),0,1),m=past[j]=Math.min(past[j]??.5,x);return clamp(((x-m)/(1-m)-.03)/.94,0,1)};
   const tugma=n=>{if(S.t[n]!==undefined){const t=S.t[n];return t&&pads.some(a=>a.k==t.k)?t:null}const d=ISH.find(i=>i[0]==n)[3],B=pads.find(a=>BAZA.includes(moza(a.k)));return B&&d!==undefined?{k:B.k,i:d}:null};
-  const bosilgan=t=>!!t&&!!pads.find(a=>a.k==t.k)?.p.buttons[t.i]?.pressed;
+  // bitta rul brauzerda ikkita qurilma bo'lib ko'rinishi mumkin: tugma ularning istalganida bosilgan bo'lsa bo'ldi
+  const bosilgan=t=>!!t&&pads.some(a=>a.k==t.k&&a.p.buttons[t.i]?.pressed);
   const yubor=(n,code,v)=>{if(v){bosK[n]=code;dispatchEvent(new KeyboardEvent('keydown',{code}))}else if(bosK[n]){dispatchEvent(new KeyboardEvent('keyup',{code:bosK[n]}));bosK[n]=null}};
   const oqi=()=>{pads=touch?[]:ol();const st=kanal('st');ok=!!(st||kanal('g'));RL.on=ok&&!S.off&&document.hasFocus();RL.st=!!st;
-    if(!RL.on){RL.l=RL.g=RL.b=0;RL.orqa=false}else{const v=st?qiymat(st.q.p,st.i)*st.s||0:0;RL.l=clamp((Math.abs(v)<.006?0:v)*(S.sez||1),-1,1);RL.g=pedal('g')**.75;RL.b=pedal('b')}
+    if(!RL.on){RL.l=RL.g=RL.b=0;if(S.off)RL.orqa=kut=false}else{const v=st?qiymat(st.q.p,st.i)*st.s||0:0;RL.l=clamp((Math.abs(v)<.006?0:v)*(S.sez||1),-1,1);RL.g=pedal('g')**.75;RL.b=pedal('b');if(RL.b<.3&&RL.g>RL.b)RL.b=0}
     RL.orqaBor=RL.on&&!!tugma('orqa')&&!!tugma('old')};
   RL.tick=()=>{oqi();const oyna=!!document.querySelector('dialog[open]');
     const k=pads.map(a=>a.k).join();if(k!=aytildi&&(!k||oyinda())){aytildi=k;if(ok&&!S.off)toast(RL.orqaBor?'Rul ulandi. Orqaga yurish: to‘xtab, chap kurakchani bosing. Oldinga: o‘ng kurakcha.':'Rul ulandi.');else if(!ok&&pads.some(a=>a.p.mapping!='standard'))toast('Rul topildi. Pauzadagi «Rul va pedal» oynasida bir marta sozlang.')}
-    if(piyoda())RL.orqa=false;
+    if(piyoda())RL.orqa=kut=false;
+    // orqaga o'tish yurib ketayotganda so'ralsa, mashina to'xtagan zahoti o'tadi
+    if(kut&&Math.abs(tezlik())<1.5){kut=false;RL.orqa=true;toast('Orqaga (R). Gazni bossangiz, mashina orqaga yuradi.')}
     for(const[n,,code]of ISH){const v=RL.on&&!oyna&&bosilgan(tugma(n));if(v==!!bos[n])continue;bos[n]=v;
       if(code){yubor(n,piyoda()&&YUR[n]||code,v);continue}
-      if(!v||!oyinda()||piyoda())continue;if(n=='old')RL.orqa=false;else if(Math.abs(tezlik())>1.5)toast('Orqaga o‘tish uchun avval to‘xtang.');else RL.orqa=true}};
+      if(!v||!oyinda()||piyoda())continue;if(n=='old'){if(RL.orqa||kut)toast('Oldinga (D).');RL.orqa=kut=false}else if(!RL.orqa){kut=true;if(Math.abs(tezlik())>=1.5)toast('Mashina to‘xtagach, orqaga (R) o‘tadi.')}}};
   /* ---------- Sozlash oynasi ---------- */
   const QAD=[['st','Rulni chapga bir chorak burab, shunday ushlab turing.'],['g','Rulni qo‘yib yuboring. Gaz pedalini oxirigacha bosib turing.'],['b','Tormoz pedalini oxirigacha bosib turing.']];
   const hol=s=>{if($('rlh').textContent!=s)$('rlh').textContent=s};
   const nomi=t=>t?moza(t.k)&&YOZUV[t.i]||'Tugma '+(t.i+1):'yo‘q';
-  const royxat=()=>{const d=$('rlt');d.textContent='';for(const[n,m]of ISH){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('b');b.type='button';s.textContent=m;i.textContent=tut==n?'Ruldagi tugmani bosing':nomi(tugma(n));b.setAttribute('aria-pressed',tut==n);b.append(s,i);b.onclick=()=>{tut=tut==n?null:n;eski=hozir();royxat()};d.append(b)}};
+  const royxat=()=>{const d=$('rlt');d.textContent='';for(const[n,m]of ISH){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('b');b.type='button';s.textContent=m;i.textContent=tut==n?'Ruldagi tugmani bosing':nomi(tugma(n));b.setAttribute('aria-pressed',tut==n);b.append(s,i);b.dataset.n=n;b.onclick=()=>{tut=tut==n?null:n;eski=hozir();royxat()};d.append(b)}};
   let eski=new Set;const hozir=()=>new Set(pads.flatMap(a=>a.p.buttons.map((b,i)=>b.pressed?a.k+'|'+i:0)).filter(Boolean));
   const boshla=q=>{sz={q,L:{},p:null,t:0,j:null}};
   // o'rgatish: eng ko'p qimirlagan o'q tanlanadi, pedal bosilgan va qo'yib yuborilgan joyi yozib olinadi
@@ -54,6 +59,7 @@ export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
   let kk='';function chiz(t){if(!$('ruld').open)return;requestAnimationFrame(chiz);oqi();const k=pads.map(a=>a.k).join()+ok;if(k!=kk){kk=k;ui()}
     if(sz)qadam(t);if(!sz){const nom=pads.map(a=>a.p.id.replace(/\s*\((?:STANDARD|Vendor|XINPUT).*$/i,'').replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i,'')).join(', ');hol(!pads.length?'Rul ko‘rinmayapti. Uni kompyuterga ulang va ruldagi istalgan tugmani bosing.':t<tayyorT?'Tayyor. Rul va pedallar sozlandi.':S.off?'Rul o‘chirib qo‘yilgan.':ok?'Ulangan: '+nom:'Topildi: '+nom+'. Endi «Sozlash»ni bosing.')}
     if(tut){const h=hozir();for(const x of h)if(!eski.has(x)){const c=x.lastIndexOf('|'),T={k:x.slice(0,c),i:+x.slice(c+1)};for(const[n]of ISH){const o=tugma(n);if(n!=tut&&o&&o.k==T.k&&o.i==T.i)S.t[n]=null}S.t[tut]=T;tut=null;saqla();royxat();break}eski=h}
+    for(const b of $('rlt').children)b.classList.toggle('bos',bosilgan(tugma(b.dataset.n)));
     $('rlb1').style.transform=`translateX(${RL.l*50}%)`;$('rlb2').style.transform=`scaleX(${RL.g})`;$('rlb3').style.transform=`scaleX(${RL.b})`}
   RL.och=()=>{sz=tut=null;kk='';if(!$('ruld').open)$('ruld').showModal();requestAnimationFrame(chiz)};
   $('rls').onclick=()=>{if(sz)sz=null;else boshla(0);ui()};$('rlo').onclick=()=>{S.off=S.off?0:1;saqla();ui()};
