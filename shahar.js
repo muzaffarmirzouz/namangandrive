@@ -140,6 +140,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     add(DT,MT.plm,{c:0,d:1});yield;
     /* daraxtlar: hovlilarda va ko'cha bo'yida */
     const nt=low?10:touch?26:70;for(let q=0,e=0;q<nt*3&&e<nt;q++){const u=bor[R()*bor.length|0];if(!u)break;const X=u[0]+(R()-.5)*26,Z=u[1]+(R()-.5)*26;if(near(X,Z).d<4.4||yaqin(X,Z).d<1.7||hovli(X,Z)||yopiq(X,Z,2))continue;trees[R()<.7?0:R()<.6?1:2].push([X,Z,.55+R()*.42]);e++}
+    for(const l of trees)for(let q=l.length-1;q>=0;q--)if(W.bare.some(f=>Math.hypot(f.x-l[q][0],f.z-l[q][1])<f.r))l.splice(q,1);// suratdagi binolar oldi ochiq turadi
     // telefonda har bo'lakda bitta tur daraxt: chizish buyruqlari uch baravar kam
     if(touch||low){const k=(i+j)%2;trees[k]=trees.flat();for(let q=0;q<3;q++)if(q!=k)trees[q]=[]}
     if(D)trees.forEach((l,k)=>{const mx=touch||low?84:160;if(l.length>mx)l.length=mx;if(!l.length)return;for(const[G,m]of[[D.tk,D.tM],[D.kinds[k],k==2?D.lE:D.lM]]){const o=new T.InstancedMesh(G,m,l.length);l.forEach(([x,z,s],i)=>{M4.compose(V.set(x-ox,H(x,z)-.1,z-oz),Q.setFromEuler(E.set(0,i*2.4,0)),V2.set(s,s*(.9+(i*7%5)*.05),s));o.setMatrixAt(i,M4);if(m!=D.tM){const q=.75+((i*13)%10)/22;o.setColorAt(i,CL.setRGB(q*(1+((i*5)%7)/30),q,q*.9))}});o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;o.computeBoundingSphere();g.add(o)}});yield;
