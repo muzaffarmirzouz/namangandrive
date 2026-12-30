@@ -13,10 +13,14 @@ const one=async o=>{for(let n=0;n<5;n++){const r=await fetch(`https://api.eleven
 let i=0;await Promise.all([0,1,2,3].map(async()=>{while(i<yo.length&&bad<9)await one(yo[i++])}));
 const ids=new Set(L.map(o=>o.id));for(const f of fs.readdirSync('yasa/ovoz'))if(f.endsWith('.mp3')&&!ids.has(f.slice(0,-4)))fs.unlinkSync('yasa/ovoz/'+f);
 const D={};for(const o of L){const f=`yasa/ovoz/${o.id}.mp3`;if(!fs.existsSync(f))continue;const d=+ex('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',f]).toString();D[o.id]=+d.toFixed(2);const c=o.t.length/d;if(c<8||c>23)console.log('SHUBHA',o.id,d.toFixed(1)+'s',c.toFixed(1),o.t)}
-// saytga: gaplar tartibi bo'yicha ~250 KB lik to'plamlar (bir sahna gaplari bitta faylda turadi)
-fs.rmSync('ovoz',{recursive:true,force:true});fs.mkdirSync('ovoz');const X={};let B=[],n=0,sz=0;const yoz=()=>{if(!B.length)return;fs.writeFileSync(`ovoz/t${n}.js`,'export default "'+Buffer.concat(B).toString('base64')+'"\n');n++;B=[];sz=0};
-for(const o of L){if(!D[o.id])continue;const b=fs.readFileSync(`yasa/ovoz/${o.id}.mp3`);if(sz+b.length>250000)yoz();X[o.id]=[n,sz,b.length,D[o.id]];B.push(b);sz+=b.length}yoz();
-fs.writeFileSync('ovoz/royxat.js','// Tayyor ovozlar: [to‘plam, boshi, uzunligi, soniya]\nexport default '+JSON.stringify(X)+';\n');console.log('tayyor',Object.keys(D).length,'to‘plam',n,'kredit',cost,'xato',bad);
+// saytga: ~250 KB lik to'plamlar. Fayl nomi ichidagisining xeshi va fayl hech qachon o'zgarmaydi yoki o'chirilmaydi: ochiq turgan yoki keshdagi eski sahifa
+// eski ro'yxat bilan ham aynan o'z gapini topadi (ilgari yangi gap qo'shilsa hamma gap surilib, eski sahifada boshqa odamning gapi chiqib ketardi).
+// Shuning uchun ro'yxatda bor gap joyida qoladi, faqat yangilari yangi to'plamga yoziladi
+fs.mkdirSync('ovoz',{recursive:true});const h8=s=>createHash('sha1').update(s).digest('hex').slice(0,8),kes=(s,i,n)=>{const a=i%3;return Buffer.from(s.slice((i-a)/3*4,Math.ceil((i+n)/3)*4),'base64').subarray(a,a+n)},T={},ich=k=>T[k]??=fs.existsSync(`ovoz/t${k}.js`)?fs.readFileSync(`ovoz/t${k}.js`,'utf8').slice(16,-2):'';
+const E=fs.existsSync('ovoz/royxat.js')?JSON.parse(fs.readFileSync('ovoz/royxat.js','utf8').split('export default ')[1].replace(/;\s*$/,'')):{};
+const X={};let B=[],I=[],n=0,sz=0;const yoz=()=>{if(!B.length)return;const s='export default "'+Buffer.concat(B).toString('base64')+'"\n',k=h8(s);fs.writeFileSync(`ovoz/t${k}.js`,s);for(const[id,i,l]of I)X[id]=[k,i,l,D[id]];n++;B=[];I=[];sz=0};
+for(const o of L){if(!D[o.id])continue;const b=fs.readFileSync(`yasa/ovoz/${o.id}.mp3`),e=E[o.id];X[o.id]=0;/* tartib saqlansin */if(e&&kes(ich(e[0]),e[1],e[2]).equals(b)){X[o.id]=e;continue}if(sz+b.length>250000)yoz();I.push([o.id,sz,b.length]);B.push(b);sz+=b.length}yoz();
+fs.writeFileSync('ovoz/royxat.js','// Tayyor ovozlar: [to‘plam, boshi, uzunligi, soniya]\nexport default '+JSON.stringify(X)+';\n');console.log('tayyor',Object.keys(D).length,'yangi to‘plam',n,'kredit',cost,'xato',bad);
 // Namanganliklar radiosi boshlovchilari: yasa/radio/ ga yoziladi, jingl va fon bilan montaj keyin alohida (kompyuterda) qilinadi
 import{createHash}from'node:crypto';fs.copyFileSync('radio_gap.js','/tmp/radio_gap.mjs');const{GAPR}=await import('/tmp/radio_gap.mjs');fs.mkdirSync('yasa/radio',{recursive:true});let rc=0;const RJ={};
 for(const o of GAPR){const n=o.id+'-'+createHash('sha1').update(o.r+o.k+o.t).digest('hex').slice(0,8),f=`yasa/radio/${n}.mp3`;RJ[o.id]=n;if(fs.existsSync(f))continue;
