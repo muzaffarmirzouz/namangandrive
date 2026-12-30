@@ -1,6 +1,7 @@
 // Rul va pedal (MOZA va boshqa o'yin rullari). Brauzerning Gamepad API'si orqali o'qiladi.
 // MOZA bazalari (USB belgisi 346e) o'zi taniladi, boshqa rullar "Sozlash" oynasida bir marta o'rgatiladi.
 // O'qlar va tugmalar raqami: docs.librecorsa.org/porting/wheel-hardware va R3 + ES rul egasining sozlamasi.
+const VER=4; // «Rul va pedal» oynasida ko'rinadi: o'yinchi qaysi nusxada ekanini bilish uchun
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,KALIT='nd_rul';
 const BAZA=['0000','0002','0004','0005','0006'],PEDAL=['0001','0003'];
 // MOZA ruli tugmalarining yozuvi. Brauzer faqat birinchi 32 tugmani ko'radi (START, S2, BOX, PL ko'rinmaydi)
@@ -16,7 +17,7 @@ const qiymat=(p,i)=>i<100?p.axes[i]:p.buttons[i-100]?.value;
 export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
   let S={};try{S=JSON.parse(localStorage.getItem(KALIT))||{}}catch{}S.t=S.t||{};
   const saqla=()=>{try{localStorage.setItem(KALIT,JSON.stringify(S))}catch{}};
-  const jonli={},past={},bos={},bosK={};let kut=false;let pads=[],aytildi='',ok=false,sz=null,tut=null;
+  const jonli={},past={},bos={},bosK={};let kut=false,uzT=-1e3;let pads=[],aytildi='',ok=false,sz=null,tut=null;
   const RL={on:false,st:false,l:0,g:0,b:0,orqa:false,orqaBor:false,get S(){return S}};
   const ol=()=>{let L=[];try{L=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length)}catch{}return L.map(p=>({p,k:belgi(p.id)}))};
   // kanal: st - rul, g - gaz, b - tormoz. Avval o'yinchi o'rgatgani, bo'lmasa MOZA'ning o'zinikilar
@@ -39,7 +40,7 @@ export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
     if(kut&&Math.abs(tezlik())<1.5){kut=false;RL.orqa=true;toast('Orqaga (R). Gazni bossangiz, mashina orqaga yuradi.')}
     for(const[n,,code]of ISH){const v=RL.on&&!oyna&&bosilgan(tugma(n));if(v==!!bos[n])continue;bos[n]=v;
       if(code){yubor(n,piyoda()&&YUR[n]||code,v);continue}
-      if(!v||!oyinda()||piyoda())continue;if(n=='old'||RL.orqa||kut){if(RL.orqa||kut)toast('Oldinga (D). Gazni bossangiz, mashina oldinga yuradi.');RL.orqa=kut=false}else{kut=true;if(Math.abs(tezlik())>=1.5)toast('Mashina to‘xtagach, orqaga (R) o‘tadi.')}}};
+      if(!v||!oyinda()||piyoda()||performance.now()-uzT<250)continue;uzT=performance.now();if(n=='old'||RL.orqa||kut){if(RL.orqa||kut)toast('Oldinga (D). Gazni bossangiz, mashina oldinga yuradi.');RL.orqa=kut=false}else{kut=true;if(Math.abs(tezlik())>=1.5)toast('Mashina to‘xtagach, orqaga (R) o‘tadi.')}}};
   /* ---------- Sozlash oynasi ---------- */
   const QAD=[['st','Rulni chapga bir chorak burab, shunday ushlab turing.'],['g','Rulni qo‘yib yuboring. Gaz pedalini oxirigacha bosib turing.'],['b','Tormoz pedalini oxirigacha bosib turing.']];
   const hol=s=>{if($('rlh').textContent!=s)$('rlh').textContent=s};
@@ -59,6 +60,7 @@ export function makeRul({$,toast,oyinda,piyoda,tezlik,touch}){
   let kk='';function chiz(t){if(!$('ruld').open)return;requestAnimationFrame(chiz);oqi();const k=pads.map(a=>a.k).join()+ok;if(k!=kk){kk=k;ui()}
     if(sz)qadam(t);if(!sz){const nom=pads.map(a=>a.p.id.replace(/\s*\((?:STANDARD|Vendor|XINPUT).*$/i,'').replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i,'')).join(', ');hol(!pads.length?'Rul ko‘rinmayapti. Uni kompyuterga ulang va ruldagi istalgan tugmani bosing.':t<tayyorT?'Tayyor. Rul va pedallar sozlandi.':S.off?'Rul o‘chirib qo‘yilgan.':ok?'Ulangan: '+nom:'Topildi: '+nom+'. Endi «Sozlash»ni bosing.')}
     if(tut){const h=hozir();for(const x of h)if(!eski.has(x)){const c=x.lastIndexOf('|'),T={k:x.slice(0,c),i:+x.slice(c+1)};for(const[n]of ISH){const o=tugma(n);if(n!=tut&&o&&o.k==T.k&&o.i==T.i)S.t[n]=null}S.t[tut]=T;tut=null;saqla();royxat();break}eski=h}
+    {const h=[...hozir()].map(x=>{const c=x.lastIndexOf('|');return nomi({k:x.slice(0,c),i:+x.slice(c+1)})+' ('+(+x.slice(c+1)+1)+')'}),s=`Uzatma: ${RL.orqa?'orqaga (R)':'oldinga (D)'}. Tezlik: ${Math.round(Math.abs(tezlik())*3.6)} km/soat. Bosilgan tugma: ${h.join(', ')||'yo‘q'}. Nusxa: ${VER}`;if($('rlv').textContent!=s)$('rlv').textContent=s}
     for(const b of $('rlt').children)b.classList.toggle('bos',bosilgan(tugma(b.dataset.n)));
     $('rlb1').style.transform=`translateX(${RL.l*50}%)`;$('rlb2').style.transform=`scaleX(${RL.g})`;$('rlb3').style.transform=`scaleX(${RL.b})`}
   RL.och=()=>{sz=tut=null;kk='';if(!$('ruld').open)$('ruld').showModal();requestAnimationFrame(chiz)};
