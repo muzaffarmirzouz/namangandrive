@@ -8,10 +8,9 @@ const mg=a=>mergeGeometries(a.map(nq));
 const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z);
 
 // joylar: [x,z,burilish,eni,chuqurligi,qavat,uslub]
+// (shimol tomondagi baland domlar suratlar bo'yicha yangibozor.js da)
 export const JB=[
- {x:20,z:-39,a:-.10,w:30,d:20,f:8,k:'tower'},
- {x:75,z:-22,a:-.32,w:60,d:15,f:6,k:'red'},{x:131,z:3,a:-.49,w:58,d:15,f:6,k:'red'},{x:188,z:36,a:-.55,w:56,d:16,f:8,k:'grey'},
- {x:18,z:46,a:-.10,w:44,d:13,f:5,k:'yel'},{x:71,z:59,a:-.33,w:50,d:13,f:5,k:'yel'}];
+ {x:21,z:65,a:0,w:82,d:15,f:5,k:'yel'},{x:103,z:81,a:-.34,w:56,d:15,f:5,k:'yel'}];
 export const JFIX=[...JB.flatMap(b=>[-1,-.33,.33,1].map(k=>({x:b.x+Math.cos(b.a)*k*(b.w/2-5),z:b.z-Math.sin(b.a)*k*(b.w/2-5),r:15}))),{x:-2086,z:-88,r:20},{x:-2122,z:-62,r:14},{x:-2102,z:-42,r:15},{x:-2066,z:-62,r:20}];
 
 const ST={tower:['#e9dfc8','#cbb994','#fff8e8'],red:['#c9a66a','#8e3a2a','#efe2c0'],grey:['#b9b3a7','#8f8a80','#e6e2d8'],yel:['#d9c184','#b99c5c','#efe3bd'],pale:['#d8d2c2','#aaa492','#f1ede2']};

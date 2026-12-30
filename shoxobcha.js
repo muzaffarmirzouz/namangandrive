@@ -5,7 +5,7 @@ const EV=['dolphin','sealu','songplus','tang','dolphin','songplus','seal5'],GAS=
 const LEN={damas:3.5,matiz:3.5,spark:3.64,sparkn:3.6,dolphin:3.8,tang:4.87,x6:4.94};
 export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds}){const S=[],A=[];
   for(const s of W.sites){if(!/^(fuel|ev|metan)$/.test(s.t))continue;const r=R[s.r],d=s.sd,c=Math.cos(s.a),n=Math.sin(s.a),s0=project(r,s.x,s.z).s,o=d*(r.hw-(s.t=='metan'?1.25:1.75)),L=(x,z)=>[s.x+x*c+z*n,s.z-x*n+z*c],K=k=>{const a=at(r,clamp(s0+d*k,3,r.len-3),o);return[a.x,a.z]},Z=s.t=='ev'?12:s.t=='metan'?17:16;
-    const lo=Math.min(s.t=='metan'?255:100,(d>0?s0:r.len-s0)-5),hi=Math.min(130,(d>0?r.len-s0:s0)-5),half=s.t=='metan'?33:s.t=='ev'?16:18;
+    const lo=Math.min(s.uz?110:s.t=='metan'?255:100,(d>0?s0:r.len-s0)-5),hi=Math.min(130,(d>0?r.len-s0:s0)-5),half=s.t=='metan'?33:s.t=='ev'?16:18;
     // yo'l: nuqtalar -> silliq chiziq (har 1 m)
     const mk=(mid,back)=>{const pts=[];const pre=[];for(let k=-lo;k<-half-7;k+=7)pre.push(K(k));const post=[];for(let k=half+9;k<=hi;k+=7)post.push(K(k));const all=[...pre,...mid.map(q=>L(q[0],q[1])),...post],X=[],Q=[],mark={};const segN=[];for(let i=0;i<all.length-1;i++){const p0=all[Math.max(0,i-1)],p1=all[i],p2=all[i+1],p3=all[Math.min(all.length-1,i+2)],l=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),m=Math.max(1,Math.round(l));segN[i]=X.length;for(let j=0;j<m;j++){const t=j/m,t2=t*t,t3=t2*t,f=a=>.5*(2*p1[a]+(p2[a]-p0[a])*t+(2*p0[a]-5*p1[a]+4*p2[a]-p3[a])*t2+(3*p1[a]-p0[a]-3*p2[a]+p3[a])*t3);X.push([f(0),f(1)])}}X.push(all[all.length-1]);
       // teng qadam
@@ -19,11 +19,11 @@ export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds}){const S=[]
         T.lanes.push({p,bay:[p.len-.2],b,e,cap:1,gate:p.gate})}}
     else if(s.t=='fuel')for(const z of[6.6,1.5,-3.4]){const p=mk([[half+3,Z+1.3],[13,Math.max(z,9)+1],[8.6,z+.4],[4,z],[-2.4,z],[-8,z],[-13,Math.max(z,8)],[-half-3,Z+1.3]]);T.lanes.push({p,bay:[p.uOf(4),p.uOf(3)-1.2],cap:low?2:3,gate:p.gate})}
     else for(const z of[8.2,2.6,-3,-8.6]){const p=mk([[half+4,Z+1.0],[30,z+3.2],[25,z],[6,z],[-1.5,z],[-9,z],[-22,z],[-29,z+3],[-half-3,Z+1.0]]);T.lanes.push({p,bay:[p.uOf(5),p.uOf(4)-.4],cap:low?3:4,gate:p.gate,m:1})}
-    T.max=s.t=='metan'?(low?12:touch?22:34):s.t=='ev'?(low?3:5):low?4:8;S.push(T)}
+    T.max=s.uz?(low?6:10):s.t=='metan'?(low?12:touch?22:34):s.t=='ev'?(low?3:5):low?4:8;S.push(T)}
   const add=(T,l,u,st)=>{const t=T.kind[rand()*T.kind.length|0],[x,z,h]=T.at1(l.p,u);const a={T,l,u,v:0,t,col:COL[rand()*COL.length|0],st,tm:st=='bay'?3+rand()*(T.s.t=='metan'?26:18):0,x,z,h,len:LEN[t]||4.5,y:0,w:0,va:1,brk:0};A.push(a);return a};
   const seenBy=(x,z)=>{const c=cam(),dx=x-c[0],dz=z-c[1];return dx*c[2]+dz*c[3]>0},cone=(a,o,L0,wd)=>{const c=Math.cos(a.h),s=Math.sin(a.h),dx=o.x-a.x,dz=o.z-a.z,f=dx*c+dz*s,l=-dx*s+dz*c;return f>0&&Math.abs(l)<wd?f-(a.len+(L0||4.5))/2:99};
   function fill(T){for(const l of T.lanes){l.bay.forEach((u,i)=>{if(rand()<(T.s.t=='metan'?1:T.s.t=='ev'?.75:.6))add(T,l,u,'bay')});if(l.m)for(let k=0;k<l.cap-2;k++)add(T,l,l.bay[1]-(k+1)*5.4,'in')}
-    if(T.s.t=='metan'){const l=T.lanes[0];for(let k=0;k<(low?4:touch?7:12);k++){const u=l.gate-1-k*5.6;if(u>4)add(T,l,u,'in')}}}
+    if(T.s.t=='metan'){const l=T.lanes[0];for(let k=0;k<(T.s.uz?2:low?4:touch?7:12);k++){const u=l.gate-1-k*5.6;if(u>4)add(T,l,u,'in')}}}
   function step(dt,first){const M=me();for(const T of S){const D=Math.hypot(T.x-M.x,T.z-M.z);if(!T.on&&D<(low?190:270)){T.on=true;fill(T)}else if(T.on&&D>(low?230:330)){T.on=false;for(let i=A.length;i--;)if(A[i].T==T)A.splice(i,1)}
       if(T.on&&(T.t-=dt)<0){const m=T.s.t=='metan';T.t=.5;const mine=A.filter(a=>a.T==T&&a.st!='out');if(mine.length<T.max){const F0=T.lanes.map(l=>[l,mine.filter(a=>a.l==l).length]).filter(q=>m||q[1]<q[0].cap).sort((a,b)=>a[1]-b[1]);if(F0.length){const l=m?T.lanes[rand()*4|0]:F0[0][0];for(const u of m?[.5,40,80,120]:[.5,25,45]){if(u>l.gate-24)break;const[x,z]=T.at1(l.p,u),dd=Math.hypot(x-M.x,z-M.z);if((dd>85||dd>28&&!seenBy(x,z))&&!A.some(a=>Math.hypot(a.x-x,a.z-z)<8)&&!cars.some(q=>!q.off&&Math.hypot(q.x-x,q.z-z)<11)&&Math.hypot(P.x-x,P.z-z)>20){const a=add(T,l,u,'in');a.v=6;T.t=m?1+rand()*1.6:T.s.t=='ev'?6+rand()*9:3.5+rand()*6;break}}}}}}
     for(let i=A.length;i--;){const a=A[i],T=a.T,l=a.l,ev=!!l.b,D=Math.hypot(a.x-M.x,a.z-M.z);a.w=a.v<.2?a.w+dt:0;
