@@ -22,14 +22,14 @@ export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.l
 
 /* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
 export class Buf{
-  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[]}
+  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[];this.l=null}
   quad(a,b,c,d,n,uv,col,ex){const k=this.p.length/3;this.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++){this.n.push(...n);if(col)this.c.push(...col);if(ex)this.x.push(...ex)}this.u.push(...(uv||[0,0,1,0,1,1,0,1]));this.i.push(k,k+1,k+2,k,k+2,k+3)}
   // burilgan quti: markaz x,z; pastki y; o'lcham; burchak
   box(x,y,z,w,h,d,a,col,ex){const c=Math.cos(a),s=Math.sin(a),P=(u,v,t)=>[x+u*c+v*s,t,z-u*s+v*c],W=w/2,D=d/2,Y=y+h,N=(u,v)=>[u*c+v*s,0,-u*s+v*c];
     const f=(a0,b0,len,n)=>this.quad(P(...a0,y),P(...b0,y),P(...b0,Y),P(...a0,Y),n,[0,0,len,0,len,h,0,h],col,ex);
     f([-W,D],[W,D],w,N(0,1));f([W,D],[W,-D],d,N(1,0));f([W,-D],[-W,-D],w,N(0,-1));f([-W,-D],[-W,D],d,N(-1,0));
     this.quad(P(-W,D,Y),P(W,D,Y),P(W,-D,Y),P(-W,-D,Y),[0,1,0],[0,0,w,0,w,d,0,d],col,ex&&[-1,ex[1],ex[2],ex[3]])}
-  geo(){const g=new T.BufferGeometry(),A=(n,a,s)=>a.length&&g.setAttribute(n,new T.Float32BufferAttribute(a,s));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('aB',this.x,4);g.setIndex(this.i);this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[];return g}
+  geo(){const g=new T.BufferGeometry(),A=(n,a,s)=>a.length&&g.setAttribute(n,new T.Float32BufferAttribute(a,s));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('aB',this.x,4);if(this.l){A('yl',this.l,2);this.l=null}g.setIndex(this.i);this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[];return g}
 }
 
 export const TL=460,tile=x=>Math.floor((x+2900)/TL);
@@ -37,7 +37,7 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
-export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-7000,-1560)},ms:{value:new T.Vector2(12800,5000)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc};
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-7000,-1560)},ms:{value:new T.Vector2(12800,5000)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc,sr:{value:0}};
 // Bo'rtma va yaltirash: rasmning och-to'qligidan, devorda esa suvoq donachalaridan yuza egriligi hisoblanadi
 const bort=(f,o)=>f.replace('void main() {',`float bH=0.;vec3 pN_(vec3 p,vec3 N,float H){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(H)*r+dFdy(H)*q);float l=length(g),m=abs(d)*.75;if(l>m)g*=m/max(l,1e-12);vec3 v=abs(d)*N-g;l=length(v);return l>1e-14?v/l:N;}
 void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -48,6 +48,7 @@ void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_frag
 #endif
      ${o.fas?'gs_=bG;':''}
      ${SF>1&&!o.wet&&!o.gr?`vec2 gp=abs(wn.y)>.7?vWP.xz:vec2(vWP.x*wn.z-vWP.z*wn.x,vWP.y);float gf=1.-smoothstep(.012,.05,max(fwidth(gp.x),fwidth(gp.y))),g1=fn_(gp*7.),g2=fn_(gp*26.);H_+=(g1*.0042+g2*.0022)*gf*(1.-gs_);float g3=fn_(gp*.9)*.6+g1*.4;roughnessFactor*=.90+.20*g3;diffuseColor.rgb*=.965+.07*g3;`:''}
+     ${!o.wet&&!o.gr&&!o.ns?`if(abs(wn.y)<.5&&kd>0.){/* devor tagidagi chang va yomg'ir izlari */float wx=vWP.x*wn.z-vWP.z*wn.x,g0=fn_(vec2(wx*1.1,vWP.y*.9)),g4=fn_(vec2(wx*3.3,vWP.y*.16+4.)),et=(1.-smoothstep(.05,.55+g0*1.1,vWP.y))*(.35+.65*g0),iz=smoothstep(.56,.86,g4)*(.5+.5*g0);float kr=(et*.34+iz*.13)*kd*(1.-gs_);diffuseColor.rgb*=1.-kr*vec3(.88,.95,1.06);roughnessFactor=min(1.,roughnessFactor+kr*.4);}`:''}
      ${o.fas?'{float gd=bG*(1.-night);metalnessFactor=mix(metalnessFactor,.75,gd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.32,.38),gd);}':''}
      normal=normalize(mix(normal,pN_(-vViewPosition,normal,H_),kd));}`);
 export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
@@ -56,7 +57,7 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader='varying vec3 vWP;\n'+(o.leaf?'varying float vTr;\n':'')+(o.vHead||'')+'\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;'+(o.leaf?'\n#ifdef USE_INSTANCING\n vTr=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*437.585);\n#else\n vTr=.5;\n#endif\n':'')+(o.vMain||''));
     let f=s.fragmentShader;
-    f=`varying vec3 vWP;${o.leaf?'varying float vTr;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform float hc;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
+    f=`varying vec3 vWP;${o.wet?'float mW=0.,rW=0.;':''}${o.leaf?'varying float vTr;':''}uniform sampler2D lampMap;uniform float lampOn,night,time;uniform vec4 fasl;uniform vec2 mm,ms;uniform float hc,sr;uniform vec3 sl[${NL}],sc[${NL}];\n`+(o.fHead||'')+'\n'+f;
     f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     {vec3 wn=inverseTransformDirection(normal,viewMatrix);
      vec3 Lm=texture2D(lampMap,(vWP.xz+wn.xz*2.2-mm)/ms).rgb*lampOn;
@@ -64,16 +65,18 @@ export function lit(m,o={}){if(o.wet&&o.sn===undefined)o={...o,sn:.3};
      reflectedLight.directDiffuse+=material.diffuseColor*Lm*fall*(${o.leaf?'.34*(1.-.045*vWP.y)':'.62+.38*wn.y'});
      ${o.wet?`vec3 V=normalize(cameraPosition-vec3(0.,hc,0.)-vWP);float a=max(.02,roughnessFactor*roughnessFactor),a2=a*a;
      for(int i=0;i<${NL};i++){vec3 l=sl[i]-vWP;float d2=dot(l,l);l*=inversesqrt(max(d2,.0001));vec3 h=l+V;h*=inversesqrt(max(dot(h,h),.0001));float nh=clamp(dot(wn,h),0.,1.),nl=max(dot(wn,l),0.);float q=nh*nh*(a2-1.)+1.;float D=a2/(3.14159*q*q);float F=.04+.96*pow(clamp(1.-dot(V,h),0.,1.),5.);
-      reflectedLight.directSpecular+=sc[i]*min(D*F*nl/(4.*max(.06,wn.y*V.y)),3.6)*(1./(1.+d2*.0022))*lampOn;}`:''}}`);
+      reflectedLight.directSpecular+=sc[i]*min(D*F*nl/(4.*max(.06,wn.y*V.y)),3.6-2.5*mW)*(1./(1.+d2*.0022))*lampOn;}
+     reflectedLight.indirectSpecular*=1.-sr*mW*.92;`:''}}`);
+    if(o.wet&&!m.transparent)f=f.replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=1.-mW*sr;');
     if(!o.ns){const N='float fh_(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float fn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh_(i),fh_(i+vec2(1,0)),f.x),mix(fh_(i+vec2(0,1)),fh_(i+vec2(1,1)),f.x),f.y);}\n';
-      if(o.wet)f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n if(qW>0.)normal=normalize(mix(normal,normalize(vNormal),qW*.9));');
+      if(o.wet)f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n if(mW>0.)normal=normalize(mix(normal,normalize(vNormal),max(qW*.9,mW*.62)));');
       f=f.replace('void main() {',N+(o.wet?'float qW=0.;\n':'')+'void main() {').replace('#include <roughnessmap_fragment>',`{${o.leaf?`float h=vTr,h2=fn_(vWP.xz*2.3+vWP.y*1.7),lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));
         ${o.ev?'':`vec3 au=h<.3?vec3(1.35,.62,.10):h<.62?vec3(1.45,1.0,.14):h<.8?vec3(1.05,.26,.10):vec3(.85,.80,.22);diffuseColor.rgb=mix(diffuseColor.rgb,au*lu*2.3*(.7+.6*h2),fasl.y*(.72+.28*h2));
         vec3 sp=h>.62?mix(vec3(1.,.74,.82),vec3(1.,.95,.95),step(.8,h))*(.62+.5*h2):diffuseColor.rgb*vec3(1.35,1.45,1.0);diffuseColor.rgb=mix(diffuseColor.rgb,sp,fasl.z*(h>.62?step(.28,h2):1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.080,.062),fasl.x);`}
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93),fasl.x*smoothstep(.45,.75,h2)*${o.ev?'.62':'.55'});`:`${o.gr?'diffuseColor.rgb*=mix(vec3(1.),vec3(1.25,.95,.55),fasl.y)*mix(vec3(1.),vec3(.88,1.28,.72),fasl.z);':''}
         if(fasl.x>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),up=nl>1e-9?n.y/nl:0.,q=fn_(vWP.xz*.55)*.55+fn_(vWP.xz*2.1)*.30+fn_(vWP.xz*7.)*.15;float k=smoothstep(.55,.86,up)*fasl.x*${o.sn!==undefined?`smoothstep(${(1-o.sn*.62).toFixed(2)},${(1.12-o.sn*.62).toFixed(2)},q+.18)`:'smoothstep(.05,.22,q)'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88)*(.88+.16*q),k*.94);}`}}
       #include <roughnessmap_fragment>
-      ${o.leaf?'':`if(fasl.w>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),k=smoothstep(.55,.9,nl>1e-9?n.y/nl:0.)*fasl.w;${o.wet?`float q=smoothstep(.56,.70,fn_(vWP.xz*.21)*.7+fn_(vWP.xz*.83)*.3)*k;diffuseColor.rgb*=1.-.36*k-.16*q;roughnessFactor=mix(roughnessFactor*(1.-.42*k),.10,q);qW=q;`:'diffuseColor.rgb*=1.-.26*k;roughnessFactor*=1.-.25*k;'}}`}`)}
+      ${o.leaf?'':`if(fasl.w>.001){vec3 a=dFdx(vWP),b=dFdy(vWP),n=cross(a,b);float nl=length(n),k=smoothstep(.55,.9,nl>1e-9?n.y/nl:0.)*fasl.w;${o.wet?`float qf=fn_(vWP.xz*.21)*.55+fn_(vWP.xz*.83)*.28+fn_(vWP.xz*3.7)*.17+rW,q=smoothstep(.47,.74,qf)*k;q*=q*(2.-q);diffuseColor.rgb*=1.-.42*k-.16*q;roughnessFactor=mix(roughnessFactor*(1.-.46*k),.10,q);qW=q;mW=k*mix(.58,1.,q);`:'diffuseColor.rgb*=1.-.26*k;roughnessFactor*=1.-.25*k;'}}`}`)}
     if(o.color)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.color);
     if(o.rough)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+o.rough);
     if(o.metal)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+o.metal);

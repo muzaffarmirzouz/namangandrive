@@ -47,9 +47,9 @@ void main(){vec3 B=vec3(26.,13.,26.);float al=0.;vec4 a;bool h=k.w<.24;
   const guldur=uz=>{if(!snd.a||!S)return;const k='momo'+(1+(Math.random()*2|0));buf(k).then(b=>{if(!b||!S||jim)return;const o=snd.a.createBufferSource(),w=snd.a.createGain();o.buffer=b;o.playbackRate.value=.9+Math.random()*.2;w.gain.value=.75-uz*.09;o.connect(w);w.connect(snd.m);o.onended=()=>w.disconnect();o.start()})};
   const kuch=(k,v,t=.35)=>S.g[k].gain.setTargetAtTime(v,snd.a.currentTime,t);
 
-  const Y={qish:false,havo:null,get r(){return r},get hol(){return hol},N,M,
+  const Y={qish:false,havo:null,get r(){return r},get hol(){return hol},get bl(){return bl},N,M,
     // osmon va yorug'lik: setTime() asosiy qiymatlarni qo'ygandan keyin ustiga tushadi
-    osmon(k){blA=bl;hB=hemi.intensity;if(bl<=0)return;const r=bl;const o=OB[k]||OB.kun,u=W.sky.material.uniforms,w=r*.88;for(const n of['top','mid','hor','hill','sc'])u[n].value.lerp(C1.set(o[n]),w);u.st.value*=1-r;scene.fog.color.lerp(C1.set(o.fog),w);scene.fog.density*=1+.8*r;sun.intensity*=1-.70*r;hB=hemi.intensity*=1+(k=='kun'?.10:.04)*r;scene.environmentIntensity*=1-.25*r;W.asphalt.envMapIntensity=lerp(W.asphalt.envMapIntensity,k=='kun'?.24:.7,r);if(ao&&ao.shC)ao.shC.multiplyScalar(1-r)},
+    osmon(k){blA=bl;hB=hemi.intensity;if(bl<=0)return;const r=bl;const o=OB[k]||OB.kun,u=W.sky.material.uniforms,w=r*.88;for(const n of['top','mid','hor','hill','sc'])u[n].value.lerp(C1.set(o[n]),w);u.st.value*=1-r;scene.fog.color.lerp(C1.set(o.fog),w);scene.fog.density*=1+.8*r;sun.intensity*=1-.70*r;hB=hemi.intensity*=1+(k=='kun'?.10:.04)*r;scene.environmentIntensity*=1-.25*r;W.asphalt.envMapIntensity=lerp(W.asphalt.envMapIntensity,k=='kun'?.35:.7,r);if(ao&&ao.shC)ao.shC.multiplyScalar(1-r)},
     // har kadr; ich - ofis yoki klub ichida
     tick(dt,cp,ct,oyin){const h=holat(),y=h.k>0,t=oyin?1:8,yur=(a,b,s)=>a+clamp(b-a,-dt*s*t,dt*s*t);if(oldin!==null&&oyin&&y!=oldin)toast(y?'Yomg‘ir yog‘a boshladi':'Yomg‘ir tindi');oldin=y;
       r=yur(r,h.k,.1);bl=yur(bl,h.b,.1);hol=clamp(hol+(r>.2?dt/22:-dt/55)*t,0,1);U.fasl.value.w=hol;
