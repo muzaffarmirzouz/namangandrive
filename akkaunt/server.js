@@ -52,7 +52,7 @@ const Y={
     if(soni('o'+ip)>=60||soni('k'+ip)>=40)kop();bor();
     // bot ishlayotgan bo'lsa, kodsiz akkaunt ochilmaydi: bitta Telegram bilan bitta akkaunt, sovg'a puli ham bir marta
     const kodT=()=>{if(!BOT.faol)return null;if(!m.kod)throw new Xato(428,'Telegram botdan olingan kodni kiriting. Kod joyi ko‘rinmasa, sahifani yangilang.',{bot:BOT.nomi});const r=BOT.kod(m.kod);if(!r){sana('k'+ip,6e5);throw new Xato(403,'Kod noto‘g‘ri yoki eskirgan. Botdan yangisini oling.')}const a=BOT.bormi(r.tg);if(a)throw new Xato(409,`Bu Telegram bilan «${a}» akkaunti ochilgan. «Akkauntim bor» orqali kiring.`);return r};
-    kodT();const tuz=randomBytes(16),x=await og(()=>xeshla(p,tuz));bor();const kd=kodT(),sov=kd?SOVGA:0;sana('o'+ip,36e5);
+    const k0=kodT();if(k0&&await BOT.chiqqan(k0.tg))throw new Xato(403,`Avval Telegram’da ${BOT.kanal} kanaliga obuna bo‘ling.`);const tuz=randomBytes(16),x=await og(()=>xeshla(p,tuz));bor();const kd=kodT(),sov=kd?SOVGA:0;sana('o'+ip,36e5);
     const t=Date.now(),id=Number(S.qosh.run(k,n,tuz,x,sov?saveT({...m.save,money:m.save.money+sov}):s,d,vaqt(m.t),t,t).lastInsertRowid);BOT.ochildi(id,n,kd);return{token:token(id),nom:n,sovga:sov}},
   async '/kir'(m,ip){const k=kalit(m.nom).slice(0,40),p=typeof m.parol=='string'?m.parol.slice(0,100):'',d=qurT(m.qur);if(soni('n'+k+ip)>=8||soni('n'+k)>=60||soni('i'+ip)>=100)kop();
     const a=S.nom.get(k),x=await og(()=>xeshla(p,a?a.tuz:tuzY));if(!a||!timingSafeEqual(x,a.xesh)){for(const u of['n'+k+ip,'n'+k,'i'+ip])sana(u,6e5);throw new Xato(403,'Nom yoki parol noto‘g‘ri.')}
