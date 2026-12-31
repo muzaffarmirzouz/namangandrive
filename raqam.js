@@ -17,8 +17,8 @@ export const plateQo=t=>{const p=dostR.get(t);if(p&&--p.n<1){dostR.delete(t);p.m
 // oqim va turargoh uchun bitta umumiy rasm: 72 xil raqam
 let AT;export const atlas=()=>AT??=(()=>{const m=tex(cv(1024,1024,(g)=>{for(let i=0;i<N_;i++){g.save();g.translate((i%4)*256,(i/4|0)*56);raqamChiz(g,256,55.14,oddiy(i),16);g.restore()}}),{clamp:1});m.anisotropy=4;return mat(m)})();
 const Pw=.52,Ph=.112;
-// i-raqamning old (s=1) va orqa (s=-1) to'rtburchagi
-export function quads(px,py,i,M){const p=[],n=[],u=[],ix=[],v=new T.Vector3,c=i%4,r=i/4|0,u0=(c*256+.5)/1024,u1=(c*256+255.5)/1024,v1=1-(r*56+.3)/1024,v0=1-(r*56+54.8)/1024;for(const s of[1,-1]){const k=p.length/3;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(s*(px[s>0?0:1]+.012),py[s>0?0:1]+b*Ph/2,-s*a*Pw/2);if(M)v.applyMatrix4(M);p.push(v.x,v.y,v.z);v.set(s,0,0);if(M)v.transformDirection(M);n.push(v.x,v.y,v.z);u.push(a<0?u0:u1,b<0?v0:v1)}ix.push(k,k+1,k+2,k,k+2,k+3)}
+// i-raqamning old (s=1) va orqa (s=-1) to'rtburchagi; J - [old, orqa] joyi: [balandlik, masofa, qiyalik]
+export function quads(J,i,M){const p=[],n=[],u=[],ix=[],v=new T.Vector3,c=i%4,r=i/4|0,u0=(c*256+.5)/1024,u1=(c*256+255.5)/1024,v1=1-(r*56+.3)/1024,v0=1-(r*56+54.8)/1024;for(const s of[1,-1]){const k=p.length/3,[y0,x0,q]=J[s>0?0:1],cs=Math.cos(q*Math.PI/180),sn=Math.sin(q*Math.PI/180);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(s*(x0+.012*cs+b*Ph/2*sn),y0-.012*sn+b*Ph/2*cs,-s*a*Pw/2);if(M)v.applyMatrix4(M);p.push(v.x,v.y,v.z);v.set(s*cs,-sn,0);if(M)v.transformDirection(M);n.push(v.x,v.y,v.z);u.push(a<0?u0:u1,b<0?v0:v1)}ix.push(k,k+1,k+2,k,k+2,k+3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
 
 /* ---------- O'yinchining o'z raqami: 50 N 777 DR. Faqat raqam va harf, so'z yoki gap yozib bo'lmaydi ---------- */
