@@ -99,4 +99,4 @@ CREATE TABLE IF NOT EXISTS elon(id INTEGER PRIMARY KEY AUTOINCREMENT,chat INTEGE
   return{Y:{
     // Brauzer har daqiqada so'raydi: yangi sovg'alar (faqat akkaunti borga) va oxirgi e'lon (hammaga)
     '/sovga'(m){const o=S.eO.get(Date.now()-OYINDA),j={e:o?[o.id,o.matn]:null};if(!m.token)return j;const a=kim(m);if(a.qur!=m.qur)return j; // akkaunt boshqa qurilmada ochilgan: sovg'ani o'sha oladi
-      korindi.set(a.id,Date.now());const n=Array.isArray(m.sov)&&m.sov[0]===a.id&&Number.isSafeInteger(m.sov[1])?m.sov[1]:0;return{...j,id:a.id,ch:kal.chipta(a.id,saqlangan(a)),l:S.yangi.all(a.id,n).map(x=>[x.id,x.tur,x.qiymat])}}}}}
+      korindi.set(a.id,Date.now());const n=Array.isArray(m.sov)&&m.sov[0]===a.id&&Number.isSafeInteger(m.sov[1])?m.sov[1]:0;return{...j,id:a.id,ch:kal.chipta(a.id,his().muz(a.id)?null:saqlangan(a)),l:S.yangi.all(a.id,n).map(x=>[x.id,x.tur,x.qiymat])}}}}}

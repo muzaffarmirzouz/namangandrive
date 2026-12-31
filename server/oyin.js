@@ -17,12 +17,17 @@ const kalit=c=>{const h=createHash('sha256').update('namangandrive:'+String(c??'
 // Olinmaguncha hamma mashina avvalgidek ko'rinadi. O'yinchi bo'lsa, 5 daqiqada bir yangilanadi
 const AKK=process.env.AKKAUNT_URL||'https://akkaunt-server-production.up.railway.app';let KAL=null,kalT=0;
 async function kalOl(){kalT=Date.now();try{const r=await fetch(AKK+'/kalit',{signal:AbortSignal.timeout(10000)}),j=await r.json();if(!r.ok||!j.pub||!Array.isArray(j.q)||!(j.n>0))throw new Error('javob '+r.status);
-    KAL={pub:createPublicKey({key:Buffer.from(j.pub,'base64'),type:'spki',format:'der'}),q:new Set(j.q),n:j.n};if(/^[0-9a-f]{64}$/.test(j.xesh)&&j.xesh!=XESH.toString('hex')){XESH=Buffer.from(j.xesh,'hex');for(const p of O.values())if(p.adm){p.adm=0;p.tola=1;ber(p,{t:'a',k:'uz'})}}}
+    KAL={pub:createPublicKey({key:Buffer.from(j.pub,'base64'),type:'spki',format:'der'}),q:new Set(j.q),p:new Set(j.p||j.q),n:j.n};if(/^[0-9a-f]{64}$/.test(j.xesh)&&j.xesh!=XESH.toString('hex')){XESH=Buffer.from(j.xesh,'hex');for(const p of O.values())if(p.adm){p.adm=0;p.tola=1;ber(p,{t:'a',k:'uz'})}}}
   catch(e){console.log('kalit olinmadi:',e.message);kalT=Date.now()-27e4}}
 kalOl();setInterval(()=>{if(P.size&&Date.now()-kalT>3e5)kalOl()},15000).unref();
-const chipta=(p,c)=>{if(!KAL||typeof c!='string'||c.length>600||c==p.cs)return;p.cs=c;const[b,i]=c.split('.');try{if(!i||!verify(null,Buffer.from(b),KAL.pub,Buffer.from(i,'base64url')))return;const j=JSON.parse(Buffer.from(b,'base64url'));if(j.t>Date.now()&&Array.isArray(j.m))p.ch=[j.t,new Set(j.m)]}catch{}};
-// Qimmat mashina boshqalarga faqat chiptada bo'lsa, admin sovg'a qilgan bo'lsa yoki adminda ko'rinadi, aks holda boshlang'ich mashina ko'rinadi. O'yinchining o'zida hech narsa o'zgarmaydi
-const mash=(p,i)=>!KAL||p.adm||i<KAL.n&&(!KAL.q.has(i)||p.ch&&p.ch[0]>Date.now()&&p.ch[1].has(i)||p.sv?.has(i))?i:15;
+const chipta=(p,c)=>{if(!KAL||typeof c!='string'||c.length>1400||c==p.cs)return;p.cs=c;const[b,i]=c.split('.');try{if(!i||!verify(null,Buffer.from(b),KAL.pub,Buffer.from(i,'base64url')))return;const j=JSON.parse(Buffer.from(b,'base64url'));if(j.t>Date.now()&&Array.isArray(j.m)){p.ch=[j.t,new Set(j.m),j.v==2?j:null];if(p.akk!=j.a||!p.akt){p.akk=j.a;p.akt=1;yakka(j.a,p.id);tarqat({k:'akk',a:j.a,id:p.id})}}}catch{}};
+// bitta akkaunt chiptasi bir vaqtda faqat bitta ulanishda ishlaydi: chiptani boshqalarga tarqatib bo'lmaydi
+const yakka=(a,id)=>{for(const q of O.values())if(q.akk===a&&q.id!=id){q.ch=null;q.akt=0}};
+// Akkaunti borning har bir pulli mashinasi, akkauntsizning esa faqat qimmat mashinasi tekshiriladi. Mashina boshqalarga faqat chiptada bo'lsa, admin sovg'a qilgan bo'lsa yoki adminda ko'rinadi, aks holda boshlang'ich mashina ko'rinadi. O'yinchining o'zida hech narsa o'zgarmaydi
+const chip=p=>p.ch&&p.ch[0]>Date.now()?p.ch:null,mash=(p,i)=>{if(!KAL||p.adm)return i;const c=chip(p);return i<KAL.n&&(!(c?.[2]?KAL.p:KAL.q).has(i)||c?.[1].has(i)||p.sv?.has(i))?i:15};
+// 38-o'rin: jihozlar va UZB raqami (net.js dagi kabi yig'ilgan). Akkaunti borda chiptadagisi, akkauntsizda UZB raqamidan boshqasi ko'rinadi
+const tun=(p,a)=>{if(!KAL||p.adm)return a;const j=chip(p)?.[2],t=j?String(j.j?.[p.s[5]]||'00000'):'',b=(i,v)=>j&&+t[i]!==v?0:v,u=Math.max(0,Math.round(a[5]*300)),n=u%1000,v=Math.max(0,Math.round(a[8])),d=b(0,a[7]%9),m=b(1,v%6),A=b(2,v/6|0),s=b(4,Math.abs(a[6])|0);let r=b(3,a[7]/9|0);if(r==3&&!(j&&n&&n===j.u))r=0;
+  return[38,a[1],a[2],a[3],a[4],Math.round(((r==3?n:0)+(u>999?1000:0))/300*1e4)/1e4,s?a[6]:0,d+9*r,m+6*A]};
 // raqam belgisi: 50 N 777 DR ko'rinishidan boshqasi qabul qilinmaydi
 const raqam=s=>{const m=/^(\d{2}) ([A-HJ-NO-VX-Z]) (\d{3}) ([A-HJ-NO-VX-Z]{2})$/.exec(String(s??''));return m&&m[3]!='000'?m[0]:''};
 const ber=(p,o)=>{if(p.ws&&o.t=='sov'&&o.k=='mashina')(p.sv??=new Set).add(o.i);if(!p.ws)tarqat({k:'ber',id:p.id,o});else if(p.ws.readyState==1)p.ws.send(JSON.stringify(o))};
@@ -68,6 +73,7 @@ if(WN>1){
       for(const[id,s,e]of m.S){const q=P.get(id);if(q&&!q.ws){q.s=s;q.e=e;q.js=q.xj=q.kb=q.xb=q.ej=q.kc=null}}}
     else if(m.k=='ovoz'){const p=P.get(m.id);if(p?.s)ovoz(p,Buffer.from(m.o))}
     else if(m.k=='ber'){const q=O.get(m.id);if(q)ber(q,m.o)}
+    else if(m.k=='akk')yakka(m.a,m.id);
     else if(m.k=='urin')urinQ(m.ip,m.u);
     else if(m.k=='ban'){ban.set(m.ip,m.t);const q=O.get(m.id);if(q)haydash(q)}
     else if(m.k=='ip'){if(m.y===undefined||m.y==WI)ipB(m.w,m.ip,m.n)}
@@ -93,7 +99,7 @@ wss.on('connection',(ws,req)=>{
     else if(m.t=='s'&&p.in&&Array.isArray(m.s)){const s=m.s; // x,z,burilish,tezlik,piyoda,mashina,rang,chiroq,rul,balandlik,gapiryapti
       p.s=[num(s[0],-9000,7000),num(s[1],-6000,6000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,mash(p,num(s[5],0,30)|0),num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0];p.js=p.xj=p.kb=p.xb=p.ej=p.kc=null;p.yangi=1;
       // militsiya sahnasi: [holat, [o'rin,tur,x,z,y,burilish,qiyalik,gavda holati,tezlik], ...]
-      p.e=Array.isArray(m.e)&&m.e.length<16?[num(m.e[0],0,9)|0,...m.e.slice(1).filter(a=>Array.isArray(a)&&a.length==9&&Math.hypot(a[2]-p.s[0],a[3]-p.s[1])<450).map(a=>[num(a[0],0,40)|0,num(a[1],0,9)|0,num(a[2],-9000,7000),num(a[3],-6000,6000),num(a[4],-2,45),num(a[5],-7,7),num(a[6],-4,4),(a[0]==30?mash(p,num(a[7],0,40)|0):num(a[7],0,40)|0),num(a[8],-20,60)])]:null}
+      p.e=Array.isArray(m.e)&&m.e.length<16?[num(m.e[0],0,9)|0,...m.e.slice(1).filter(a=>Array.isArray(a)&&a.length==9&&Math.hypot(a[2]-p.s[0],a[3]-p.s[1])<450).map(a=>[num(a[0],0,40)|0,num(a[1],0,9)|0,num(a[2],-9000,7000),num(a[3],-6000,6000),num(a[4],-2,45),num(a[5],-7,7),num(a[6],-4,4),(a[0]==30?mash(p,num(a[7],0,40)|0):num(a[7],0,40)|0),num(a[8],-20,60)]).map(a=>a[0]==38?tun(p,a):a)]:null}
     else if(m.t=='ch'){if(now-(p.cht||0)>1000){p.cht=now;chipta(p,m.c)}}
     else if(m.t=='a')admin(p,m,ip);
     // o'yinchidan o'yinchiga qisqa xabar: haydovchi yo'lovchini tushiradi
