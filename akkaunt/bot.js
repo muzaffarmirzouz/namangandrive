@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
     return yoz(u.id,`Kodingiz: <code>${k.kod}</code>\n\nO‘yinga qayting, «Akkaunt ochish» oynasida nom va parol o‘ylab toping va shu kodni kiriting. Yangi akkauntga <b>${fmt(sovga)} so‘m</b> o‘yin puli beriladi.\n\nKod kamida 10 daqiqa ishlaydi. Uni hech kimga bermang.`,[[M.oyin]])}
   const kun=()=>{const T=5*36e5,d=864e5;return Math.floor((Date.now()+T)/d)*d-T}; // Toshkent vaqti bilan bugun boshlanishi
   let savdo=null; // hisobotdagi sotuv qismi: (bugun boshlanishi) => HTML matn, tolov.js beradi
-  async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}${savdo?'\n\n'+savdo(t):''}`}
+  async function hisobot(){await tekshir().catch(xat);let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}${savdo?'\n\n'+savdo(t)+ulanish:''}`}
   const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
   let guruh=null; // guruhda boshqa bot yozgan xabar yoki egasi botga yuborgan xabar (to'lov xabarnomasi): tolov.js o'qiydi
   let boshqa=null; // boshqa bo'limning egaga ko'rsatadigan tugmalari (to'lov): kalit 'tl' bilan boshlanadi
@@ -53,9 +53,17 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
     let s={};try{s=JSON.parse(a.save)||{}}catch{}return yoz(u.id,`👤 <b>${e(a.nom)}</b>\nPul: ${fmt(s.money)} so‘m\nMashinalar: ${s.own?.length||0} ta\nTaksi buyurtmalari: ${fmt(s.rides)}\n\nMa’lumot o‘yin oxirgi saqlangan paytdagi holat.`,menyu(u.id))}
   const tez=new Map();
   const korgan=new Set();
-  async function yangilik(y){const g=y.message||y.edited_message;
+  // To'lov guruhlari: egasi botni qo'shgan yoki Click/Payme boti yozgan guruhlar. Bot xabarlarni o'qiy olishi uchun Group Privacy o'chiq va bot admin bo'lishi shart
+  const guruhlar=()=>{try{return JSON.parse(ol('guruhlar'))||{}}catch{return{}}};
+  const guruhQosh=(g,u)=>{const G=guruhlar();if(u&&(u.id==+ol('ega')||u.is_bot&&/click|payme/i.test(u.username||''))&&G[g.id]!==g.title&&(G[g.id]||Object.keys(G).length<10)){G[g.id]=g.title||'guruh';qoy('guruhlar',JSON.stringify(G));tekshirildi=0}};
+  let tekshirildi=0,oxirgi='',ulanish='';
+  async function tekshir(){tekshirildi=Date.now();const b=await tg('getMe'),oq=!!b.can_read_all_group_messages,L=[];
+    for(const[id,nom]of Object.entries(guruhlar())){let s='';try{s=(await tg('getChatMember',{chat_id:+id,user_id:+TOKEN.split(':')[0]})).status}catch(x){if(x.kod!=400&&x.kod!=403)throw x}L.push([id,nom,s])}
+    const admin=s=>s=='administrator',l=`guruhlar: hamma xabarni o'qiydi ${oq}; ${L.map(([id,,s])=>id+' '+(s||'topilmadi')).join(', ')||'guruh yoq'}`;if(l!=oxirgi)console.log(oxirgi=l);
+    ulanish=`\nGroup Privacy: ${oq?'o‘chiq ✅':'yoqiq ❌ (BotFather’da o‘chiring)'}${L.map(([,nom,s])=>`\n${e(nom)}: ${admin(s)?'bot admin ✅':s&&s!='left'&&s!='kicked'?'bot admin emas ❌':'bot guruhda yo‘q ❌'}`).join('')}`}
+  async function yangilik(y){const z=y.my_chat_member;if(z){if(/group$/.test(z.chat?.type)){guruhQosh(z.chat,z.from);tekshirildi=0}return}const g=y.message||y.edited_message;
     // guruhlarda bot faqat o'qiydi, hech narsa yozmaydi. Yashirin admin va kanal nomidan yozilgan xabar ham is_bot bo'lib keladi, ular sender_chat bilan ajraladi
-    if(g&&/group$/.test(g.chat?.type)){const k=g.chat.id+(g.from?.is_bot?' bot':' odam');if(!korgan.has(k)&&korgan.size<50){korgan.add(k);console.log('guruh xabari keldi:',k)} // guruhga ulanganini logdan bilish uchun, matnsiz
+    if(g&&/group$/.test(g.chat?.type)){if(!g.sender_chat)guruhQosh(g.chat,g.from);const k=g.chat.id+(g.from?.is_bot?' bot':' odam');if(!korgan.has(k)&&korgan.size<50){korgan.add(k);console.log('guruh xabari keldi:',k)} // guruhga ulanganini logdan bilish uchun, matnsiz
       if(guruh&&g.from?.is_bot&&!g.sender_chat&&!g.forward_origin&&!g.via_bot)guruh(g);return}if(y.edited_message)return;
     const c=y.callback_query,m=y.message,u=(c||m)?.from;if(!u||u.is_bot)return;if(c)tg('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});else if(m.chat?.type!='private')return;
     const n=Date.now(),v=tez.get(u.id);if(v&&n-v.t<60000){if(++v.n>20)return}else tez.set(u.id,{t:n,n:1});
@@ -72,7 +80,8 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
       if(!boshi){const b=await tg('getMe');nomi=b.username;qoy('bot',nomi);console.log(`bot ulandi: @${nomi}, guruhda hamma xabarni o'qiydi: ${!!b.can_read_all_group_messages}`);
         await tg('setMyCommands',{commands:[{command:'kod',description:'Akkaunt ochish uchun kod'},{command:'akkaunt',description:'Akkauntim: pul va mashinalar'},{command:'haqida',description:'O‘yin haqida'}]});await tg('setMyDescription',{description:'Namangan Drive: Namangan ko‘chalarida mashina haydash o‘yini. Shu bot orqali akkaunt oching, pulingiz va mashinalaringiz saqlansin.'});await tg('setMyShortDescription',{short_description:'Namangan Drive o‘yini: akkaunt ochish va yordam. namangandrive.uz'});boshi=1}
       if(!faol)try{const a=await tg('getChatMember',{chat_id:KANAL,user_id:+TOKEN.split(':')[0]});if(!['administrator','creator'].includes(a.status))throw new Error('bot kanalda admin emas: '+a.status);faol=true;qoy('faol',1);console.log('bot faol: kod endi majburiy')}catch(x){const s=String(x.message);if(s!=oq){oq=s;xat(x)}}
-      const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','edited_message','callback_query']},65000);
+      if(Date.now()-tekshirildi>3e5)await tekshir().catch(xat);
+      const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','edited_message','callback_query','my_chat_member']},65000);
       for(const y of L){qoy('offset',y.update_id+1);yangilik(y).catch(xat)}
     }catch(x){xat(x);await kut(TEST?50:(x.kutish||5)*1000)}}
   if(TOKEN)yur();else console.log('BOT_TOKEN yo‘q: akkaunt kodsiz ochiladi');
