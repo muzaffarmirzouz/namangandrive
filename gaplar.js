@@ -70,6 +70,8 @@ export const QAM={tur:L('naz','To‘xta! Yuzing bilan devorga qarab tur!','rude'
  taq:[L('naz','Taqillatma! Muddating tugasa, eshikni o‘zim ochaman.','rude'),L('naz','Nima deysan? Joyingga borib, jim o‘tir!','rude'),L('naz','Soat o‘zi yuradi, sen esa kut. Boshqa bezovta qilma!','rude')],
  yangi:L('naz','Yana bittasini olib keldim. Joy beringlar unga!','rude'),bir:L('naz','Tayyorlan, bir daqiqang qoldi.'),
  chiq:L('naz','Muddating tugadi, ozodsan. Endi mashinani odamga o‘xshab hayda!','rude')};
+// kameradagi hofiz bilan suhbat (egasi aytgan gaplar)
+export const HOF={sav:L('gtr','Nima uchun keldingiz?'),bes:L('men','Besh marta odam urib yubordim.'),on:L('men','O‘n marta odam urib yubordim.'),qosh:L('men','Hofiz, qo‘shiqdan eshitaylik!')};
 /* ---- Avariya ---- */
 export const AVA={
  ular:[L('odr','Hoy, nima qilyapsiz! Yo‘lga qaramaysizmi?','angry'),L('odr','Eh, mashinamni rasvo qildingiz-ku!','angry')],kech:L('odr','Uzr, aka, tormoz berishga ulgurmadim. Ayb menda.'),
