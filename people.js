@@ -1,10 +1,11 @@
-// Odamlar: oddiy piyodalar va YPX xodimi (rasmiy belgilarsiz, o'yin uchun o'ylab topilgan)
+// Odamlar: oddiy piyodalar, YPX xodimi va o'yinchining qahramoni. MOON xodimi moon.js da
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {std0 as std,MOB,SF} from './util.js';
 import {telefon} from './gildirak.js';
 import OD from './cars/odam.js';
 import YD from './cars/yigit.js';
+import {olib} from './malumot.js';
 const mat=std({vertexColors:true,roughness:.8});
 const C=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
 const cap=(r,l,c,x,y,z,sx=1,sz=1)=>C(new T.CapsuleGeometry(r,l,5,12).scale(sx,1,sz).translate(x,y,z),c),sph=(r,c,x,y,z,a=1,b=1,d=1)=>C(new T.SphereGeometry(r,18,12).scale(a,b,d).translate(x,y,z),c),box=(w,h,d,c,x,y,z)=>C(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
@@ -29,10 +30,10 @@ function tirik(o,t,J,m){const f=J.ph,w=Math.tanh(2.6*Math.sin(t*.42+f)),film=m[0
 // bo'g'imlar: h son, k tizza, a to'piq, s yelka, e tirsak, b qo'lni chetga ochish; tana: lean, yaw, roll, tw, hd
 function motion(J,mode,sp,dt){const G=J.G||BG,TH=G.TH,SHK=G.SHK,FT=G.FT,M=J.M??={w:0,p:Math.random(),c:{},y:0},t=J.t+=dt,walk=WK.has(mode)&&sp>.05,r=Math.max(0,Math.min(1,(sp-2.1)/1.3)),amp=(Math.max(.55,Math.min(1.08,.50+.40*sp)))*(1-r)+Math.min(1.1,.78+.075*sp)*r;
   M.w+=((walk?1:0)-M.w)*Math.min(1,dt*(walk?7:6));if(walk){M.sp=sp;M.r=r;M.amp=amp}const R=M.r||0,A0=M.amp||1,st=((1.10*A0+.10)*(1-R)+(1.42+.29*(M.sp||0))*R)*(TH+SHK)/.85;M.p+=(M.w>.02?(M.sp||0)*Math.max(.35,M.w)/st:0)*dt;
-  const br=Math.sin(t*1.5),sw=Math.sin(t*.55+(J.ph||0)),o={hL:1.5+sw*1.2,kL:3+Math.max(0,sw)*5,aL:1.5,hR:1.5-sw*1.2,kR:3+Math.max(0,-sw)*5,aR:1.5,sL:2+br*.8,sR:2-br*.8,eL:13,eR:13,bL:7,bR:7,lean:-1+br*.5,yaw:sw*2,roll:sw*1.4,tw:-sw*2,hd:Math.sin(t*.31+(J.ph||0)*2)*13,nod:0,wr:0,sx:sw*.018,to:7,fw:0,cf:0};
-  const D=DOF[mode];if(D)D(o,t);if(J.tirik&&TIR.has(mode))tirik(o,t,J,mode);const us=J.tirik?J.us??=[.72+Math.random()*.5,Math.random()*5-2.5,.75+Math.random()*.6]:US0;
+  const br=Math.sin(t*1.5),sw=Math.sin(t*.55+(J.ph||0)),o={hL:1.5+sw*1.2,kL:3+Math.max(0,sw)*5,aL:1.5,hR:1.5-sw*1.2,kR:3+Math.max(0,-sw)*5,aR:1.5,sL:2+br*.8,sR:2-br*.8,eL:13,eR:13,bL:7,bR:7,lean:-1+br*.5,yaw:sw*2,roll:sw*1.4,tw:-sw*2,hd:Math.sin(t*.31+(J.ph||0)*2)*13,nod:0,wr:0,sx:sw*.018,to:7,fw:0,cf:0,cL:0,cR:0};
+  const D=DOF[mode];if(D)D(o,t);if(G.sl&&mode=='salute')Object.assign(o,G.sl);if(J.tirik&&TIR.has(mode))tirik(o,t,J,mode);const us=J.tirik?J.us??=[.72+Math.random()*.5,Math.random()*5-2.5,.75+Math.random()*.6]:US0;
   const w=M.w;if(w>.004){const p=M.p,P=p+.5,c=Math.cos(p*6.2832),sn=Math.sin(p*6.2832),arm=(17+Math.min(9,(M.sp||0)*4))*us[0]*(1-R)+44*R,g={hL:mixT('h',p,R)*A0,kL:mixT('k',p,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aL:mixT('a',p,R)*A0,hR:mixT('h',P,R)*A0,kR:mixT('k',P,R)*(R>.5?A0:Math.min(1,.4+.6*A0)),aR:mixT('a',P,R)*A0,
-     sL:-2-arm*Math.cos(p*6.2832-.16)*1.02,sR:-2+arm*Math.cos(p*6.2832-.16),eL:(20-13*Math.cos(p*6.2832-.62))*(1-R)+(86-14*c)*R,eR:(20+13*Math.cos(p*6.2832-.62))*(1-R)+(86+14*c)*R,bL:6+1.6*sn+3*R,bR:6-1.6*sn+3*R,lean:-(3+7*R)+us[1]*(1-R),yaw:c*-(6-1.5*R)*A0,roll:(sn*3.6*us[2]+Math.sin(p*12.566+.6)*.5)*(1-R*.45),tw:c*10*(.8+.5*R),hd:(J.tirik?(xs(t/2.8+J.ph|0,J.ph)<.55?0:(xs(t/2.8+J.ph|0,J.ph)-.775)*150):Math.sin(t*.4+(J.ph||0))*5)*(1-R),nod:Math.cos(p*12.566+.5)*1.1*(1-R),wr:0,sx:-sn*.030*(1-R*.6)*A0,to:6-3*R,fw:Math.sin(p*12.566)*.010*(1-R)};const up=mode=='walk'||!D;for(const k in g){if(!up&&'sLsReLeRbLbRhdnodwr'.includes(k)&&k!='h')continue;o[k]+=(g[k]-o[k])*w}}
+     sL:-2-arm*Math.cos(p*6.2832-.16)*1.02,sR:-2+arm*Math.cos(p*6.2832-.16),eL:(20-13*Math.cos(p*6.2832-.62))*(1-R)+(86-14*c)*R,eR:(20+13*Math.cos(p*6.2832-.62))*(1-R)+(86+14*c)*R,bL:6+1.6*sn+3*R,bR:6-1.6*sn+3*R,lean:-(3+7*R)+us[1]*(1-R),yaw:c*-(6-1.5*R)*A0,roll:(sn*3.6*us[2]+Math.sin(p*12.566+.6)*.5)*(1-R*.45),tw:c*10*(.8+.5*R),hd:(J.tirik?(xs(t/2.8+J.ph|0,J.ph)<.55?0:(xs(t/2.8+J.ph|0,J.ph)-.775)*150):Math.sin(t*.4+(J.ph||0))*5)*(1-R),nod:Math.cos(p*12.566+.5)*1.1*(1-R),wr:0,sx:-sn*.030*(1-R*.6)*A0,to:6-3*R,fw:Math.sin(p*12.566)*.010*(1-R)};const up=mode=='walk'||!D;for(const k in g){if(!up&&('sLsReLeRbLbRhdnodwr'.includes(k)&&k!='h'||k=='lean'&&EGIK.has(mode)))continue;o[k]+=(g[k]-o[k])*w}}
   // silliq o'tish
   const c=M.c,q=Math.min(1,dt*(walk?22:mode=='jump'||mode=='land'?17:8));for(const k in o)c[k]=c[k]===undefined?o[k]:c[k]+(o[k]-c[k])*q;
   if(mode=='bike'){const f=J.cr||0,hx=-.17,hy=.965;for(const[s,p]of[['R',f+Math.PI],['L',f]]){const ax=-.018+Math.cos(p)*.152-.05-hx,ay=.289+Math.sin(p)*.152+.10-hy,D=Math.min(TH+SHK-.012,Math.hypot(ax,ay)),al=Math.atan2(ax,-ay),h=al+Math.acos((TH*TH+D*D-SHK*SHK)/(2*TH*D)),k=Math.PI-Math.acos((TH*TH+SHK*SHK-D*D)/(2*TH*SHK));c['h'+s]=h/RD;c['k'+s]=k/RD;c['a'+s]=k/RD-h/RD-6+Math.sin(p)*8}c.fw=0;c.py=0;return c}
@@ -40,7 +41,8 @@ function motion(J,mode,sp,dt){const G=J.G||BG,TH=G.TH,SHK=G.SHK,FT=G.FT,M=J.M??=
   let mn=9;for(const s of['L','R']){const a=c['h'+s]*RD,b=a-c['k'+s]*RD,f=b+c['a'+s]*RD,y=-TH*Math.cos(a)-SHK*Math.cos(b),x0=Math.sin(f),k0=Math.cos(f);mn=Math.min(mn,y-.055*x0-FT*k0,y+.19*x0-FT*k0)}
   M.tz=(M.tz||0)+((mode=='kneel'?.04:0)-(M.tz||0))*q; // tiz cho'kkanda tizza yerga botmasin
   c.py=M.tz-mn-(TH+SHK+FT)+(R>0?Math.abs(Math.sin(M.p*6.2832+.9))*.055*R*w:0);return c}
-const WK=new Set(['walk','jet','mitt','hold','cuff','text','film','carry','taslim']);
+const WK=new Set(['walk','jet','mitt','hold','cuff','text','film','carry','taslim','tortil','qayir','qayirt']);
+const EGIK=new Set(['tortil','qayir','qayirt']);
 const DOF={jump:(o,t)=>{o.hL=46;o.kL=74;o.aL=-24;o.hR=14;o.kR=52;o.aR=-30;o.sL=-34;o.sR=58;o.eL=44;o.eR=52;o.bL=20;o.bR=22;o.lean=-9;o.nod=-2;o.hd=0;o.roll=o.yaw=o.tw=o.sx=0},land:o=>{o.hL=o.hR=46;o.kL=o.kR=66;o.aL=o.aR=-18;o.sL=o.sR=-14;o.eL=o.eR=34;o.bL=o.bR=16;o.lean=-20;o.nod=8;o.hd=0;o.roll=o.yaw=o.tw=o.sx=0},fold:o=>{o.sL=26;o.sR=32;o.eL=98;o.eR=98;o.bL=o.bR=-9;o.hd=0;o.nod=2;o.lean=3;o.hL=o.hR=1.5;o.kL=o.kR=2;o.aL=o.aR=0;o.roll=o.yaw=o.tw=o.sx=0;o.to=16},sip:(o,t)=>{o.sR=48;o.eR=122;o.bR=-24;o.nod=6;o.hd=0},holdit:(o,t)=>{o.sR=18;o.eR=74;o.bR=2},jet:(o,t)=>{o.sR=48+Math.sin(t*2.3)*9;o.eR=26;o.bR=-4;o.sL=52+Math.sin(t*2.3)*9;o.eL=46;o.bL=-14;o.lean=-7;o.nod=-8;o.hd=0},mitt:(o,t)=>{o.sR=62+Math.sin(t*5.2)*20;o.eR=22;o.bR=6+Math.cos(t*5.2)*16;o.sL=34;o.eL=34;o.bL=4;o.lean=-20;o.nod=-10;o.hd=0},sitel:o=>{o.hL=o.hR=86;o.kL=o.kR=88;o.aL=o.aR=2;o.sR=36;o.eR=88;o.bR=-3;o.sL=24;o.eL=66;o.nod=-24;o.hd=0;o.lean=-2;o.roll=o.yaw=0},
   coffee:(o,t)=>{const q=(t%7)/7,u=Math.max(0,Math.sin(Math.min(1,q*2)*Math.PI));o.hL=o.hR=86;o.kL=o.kR=88;o.aL=o.aR=2;o.sL=30;o.eL=26;o.bL=2;o.sR=28+u*18;o.eR=70+u*56;o.bR=-2-u*24;o.lean=-2+u*4;o.nod=u*7;o.hd=0;o.roll=o.yaw=0},type2:(o,t)=>{o.sL=36+Math.sin(t*9)*3;o.sR=36+Math.sin(t*11)*3;o.eL=o.eR=62;o.nod=-14;o.hd=0},point2:(o,t)=>{o.sR=84+Math.sin(t*1.3)*6;o.eR=16;o.bR=4;o.hd=0;o.nod=4},
   prone:o=>{o.sL=o.sR=-30;o.eL=o.eR=0;o.cf=74;o.bL=o.bR=6;o.lean=-7;o.nod=4;o.hd=58;o.hL=o.hR=6;o.kL=4;o.kR=9;o.aL=o.aR=-52;o.roll=o.yaw=o.tw=o.sx=0},
@@ -58,6 +60,14 @@ const DOF={jump:(o,t)=>{o.hL=46;o.kL=74;o.aL=-24;o.hR=14;o.kR=52;o.aR=-30;o.sL=-
   write:(o,t)=>{o.sL=34;o.eL=78;o.sR=36;o.eR=82+Math.sin(t*12)*4;o.bL=3;o.bR=3;o.nod=-24;o.hd=0},
   photo:o=>{o.sL=66;o.eL=52;o.sR=66;o.eR=52;o.bL=-4;o.bR=-4;o.hd=0;o.nod=-6},
   ber:(o,t)=>{o.sR=63+Math.sin(t*1.7)*1.2;o.eR=9;o.bR=-3;o.lean=-5;o.nod=-7;o.hd=0},
+  // MOON: eshik tutqichini tortish, haydovchini ikki qo'llab sudrab chiqarish, qo'lini orqasiga qayirish, mashinaga boshini egib o'tqazish
+  och:o=>{o.sR=52;o.eR=26;o.bR=4;o.sL=14;o.eL=40;o.lean=-9;o.nod=-8;o.hd=0},
+  tort:(o,t)=>{o.sL=o.sR=60+Math.sin(t*7)*2;o.eL=30;o.eR=26;o.bL=o.bR=-2;o.lean=-24;o.nod=8;o.hd=0;o.hL=26;o.kL=30;o.aL=4;o.hR=-6;o.kR=16;o.aR=16;o.roll=o.yaw=o.tw=o.sx=0},
+  qayirt:(o,t)=>{o.sR=30+Math.sin(t*5)*1.5;o.eR=62;o.bR=-6;o.sL=50;o.eL=26;o.bL=-3;o.lean=-15;o.nod=-6;o.hd=0;o.hL=16;o.kL=20;o.aL=4;o.hR=-8;o.kR=12;o.aR=14;o.roll=o.yaw=o.tw=o.sx=0},
+  bosh:o=>{o.sR=58;o.eR=20;o.bR=0;o.sL=34;o.eL=34;o.bL=-4;o.lean=-12;o.nod=-8;o.hd=0},
+  // qo'lga olinayotgan odam: sudralib chiqish, bir qo'li orqada yuqoriga qayrilgan holat
+  tortil:(o,t)=>{o.sL=38+Math.sin(t*6)*5;o.sR=30-Math.sin(t*6)*5;o.eL=54;o.eR=60;o.bL=12;o.bR=14;o.lean=-34;o.nod=14;o.hd=Math.sin(t*5)*6;o.roll=o.yaw=o.tw=o.sx=0},
+  qayir:(o,t)=>{o.sR=-52;o.eR=0;o.cR=88;o.bR=8;o.sL=-24;o.eL=0;o.cL=70;o.bL=8;o.lean=-36+Math.sin(t*6)*1.5;o.nod=18;o.hd=Math.sin(t*3)*8;o.hL=20;o.kL=26;o.aL=6;o.hR=4;o.kR=20;o.aR=14;o.roll=o.yaw=o.tw=o.sx=0},
   wave:(o,t)=>{o.sR=150;o.bR=22;o.eR=28+Math.sin(t*6.5)*24;o.hd=0},
   beg:(o,t)=>{o.sR=44;o.eR=62;o.sL=40;o.eL=66;o.nod=-6},
   phone:o=>{o.sR=46;o.bR=16;o.eR=136;o.nod=-5},
@@ -99,19 +109,21 @@ function poser(J,b,HY){const G=J.G||BG,R=RD,sa=Math.sin(G.A*R),ca=Math.cos(G.A*R
     if(J.xalq&&J.root._ko===0&&J.root.visible&&(J._ac||0)<60){J._ac=(J._ac||0)+dt;return}if(J._ac){dt+=J._ac;J._ac=0}
     const c=motion(J,mode,sp,dt),H=b('Hips');if(mode=='bike')H.position.set(-.17,.985,0);else H.position.set(c.fw+(G.x||0),HY+c.py,c.sx);H.rotation.set(c.roll*R,c.yaw*R,0);
     for(const[s,S]of[['L','Left'],['R','Right']]){const k=s=='L'?-1:1;b(S+'UpLeg').rotation.set(-c.roll*R+Math.atan2(c.sx,G.TH+G.SHK)+k*(.022*J.M.w+(G.l||0)),-c.yaw*R-k*c.to*R*(G.to??.9),c['h'+s]*R);b(S+'Leg').rotation.z=-c['k'+s]*R;b(S+'Foot').rotation.z=c['a'+s]*R;b(S+'ToeBase').rotation.z=Math.max(0,-(c['h'+s]-c['k'+s]+c['a'+s]))*R*.55*(J.M.w>.1?1:0);
-      b(S+'Shoulder').rotation.set(k*.06*(G.A/90),k*c['s'+s]*R*-.10,0);b(S+'Arm').rotation.set(k*(G.A-c['b'+s]+(G.b||0)-(J.yb||0)*Math.max(0,1-Math.abs(c['s'+s])/42))*R,0,c['s'+s]*R);if(c.cf>1)b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(k,0,0),c.cf*R);else b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(0,k*sa,ca),c['e'+s]*R);b(S+'Hand').rotation.set(k*.12,0,0)}
+      b(S+'Shoulder').rotation.set(k*.06*(G.A/90),k*c['s'+s]*R*-.10,0);b(S+'Arm').rotation.set(k*(G.A-c['b'+s]+(G.b||0)-(J.yb||0)*Math.max(0,1-Math.abs(c['s'+s])/42))*R,0,c['s'+s]*R);const cf=c.cf+c['c'+s];if(cf>1)b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(k,0,0),cf*R);else b(S+'ForeArm').quaternion.setFromAxisAngle(AX.set(0,k*sa,ca),c['e'+s]*R);b(S+'Hand').rotation.set(k*.12,0,0)}
     b('Spine').rotation.set(-c.roll*.55*R,c.tw*.35*R,c.lean*.5*R);b('Spine1').rotation.set(-c.roll*.4*R,c.tw*.4*R,c.lean*.3*R);b('Spine2').rotation.set(-c.roll*.1*R,c.tw*.35*R,c.lean*.2*R);b('Neck').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.4)*R,c.nod*.4*R-c.lean*.3*R);b('Head').rotation.set(0,(-c.tw*.55-c.yaw*.5+c.hd*.6)*R,c.nod*.6*R-c.lean*.4*R);
     if(J.tel){const v=J.tel.visible=TP.has(mode)||mode=='walk'&&!!J.tc;if(v){const L=mode=='film2',h=b('RightHand');J.root.updateWorldMatrix(true,false);for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])b(n).updateMatrix();TM.identity();for(const n of['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'])TM.multiply(b(n).matrix);TV.set(0,0,.085).applyMatrix4(TM);const t=J.tel;t.position.copy(TV);t.rotation.order='YXZ';if(L){t.position.z=0;t.position.y+=.03;t.position.x+=.02;t.rotation.set(0,-Math.PI/2,Math.PI/2)}else if(mode=='film'){t.position.y+=.045;t.rotation.set(-.05,-Math.PI/2,0)}else if(mode=='text'||mode=='sitel'){t.position.y+=.03;t.rotation.set(-.85,-Math.PI/2,0)}else if(mode=='phone')t.rotation.set(0,Math.PI,.35);else t.rotation.set(0,0,0)}}
     if(J.pad)J.pad.visible=mode=='write'||mode=='photo';if(J.baton)J.baton.visible=!J.nb&&!/write|salute|photo|sit|type|phone|hold|kneel/.test(mode)}}
 // old tomoni +x
-export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#17120f',dress=0,hat=0,hero=0,officer=0,vest=1,scale=0,mahkum=0,belbog=''}={}){
-  const o=new T.Group(),JT=hero?YD.joints:OD.joints,tint=new T.Color(skin);tint.r=Math.min(1.12,tint.r/.60);tint.g=Math.min(1.12,tint.g/.36);tint.b=Math.min(1.12,tint.b/.24);const sk='#'+tint.clone().multiplyScalar(.92).getHexString();
+export function makePerson({top='#3a5570',pants='#23262d',skin='#c08d68',hair='#17120f',dress=0,hat=0,hero=0,officer=0,vest=1,scale=0,mahkum=0,belbog='',ypx=0,tana=null}={}){
+  if(ypx)tana=ypxTana();
+  const o=new T.Group(),JT=tana?tana.joints:hero?YD.joints:OD.joints,tint=new T.Color(skin);tint.r=Math.min(1.12,tint.r/.60);tint.g=Math.min(1.12,tint.g/.36);tint.b=Math.min(1.12,tint.b/.24);const sk='#'+tint.clone().multiplyScalar(.92).getHexString();
   const B=BN.map((n,i)=>{const b=new T.Bone();b.name=n;b.rotation.order=/Arm$/.test(n)&&!/Fore/.test(n)?'ZXY':'YXZ';return b});BN.forEach((n,i)=>{const q=PAR[n],a=JT[i],z=q?JT[BI[q]]:[0,0,0];B[i].position.set(a[0]-z[0],a[1]-z[1],a[2]-z[2]);q&&B[BI[q]].add(B[i])});
-  const m=new T.SkinnedMesh(hero?yigitGeo():bodyGeo(officer?{of:1,vest:vest?1:0,skin:'#f2e2d6'}:mahkum?{mk:1,top:'#00ff00',pants:'#00ff00',skin:sk,hair}:{f:dress?1:0,top:dress||top,pants:dress?'#2a2530':pants,skin:sk,hair:'#ffffff',dress:dress||0,hat:hat?1:0}),hero?yigitMat(belbog):mahkum?zekMat():bodyMat);m.castShadow=true;m.frustumCulled=false;m.add(B[0]);o.add(m);o.updateMatrixWorld(true);m.bind(new T.Skeleton(B));o.scale.setScalar(scale||(dress?.93:1));
+  const m=new T.SkinnedMesh(tana?tana.geo:hero?yigitGeo():bodyGeo(officer?{of:1,vest:vest?1:0,skin:'#f2e2d6'}:mahkum?{mk:1,top:'#00ff00',pants:'#00ff00',skin:sk,hair}:{f:dress?1:0,top:dress||top,pants:dress?'#2a2530':pants,skin:sk,hair:'#ffffff',dress:dress||0,hat:hat?1:0}),tana?tana.mat:hero?yigitMat(belbog):mahkum?zekMat():bodyMat);m.castShadow=true;m.frustumCulled=false;m.add(B[0]);o.add(m);o.updateMatrixWorld(true);m.bind(new T.Skeleton(B));o.scale.setScalar(scale||(dress?.93:1));
   const J=o.userData,b=n=>B[BI[n]];J.t=Math.random()*9;J.ph=Math.random()*6;J.bones=B;
   const hand=(n,gs)=>{const x=new T.Mesh(mergeGeometries(gs),mat);x.castShadow=true;b(n).add(x);return x};
-  if(officer){const st=[];for(let i=0;i<6;i++)st.push(C(new T.CylinderGeometry(.016,.016,.085,8).rotateX(Math.PI/2).translate(.015,-.02,.10+i*.085),i%2?'#f4f4f4':'#101010'));J.baton=hand('RightHand',st);J.pad=hand('LeftHand',[box(.24,.015,.17,'#20242b',.06,.035,-.10),box(.21,.004,.145,'#dfe7ee',.06,.045,-.10)]);J.pad.visible=false}
+  if(officer||ypx){const st=[];for(let i=0;i<6;i++)st.push(C(new T.CylinderGeometry(.016,.016,.085,8).rotateX(Math.PI/2).translate(.015,-.02,.10+i*.085),i%2?'#f4f4f4':'#101010'));J.baton=hand('RightHand',st);J.pad=hand('LeftHand',[box(.24,.015,.17,'#20242b',.06,.035,-.10),box(.21,.004,.145,'#dfe7ee',.06,.045,-.10)]);J.pad.visible=false}
   J.root=o;J.giveTel=()=>{if(!J.tel){J.tel=telefon();o.add(J.tel)}return J.tel};
+  if(tana){J.G=tana.G;J.yb=tana.yb||0}
   if(hero){J.G=YB;J.yb=9;J.uzoq=u=>{const g=yigitGeo();m.geometry=u?g.userData.uzoq:g}}J.pose=poser(J,b,JT[0][1]);
   J.pose('idle',0,1);return o}
 // Mahkum formasi: to'q rangli roba, ko'krak, yeng va pochasida och hoshiya, ko'kragida ism yorlig'i. Faqat qamoqxona ochilganda yasaladi
@@ -123,15 +135,16 @@ float yo_(float v,float a,float b){float w=fwidth(v)+.0004;return smoothstep(a-w
      float t=yo_(vR.z,-.140,-.056)*yo_(vR.y,1.352,1.384);float yz=step(.35,fract(sin(floor((vR.z+.14)*330.)*12.9)*43.7))*yo_(vR.y,1.361,1.375)*yo_(vR.z,-.133,-.066);c=mix(c,mix(vec3(.74,.74,.70),vec3(.07),yz),t);}
    c*=.42+.78*L;c*=.95+.05*sin(vR.y*1300.)*sin(vR.z*1300.);diffuseColor.rgb=c;}`});
 // O'yinchi qahramoni: do'ppi, yo'l-yo'l to'n va ko'k belbog'li yigit. Gavdasi cars/yigit.js da, bo'yog'i rasm/yigit*.webp da
-let YG;
-const yigitGeo=()=>{if(YG)return YG;const{n,v,t,l}=YD,B=ub(YD.d);let o=0;const ol=(A,k)=>{const a=new A(B.slice(o,o+k*A.BYTES_PER_ELEMENT));o+=k*A.BYTES_PER_ELEMENT;return a};
+// Qisilgan gavda: n - nuqta, v - uchi (UV chokida takrorlanadi), t va l - to'liq va uzoqdagi uchburchaklar, k - o'lcham bo'linmasi
+export const gavda=({n,v,t,l,k:KB=17e3},B)=>{let o=0;const ol=(A,k)=>{const a=new A(B.slice(o,o+k*A.BYTES_PER_ELEMENT));o+=k*A.BYTES_PER_ELEMENT;return a};
   const P=ol(Int16Array,n*3),M=ol(Uint16Array,v),U=ol(Uint16Array,v*2),I=ol(Uint16Array,t),L=ol(Uint16Array,l),S=ol(Uint8Array,n*4),W=ol(Uint8Array,n*4),N=new Float32Array(n*3);
   for(let i=0;i<t;i+=3){const[a,b,c]=[M[I[i]]*3,M[I[i+1]]*3,M[I[i+2]]*3],ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const q of[a,b,c]){N[q]+=x;N[q+1]+=y;N[q+2]+=z}}
   const p=new Float32Array(v*3),m=new Int8Array(v*4),s=new Uint8Array(v*4),w=new Uint8Array(v*4);
-  for(let i=0;i<v;i++){const q=M[i],h=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let j=0;j<3;j++){p[i*3+j]=P[q*3+j]/17e3;m[i*4+j]=Math.round(N[q*3+j]/h*127)}for(let j=0;j<4;j++){s[i*4+j]=S[q*4+j];w[i*4+j]=W[q*4+j]}}
+  for(let i=0;i<v;i++){const q=M[i],h=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let j=0;j<3;j++){p[i*3+j]=P[q*3+j]/KB;m[i*4+j]=Math.round(N[q*3+j]/h*127)}for(let j=0;j<4;j++){s[i*4+j]=S[q*4+j];w[i*4+j]=W[q*4+j]}}
   const at={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(m,4,true),uv:new T.BufferAttribute(U,2,true),skinIndex:new T.BufferAttribute(s,4),skinWeight:new T.BufferAttribute(w,4,true)};
   const yas=ix=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(ix,1));g.userData.keep=g.userData.nf=1;return g};
-  const uz=yas(L),g=yas(I);g.userData.uzoq=uz;return YG=g};
+  const uz=yas(L),g=yas(I);g.userData.uzoq=uz;return g};
+let YG;const yigitGeo=()=>YG??=gavda(YD,ub(YD.d));
 // Belbog' rangi: boshqa o'yinchilarda har xil. Material rangi faqat belbog'ga o'tadi, oq bo'lsa rasmdagi ko'k qoladi
 const YM=new Map;let YT;
 const yigitMat=c=>{const k=c||'';if(YM.has(k))return YM.get(k);
@@ -141,4 +154,7 @@ const yigitMat=c=>{const k=c||'';if(YM.has(k))return YM.get(k);
   if(c)m.color.set(c);YM.set(k,m);return m};
 // suyak o'lchamlari shu gavdaniki: son, boldir, tovon, oyoqlar orasi
 const YB={TH:.43,SHK:.405,FT:.095,A:90,l:.045};
+// YPX xodimi: gavdasi cars/ypx.js da, bo'yog'i rasm/ypx*.webp da. Rasm fayli yuklanmasa, qayta so'raladi
+export const rasmli=(nom,tay)=>{const t=new T.Texture();t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;let n=0;const i=new Image(),u=new URL(`./rasm/${nom}${MOB||SF<2?'_k':''}.webp`,import.meta.url).href;i.onload=()=>{t.image=i;t.needsUpdate=true;tay?.(t)};i.onerror=()=>{if(n++<6)setTimeout(()=>{i.src=u+'?'+n},1500*n)};i.src=u;return t};
+const XD=await olib('./cars/ypx.js');let XT_;const ypxTana=()=>{if(XT_)return XT_;const geo=gavda(XD,ub(XD.d));XD.d='';return XT_={joints:XD.joints,G:XD.G,yb:XD.yb,geo,mat:std({map:rasmli('ypx'),roughness:.80,side:2})}};
 export function makeHero(belbog){return makePerson({hero:1,belbog})}

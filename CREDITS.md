@@ -76,6 +76,10 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 
 Loyiha egasi bergan rasm bo'yicha yasalgan: gavda shakli Hunyuan3D (Tencent) yordamida Higgsfield orqali olindi, bo'yog'i asl rasmdan ko'chirildi, suyak va harakatlari o'yinning o'ziniki (`cars/yigit.js`, `rasm/yigit.webp`, `rasm/yigit_k.webp`).
 
+## YPX va MOON xodimlari
+
+Loyiha egasi bergan rasmlar bo'yicha yasalgan: gavda shakli va bo'yog'i Tripo H3.1 yordamida Higgsfield orqali olindi, yengillashtirish, suyak va harakatlari shu o'yin uchun qilingan (`cars/ypx.js`, `cars/moon.bin`, `rasm/ypx.webp`, `rasm/ypx_k.webp`, `rasm/moon.webp`, `rasm/moon_k.webp`).
+
 ## Kirish oynasidagi rasm (rasm/)
 
 Rasmlar Blender (Cycles) dasturida o'yinning o'z sahnasi va yuqorida sanab o'tilgan mashina modellaridan chizilgan. Spark ko'rinishi "2011 Chevrolet Spark 1.2 LT" (Ddiaz Design) modelidan, qahramon gavdasi "Police" (Alihan) modelidan olingan; to'n, belbog', do'ppi va osmon shu o'yin uchun yasalgan. CC BY-NC-SA modellardan chizilgan rasmlar ham shu litsenziya bilan tarqatiladi.
