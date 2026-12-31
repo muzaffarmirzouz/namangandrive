@@ -46,5 +46,5 @@ export function buildNafis(W,s,b,{lampM,lampAt,sign}){
   /* ---- yozuvlar ---- */
   const yoz=(t,w,h,x,y,z,ry=0,o={})=>{const m=word(t,{w,h,fg:'#ff0d05',em:1.25,...o});b.add(m,0,x,y,z,0);m.rotation.y=ry;W.words.push(m.material)};
   const Z=CZ+CD/2+.1,xl=CX-CW/2-.1,xr=CX+CW/2+.1;yoz('METAN',11,2.6,-21.6,6.93,Z);yoz('METAN',11,2.6,15.6,6.93,Z);yoz('METAN',12,2.6,xl,6.93,3.6,-Math.PI/2);yoz('METAN',12,2.6,xr,6.93,3.6,Math.PI/2);
-  const n=sign('METAN','#1a1d24','#ff5a3a',3.6,1.5,250);b.add(n,0,-27.5,5.4,15.2,0);const n2=n.clone();n2.rotation.y=Math.PI;b.add(n2,0,-27.5,5.4,14.92,0);b.add(box(3.9,1.8,.22,0,-.9,0),M.tuq,-27.5,5.4,15.06);b.add(box(.4,4.6,.4,0,-2.3,0),M.kul,-27.5,2.3,15.06);b.col(-27.5,15,.4,.4,4);
+  const n=sign('METAN\n5 200 so‘m','#1a1d24','#ff5a3a',3.6,2.5,190);b.add(n,0,-27.5,5.4,15.2,0);const n2=n.clone();n2.rotation.y=Math.PI;b.add(n2,0,-27.5,5.4,14.92,0);b.add(box(3.9,2.8,.22,0,-1.4,0),M.tuq,-27.5,5.4,15.06);b.add(box(.4,4.6,.4,0,-2.3,0),M.kul,-27.5,2.3,15.06);b.col(-27.5,15,.4,.4,4);
   for(const x of[-18,-3,12])lampAt(b,x,0,15,[1,.97,.92]);lampAt(b,24,8,14,[1,.97,.92]);lampAt(b,-24,8,12,[1,.97,.92])}
