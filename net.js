@@ -29,16 +29,22 @@ function tag(id){const col=rang(id),c=document.createElement('canvas');c.width=3
     g.fillStyle=col;g.beginPath();g.arc(x+26,28,8,0,7);g.fill();g.beginPath();g.arc(x+26,54,14,Math.PI,0);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+48,38,w-62-(talk?38:0));if(talk){const X=x+w-44;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};return s}
 
 export class Net{
-  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.muted=new Map();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.xona=Q.get('xona')||''}
+  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.muted=new Map();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.tks=0;this.sig=400;this.xona=Q.get('xona')||'';if(/^taksi(-\d+)?$/i.test(this.xona))this.xona=''/* bu nom taksi serveriniki: unga havola bilan emas, Taksi tugmasi orqali kiriladi */}
+  // Taksi serveri: o'yin serveridagi alohida xona. U yerda boshqa o'yinchilarning mashinasi to'siq emas (game.js), shuning uchun hech kim urib ketolmaydi
+  get taksi(){return !!this.tks&&!this.xona}
+  // taksi serveri ham sig kishidan oshmaydi (umumiy shahar kabi): oxirgi kelganlar keyingisiga o'tadi (taksi, taksi-2, ...)
+  sigmadi(F){if(!this.taksi||F.size<this.sig||performance.now()-this.kt>8000)return false;let k=0;for(const id of F.keys())if(id<this.id)k++;if(k<this.sig)return false;this.otish(this.tks+1);return true}
+  // aloqani uzmasdan taksi serveri bilan umumiy shahar o'rtasida o'tish
+  otish(v){this.tks=v;if(this.on&&this.ws.readyState==1){this.clear();this.hello();this.kut=1/* javob kelguncha eski joydagilar chizilmaydi */}this.ui()}
   join(name){if(!this.enabled)return;this.name=name;this.want=true;if(!this.ws)this.open();else if(this.on)this.hello()}
   leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
-  hello(){this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||'',q:this.raqam||'',b:2}));this.nom=new Map();this.sah=new Map()}
+  hello(){this.kt=performance.now();this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||(this.tks>1?'taksi-'+this.tks:this.tks?'taksi':''),q:this.raqam||'',b:2}));this.nom=new Map();this.sah=new Map()}
   // serverda hozir nechta odam o'ynayapti (o'yinga kirmasdan)
   async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));const j=await r.json();return this.jami=j.online|0}
   open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>this.hello();ws.onerror=()=>{};
     ws.onclose=e=>{if(this.ws!=ws)return;const was=this.on,t0=this.tola;this.tola=e.code==1013;this.ws=null;this.on=false;this.clear();this.ui();if(this.tola&&!t0&&this.want)this.toast('Onlayn joylar to‘la. Joy bo‘shashi bilan o‘zi ulanadi.');if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
-    ws.onmessage=e=>{if(typeof e.data!='string'){const u=new Uint8Array(e.data);return u[0]==255&&u[1]==255?this.kadr(new DataView(e.data)):this.voice(u)}let m;try{m=JSON.parse(e.data)}catch{return}
-      if(m.t=='hi'){this.id=m.id;this.now0=m.now;this.on=true;this.tola=false;this.retry=0;this.off=m.now-performance.now();for(const id of this.muted.keys())ws.send(JSON.stringify({t:'m',id,on:1}));this.ui()}else if(m.t=='w')this.world(m);else if(m.t=='n')for(const[id,n,r]of m.l)this.nom.set(id,[n,r]);else if(m.t=='e')for(const[id,s]of m.l)s?this.sah.set(id,s):this.sah.delete(id);else if(m.t=='a'||m.t=='sov'||m.t=='x')this.xab?.(m)}}
+    ws.onmessage=e=>{if(typeof e.data!='string'){const u=new Uint8Array(e.data);return u[0]==255&&u[1]==255?this.kut||this.kadr(new DataView(e.data)):this.voice(u)}let m;try{m=JSON.parse(e.data)}catch{return}
+      if(m.t=='hi'){this.kut=0;this.id=m.id;this.now0=m.now;this.on=true;this.tola=false;this.retry=0;this.off=m.now-performance.now();for(const id of this.muted.keys())ws.send(JSON.stringify({t:'m',id,on:1}));this.ui()}else if(m.t=='w')this.world(m);else if(m.t=='n')for(const[id,n,r]of m.l)this.nom.set(id,[n,r]);else if(m.t=='e')for(const[id,s]of m.l)s?this.sah.set(id,s):this.sah.delete(id);else if(m.t=='a'||m.t=='sov'||m.t=='x')this.xab?.(m)}}
   // o'yinchilar haqidagi xabar: militsiya sahnasi va so'roq paytida ekranga chiqmaydi
   xabar(s){if(!this.jim?.())this.toast(s)}
   yoz(o){if(this.on&&this.ws.readyState==1){this.ws.send(JSON.stringify(o));return true}return false}
@@ -55,7 +61,7 @@ export class Net{
     const l=[];for(let o=13;o+21<=n;o+=21){const id=d.getUint16(o,true),f=d.getUint8(o+14);l.push([id,this.nom.get(id)?.[0]||'',d.getInt32(o+2,true)/100,d.getInt32(o+6,true)/100,g(o+10,1e4),g(o+12,100),f&1,d.getUint8(o+15),d.getUint8(o+16),d.getUint8(o+17),d.getInt8(o+18)/100,g(o+19,100),f>>1&1,this.sah.get(id)])}
     this.world({now:d.getFloat64(3,true),c:d.getUint16(11,true),l,b:1})}
   // 3 - yaqindagilar (14 baytdan, joylashuv kadr boshidagi nuqtadan 2 sm qadamda), 4 - xaritada o'zgarganlar va chiqib ketganlar
-  kadr2(d){const n=d.byteLength,t=d.getUint8(2);if(t==4){const c=d.getUint16(3,true),F=new Map(this.far||[]);let o=5;for(let i=0;i<c;i++,o+=2)F.delete(d.getUint16(o,true));for(;o+8<=n;o+=8){const id=d.getUint16(o,true),q=this.nom.get(id),r=q?.[1]||'',p=this.pl.get(id);if(p&&r)p.rq=r;F.set(id,{id,n:q?.[0]||'',x:d.getInt16(o+2,true),z:d.getInt16(o+4,true),h:d.getInt8(o+6)/40,q:d.getUint8(o+7),r})}this.far=F;this.onfar?.();return}
+  kadr2(d){const n=d.byteLength,t=d.getUint8(2);if(t==4){const c=d.getUint16(3,true),F=new Map(this.far||[]);let o=5;for(let i=0;i<c;i++,o+=2)F.delete(d.getUint16(o,true));for(;o+8<=n;o+=8){const id=d.getUint16(o,true),q=this.nom.get(id),r=q?.[1]||'',p=this.pl.get(id);if(p&&r)p.rq=r;F.set(id,{id,n:q?.[0]||'',x:d.getInt16(o+2,true),z:d.getInt16(o+4,true),h:d.getInt8(o+6)/40,q:d.getUint8(o+7),r})}if(this.sigmadi(F))return;this.far=F;this.onfar?.();return}
     const l=[],ox=d.getInt32(9,true),oz=d.getInt32(13,true),t0=this.now0;for(let o=17;o+14<=n;o+=14){const id=d.getUint16(o,true),a=d.getUint16(o+6,true)|d.getUint8(o+8)<<16,f=d.getUint16(o+9,true)|d.getUint8(o+11)<<16,h=a&4095;l.push([id,this.nom.get(id)?.[0]||'',(ox+d.getInt16(o+2,true))/50,(oz+d.getInt16(o+4,true))/50,(h>2047?h-4096:h)/4096*2*Math.PI,(a>>12)/32-30,f&1,f>>2&31,f>>7&31,f>>18&63,(f>>12&63)/31-1,d.getInt16(o+12,true)/100,f>>1&1,this.sah.get(id)])}
     this.world({now:t0+(d.getUint32(3,true)-t0%4294967296+4294967296)%4294967296,c:d.getUint16(7,true),l,b:1})}
   xarita(l){this.far=new Map(l.map(([id,n,x,z,h,q,r])=>{const p=this.pl.get(id);if(p&&r)p.rq=r;return[id,{id,n,x,z,h,q,r}]}));this.onfar?.()}
