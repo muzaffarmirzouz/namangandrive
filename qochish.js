@@ -1,0 +1,41 @@
+// Qayta jihozlangan mashina: YPX uni taniydi, qochish yozib boriladi, bo'limda o'sha "video" ko'rsatiladi, ikkinchi marta ushlansa mashina 3 daqiqa nazoratda turadi.
+import {clamp} from './util.js';
+import {TUNG} from './gaplar.js';
+import {borMi} from './tuning.js';
+export const NAZ=180000;
+const KOR=46,HZ=.1,XOT=300;
+export function makeQoch(G){
+  const {P,F,Y,D,Q,CH,W,cam,save,$,snd,OV,gapir,pick,posts,near,FINE,EN,comp,ren,hero}=G,Z=[];let zt=0,tin=8,tekshir=0,S=null,kut=null,anim=0,naz=0,ushl=0;
+  const tun=()=>save.tun?.[save.car],bor=()=>borMi(tun()),qoldi=()=>Math.max(0,Math.min(NAZ,(save.nz||0)-Date.now()));
+  /* ---------- Yozib borish: soniyasiga 10 marta mashina va ekipajlar o'rni ---------- */
+  const yoz=dt=>{if((zt-=dt)>0)return;zt=HZ;const v=Math.hypot(P.vx,P.vz);const o=Z[Z.length-1];if(o&&Math.hypot(o.x-P.x,o.z-P.z)>14)Z.length=0;else if(o&&v<.6&&o.v<.6)return;const a=[];CH.A.forEach((q,i)=>{if(q.on&&Math.hypot(q.x-P.x,q.z-P.z)<120)a.push([i,q.x,q.y||0,q.z,q.h])});Z.push({x:P.x,y:P.y,z:P.z,h:P.h,v,a});if(Z.length>XOT)Z.shift()};
+  // eng tomoshabop bo'lak: tez ketgan va ortida ekipaj ko'ringan joyi, hozirgi joydan uzoq bo'lmasin
+  const tanla=n=>{if(Z.length<=n)return Z.slice();let b=0,bs=-1e9;for(let i=0;i+n<=Z.length;i+=5){let s=0;for(let j=i;j<i+n;j+=3){const q=Z[j],d=Math.hypot(q.x-P.x,q.z-P.z);s+=Math.min(q.v,34)+Math.min(3,q.a.filter(e=>Math.hypot(e[1]-q.x,e[3]-q.z)<45).length)*9-(d>380?60:0)}s+=i*.02;if(s>bs){bs=s;b=i}}return Z.slice(b,b+n)};
+  const ochiq=(x,z,y,q)=>{const dx=q.x-x,dz=q.z-z,L=Math.hypot(dx,dz);for(let u=0;u<L-2;u+=3){const X=x+dx*u/L,K=z+dz*u/L;for(const b of W.bNear(X,K)){if(b.h<y+.4||(b.y0||0)>y+1)continue;const e=X-b.x,f=K-b.z;if(Math.abs(e*b.c-f*b.s)<b.w+.3&&Math.abs(e*b.s+f*b.c)<b.d+.3)return 0}}return 1};
+  // yo'lovchi telefoni: yo'l chetidan burilib oladi; joy topilmasa orqadagi mashinadan
+  const joyi=R=>{let B=null,bs=.6;for(const k of[.55,.45,.65,.35]){const m=R[R.length*k|0],o=R[Math.max(0,(R.length*k|0)-4)],l=Math.hypot(m.x-o.x,m.z-o.z)||1,nx=-(m.z-o.z)/l,nz=(m.x-o.x)/l;for(const s of[1,-1])for(const d of[6,8.5,11,14]){const x=m.x+nx*d*s,z=m.z+nz*d*s,y=m.y+1.75;let n=0,c=0;for(let i=0;i<R.length;i+=4){c++;n+=ochiq(x,z,1.7,R[i])}const w=n/c-(near(x,z).d<.4?.25:0)-d*.006;if(w>bs){bs=w;B=[x,y,z]}}}return B};
+  /* ---------- Kadrlar: ekran qorong'i payt har kadrda bittadan chiziladi ---------- */
+  const X={bor,qoldi,get ish(){return!!kut},get S(){return S},vaqt:7000,
+    tayyorla(){if(!bor())return Promise.resolve();ushl=1;if(!Y.viol.includes(FINE.tun))Y.viol.unshift(FINE.tun);if(!Z.length||kut)return Promise.resolve();return new Promise(ok=>{const n=Math.min(Z.length,G.low?36:48),R=tanla(n),w=G.touch?288:320,h=w*9/16,c=document.createElement('canvas'),U_=8;c.width=w*U_;c.height=h*Math.ceil(R.length/U_);if(!c.getContext('2d'))return ok();let bitdi=0;const tugat=()=>{if(bitdi++)return;S.n=S.i||S.n;kut=null;clearTimeout(tm);ok()},tm=setTimeout(tugat,X.vaqt);S?.c&&(S.c.width=0);S={c,w,h,U:U_,n:R.length,i:0,q:1};kut={R,J:joyi(R),i:0,k:0,tugat,t0:performance.now(),sp:0}})},
+    kadr(){const K=kut;if(performance.now()-K.t0<420)return false;const q=K.R[K.i],car=G.car(),cu=car.userData,E=ren.domElement,w=E.width,h=E.height,sq=[],ber=o=>{sq.push([o,o.position.clone(),o.rotation.clone(),o.visible])},p0=cam.position.clone(),k0=cam.quaternion.clone(),f0=cam.fov;
+      if(!K.i)for(const s of['FL','FR','RL','RR'])try{G.openDoor(car,s,0,99)}catch{}
+      ber(car);for(const o of[hero,...G.yashir()]){ber(o);o.visible=false}car.visible=true;G.setObj(car,q.x,q.y,q.z,q.h);cu.body.visible=true;K.sp-=q.v*HZ/cu.S.r;for(const v of cu.wheels)v.sp.rotation.z=K.sp*v.s;for(const a of CH.A)ber(a.m),a.m.visible=false;for(const[i,x,y,z,a]of q.a){const m=CH.A[i].m;m.visible=true;G.setObj(m,x,y,z,a);m.userData.bar?.forEach((e,j)=>e.emissiveIntensity=(K.i>>1)%2==j?14:.2)}
+      const t=K.i*HZ,sx=Math.sin(t*5.1)*.5+Math.sin(t*8.7+1)*.35,sy=Math.sin(t*6.3+2)*.45+Math.sin(t*11)*.25;let d;cam.up.set(0,1,0);if(K.J){cam.position.set(...K.J);d=Math.hypot(q.x-K.J[0],q.z-K.J[2]);const e=.012*d+.05;cam.lookAt(q.x-Math.cos(q.h)*1.4+sx*e,q.y+.75+sy*e,q.z-Math.sin(q.h)*1.4+sx*e)}else{const j=K.R[Math.max(0,K.i-7)],l=Math.max(9,Math.hypot(q.x-j.x,q.z-j.z)),b=Math.min(1,15/l),x=l>9.1?q.x+(j.x-q.x)*b:q.x-Math.cos(q.h)*11,z=l>9.1?q.z+(j.z-q.z)*b:q.z-Math.sin(q.h)*11;cam.position.set(x,q.y+3.1,z);cam.lookAt(q.x+sx*.2,q.y+.8+sy*.15,q.z);d=13}
+      const vf=clamp(2*Math.atan(3.9/d)*57.3,12,52),A=16/9,kw=Math.min(w,h*A),kh=kw/A;cam.fov=2*Math.atan(Math.tan(vf*Math.PI/360)*h/kh)*57.2958;cam.updateProjectionMatrix();cam.updateMatrixWorld();W.sky.position.copy(cam.position);W.sky.updateMatrixWorld();
+      try{EN.tick(1);EN.before();try{comp.render(.016)}finally{EN.after()}const g=S.c.getContext('2d');g.drawImage(E,(w-kw)/2,(h-kh)/2,kw,kh,K.k%S.U*S.w,(K.k/S.U|0)*S.h,S.w,S.h)}catch(e){console.error(e);K.xato=1}
+      for(const[m,a,b,v]of sq){m.position.copy(a);m.rotation.copy(b);m.visible=v}cam.position.copy(p0);cam.quaternion.copy(k0);cam.fov=f0;cam.updateProjectionMatrix();cam.updateMatrixWorld();S.i=++K.k;K.i+=S.q;/* kuchsiz qurilmada kadrlar siyrakroq olinadi, video uzunligi o'zgarmaydi */if(K.k==1)K.t1=performance.now();else if(K.k==4&&X.vaqt<9e3){const m=(performance.now()-K.t1)/3,q=Math.ceil(m*(K.R.length-4)/4600);if(q>1){S.q=q;K.i=q;K.k=S.i=1}}if(K.xato||K.i>=K.R.length)K.tugat();return true},
+    /* ---------- Bo'limda: kanaldagi post, keyin ogohlantirish yoki nazorat ---------- */
+    get video(){return!!ushl},
+    korsat(keyin){ushl=0;const s=S;gapir([TUNG.video],{fx:'xona',cb:()=>{if(!G.OF.on||S!=s)return;const ayt=()=>{const ikki=(save.tj|0)+1>=2;save.tj=ikki?0:1;if(ikki){naz=1;save.nz=Date.now()+NAZ}G.stamp();gapir([TUNG.men,ikki?TUNG.ikki:TUNG.bir],{fx:'xona',cb:()=>{X.bosh();if(G.OF.on)keyin()}})};if(!s||s.n<4)return ayt();const k=$('kpc'),g=k.getContext('2d'),d=new Date;let t0=performance.now(),yop=0,sav=0;$('kpt').textContent=`Namanganda qayta jihozlangan mashina YPX ekipajlaridan qochdi. Raqami: ${tun()?.r?'yopib qo‘yilgan':G.raqam()}.`;$('kpv').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('kpost').hidden=false;snd.tone(660,0,.10);snd.tone(990,.10,.16);
+      const nx=()=>{if(yop++)return;cancelAnimationFrame(anim);if(!G.OF.on)return;$('kpost').hidden=true;$('c').focus();ayt()};
+      const chiz=()=>{if(yop)return;if(!G.OF.on||S!=s||!s.c.width){$('kpost').hidden=true;return}anim=requestAnimationFrame(chiz);const t=(performance.now()-t0)/1000,i=Math.floor(t/HZ/s.q)%s.n;g.drawImage(s.c,i%s.U*s.w,(i/s.U|0)*s.h,s.w,s.h,0,0,k.width,k.height);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,k.height-6,k.width,6);g.fillStyle='#ff3b30';g.fillRect(0,k.height-6,k.width*(i+1)/s.n,6);const c=Math.round(18400*Math.min(1,t/6)**1.5)+1,m=c>999?(c/1000).toFixed(1).replace('.',',')+' ming':String(c);if(m!=sav)$('kko').textContent=sav=m;if(t>s.n*s.q*HZ*2+.6)nx()};
+      $('kpb').onclick=nx;chiz()}})},
+    bosh(){if(S?.c)S.c.width=S.c.height=0;S=null},
+    // bo'limdan chiqqanda: uch daqiqa shu paytdan boshlanadi
+    chiqdi(){Z.length=ushl=0;tin=60;X.bosh();if(naz){naz=0;save.nz=Date.now()+NAZ;G.stamp();return true}},
+    yopildi(){tin=Math.max(tin,14)},
+    tick(dt){if(G.erkin())return;if(tin>0)tin-=dt;const b=bor();if(!b||F.on){if(!b&&Z.length)Z.length=0;return}yoz(dt);
+      if(Y.st=='chase'){tin=45;if(Y.tn&&Y.t>10&&Math.hypot(P.vx,P.vz)>4&&!Y.viol.includes(FINE.flee))Y.viol.push(FINE.flee);return}
+      if(tin>0||Y.st!='off'||Y.cool>0||D.st!='off'||Q.st||(tekshir-=dt)>0)return;tekshir=.2;
+      for(const q of posts){if(q.mode!='idle')continue;const x=q.home.x-P.x,z=q.home.z-P.z;if(Math.abs(x)>KOR||Math.abs(z)>KOR||Math.hypot(x,z)>KOR||Math.abs(P.e||0)>1.5)continue;if(!ochiq(q.home.x,q.home.z,1.7,P))continue;snd.whistle();G.quv(q,[pick(TUNG.kor),pick(TUNG.qab)]);Y.tn=1;Y.viol=[FINE.tun];OV.pre({a:TUNG.video,b:TUNG.men,c:TUNG.bir,d:TUNG.ikki});return}}};
+  return X}
