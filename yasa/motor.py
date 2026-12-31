@@ -1,4 +1,4 @@
-# Porshcha va Bemve motor tovushlari: haqiqiy Porsche va BMW yozuvlaridan (manbalari CREDITS.md da) bir xil aylanishli uzluksiz halqalar va
+# Porshcha, Bemve va Boy Aka motor tovushlari: haqiqiy Porsche, BMW va Mercedes-AMG yozuvlaridan (manbalari CREDITS.md da) bir xil aylanishli uzluksiz halqalar va
 # gaz qo'yilgandagi portlashlar yasab, har mashinaga bitta fayl yig'adi. Ishlatish: python3 motor.py <wav papkasi> <xarita.json> <natija papkasi>
 import sys,json,subprocess,wave
 import numpy as np
@@ -64,14 +64,14 @@ def yoz(nom,izoh):
     y=np.concatenate(out);w=wave.open(f'{O}/{nom}.wav','wb');w.setparams((1,2,SR,0,'NONE',''));w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes());w.close()
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{O}/{nom}.wav','-ar','44100','-b:a','96k','-map_metadata','-1','-metadata','copyright='+izoh,f'{O}/{nom}.mp3'],check=True);print(nom,round(len(y)/SR,2),'s',D)
 H={}
-def mot(nom,B):
+def mot(nom,B,P=POP,salt=1):# salt - salt yurish halqasining balandligi
     global out,D;out=[np.zeros(int(.12*SR))];D={};Q=[]
     for i,(r,(z,k),d)in enumerate(B):
         z=boy(z,d);Q.append((i,r,z,k))
     m=max(eshit(z)for _,_,z,_ in Q);
     for i,r,z,k in Q:
-        g=min(.95/np.abs(z).max(),.17/eshit(z));print(nom,r,'ulanish',round(k,2),'uz',round(len(z)/SR,2),'eshit',round(eshit(z)*g,3),'pik',round(np.abs(z*g).max(),2));qosh('h%d'%i,z*g,r)
-    pops(POP);H[nom]=D
+        g=min(.95/np.abs(z).max(),.17/eshit(z))*(1 if i else salt);print(nom,r,'ulanish',round(k,2),'uz',round(len(z)/SR,2),'eshit',round(eshit(z)*g,3),'pik',round(np.abs(z*g).max(),2));qosh('h%d'%i,z*g,r)
+    pops(P);H[nom]=D
 f=rd('flat6');idl=rd('flat6_idle')
 g=rd('gt3');gt,ga=olch(g,360);gt3=teng(tekis(g,gt,ga,7200))
 f5=rd('f6_hi')
@@ -80,4 +80,7 @@ yoz('porsh','CC BY-SA 3.0, CREDITS.md')
 b=rd('i6_idle');v=rd('v10b_idle')
 mot('x6',[(757,halqa(b,757,2.2),2.6),(2050,halqa(v,2050,1.4),2.6),(3500,m3(3500,.12,1.1),1.8),(4700,m3(4700,.08,1.4),1.8),(6200,m3(6200,.07,1.6),1.8)])
 yoz('x6','CC BY 4.0, CREDITS.md')
+# G63 AMG: v8_* - tayyor bir xil aylanishli parchalar, s63_* - AMG V8 ning gaz qo'yilgandagi portlashlari
+mot('g900',[(r,halqa(rd(f'v8_{r}'),r,u),d)for r,u,d in((700,2.1,2.4),(1600,1.5,2.4),(2400,1.4,2.2),(3450,1.4,2),(4800,1.4,1.9),(6250,1.4,1.8))],[(f's63_{i}',0,l,k,60)for i,(l,k)in enumerate(((.24,.95),(.20,.9),(.26,.95),(.24,.95),(.13,.66),(.13,.62),(.12,.6),(.14,.62)))],.65)
+yoz('g900','CC BY 3.0, CREDITS.md')
 open(f'{O}/motor.json','w').write(json.dumps(H,separators=(',',':')))
