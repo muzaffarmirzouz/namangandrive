@@ -2,8 +2,8 @@
 // Suhbatlardagi voqealar o'yin shahriga oid, haqiqiy xabarlar emas.
 const hash=s=>{let h=0x811c9dc5,g=0x1b873593;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=Math.imul(g^c,2246822519)>>>0;g^=g>>>13}return h.toString(36)+(g>>>0).toString(36).slice(0,4)};
 export const ALL=new Map();
-// k: ovoz ohangi uchun ko'rsatma, ekranda ko'rinmaydi
-const L=(r,t,k='')=>{const o={r,t,k,id:r+'-'+hash(r+'|'+k+'|'+t)};ALL.set(o.id,o);return o};
+// k: ovoz ohangi uchun ko'rsatma, ekranda ko'rinmaydi. s: ovoz yaratuvchiga boradigan yozuv, tinish belgisi yoki talaffuz uchun t dan farq qilsa
+const L=(r,t,k='',s='')=>{const o={r,t,k,id:r+'-'+hash(r+'|'+k+'|'+t+(s&&'|'+s))};if(s)o.s=s;ALL.set(o.id,o);return o};
 const M=(r,a,k)=>a.map(t=>L(r,t,k));
 /* ---- YPX xodimlari (ko'chada): har inspektorning ovozi har xil ---- */
 export const YPX=['ypx1','ypx2'].map((r,i)=>({
@@ -22,13 +22,15 @@ export const RAT={
  bosh:[[L('rat1','Barcha ekipajlarga! Haydovchi to‘xtash talabiga bo‘ysunmadi, quvyapman!'),L('rat2','Markaz tushundi. Yaqin ekipajlar, yordamga chiqing!')],[L('rat3','Markaz, markaz! Mashina qochib ketyapti, ortidan ketyapman!'),L('rat2','Qabul qilindi. Uni yo‘qotmang!')]],
  yana:[L('rat1','Ikkinchi ekipaj ham quvishga qo‘shildi.'),L('rat3','O‘ttiz birinchi yetib keldi, chap tomondan kiraman.'),L('rat1','Yana bir ekipaj keldi. Yo‘lini to‘samiz!')],
  tez:[L('rat3','Juda tez ketyapti, yuzdan oshdi! Ehtiyot bo‘linglar, yo‘lda odam ko‘p!'),L('rat1','Tezligi juda baland! Piyodalarni ogohlantiring!')],
- oddiy:[L('rat1','Oldimda ketyapti, masofa ellik metr.'),L('rat3','Qatorlar orasidan o‘tyapti, ushlab turibman!'),L('rat2','Markaz so‘rayapti: hozir qayerdasizlar?'),L('rat1','Keyingi chorrahada yo‘lini to‘samiz.'),L('rat3','To‘xtaydigan ko‘rinmaydi. Davom etamiz!')],
+ oddiy:[L('rat3','qochishidan Damaschiga o‘xshayapti','quv','Qochishidan Damaschiga o‘xshayapti!'),L('rat1','Oldimda ketyapti, masofa ellik metr.'),L('rat3','Qatorlar orasidan o‘tyapti, ushlab turibman!'),L('rat2','Markaz so‘rayapti: hozir qayerdasizlar?'),L('rat1','Keyingi chorrahada yo‘lini to‘samiz.'),L('rat3','To‘xtaydigan ko‘rinmaydi. Davom etamiz!')],
  joy:{chorsu:L('rat1','Chorsu tomonga burildi! Chorsudagi ekipaj, kutib oling!'),bozor:L('rat3','Yangi bozor oldidan o‘tyapti, odam juda gavjum!'),park:L('rat1','Afsonalar vodiysi yonidan o‘tdi, tezligini pasaytirmayapti!'),aero:L('rat3','Aeroport tomonga qarab ketyapti!'),sardoba:L('rat1','Sardoba bozori tomonga ketdi!')},
  kor:[L('rat3','Ko‘zdan yo‘qotdim! Kim ko‘rib turibdi?'),L('rat2','Hamma ko‘chalarni tekshiring, uzoqqa ketolmaydi!')],
  yot:L('rat1','Diqqat! Yo‘lda odam jarohatlandi! Zudlik bilan tez yordam yuboring!'),
  tutdi:[L('rat1','Mashina to‘xtadi! O‘rab oling, qo‘lga olamiz!'),L('rat3','Bo‘ldi, to‘xtatdik! Hech kim yaqinlashmasin!')],
  qochdi:L('rat2','Uni yo‘qotdik. Mashina raqami bor, kameradan topamiz.'),
- karnay:M('ypx1',['Haydovchi! Darhol to‘xtang! Qochishdan foyda yo‘q!','Oxirgi marta ogohlantiraman! Mashinani to‘xtating!'],'loud')};
+ // karnaydan, navbat bilan. Shevadagi gaplar egasi yozganidek turadi, adabiy tilga o'girilmaydi
+ karnay:[L('ypx1','yetib olsam menikisan shoshmay tur','loud','Yetib olsam menikisan, shoshmay tur!'),L('ypx1','Haydovchi! Darhol to‘xtang! Qochishdan foyda yo‘q!','loud'),
+  L('ypx1','vay achani imgur yetvolaylik, onangni uchqo‘rg‘ondan ko‘rsataman','loud','Vay, achani imgur! Yetvolaylik, onangni Uchqo‘rg‘ondan ko‘rsataman!'),L('ypx1','Oxirgi marta ogohlantiraman! Mashinani to‘xtating!','loud')]};
 /* ---- Qo'lga olish va militsiyaxona: qo'pol muomala ---- */
 export const QOL={tush:L('ypx1','Motorni o‘chir! Ikki qo‘lingni ko‘tarib, mashinadan tush!','loud'),yot:L('ypx1','Yerga yot! Qimirlama!','loud'),tur:L('ypx1','Tur o‘rningdan. Bo‘limga ketdik!','rude'),tushing:L('ypx2','Mashinadan tushing. Biz bilan bo‘limga borasiz.')};
 /* ---- Hokim korteji: oldindagi YPX mashinasi karnayidan ---- */
@@ -37,6 +39,8 @@ export const IIB={
  yur:[L('terg','Yur, yur! Tezroq qadam tashla!','rude'),L('terg','Mana bu yerda boshqacha gaplashamiz sen bilan!','rude')],
  foto:[L('nav1','Devorga tur! Kameraga qara, qimirlama!','rude'),L('nav1','Endi yoningga buril! Tez bo‘l!','rude')],
  ask:[L('terg','O‘tir! Ko‘zimga qarab gapir: nega to‘xtash talabiga bo‘ysunmading?','rude'),L('terg','Shuncha odamning hayotini xavf ostiga qo‘yding! Buni tushunasanmi o‘zi?','rude'),L('terg','Xo‘sh, endi seni nima qilaylik? O‘zing ayt!','rude')],
+ // 2-savolning ikkinchi varianti, eskisi bilan almashib chiqadi. Shevada, egasi yozganidek
+ davlat:L('terg','manga qarang sag‘zixon, Kim ruxsat berdi bunaqa qilib yurishga davlat bilang ekalashmang xo‘pmi?','rude','Manga qarang, sag‘zixon! Kim ruxsat berdi bunaqa qilib yurishga? Davlat bilang ekalashmang, xo‘pmi?'),
  jav:[[L('men','Qo‘rqib ketdim, aka.'),L('men','Juda shoshayotgan edim.'),L('men','Signalni ko‘rmay qoldim.')],[L('men','Ha, tushundim. Ayb o‘zimda.'),L('men','Hech kimga zarar yetmadi-ku.')],[L('men','Jarimasini to‘layman, aka.'),L('men','Sizlar bilasizlar.')]],
  rad:[L('terg','Bahonangni o‘zingga ol! Hammasi bayonnomaga yoziladi.','rude'),L('terg','Tushungan bo‘lsang, yaxshi. Boshqa takrorlanmasin!','rude'),L('terg','Bugun yetmadi, ertaga yetadi! Miyangga quyib ol buni!','rude'),L('terg','Unda gapni qisqa qilamiz.','rude')],
  uzr:L('terg','Endi kameraga qarab, butun Namangandan uzr so‘raysan! Seni Namanganliklar telegram kanaliga joylaymiz, hamma ko‘rib qo‘ysin!','rude'),kam:L('nav1','Kameralar yoniq, yozuv ketyapti. Boshla!'),
