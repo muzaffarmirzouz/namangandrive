@@ -5,6 +5,7 @@ import {parkedCars} from './car.js';
 import {word} from './joylar.js';
 import {buildMoyka} from './moyka.js';
 import {buildNafis} from './nafis.js';
+import {qurYol} from './shoxyol.js';
 import {jarimaBino,YP,YK,YE} from './jarima.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt}){
@@ -19,7 +20,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
   const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
   const lampAt=(b,x,z,r,c=[1,.93,.8])=>{const p=b.L(x,z);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:5})};
   for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni',mil:'Ichki ishlar bo‘limi',ev:'Elektr quvvatlash',metan:s.nf?'METAN':s.af?'Afsona: benzin va metan':'Metan shoxobchasi'}[s.t]});
-    if(/^(fuel|ev|metan)$/.test(s.t)){const Z=s.t=='ev'?12:s.t=='metan'?17:16,xs=s.t=='metan'?33:s.t=='ev'?16:18,z0=s.t=='metan'?19:s.t=='ev'?13:16.5;for(const e of[-1,1]){const w=s.t=='metan'?13:10,o=new T.Mesh(new T.BoxGeometry(w,.19,4.4),am);o.position.set(e*(xs-w*.30),.095,Z-1.7);o.receiveShadow=true;b.g.add(o);const q=new T.Mesh(new T.PlaneGeometry(w,Z-3.4-(z0-6)).rotateX(-Math.PI/2),am);q.position.set(e*(xs-w*.30),.04,(Z-3.4+z0-6)/2);q.receiveShadow=true;b.g.add(q)}}
+    qurYol(s,b,am);
     if(s.t=='fuel'){b.floor(36,28,3);b.add(B(18,.9,11),white,0,5.6,1.5);b.add(B(18.2,.34,11.2),rose,0,5.35,1.5);for(const x of[-6,6])for(const z of[-.95,4.05]){b.add(B(.42,5.2,.42),grey,x,2.6,z);b.col(x,z,.3,.3,5)}
       for(const x of[-5,0,5])for(const z of[-1,3])b.add(B(1.7,.05,.8),lampM,x,5.14,z,0);
       for(const z of[-.95,4.05]){b.add(B(12.6,.2,1),white,0,.1,z);for(const x of[-2.6,3]){b.add(B(.55,1.75,.7),white,x,1.05,z);b.add(B(.57,.42,.72),dark,x,1.5,z);b.add(B(.57,.22,.72),rose,x,.5,z)}b.col(0,z,6.3,.42,2)}
@@ -38,7 +39,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       for(const x of[-18,-8,2,12])for(const z of[8,2.4,-3,-8.4])b.add(B(2.2,.05,.7),lampM,x,5.18,z,0);
       // kompressor binosi va gaz ballonlari
       b.add(B(30,4,5),tm,-4,2,-15.6);b.add(B(30.4,.5,5.4),gm,-4,4.1,-15.6);b.add(B(7,1.9,.1),W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8}),4,1.7,-13.06,0);b.col(-4,-15.6,15,2.5,4);const cy=[];for(let i=0;i<9;i++)for(const y of[.55,1.45,2.35])cy.push(new T.CylinderGeometry(.38,.38,3.4,12).rotateX(Math.PI/2).translate(16+i*.95,y,-15.4));b.add(mergeGeometries(cy),yl,0,0,0);b.col(20,-15.4,4.4,1.9,3);
-      for(const q of[1,-1]){const t=sign(s.af?'AFSONA  BENZIN  METAN':'METAN  AVTOGAZ',s.uz?'#2a2d32':s.af?'#48535c':'#1665a8',s.uz?'#ffffff':s.af?'#ff5a48':'#ffe04a',15,.84,46);b.add(t,0,-3,6,-.2+q*12.03,0);if(q<0)t.rotation.y=Math.PI}const p=sign('METAN\n1 m³\n5 200 so‘m','#ffffff','#1665a8',3,4.2,170);b.add(p,0,-27.5,5.4,15.2,0);const p2=p.clone();p2.rotation.y=Math.PI;b.add(p2,0,-27.5,5.4,14.92,0);b.add(B(3.3,4.6,.22),yl,-27.5,5.4,15.06);b.add(B(.4,3.3,.4),grey,-27.5,1.6,15.06);b.col(-27.5,15,.4,.4,4);
+      for(const q of[1,-1]){const t=sign(s.af?'AFSONA  BENZIN  METAN':'METAN  AVTOGAZ',s.uz?'#2a2d32':s.af?'#48535c':'#1665a8',s.uz?'#ffffff':s.af?'#ff5a48':'#ffe04a',15,.84,46);b.add(t,0,-3,6,-.2+q*12.03,0);if(q<0)t.rotation.y=Math.PI}const p=sign('METAN\n1 m³\n5 200 so‘m','#ffffff','#1665a8',3,4.2,170);b.add(p,0,-21,5.4,15.2,0);const p2=p.clone();p2.rotation.y=Math.PI;b.add(p2,0,-21,5.4,14.92,0);b.add(B(3.3,4.6,.22),yl,-21,5.4,15.06);b.add(B(.4,3.3,.4),grey,-21,1.6,15.06);b.col(-21,15,.4,.4,4);
       for(const x of[-16,-3,10])lampAt(b,x,0,15);lampAt(b,24,8,14);lampAt(b,-24,8,12);if(!s.uz)W.metan={...s,L:b.L}}
     else if(s.t=='serv'&&s.gta)buildMoyka(W,s,b,{lampAt,signs});
     else if(s.t=='serv'){b.floor(30,24,2);b.add(B(24,6,8),white,0,3,-6);b.add(B(24.4,1.5,8.4),blue,0,6.4,-6);b.col(-10.6,-6,1.6,4,6);b.col(10.6,-6,1.6,4,6);b.col(-3.6,-6,.5,4,6);b.col(3.6,-6,.5,4,6);b.col(0,-10,12,.4,6);

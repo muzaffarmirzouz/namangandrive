@@ -41,7 +41,7 @@ export function dastgoh(W,{scene,at,R,near,inJ,project,lowQ,asphalt,paver},{fas,
       done:(sh=1)=>{for(const[k,m]of[['r',rang],['t',temir]]){const l=q.get(k);if(!l)continue;const G=[];for(const[c,a]of l){K.set(c);for(let e of a){e=nq(e);const n=e.attributes.position.count,b=new Float32Array(n*3);for(let i=0;i<n;i++){b[i*3]=K.r;b[i*3+1]=K.g;b[i*3+2]=K.b}e.setAttribute('color',new T.BufferAttribute(b,3));G.push(e)}}const o=new T.Mesh(mergeGeometries(G),m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o)}
         for(const[m,l]of Q)if(l.length){const o=new T.Mesh(mergeGeometries(l.map(nq)),m);o.castShadow=m==panj;o.receiveShadow=m!=nurM&&m!=yoz;g.add(o)}}};return S};
   const DUN=joy(0,0,180),dun=(x,y,far)=>{const j={x,z:-y,a:0,c:1,n:0,L:(u,v)=>[x+u,v-y]};return site(j,far)};// dunyo o'qlari bo'yicha: +u sharq, +v janub
-  const PN=[],qar=(x,y,s=1)=>{if(near(x,-y).d<3.8||W.sites?.some(q=>Math.hypot(q.x-x,q.z+y)<27))return;PN.push([x,-y,s])},AC=(S,u,y,v)=>S.r('#d9dad7',box(.85,.6,.35,u,y,v));
+  const PN=[],qar=(x,y,s=1)=>{if(near(x,-y).d<3.8||W.kirYoq?.(x,-y,1.6,1)||W.sites?.some(q=>Math.hypot(q.x-x,q.z+y)<27))return;PN.push([x,-y,s])},AC=(S,u,y,v)=>S.r('#d9dad7',box(.85,.6,.35,u,y,v));
   const mash=[],pk=(S,t,u,v,h,c)=>{const p=S.L(u,v);if(near(p[0],p[1]).d<1.2)return;mash.push({t,x:p[0],z:p[1],h:-S.j.a+h,c});const l=4.5;S.col(u,v,Math.abs(Math.cos(h))*l*.9+.8,Math.abs(Math.sin(h))*l*.9+.8,1.5)};
   const yol=(id,x,y)=>project(R[id],x,-y).s;
   const taxta=(x,y,b,n,h=3.6,p=4.6)=>{if(near(x,-y).d<2)return;const S=site(joy(x,y,b),520),q=YZ[n],w=h*q.w/q.h;S.t('#8c9296',cyl(.2,.26,p,0,0,-.2,10));S.r('#3a3f45',box(w+.3,h+.3,.35,0,p-.1,-.2));S.y(Y(n,h,0,p+.05+h/2,.02),Y(n,h,0,p+.05+h/2,-.42,PI));S.col(0,-.2,.6,.6,9);S.lamp(0,3,8);S.done()};
