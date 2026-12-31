@@ -30,7 +30,7 @@ export class Sound{
   mikDuk(v){if(this.mk===v)return;this.mk=v;if(this.a)this.duk.gain.setTargetAtTime([1,.4,.18][v],this.a.currentTime,v==2?.05:.25)}
   // qadam: yumshoq - o't va tuproqda
   qadam(yum,run,vol=1,pan=0){if(!this.a)return;const n=yum?5:7;let i;do i=Math.random()*n|0;while(i===this.qi);this.qi=i;if(!this.ol((yum?'m':'q')+i,(run?.42:.24)*vol*(.85+Math.random()*.3),{rate:(run?1.06:1)*(.94+Math.random()*.12),pan}))this.burst(yum?900:320,.8,(run?.12:.07)*vol,.06,yum?'bandpass':'lowpass')}
-  stop(){if(this.a)this.eng.gain.value=0;this.siren(0)}
+  stop(){if(this.a)this.eng.gain.value=0;this.siren(0);this.sirk('men',0);this.sirk('dost',0)}
   mute(v){this.mt=v;if(this.a)this.m.gain.setTargetAtTime(v?0:.55,this.a.currentTime,.05)}
   engine(r,g,v,sk,ev,k=1){if(!this.a)return;const t=this.a.currentTime;if(t-(this.et_||0)<.036)return;this.et_=t;const s=(p,x,q=.045)=>p.setTargetAtTime(x,t,q),R=r*k;
     this.th=(this.th||0)+((g||0)-(this.th||0))*.34;const h=this.th;for(let i=0;i<4;i++){const l=this.lp[i],a=this.lp[i-1],b=this.lp[i+1];let w=0;if(R<=l.r)w=a?Math.max(0,(R-a.r)/(l.r-a.r)):1;else w=b?Math.max(0,1-(R-l.r)/(b.r-l.r)):1;s(l.g.gain,ev?0:Math.sin(w*Math.PI/2));s(l.s.playbackRate,Math.max(.4,R/l.r),.03)}
@@ -63,6 +63,10 @@ export class Sound{
   // uzun va qisqa ohang navbat bilan almashadi
   srn(sp,off){const a=this.a,p=this.pan(),g=this.G(0,p),y=this.hal('sirena',this.G(2,g),off/11);if(y){p.connect(this.m);y.playbackRate.value=off?.95:1;return{g,p,k(){g.gain.setTargetAtTime(0,a.currentTime,.08);y.stop(a.currentTime+.4);y.onended=()=>p.disconnect()}}}const f=a.createBiquadFilter(),t=a.currentTime;p.connect(this.m);f.type='bandpass';f.frequency.value=1250;f.Q.value=.6;f.connect(g);const o=this.O('sawtooth',900,f),o2=this.O('square',903,this.G(.35,f));let T=t+.02;const go=()=>{while(T<a.currentTime+3){const w=((T-t+off)%11)<7;const P=w?2.6:.34;for(const q of[o,o2]){q.frequency.setValueAtTime(w?620:700,T);q.frequency.linearRampToValueAtTime(w?1380:1420,T+P*.45);q.frequency.linearRampToValueAtTime(w?620:700,T+P)}T+=P}};go();const iv=setInterval(go,900);return{g,p,k(){clearInterval(iv);g.gain.setTargetAtTime(0,a.currentTime,.08);o.stop(a.currentTime+.4);o2.stop(a.currentTime+.4)}}}
   sirenVol(v,p=0){if(this.s){const t=this.a.currentTime;this.sgn.gain.setTargetAtTime(.13*v,t,.1);this.s[0].p.pan?.setTargetAtTime(p,t,.1)}}
+  // o'yinchilar mashinasidagi sirena: k - 'men' yoki 'dost', tur - 1 uzun, 2 qisqa, 3 ikki ohangli (0 - jim), vol 0..1, p - chap/o'ng
+  sirk(k,tur,vol=1,p=0){if(!this.a)return;const Z=this.sk_??={},a=this.a,t=a.currentTime;let o=Z[k];if(o&&o.tur!=tur){const q=o;q.g.gain.setTargetAtTime(0,t,.05);for(const n of q.n)n.stop(t+.3);q.n[0].onended=()=>q.p.disconnect();o=Z[k]=null}if(!tur)return;
+    if(!o){const pn=this.pan(),g=this.G(0,pn),f=a.createBiquadFilter(),f2=a.createBiquadFilter();pn.connect(this.m);f.type='bandpass';f.frequency.value=1300;f.Q.value=.55;f2.type='lowpass';f2.frequency.value=4200;f.connect(f2);f2.connect(g);const o1=this.O('sawtooth',tur==3?760:1000,f),o2=this.O('square',tur==3?763:1004,this.G(.32,f)),l=a.createOscillator(),d=a.createGain();l.type=tur==3?'square':tur==2?'triangle':'sine';l.frequency.value=tur==3?.95:tur==2?3.1:.36;d.gain.value=tur==3?165:tur==2?390:400;l.connect(d);d.connect(o1.frequency);d.connect(o2.frequency);l.start();o=Z[k]={tur,g,p:pn,n:[o1,o2,l]}}
+    o.g.gain.setTargetAtTime(.15*vol,t,.05);o.p.pan?.setTargetAtTime(p,t,.1)}
   siren2(v){if(!this.s)return;if(!this.s[1]&&v>0)this.s[1]=this.srn(.5,4.3);if(this.s[1])this.s[1].g.gain.setTargetAtTime(.08*v,this.a.currentTime,.12)}
 }
 // bitta aylanish oralig'i uchun uzluksiz halqa
