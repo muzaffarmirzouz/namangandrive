@@ -62,16 +62,20 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
       return ber(x,b)}
     // Payme: "To'ladim" to'lovdan keyingi 3 soat ichida bosilgan (soat farqiga 10 daqiqa) va karta raqamining oxiri bir xil. Ikki akkauntda mos kelsa, egasi hal qiladi
     if(!x.karta||x.summa!==NARX)return null;const L=S.dedK.all(x.vaqt-6e5,x.vaqt+108e5).filter(b=>kart4(b)==x.karta);return L.length&&L.every(b=>b.akk==L[0].akk)?ber(x,L[0]):null}
+  // Nega mos kelgani yoki kelmagani logdan bilinsin: karta raqami, ism va akkauntlar yozilmaydi
+  const soat=t=>new Date(t+5*36e5).toISOString().slice(5,19),izla=x=>{const L=S.dedK.all(x.vaqt-6e5,x.vaqt+108e5),K=L.filter(b=>kart4(b)==x.karta),b=x.buyurtma&&S.ol.get(x.buyurtma);
+    return`${x.usul} xabari ${soat(x.vaqt)}, ${x.summa===NARX?'50 000':'boshqa summa'}, karta ${x.karta?'bor':"yo'q"}, manba ${x.manba?S.manI.get(x.manba)?.holat:'egasi'}, ${b?`buyurtma #${b.id} holati ${b.holat}`:`mos kelmadi: shu vaqtda "To'ladim" ${L.length} ta, kartasi bir xil ${K.length} ta, ${new Set(K.map(b=>b.akk)).size} akkauntda`}`};
   // m: Telegram xabari. egasi: o'yin egasi xabarni botga o'zi yubordi, unda javob matni qaytadi
-  function guruh(m,egasi){const x=oqi(m.text||m.caption);if(!x)return null;const bor=S.xb.get(x.usul,x.id);
+  function guruh(m,egasi){const x=oqi(m.text||m.caption);if(!x){if(!egasi)console.log('guruhdagi bot xabari to\'lov deb o\'qilmadi:',m.chat.id);return null}const bor=S.xb.get(x.usul,x.id);
     if(!x.ok){if(x.bekor&&bor?.buyurtma&&!egasi&&S.man.get(m.chat.id,m.from.id,x.usul)?.holat==1){const b=S.ol.get(bor.buyurtma);if(b.holat==1)yubor(BOT.egasiga('⚠️ <b>To‘lov bekor qilingan ko‘rinadi</b>\n'+matn(b),QAYTAR(b)))}return egasi?'Bu xabarda to‘lov o‘tgani yozilmagan.':null}
     let man=null;if(!egasi){man=S.man.get(m.chat.id,m.from.id,x.usul);if(!man){const nom=`${m.from.first_name||''}${m.from.username?' @'+m.from.username:''} | ${m.chat.title||''}`.slice(0,150);S.manQ.run(m.chat.id,m.from.id,x.usul,nom);man=S.man.get(m.chat.id,m.from.id,x.usul);
         yubor(BOT.egasiga(`🔐 <b>${NOM[x.usul]} to‘lov xabari ko‘rindi</b>\nBot: <b>${BOT.e(m.from.first_name)}</b>${m.from.username?' @'+BOT.e(m.from.username):''}\nGuruh: <b>${BOT.e(m.chat.title)}</b>\n\nShu botning xabarlari bo‘yicha o‘yin puli avtomatik berilsinmi? Bu haqiqiy ${NOM[x.usul]} boti va o‘zingizning guruhingiz bo‘lsa, «Ha» ni bosing.`,[[{text:'✅ Ha, ishonaman',callback_data:'tlmha'+man.id},{text:'❌ Yo‘q',callback_data:'tlmyoq'+man.id}]]))}
       if(man.holat==-1)return null}
+    if(!egasi&&x.summa!==NARX)console.log(`${x.usul} xabari: boshqa summa, ND ${x.nd?'bor':"yo'q"}`);
     // boshqa ishlarning to'lovlari saqlanmaydi
     if(x.summa!==NARX&&!x.nd)return egasi?`Bu to‘lov ${fmt(NARX)} so‘m emas, o‘yinga tegishli emas.`:null;
     if(bor){if(egasi&&!bor.buyurtma)S.xbE.run(x.usul,x.id)}else S.xbQ.run(x.usul,x.id,man?.id||0,x.summa,x.karta,x.nd,x.vaqt);
-    const y=S.xb.get(x.usul,x.id);if(egasi&&y.buyurtma)return`Bu to‘lov allaqachon hisobga olingan: #${y.buyurtma}.`;if(!egasi&&man.holat!=1)return null;const b=mosla(y);
+    const y=S.xb.get(x.usul,x.id);if(egasi&&y.buyurtma)return`Bu to‘lov allaqachon hisobga olingan: #${y.buyurtma}.`;if(!egasi&&man.holat!=1)return null;const b=mosla(y);console.log(izla(S.xb.get(x.usul,x.id)));
     if(b)return egasi?`✅ To‘lov #${b.id} buyurtmaga mos keldi, ${BOT.e(S.nom.get(b.akk)?.nom)} ga o‘yin puli berildi.`:null;
     if(x.nd&&!egasi&&!bor)yubor(BOT.egasiga(`⚠️ Click’da ND-${x.nd} uchun ${fmt(x.summa)} so‘m tushdi, lekin buyurtmaga mos kelmadi. O‘yin puli berilmadi.`));
     return egasi?'To‘lov ko‘rindi, lekin unga mos buyurtma topilmadi. O‘yinchi «To‘ladim» ni bossa va karta raqami to‘g‘ri kelsa, o‘zi tasdiqlanadi.':null}
@@ -80,6 +84,8 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
   const yoniq=u=>avto().includes(u)||kuzat(u),qator=(n,j)=>`${n}: ${j.n?`<b>${j.o} kishi</b>, ${j.n} ta to‘lov, <b>${fmt(j.s)} so‘m</b>`:'yo‘q'}`;
   const hisob=t=>{const j=S.savdo.get(0),k=S.kutJ.get().n;return`💰 <b>O‘yin puli sotuvi</b>\n${qator('Bugun',S.savdo.get(t))}\n${qator('Jami',j)}${j.n?`\nXabar bo‘yicha tasdiqlangan: ${j.a} ta, qo‘lda: ${j.n-j.a} ta`:''}\nTekshiruv kutayotgan: ${k} ta\nAvtomatik tasdiqlash: ${['click','payme'].map(u=>NOM[u]+(yoniq(u)?' ✅':S.manK.get(u).n?' ⏳ ruxsatingizni kutyapti':' ❌ guruhdan to‘lov xabari hali kelmadi')).join(', ')}`};
   {const j=S.savdo.get(0);console.log(`tolov: ${j.o} kishi, ${j.n} ta, xabar bo'yicha ${j.a}, kutmoqda ${S.kutJ.get().n}, avtomatik: click ${yoniq('click')}, payme ${yoniq('payme')}, so'ralgan manbalar ${db.prepare('SELECT count(*) n FROM manba').get().n}, xabarnomalar ${db.prepare('SELECT count(*) n FROM xabarnoma').get().n}`)}
+  for(const x of db.prepare('SELECT * FROM xabarnoma ORDER BY vaqt DESC LIMIT 8').all())console.log(izla(x));
+  for(const b of db.prepare("SELECT * FROM buyurtma WHERE usul='payme' AND holat<>0 ORDER BY t DESC LIMIT 12").all())console.log(`payme #${b.id} "To'ladim" ${soat(b.t)}, holati ${b.holat}, 4 raqam ${kart4(b)?'bor':"yo'q"}, xabari ${b.tashqi?'bor':"yo'q"}`);
   // Botdagi tugmalar, faqat o'yin egasidan keladi: [[matn, tugmalar]]
   BOT.ulash(k=>{const r=/^tlm(ha|yoq)(\d+)$/.exec(k);if(r){const man=S.manI.get(+r[2]);if(!man)return[['Topilmadi.']];const ha=r[1]=='ha';S.manH.run(ha?1:-1,man.id);let n=0;if(ha)for(const x of S.xbM.all(man.id))if(mosla(x))n++;
       return[[ha?`✅ Yoqildi: ${BOT.e(man.nom)}. ${NOM[man.usul]} to‘lovlari endi o‘zi tekshiriladi.${n?` Hozir ${n} ta to‘lov tasdiqlandi.`:''}`:`❌ Bu bot hisobga olinmaydi: ${BOT.e(man.nom)}.`,[[ha?{text:'O‘chirish',callback_data:'tlmyoq'+man.id}:{text:'Baribir ishonish',callback_data:'tlmha'+man.id}]]]]}
