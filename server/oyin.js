@@ -2,7 +2,7 @@
 // Hech narsa yozib olinmaydi va saqlanmaydi: ovoz ham, joylashuv ham faqat xotirada o'tadi.
 // Admin (o'yin egasi) mashina, pul sovg'a qiladi, e'lon beradi: kalitini bilgan odamgina.
 import http from 'node:http';
-import {createHash,timingSafeEqual} from 'node:crypto';
+import {createHash,createPublicKey,timingSafeEqual,verify} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 const PORT=process.env.PORT||8080,MAX=+process.env.MAX_PLAYERS||1000,SHAHAR=+process.env.SHAHAR||400,XAR=50,BOLAK=5,PER_IP=30,SEE=420,YAQIN=24,HEAR=45,TICK=100;
 const ORIGINS=(process.env.ORIGINS||'https://namangandrive.uz,https://www.namangandrive.uz,http://namangandrive.uz,http://www.namangandrive.uz').split(',').map(s=>s.trim());
@@ -11,15 +11,25 @@ const P=new Map(),O=new Map(),ips=new Map();let next=0;
 const WI=+process.env.ISHCHI_I||0,WN=+process.env.ISHCHI_N||1;
 const tarqat=WN>1?m=>process.connected&&process.send(m,()=>{}):()=>{};
 // admin kaliti bu yerda yo'q: faqat uning xeshi saqlanadi (kalit 25 belgili tasodifiy kod)
-const XESH=Buffer.from(process.env.ADMIN_XESH||'68ef61f71d2355b25948ebd46fe4114fb9a693e8af923f0592158bf67e1d9653','hex'),urin=new Map(),ban=new Map();
+let XESH=Buffer.from(process.env.ADMIN_XESH||'68ef61f71d2355b25948ebd46fe4114fb9a693e8af923f0592158bf67e1d9653','hex'),urin=new Map(),ban=new Map();
 const kalit=c=>{const h=createHash('sha256').update('namangandrive:'+String(c??'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40)).digest();return h.length==XESH.length&&timingSafeEqual(h,XESH)};
+// Akkauntlar serveridan: mashina chiptasining ochiq kaliti, chipta kerak bo'lgan mashinalar (q), mashinalar soni (n) va admin kalitining xeshi.
+// Olinmaguncha hamma mashina avvalgidek ko'rinadi. O'yinchi bo'lsa, 5 daqiqada bir yangilanadi
+const AKK=process.env.AKKAUNT_URL||'https://akkaunt-server-production.up.railway.app';let KAL=null,kalT=0;
+async function kalOl(){kalT=Date.now();try{const r=await fetch(AKK+'/kalit',{signal:AbortSignal.timeout(10000)}),j=await r.json();if(!r.ok||!j.pub||!Array.isArray(j.q)||!(j.n>0))throw new Error('javob '+r.status);
+    KAL={pub:createPublicKey({key:Buffer.from(j.pub,'base64'),type:'spki',format:'der'}),q:new Set(j.q),n:j.n};if(/^[0-9a-f]{64}$/.test(j.xesh)&&j.xesh!=XESH.toString('hex')){XESH=Buffer.from(j.xesh,'hex');for(const p of O.values())if(p.adm){p.adm=0;p.tola=1;ber(p,{t:'a',k:'uz'})}}}
+  catch(e){console.log('kalit olinmadi:',e.message);kalT=Date.now()-27e4}}
+kalOl();setInterval(()=>{if(P.size&&Date.now()-kalT>3e5)kalOl()},15000).unref();
+const chipta=(p,c)=>{if(!KAL||typeof c!='string'||c.length>600||c==p.cs)return;p.cs=c;const[b,i]=c.split('.');try{if(!i||!verify(null,Buffer.from(b),KAL.pub,Buffer.from(i,'base64url')))return;const j=JSON.parse(Buffer.from(b,'base64url'));if(j.t>Date.now()&&Array.isArray(j.m))p.ch=[j.t,new Set(j.m)]}catch{}};
+// Qimmat mashina boshqalarga faqat chiptada bo'lsa, admin sovg'a qilgan bo'lsa yoki adminda ko'rinadi, aks holda boshlang'ich mashina ko'rinadi. O'yinchining o'zida hech narsa o'zgarmaydi
+const mash=(p,i)=>!KAL||p.adm||i<KAL.n&&(!KAL.q.has(i)||p.ch&&p.ch[0]>Date.now()&&p.ch[1].has(i)||p.sv?.has(i))?i:15;
 // raqam belgisi: 50 N 777 DR ko'rinishidan boshqasi qabul qilinmaydi
 const raqam=s=>{const m=/^(\d{2}) ([A-HJ-NO-VX-Z]) (\d{3}) ([A-HJ-NO-VX-Z]{2})$/.exec(String(s??''));return m&&m[3]!='000'?m[0]:''};
-const ber=(p,o)=>{if(!p.ws)tarqat({k:'ber',id:p.id,o});else if(p.ws.readyState==1)p.ws.send(JSON.stringify(o))};
+const ber=(p,o)=>{if(p.ws&&o.t=='sov'&&o.k=='mashina')(p.sv??=new Set).add(o.i);if(!p.ws)tarqat({k:'ber',id:p.id,o});else if(p.ws.readyState==1)p.ws.send(JSON.stringify(o))};
 const ipQ=(ip,n)=>{const k=(ips.get(ip)||0)+n;k>0?ips.set(ip,k):ips.delete(ip)},ipO=new Map(),urinQ=(ip,u)=>{u?urin.set(ip,u):urin.delete(ip)};
 const haydash=p=>setTimeout(()=>p.ws.close(4001,'admin'),300);
 function admin(p,m,ip){const now=Date.now();
-  if(m.k=='kir'){const u=urin.get(ip);if(u&&u[0]>=6&&now-u[1]<600000)return ber(p,{t:'a',k:'yoq',s:'Ko‘p urinish bo‘ldi, 10 daqiqadan keyin qayta kiring'});if(kalit(m.c)){p.adm=1;p.tola=1;urinQ(ip);tarqat({k:'urin',ip});return ber(p,{t:'a',k:'ok'})}const y=[(u&&now-u[1]<600000?u[0]:0)+1,now];urinQ(ip,y);tarqat({k:'urin',ip,u:y});return ber(p,{t:'a',k:'yoq',s:'Kalit to‘g‘ri kelmadi'})}
+  if(m.k=='kir'){const u=urin.get(ip);if(u&&u[0]>=6&&now-u[1]<600000)return ber(p,{t:'a',k:'yoq',s:'Ko‘p urinish bo‘ldi, 10 daqiqadan keyin qayta kiring'});if(kalit(m.c)){p.adm=1;p.tola=1;fetch(AKK+'/adminkir',{method:'POST',body:JSON.stringify({kalit:m.c,nik:p.n}),signal:AbortSignal.timeout(10000)}).catch(()=>{});urinQ(ip);tarqat({k:'urin',ip});return ber(p,{t:'a',k:'ok'})}const y=[(u&&now-u[1]<600000?u[0]:0)+1,now];urinQ(ip,y);tarqat({k:'urin',ip,u:y});return ber(p,{t:'a',k:'yoq',s:'Kalit to‘g‘ri kelmadi'})}
   if(!p.adm)return ber(p,{t:'a',k:'yoq',s:'Avval admin kalitini kiriting'});
   if(m.k=='royxat')return ber(p,{t:'a',k:'royxat',l:[...P.values()].filter(q=>q.in).slice(0,150).map(q=>[q.id,q.n,q.room==p.room?1:0,q.s?Math.round(q.s[0]):0,q.s?Math.round(q.s[1]):0,q.s?q.s[5]:0,q.rq||'',q.adm?1:0])});
   const L=m.id===0?[...P.values()].filter(q=>q.in):[P.get(m.id)].filter(q=>q&&q.in),ok=(s=L.length)=>ber(p,{t:'a',k:'yetdi',a:m.k,s});if(!L.length&&!['elon','vaqt'].includes(m.k))return ber(p,{t:'a',k:'yoq',s:'Bu o‘yinchi chiqib ketgan'});
@@ -79,11 +89,12 @@ wss.on('connection',(ws,req)=>{
       const o=Buffer.allocUnsafe(d.length+2);o.writeUInt16LE(p.id,0);d.copy(o,2);ovoz(p,o);{let uzoq=0;if(WN>1)for(const q of P.values())if(!q.ws&&q.s&&q.room==p.room&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<HEAR){uzoq=1;break}if(uzoq)tarqat({k:'ovoz',id:p.id,o})}return}
     if(now-p.mt>1000){p.mt=now;p.mc=0}if(++p.mc>40)return;
     let m;try{m=JSON.parse(d)}catch{return}if(!m||typeof m!='object')return;
-    if(m.t=='in'){p.n=clean(m.n);p.rq=raqam(m.q);p.nj=JSON.stringify([p.id,p.n,p.rq]);p.nom=p.eb=p.kor=null;p.xr=0;p.b=m.b==2?2:m.b==1?1:0;{const r=room(m.r);p.xm=null;if(r!='shahar')p.room=r;else if(!p.in||!/^shahar(-\d+)?$/.test(p.room))p.room=joyla(p)[0]}p.in=1;P.set(p.id,p);O.set(p.id,p);p.tola=1;ws.send(JSON.stringify({t:'hi',id:p.id,now}))}
+    if(m.t=='in'){chipta(p,m.c);p.n=clean(m.n);p.rq=raqam(m.q);p.nj=JSON.stringify([p.id,p.n,p.rq]);p.nom=p.eb=p.kor=null;p.xr=0;p.b=m.b==2?2:m.b==1?1:0;{const r=room(m.r);p.xm=null;if(r!='shahar')p.room=r;else if(!p.in||!/^shahar(-\d+)?$/.test(p.room))p.room=joyla(p)[0]}p.in=1;P.set(p.id,p);O.set(p.id,p);p.tola=1;ws.send(JSON.stringify({t:'hi',id:p.id,now}))}
     else if(m.t=='s'&&p.in&&Array.isArray(m.s)){const s=m.s; // x,z,burilish,tezlik,piyoda,mashina,rang,chiroq,rul,balandlik,gapiryapti
-      p.s=[num(s[0],-9000,7000),num(s[1],-6000,6000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,num(s[5],0,30)|0,num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0];p.js=p.xj=p.kb=p.xb=p.ej=p.kc=null;p.yangi=1;
+      p.s=[num(s[0],-9000,7000),num(s[1],-6000,6000),num(s[2],-1e4,1e4),num(s[3],-30,90),s[4]?1:0,mash(p,num(s[5],0,30)|0),num(s[6],0,30)|0,num(s[7],0,63)|0,num(s[8],-1,1),num(s[9],-1,40),s[10]?1:0];p.js=p.xj=p.kb=p.xb=p.ej=p.kc=null;p.yangi=1;
       // militsiya sahnasi: [holat, [o'rin,tur,x,z,y,burilish,qiyalik,gavda holati,tezlik], ...]
-      p.e=Array.isArray(m.e)&&m.e.length<16?[num(m.e[0],0,9)|0,...m.e.slice(1).filter(a=>Array.isArray(a)&&a.length==9&&Math.hypot(a[2]-p.s[0],a[3]-p.s[1])<450).map(a=>[num(a[0],0,40)|0,num(a[1],0,9)|0,num(a[2],-9000,7000),num(a[3],-6000,6000),num(a[4],-2,45),num(a[5],-7,7),num(a[6],-4,4),num(a[7],0,40)|0,num(a[8],-20,60)])]:null}
+      p.e=Array.isArray(m.e)&&m.e.length<16?[num(m.e[0],0,9)|0,...m.e.slice(1).filter(a=>Array.isArray(a)&&a.length==9&&Math.hypot(a[2]-p.s[0],a[3]-p.s[1])<450).map(a=>[num(a[0],0,40)|0,num(a[1],0,9)|0,num(a[2],-9000,7000),num(a[3],-6000,6000),num(a[4],-2,45),num(a[5],-7,7),num(a[6],-4,4),(a[0]==30?mash(p,num(a[7],0,40)|0):num(a[7],0,40)|0),num(a[8],-20,60)])]:null}
+    else if(m.t=='ch'){if(now-(p.cht||0)>1000){p.cht=now;chipta(p,m.c)}}
     else if(m.t=='a')admin(p,m,ip);
     // o'yinchidan o'yinchiga qisqa xabar: haydovchi yo'lovchini tushiradi
     else if(m.t=='x'&&p.in&&p.s&&m.k=='tush'&&Number.isInteger(m.to)){const q=P.get(m.to);if(q&&q.s&&q.room==p.room&&Math.hypot(q.s[0]-p.s[0],q.s[1]-p.s[1])<60)ber(q,{t:'x',k:'tush',id:p.id})}

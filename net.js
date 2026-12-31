@@ -40,7 +40,7 @@ export class Net{
   otish(v){this.tks=v;if(this.on&&this.ws.readyState==1){this.clear();this.hello();this.kut=1/* javob kelguncha eski joydagilar chizilmaydi */}this.ui()}
   join(name){if(!this.enabled)return;this.name=name;this.want=true;if(!this.ws)this.open();else if(this.on)this.hello()}
   leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
-  hello(){this.kt=performance.now();this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||(this.tks>1?'taksi-'+this.tks:this.tks?'taksi':''),q:this.raqam||'',b:2}));this.nom=new Map();this.sah=new Map()}
+  hello(){this.kt=performance.now();this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||(this.tks>1?'taksi-'+this.tks:this.tks?'taksi':''),q:this.raqam||'',b:2,c:this.chipta?.()||''}));this.nom=new Map();this.sah=new Map()}
   // serverda hozir nechta odam o'ynayapti (o'yinga kirmasdan)
   async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));const j=await r.json();return this.jami=j.online|0}
   open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>this.hello();ws.onerror=()=>{};
