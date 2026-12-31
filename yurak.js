@@ -1,4 +1,4 @@
-// Alohida faylda: sifat.js index.html dan erta olinadi va yangilanishdan keyin biroz eski nusxasi turishi mumkin
+// O'yin holati belgisi: sahifa o'yin paytida o'zi yopilsa yoki tasvir yo'qolsa, keyingi ochilishda bilinadi
 /* Sahifa nega qayta ochilganini bilish. O'yin har 5 soniyada qisqa belgi qoldiradi (nd_yurak); sahifa odatdagidek yopilsa yoki fonga o'tsa, belgi o'chadi.
    Keyingi ochilishda belgi turgan bo'lsa, sahifa o'yin o'rtasida o'zi yopilgan: 'ctx' - videokarta tasvirni yo'qotgan, 'yopildi' - brauzer sahifani yopgan (odatda xotira). */
 const ol=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};

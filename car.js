@@ -242,7 +242,6 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   return o}
 
 // Turargohdagi mashinalar: har bir tur bitta chizishda
-// shakli bir marta yasaladi: hamma turargoh bitta nusxani ishlatadi, xotiraga bir marta yoziladi
 const PKG=new Map;
 export function parkedCars(L){const G=new T.Group(),C=[0xf2f2ee,0xf2f2ee,0xe4e4df,0xb9bec4,0x7f868e,0x17181b,0x23415f,0x6d1420],by={};for(const l of L)(by[l.t]??=[]).push(l);const M4=new T.Matrix4,q=new T.Quaternion,e=new T.Euler,v=new T.Vector3,one=new T.Vector3(1,1,1),c=new T.Color;
   for(const t in by){const P=parts(t,false),S=P.S,l=by[t];if(!P.model)P.wm??=Object.fromEntries(['tire','rim'].map(k=>[k,mergeGeometries(S.wx.flatMap(w=>[-1,1].map(s=>{const g=P.W[k].clone();if(s<0)g.rotateY(Math.PI);return g.translate(w,S.r,s*(S.W/2-.125))})))]));

@@ -1,18 +1,17 @@
 // Transport oqimi: yo'nalishlarni bir-biriga ulash, o'yinchi atrofida zichlikni ushlash, ko'cha chetidagi mashinalar
 import {R,roads,at,near,inJ,project} from './world.js';
 import {rng,clamp} from './util.js';
-import {nafas} from './nafas.js';
 const A=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const dir=(r,s)=>{const a=r.at(Math.max(0,s-1.5)),b=r.at(Math.min(r.len,s+1.5));return Math.atan2(b.z-a.z,b.x-a.x)};
 // Har bir yo'nalish oxiridan yaqin yo'nalishga silliq burilish yo'li. U asfaltdan chiqmasligi kerak.
-export async function linkRoutes(RT,prepR){const out=[],GC=40,TG=new Map(),gk=(x,z)=>Math.floor(x/GC)*4096+Math.floor(z/GC);RT.forEach((t,ti)=>{if(t.len<120)return;for(let s=2;s<t.len-70;s+=3){const f=t.at(s),k=gk(f.x,f.z);let l=TG.get(k);if(!l)TG.set(k,l=[]);l.push(ti,s,f.x,f.z,f.e)}});
-  for(const r of RT){await nafas(.65);r.lk=[];if(r.loop)continue;const L=[];for(const lx of[0,1]){if(lx&&L.some(l=>Math.abs(l.dh)<=2.4))break;if(lx)L.length=0;
+export function linkRoutes(RT,prepR){const out=[],GC=40,TG=new Map(),gk=(x,z)=>Math.floor(x/GC)*4096+Math.floor(z/GC);RT.forEach((t,ti)=>{if(t.len<120)return;for(let s=2;s<t.len-70;s+=3){const f=t.at(s),k=gk(f.x,f.z);let l=TG.get(k);if(!l)TG.set(k,l=[]);l.push(ti,s,f.x,f.z,f.e)}});
+  for(const r of RT){r.lk=[];if(r.loop)continue;const L=[];for(const lx of[0,1]){if(lx&&L.some(l=>Math.abs(l.dh)<=2.4))break;if(lx)L.length=0;
     for(let e=r.len-1;e>Math.max(8,r.len-70);e-=7){const p=r.at(e),h=dir(r,e);const gu=Math.floor(p.x/GC),gv=Math.floor(p.z/GC);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const gl=TG.get((gu+a)*4096+gv+b);if(gl)for(let gi=0;gi<gl.length;gi+=5){const t=RT[gl[gi]];if(t==r)continue;const s=gl[gi+1],f={x:gl[gi+2],z:gl[gi+3],e:gl[gi+4]},dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz);if(d>34||d<2||Math.abs(f.e-p.e)>.4)continue;const H=dir(t,s),dh=A(H,h),fw=dx*Math.cos(h)+dz*Math.sin(h),lt=-dx*Math.sin(h)+dz*Math.cos(h),u=Math.abs(dh)>2.4;
           if(u?(Math.abs(lt)<3.2||fw<-4||fw>8||dh*lt<0):(fw<2||Math.abs(dh)<.5&&(d<8||Math.abs(lt)>d*.4)||Math.abs(dh)>=.5&&(dh*lt<0||Math.abs(lt)<1.5)))continue;
-          const k=u?Math.max(5,Math.abs(lt)*.75):d*.42,q=[],B0=lx?-.2:-.6,C0=lx?.5:.34;let bad=-9,cv=0,ph=h,wr=0;for(let i=0;i<=12&&bad<=B0&&cv<=C0;i++){const w=i/12,v=1-w,a=v*v*v,b=3*v*v*w,c=3*v*w*w,g=w*w*w,x=a*p.x+b*(p.x+Math.cos(h)*k)+c*(f.x-Math.cos(H)*k)+g*f.x,z=a*p.z+b*(p.z+Math.sin(h)*k)+c*(f.z-Math.sin(H)*k)+g*f.z;if(i){const l=q[i-1],n=Math.atan2(z-l[1],x-l[0]);if(i>1)cv=Math.max(cv,Math.abs(A(n,ph))/Math.hypot(x-l[0],z-l[1]));ph=n}{const n=near(x,z);bad=Math.max(bad,n.d);
+          const k=u?Math.max(5,Math.abs(lt)*.75):d*.42,q=[];let bad=-9,cv=0,ph=h,wr=0;for(let i=0;i<=12;i++){const w=i/12,v=1-w,a=v*v*v,b=3*v*v*w,c=3*v*w*w,g=w*w*w,x=a*p.x+b*(p.x+Math.cos(h)*k)+c*(f.x-Math.cos(H)*k)+g*f.x,z=a*p.z+b*(p.z+Math.sin(h)*k)+c*(f.z-Math.sin(H)*k)+g*f.z;if(i){const l=q[i-1],n=Math.atan2(z-l[1],x-l[0]);if(i>1)cv=Math.max(cv,Math.abs(A(n,ph))/Math.hypot(x-l[0],z-l[1]));ph=n}{const n=near(x,z);bad=Math.max(bad,n.d);
               // ikki tomonlama ko'chada chap (qarama-qarshi) tomonni kesib o'tmasin
               if(i>1&&n.r&&!n.r.one&&!n.r.lk){const u=project(n.r,x,z),a=n.r.pts[n.i],l=q[i-1],c=(x-l[0])*a.dx+(z-l[1])*a.dz,m=Math.hypot(x-l[0],z-l[1])||1;if(u.s>9&&u.s<n.r.len-9&&Math.abs(c/m)>.5&&u.o*Math.sign(c)<.7)wr++}}q.push([x,z])}
-          if(bad>B0||cv>C0)continue;L.push({c:wr*7+cv*30+(u?14:0)+(r.len-e)*.06+Math.max(0,bad+1.2)*8,e,t,s,q,dh,tn:Math.abs(dh)>.5?Math.sign(dh):0})}}}}
+          if(bad>(lx?-.2:-.6)||cv>(lx?.5:.34))continue;L.push({c:wr*7+cv*30+(u?14:0)+(r.len-e)*.06+Math.max(0,bad+1.2)*8,e,t,s,q,dh,tn:Math.abs(dh)>.5?Math.sign(dh):0})}}}}
     {const n=L.filter(l=>Math.abs(l.dh)<=2.4);if(n.length)L.splice(0,L.length,...n)}L.sort((a,b)=>a.c-b.c);for(const l of L){if(r.lk.length>2)break;if(r.lk.some(o=>o.t==l.t)||r.lk.length&&l.c>r.lk[0].c+12)continue;const k={p:l.q,link:1,fr:r,tn:l.tn,nx:l.t,ns:l.s};prepR(k);k.bs=[];k.u=Math.abs(l.dh)>2.4;out.push(k);r.lk.push({e:l.e,t:l.t,s:l.s,k})}}
   // kesishadigan burilishlar: bir vaqtda faqat bittasi o'tadi
   const cur=(r,a,b)=>{const o=[];for(let s=a;s<=b;s+=1.2){const p=r.at(s);o.push([p.x,p.z,p.e])}return o},B=out.map(k=>cur(k,0,k.len)),hit=(P,L,m)=>L.some(q=>(P[0]-q[0])**2+(P[1]-q[1])**2<m&&Math.abs(P[2]-q[2])<1);

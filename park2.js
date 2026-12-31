@@ -17,10 +17,7 @@ export const HAVZA=[-2400,-495,-2290,-610,-2180,-680,-1960,-745,-1760,-775,-1625
 export const havza=(x,z)=>inP(HAVZA,x,-z),havzaD=(x,z)=>inP(HAVZA,x,-z)?0:sd(HAVZA,x,-z),chuq=(x,z)=>inP(HAVZA,x,-z)?CHUQ*sm((sd(HAVZA,x,-z)+6)/58):0;
 export const inSuv=(x,z,m=0)=>PK.suv.some(s=>inP(s[0],x,-z)&&!s.slice(1).some(q=>inP(q,x,-z))||m&&Math.min(...s.map(q=>sd(q,x,-z)))<m);
 const TEATR=[-1760,-641],inT=(x,z)=>Math.hypot(x-TEATR[0],-z-TEATR[1])<96&&-z>-641;
-// chegarasidan ancha tashqaridagi nuqta uchun ko'pburchak hisoblanmaydi
-const chet=(p,m)=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.max(b,p[i]);c=Math.min(c,p[i+1]);d=Math.max(d,p[i+1])}return[a-m,b+m,c-m,d+m]},ichkari=(q,x,y)=>x>q[0]&&x<q[1]&&y>q[2]&&y<q[3];
-const SUVC=PK.suv.map(s=>chet(s[0],3)),BINOC=PK.bino.map(([a,p])=>chet(p,a>9000?25:3));
-export const band=(x,z)=>kirBand(x,z)||SUVC.some(q=>ichkari(q,x,-z))&&inSuv(x,z,2.5)||inT(x,z)||PK.bino.some(([a,p],i)=>ichkari(BINOC[i],x,-z)&&(inP(p,x,-z)||a>600&&sd(p,x,-z)<(a>9000?24:2.5)));
+export const band=(x,z)=>kirBand(x,z)||inSuv(x,z,2.5)||inT(x,z)||PK.bino.some(([a,p])=>inP(p,x,-z)||a>600&&sd(p,x,-z)<(a>9000?24:2.5));
 const nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
 export function buildPark2(W,{scene,paver,near,lowQ,rand}){
   W.words??=[];const G=new T.Group();scene.add(G);const q=new Map(),r=rng(23),add=(m,...a)=>{(q.get(m)||q.set(m,[]).get(m)).push(...a.map(nq))},names=W.parkNames=[];
