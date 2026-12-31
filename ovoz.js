@@ -31,6 +31,6 @@ export function makeOvoz(snd,ear){
       s.start(w);n.s=s;n.g=g}).catch(()=>xato(n));return D[o.id][3]};
   O.busy=()=>!!O.now||O.q.length>0;O.stop=()=>{O.q=[];O.w=0;hush();dkT=0};
   // navigator: boshqa gap ketayotgan bo'lsa, biroz kutadi
-  O.nav=(o,wait=2.5)=>{if(O.has(o))O.nq={o,t:wait}};
-  O.tick=dt=>{if(!snd.a)return;const t=performance.now()/1000,n=O.now;if(n&&!n.s){if(t-n.t0>4)xato(n)}else if(n&&t>n.end)O.now=null;if(O.now||O.q.length){dkT=.45;duck(O.radGap()?2:1)}else if((dkT-=dt)<=0)duck(0);if(O.nq){if(!O.now&&!O.q.length){const o=O.nq.o;O.nq=null;O.play(o,{kind:'nav'})}else if((O.nq.t-=dt)<0)O.nq=null}};
+  O.nav=(o,wait=2.5)=>{if(!O.sokin?.()&&O.has(o))O.nq={o,t:wait}};
+  O.tick=dt=>{if(!snd.a)return;const t=performance.now()/1000,n=O.now;if(n&&!n.s){if(t-n.t0>4)xato(n)}else if(n&&t>n.end)O.now=null;if(O.now||O.q.length){dkT=.45;duck(O.radGap()?2:1)}else if((dkT-=dt)<=0)duck(0);if(O.nq&&O.sokin?.())O.nq=null;if(O.nq){if(!O.now&&!O.q.length){const o=O.nq.o;O.nq=null;O.play(o,{kind:'nav'})}else if((O.nq.t-=dt)<0)O.nq=null}};
   return O}

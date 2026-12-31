@@ -65,10 +65,10 @@ export class Net{
   send(s,e){const now=performance.now();if(!this.on||now-this.seq<95||this.ws.readyState!=1||this.ws.bufferedAmount>40000)return;this.seq=now;s.push(now-this.talkT<350?1:0);const o=JSON.stringify({t:'s',s:s.map(v=>Math.round(v*1000)/1000),...(e?{e}:{})});
     // hech narsa o'zgarmagan bo'lsa (mashina turibdi), yarim soniyada bir marta yetadi
     if(o==this.oxS&&now-this.oxT<480)return;this.oxS=o;this.oxT=now;this.ws.send(o)}
-  update(dt,me,night,blink,kl=null){this.ich=!!kl;let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;
+  update(dt,me,night,blink,kl=null){this.ich=!!kl;const jm=!!this.sokin?.();let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;
     for(const p of this.pl.values()){const b=p.b[p.b.length-1],q_=p.yo.ol(t,dt,p.jy??={}),y=q_.y;p.x=q_.x;p.z=q_.z;p.h=q_.h;p.v=q_.v;const d=Math.hypot(p.x-me.x,p.z-me.z);
       // birdaniga ko'p odam kelsa, bir kadrda ko'pi bilan ikkitasining mashinasi yasaladi: o'yin bir lahza to'xtab qolmaydi
-      if(this.yangi>1&&!p.car&&!p.man&&!p.kl&&!kl){p.d=d;p.tag.visible=false;continue}
+      if(jm&&p.g)p.g.gain.value=0;if(this.yangi>1&&!p.car&&!p.man&&!p.kl&&!kl){p.d=d;p.tag.visible=false;continue}
       if(b.foot){const o=OH[b.li]||'',yo=b.li==63;p.o=o;p.li=b.li;p.ty=b.ty;this.qoldi(p,night);
         if(p.kl){if(p.man)p.man.visible=false}else{if(p.kd){p.kd.yo();p.kd=null}if(!p.man){p.man=makeHero(rang(p.id));this.yangi++;this.scene.add(p.man)}p.man.visible=d<220&&!yo;this.setObj(p.man,p.x,y,p.z,p.h);const v=Math.abs(b.v);p.man.userData.pose(o&&o!='walk'&&o!='idle'?o:b.st?'jump':v>.25?'walk':'idle',v,dt);if(o=='coffee'&&!p.cup){const h=p.man.userData.bones.find(q=>q.name=='RightHand');p.cup=new T.Mesh(new T.CylinderGeometry(.036,.028,.09,12).translate(.035,0,.09),new T.MeshStandardMaterial({color:0xf4f1ea,roughness:.4}));h.add(p.cup)}if(p.cup)p.cup.visible=o=='coffee'}}
       else{p.o='';p.li=0;if(p.kd){p.kd.yo();p.kd=null}this.mash(p,b.ty,b.co,y);if(p.man)p.man.visible=false;p.car.visible=true;this.setObj(p.car,p.x,y,p.z,p.h);{const B=p.car.userData.body;if(B&&dt>0){const u=1-Math.exp(-dt*6),yr=Math.atan2(Math.sin(p.h-(p.h0??p.h)),Math.cos(p.h-(p.h0??p.h)))/Math.max(dt,.004);p.h0=p.h;p.yr=(p.yr||0)+(Math.max(-1.5,Math.min(1.5,yr))-(p.yr||0))*u;const v0=p.vs||0;p.vs=v0+(b.v-v0)*u;const a=(p.vs-v0)/Math.max(dt,.004);p.ls=(p.ls||0)+(Math.max(-.09,Math.min(.09,-p.yr*p.vs*.0125))-(p.ls||0))*u;p.pc_=(p.pc_||0)+(Math.max(-.055,Math.min(.045,a*.0092))-(p.pc_||0))*u;B.rotation.set(p.ls,0,p.pc_)}}const L=b.li;p.car.userData.lights(!!(L&1),!!(L&2),blink?(L&4?true:L&8?1:L&16?2:0):0,L&32?1:0)}
@@ -79,7 +79,7 @@ export class Net{
         if(p.yl){const E=p.yl.d==this.id?this.egam?.():this.pl.get(p.yl.d);if(E&&E.x!==undefined){tx=E.x;tz=E.z;ty=(E.y||0)+2+(p.yl.d==this.id?0:1.05*s)+(p.yl.o-1)*.9*s}}
         T_.position.set(tx,ty+.49*s,tz);T_.scale.set(2.7*s,1.316*s,1)}
         T_.userData.set(p.n,p.talk&&!this.muted.has(p.id)?1:0,kl?0:p.q||0,kl?'':p.kl?'Klub ichida':d>70?Math.round(d/10)*10+' m':'')}this.sahna(p,p.e,dt,night,me);if(p.q==1||p.q==3&&p.e)this.sir=Math.max(this.sir,1-d/190);p.d=d;
-      if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=this.muted.has(p.id)?0:f*f*(!!p.kl==!!kl?1.7:.12)}}
+      if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=jm||this.muted.has(p.id)?0:f*f*(!!p.kl==!!kl?1.7:.12)}}
     this.olomon(kl)}
   // olomonda telefon qotmasin: faqat eng yaqin KOR kishi chiziladi, 45 metrdan uzoq mashinaning mayda qismlari (raqam, xrom, chiroq) chizilmaydi
   olomon(kl){const L=[...this.pl.values()].sort((a,b)=>a.d-b.d);L.forEach((p,i)=>{const c=p.car;if(c&&c.visible){const uz=p.d>45;if(c.userData.uz!==uz){c.userData.uz=uz;c.userData.mayda?.forEach(m=>m.visible=!uz)}}if(i>=KOR&&!kl&&!p.yl){if(c)c.visible=false;if(p.man)p.man.visible=false;p.tag.visible=false}})}
