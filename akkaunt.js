@@ -11,9 +11,11 @@ let qurN=ol(KQ);if(typeof qurN!='string'){qurN=[...crypto.getRandomValues(new Ui
 let A=URL_?ol(KA):null,yub='',tm=0,ketdi=null,muz=0;if(!A?.token)A=null; // A: {token, nom, yangi: yuborilmagan o'zgarish bor, n: yuborish tartib raqami}
 const tartib=()=>{A.n=(A.n||0)+1;qoy(KA,A);return A.n};
 export const AK={yoq:!URL_,get nom(){return A?.nom||''},ui(){},almashdi(){},chiqarildi(){}};
+// Mashina chiptasi (server imzosi): boshqa o'yinchilar qimmat mashinani shu bilan ko'radi
+AK.chipta='';AK.chiptaKeldi=()=>{};const chip=c=>{if(typeof c=='string'&&c!=AK.chipta){AK.chipta=c;AK.chiptaKeldi()}};
 export const store={get:()=>ol(K)||{},set(v){if(muz)return;qoy(K,v);if(A){if(!A.yangi){A.yangi=1;qoy(KA,A)}tm||=setTimeout(yubor,30000)}}};
 class Xato extends Error{constructor(s,kod,j){super(s);this.kod=kod;this.j=j}}
-async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato('Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok)throw new Xato(j.xato||'Xato bo‘ldi',r.status,j);return j}
+async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato('Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok)throw new Xato(j.xato||'Xato bo‘ldi',r.status,j);if(j.ch)chip(j.ch);return j}
 // serverdagi holat shu qurilmaga yoziladi, qurilmaning o'z sozlamalari qoladi
 const yozib=s=>{qoy(K,{...ajrat(s,false),...ajrat(ol(K),true),dv:1});yub=JSON.stringify(ajrat(ol(K),false))};
 const uz=()=>{A=null;qoy(KA,null);clearTimeout(tm);tm=0;AK.ui()};

@@ -10,6 +10,7 @@ import {makeBot} from './bot.js';
 import {tolov} from './tolov.js';
 import {sovga,MASHINA} from './sovga.js';
 import {hisob} from './hisob.js';
+import {kalitlar} from './kalit.js';
 const PORT=process.env.PORT||8090,DIR=process.env.RAILWAY_VOLUME_MOUNT_PATH||process.env.BAZA||'./baza',KATTA=16000,QURILMA=10;
 // diskka ulanmagan bo'lsa, akkauntlar keyingi yangilanishda o'chib ketardi: bunday holda umuman ishga tushmaydi
 if(process.env.RAILWAY_ENVIRONMENT_ID&&!process.env.RAILWAY_VOLUME_MOUNT_PATH){console.error('Disk (volume) ulanmagan');process.exit(1)}
@@ -41,11 +42,10 @@ const soni=k=>{const v=U.get(k);return v&&v.t>Date.now()?v.n:0},sana=(k,ms)=>{co
 const kop=()=>{throw new Xato(429,'Juda ko‘p urinish bo‘ldi. 10 daqiqadan keyin qayta urinib ko‘ring.')};
 // parol xeshi og'ir ish: navbat uzayib ketsa, yangisi olinmaydi
 let band=0;const og=async f=>{if(band>40)throw new Xato(503,'Server band, birozdan keyin qayta urinib ko‘ring.');band++;try{return await f()}finally{band--}};
-const XESH=Buffer.from(process.env.ADMIN_XESH||'68ef61f71d2355b25948ebd46fe4114fb9a693e8af923f0592158bf67e1d9653','hex'); // server/oyin.js dagi admin kalitining xeshi
-const adminmi=c=>timingSafeEqual(sha('namangandrive:'+String(c??'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40)),XESH);
 const SOVGA=500000; // bot orqali yangi akkaunt ochganlarga beriladigan o'yin puli
 const yangiParol=async id=>{const H='abcdefghjkmnpqrstuvwxyz23456789',p=Array.from({length:8},()=>H[randomInt(H.length)]).join(''),tuz=randomBytes(16),x=await og(()=>xeshla(p,tuz));S.parol.run(tuz,x,id);S.sesH.run(id);return p};
 const BOT=makeBot({db,parolla:yangiParol,sovga:SOVGA});
+const KAL=kalitlar({BOT,asl:process.env.ADMIN_XESH||'68ef61f71d2355b25948ebd46fe4114fb9a693e8af923f0592158bf67e1d9653'}),adminmi=KAL.adminmi; // asl: birinchi admin kalitining xeshi, server/oyin.js da ham bor
 const token=id=>{const t=randomBytes(24).toString('base64url');S.sesQ.run(sha(t),id,Date.now());S.sesE.run(id,id,QURILMA);return t};
 const kim=m=>{const a=typeof m.token=='string'&&S.ses.get(sha(m.token));if(!a)throw new Xato(401,'Akkauntga qayta kiring.');return a};
 const tuzY=randomBytes(16),oqi=a=>a.save?JSON.parse(a.save):null;
@@ -63,8 +63,8 @@ const Y={
     const a=S.nom.get(k),x=await og(()=>xeshla(p,a?a.tuz:tuzY));if(!a||!timingSafeEqual(x,a.xesh)){for(const u of['n'+k+ip,'n'+k,'i'+ip])sana(u,6e5);throw new Xato(403,'Nom yoki parol noto‘g‘ri.')}
     U.delete('n'+k+ip);S.egasi.run(d,Date.now(),a.id);return{token:token(a.id),nom:a.nom,save:oqi(S.nom.get(k))}},
   // Sahifa ochilganda. Shu qurilmada yuborilmay qolgan o'zgarish bo'lsa va akkaunt boshqa joyda ochilmagan bo'lsa, u qabul qilinadi
-  '/davom'(m){const a=kim(m),d=qurT(m.qur),n=Date.now(),oz=a.qur==d;if(oz&&m.save&&vaqt(m.t)>=a.t)yozish(a,m,n);else if(!oz)S.egasi.run(d,n,a.id);S.sesT.run(n,sha(m.token));return{nom:a.nom,save:oqi(S.nom.get(a.kalit)),almash:!oz}},
-  '/saqla'(m){const a=kim(m),d=qurT(m.qur);saveT(m.save);if(a.qur!=d)throw new Xato(409,'Akkaunt boshqa qurilmada ochildi.');if(vaqt(m.t)>=a.t&&yozish(a,m,Date.now()))throw new Xato(409,'Pulingiz tekshirilmoqda.',{tekshir:1});return{}},
+  '/davom'(m){const a=kim(m),d=qurT(m.qur),n=Date.now(),oz=a.qur==d;if(oz&&m.save&&vaqt(m.t)>=a.t)yozish(a,m,n);else if(!oz)S.egasi.run(d,n,a.id);S.sesT.run(n,sha(m.token));const s=oqi(S.nom.get(a.kalit));return{nom:a.nom,save:s,almash:!oz,ch:KAL.chipta(a.id,s)}},
+  '/saqla'(m){const a=kim(m),d=qurT(m.qur);saveT(m.save);if(a.qur!=d)throw new Xato(409,'Akkaunt boshqa qurilmada ochildi.');if(vaqt(m.t)>=a.t&&yozish(a,m,Date.now()))throw new Xato(409,'Pulingiz tekshirilmoqda.',{tekshir:1});return{ch:KAL.chipta(a.id,m.save)}},
   '/chiq'(m){if(typeof m.token=='string')S.sesY.run(sha(m.token));return{}},
   // O'yin egasi parolini unutgan o'yinchiga yangi parol beradi; eski qurilmalardagi kirishlar bekor bo'ladi
   async '/tiklash'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}const a=S.nom.get(kalit(m.nom));if(!a)throw new Xato(404,'Bunday akkaunt yo‘q.');
@@ -72,10 +72,12 @@ const Y={
   // O'yin egasini botga ulash: bir martalik havola, 15 daqiqa ishlaydi
   '/ega'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}if(!process.env.BOT_TOKEN)throw new Xato(503,'Bot hali ulanmagan: Railway’da BOT_TOKEN yo‘q.');return{havola:BOT.egaHavola()}},
   // O'yin ichidagi admin panel bergan sovg'a hisobga yoziladi
-  '/ruxsat'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}return HIS.ruxsat(m,typeof m.token=='string'?S.ses.get(sha(m.token)):null)}};
-const TOLOV=tolov({db,kim,Xato,soni,sana,BOT});const SOV=sovga({db,BOT,kim,kalit,his:()=>HIS});HIS=hisob({db,BOT,MASHINA,kalit,ochish:SOVGA});Object.assign(Y,TOLOV.Y,SOV.Y);
+  '/ruxsat'(m,ip){if(soni('a'+ip)>=6)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Admin kaliti to‘g‘ri kelmadi.')}return HIS.ruxsat(m,typeof m.token=='string'?S.ses.get(sha(m.token)):null,KAL.versiya())},
+  // O'yin serveri xabar beradi: admin kaliti bilan panelga kirildi
+  '/adminkir'(m,ip){if(soni('a'+ip)>=30)kop();if(!adminmi(m.kalit)){sana('a'+ip,6e5);throw new Xato(403,'Yo‘q')}KAL.kirdi(m.nik);return{}}};
+const TOLOV=tolov({db,kim,Xato,soni,sana,BOT});const SOV=sovga({db,BOT,kim,kalit,his:()=>HIS,kal:KAL});HIS=hisob({db,BOT,MASHINA,kalit,ochish:SOVGA,kal:KAL});Object.assign(Y,TOLOV.Y,SOV.Y);
 const srv=http.createServer((r,w)=>{const o=r.headers.origin||'',ruxsat=ORIGINS.includes('*')||ORIGINS.includes(o),ber=(k,j)=>{if(w.headersSent)return;w.writeHead(k,{'content-type':'application/json','cache-control':'no-store',vary:'origin',...(ruxsat&&o?{'access-control-allow-origin':o}:{})});w.end(JSON.stringify(j))};
-  if(r.method=='GET')return ber(200,{ok:true,bot:BOT.faol?BOT.nomi:'',sovga:BOT.faol?SOVGA:0});const xom=Object.hasOwn(TOLOV.xom,r.url)?TOLOV.xom[r.url]:null,f=Object.hasOwn(Y,r.url)?Y[r.url]:null;if(r.method!='POST'||!f&&!xom){r.resume();return ber(404,{xato:'Yo‘q'})}if(!ruxsat&&!xom){r.resume();return ber(403,{xato:'Ruxsat yo‘q'})}
+  if(r.method=='GET'&&r.url=='/kalit')return ber(200,KAL.ochiq());if(r.method=='GET')return ber(200,{ok:true,bot:BOT.faol?BOT.nomi:'',sovga:BOT.faol?SOVGA:0});const xom=Object.hasOwn(TOLOV.xom,r.url)?TOLOV.xom[r.url]:null,f=Object.hasOwn(Y,r.url)?Y[r.url]:null;if(r.method!='POST'||!f&&!xom){r.resume();return ber(404,{xato:'Yo‘q'})}if(!ruxsat&&!xom&&r.url!='/adminkir'){r.resume();return ber(403,{xato:'Ruxsat yo‘q'})}
   const B=[];let n=0;r.on('error',()=>{});r.on('data',b=>{n+=b.length;if(n<=KATTA*4)B.push(b)});r.on('end',async()=>{try{if(n>KATTA*4)throw new Xato(413,'Ma’lumot juda katta.');if(xom)return ber(200,xom(Buffer.concat(B).toString(),r));let m;try{m=JSON.parse(Buffer.concat(B))}catch{}if(!m||typeof m!='object')throw new Xato(400,'So‘rov noto‘g‘ri.');
     ber(200,await f(m,String(r.headers['x-real-ip']||r.socket.remoteAddress)))}catch(e){if(!(e instanceof Xato))console.error(r.url,e);ber(e.kod||500,{...e.qosh,xato:e instanceof Xato?e.message:'Serverda xato bo‘ldi. Birozdan keyin qayta urinib ko‘ring.'})}})});
 srv.listen(PORT,'0.0.0.0',()=>console.log('akkaunt serveri tayyor',PORT));

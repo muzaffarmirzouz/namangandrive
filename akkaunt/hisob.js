@@ -4,7 +4,7 @@
 import {randomInt} from 'node:crypto';
 export const TEZLIK=40000,ENG=7000000,YANGI=2000000,MEHMON=5000000,BOSH=200000; // TEZLIK: daqiqasiga o'rtacha eng ko'p ishlash, ENG: yig'ilib boradigan chegara, MEHMON: akkaunt ochilganda birga o'tadigan pul va mashinalar
 const KUN=864e5,TEKIN=[15,13,3,6],fmt=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+$)/g,' '),oq=j=>{try{return JSON.parse(j)||{}}catch{return{}}};
-export function hisob({db,BOT,MASHINA,kalit,ochish}){
+export function hisob({db,BOT,MASHINA,kalit,ochish,kal}){
   db.exec(`CREATE TABLE IF NOT EXISTS hisob(akk INTEGER PRIMARY KEY REFERENCES akk(id),z INTEGER NOT NULL,t INTEGER NOT NULL,ozim INTEGER NOT NULL DEFAULT 0,qayt INTEGER NOT NULL DEFAULT 0) STRICT;
 CREATE TABLE IF NOT EXISTS ushlangan(id INTEGER PRIMARY KEY AUTOINCREMENT,akk INTEGER NOT NULL REFERENCES akk(id),pul INTEGER NOT NULL,mash TEXT NOT NULL,t INTEGER NOT NULL,holat INTEGER NOT NULL DEFAULT 0) STRICT;
 CREATE INDEX IF NOT EXISTS ushlangan_akk ON ushlangan(akk,holat);
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS ruxsat(id INTEGER PRIMARY KEY AUTOINCREMENT,tur TEXT 
 CREATE TABLE IF NOT EXISTS ruxsat_ol(ruxsat INTEGER NOT NULL,akk INTEGER NOT NULL,PRIMARY KEY(ruxsat,akk)) STRICT;
 CREATE TABLE IF NOT EXISTS nusxa(id INTEGER PRIMARY KEY AUTOINCREMENT,akk INTEGER NOT NULL REFERENCES akk(id),save TEXT NOT NULL,t INTEGER NOT NULL,qaytdi INTEGER NOT NULL DEFAULT 0) STRICT;`);
   // ushlangan.holat: 0 egasidan so'raldi, 1 qaytarildi, -1 berilmadi. hisob.qayt: ortiqchasi olingan, o'yinchi hali yangi holatga o'tmagan. Eskisini qayta yuborsa, ikkinchi marta hisoblanmaydi
-  const q=s=>db.prepare(s),S={h:q('SELECT * FROM hisob WHERE akk=?'),hQ:q('INSERT INTO hisob(akk,z,t,qayt) VALUES(?,?,?,?) ON CONFLICT(akk) DO UPDATE SET z=excluded.z,t=excluded.t,qayt=excluded.qayt'),oz:q('INSERT INTO hisob(akk,z,t,ozim) VALUES(?,0,?,1) ON CONFLICT(akk) DO UPDATE SET ozim=1'),
+  const q=s=>db.prepare(s),S={h:q('SELECT * FROM hisob WHERE akk=?'),hQ:q('INSERT INTO hisob(akk,z,t,qayt) VALUES(?,?,?,?) ON CONFLICT(akk) DO UPDATE SET z=excluded.z,t=excluded.t,qayt=excluded.qayt'),oz:q('INSERT INTO hisob(akk,z,t,ozim) VALUES(?,0,?,?) ON CONFLICT(akk) DO UPDATE SET ozim=excluded.ozim'),
     tol:q('SELECT coalesce(sum(pul),0) j FROM buyurtma WHERE akk=? AND holat=1'),sov:q('SELECT id,tur,qiymat FROM sovga WHERE akk=?'),sovQ:q('INSERT INTO sovga(akk,tur,qiymat,t) VALUES(?,?,?,?)'),akk:q('SELECT * FROM akk WHERE id=?'),
     u:q('SELECT * FROM ushlangan WHERE akk=? AND holat=0 ORDER BY id DESC LIMIT 1'),uI:q('SELECT * FROM ushlangan WHERE id=?'),uQ:q('INSERT INTO ushlangan(akk,pul,mash,t) VALUES(?,?,?,?)'),uY:q('UPDATE ushlangan SET pul=?,mash=?,t=? WHERE id=?'),uH:q('UPDATE ushlangan SET holat=? WHERE id=? AND holat=0'),uL:q('SELECT * FROM ushlangan WHERE holat=0 ORDER BY t DESC LIMIT 10'),uN:q('SELECT count(*) n FROM ushlangan WHERE holat=0'),
     r:q('SELECT * FROM ruxsat WHERE t>? AND id NOT IN (SELECT ruxsat FROM ruxsat_ol WHERE akk=?) ORDER BY id'),rQ:q('INSERT INTO ruxsat(tur,qiymat,nik,t) VALUES(?,?,?,?)'),rO:q('INSERT INTO ruxsat_ol(ruxsat,akk) VALUES(?,?) ON CONFLICT DO NOTHING'),
@@ -27,15 +27,16 @@ CREATE TABLE IF NOT EXISTS nusxa(id INTEGER PRIMARY KEY AUTOINCREMENT,akk INTEGE
     const kam=Math.min(r.pul,Math.max(0,boylik(eski)-boylik(s)));r.pul-=kam;s.money+=kam;return r}
   function ushla(id,r,n){const u=S.u.get(id);let bor=u;if(u){const M=[...new Set([...JSON.parse(u.mash),...r.mash])];S.uY.run(u.pul+r.pul,JSON.stringify(M),n,u.id)}else bor=S.uI.get(S.uQ.run(id,r.pul,JSON.stringify(r.mash),n).lastInsertRowid);
     console.log(`hisob: akkaunt ${id}, ushlandi ${r.pul}, mashina ${r.mash.join(',')||"yo'q"}`);if(!u)xabar(bor.id)}
+  // Ortiqchani o'yin ichidagi paneldan berilgan sovg'alar bilan izohlaydi: [ishlatilgan ruxsatlar, jami qiymati]
+  function izohla(s,eski,ort,id,n){const R=[];let ish=0;if(ort>0){const nik=kalit(s.nick||s.gid||''),E=own(eski);for(const r of S.r.all(n-KUN,id)){if(ish>=ort)break;if(r.nik&&r.nik!=nik&&!(r.nik.length>=10&&nik.startsWith(r.nik)))continue;const k=r.tur=='pul'?r.qiymat:own(s).includes(r.qiymat)&&!E.includes(r.qiymat)?narx(r.qiymat):0;if(k){R.push(r.id);ish+=k}}}return[R,ish]}
   // a: akk qatori, s: brauzer yuborgan holat (shu yerda o'zgarishi mumkin). false - hammasi joyida, 1 - ortiqchasi olindi, 2 - o'sha holat qayta yuborildi, saqlanmaydi
-  function tekshir(a,s,n=Date.now()){const h=S.h.get(a.id);if(h?.ozim||egami(a)||!yoniq()){S.hQ.run(a.id,ENG,n,0);return false}
+  function tekshir(a,s,n=Date.now()){const h=S.h.get(a.id);if(h?.ozim==kal.versiya()||egami(a)||!yoniq()){S.hQ.run(a.id,ENG,n,0);return false}
     if(!a.save){S.hQ.run(a.id,YANGI,n,0);return false}
-    const eski=oq(a.save),z=h?Math.min(ENG,h.z+Math.max(0,n-h.t)*TEZLIK/6e4):ENG,osish=boylik(s)-boylik(eski)-(olingan(a.id,s)-olingan(a.id,eski));let ort=osish-z,ish=0;
-    if(ort>0){const nik=kalit(s.nick||s.gid||''),E=own(eski);for(const r of S.r.all(n-KUN,a.id)){if(ort<=0)break;if(r.nik&&r.nik!=nik&&!(r.nik.length>=10&&nik.startsWith(r.nik)))continue;const k=r.tur=='pul'?r.qiymat:own(s).includes(r.qiymat)&&!E.includes(r.qiymat)?narx(r.qiymat):0;if(!k)continue;S.rO.run(r.id,a.id);ort-=k;ish+=k}}
+    const eski=oq(a.save),z=h?Math.min(ENG,h.z+Math.max(0,n-h.t)*TEZLIK/6e4):ENG,osish=boylik(s)-boylik(eski)-(olingan(a.id,s)-olingan(a.id,eski));const[R,ish]=izohla(s,eski,osish-z,a.id,n),ort=osish-z-ish;for(const id of R)S.rO.run(id,a.id);
     if(ort<=0){S.hQ.run(a.id,Math.round(Math.max(0,Math.min(ENG,z-Math.max(0,osish-ish)))),n,0);return false}
     if(h?.qayt)return 2;const r=ajrat(s,eski,Math.ceil(ort));S.hQ.run(a.id,Math.round(z),n,1);ushla(a.id,r,n);return 1}
   // Yangi akkaunt: mehmon bo'lib yig'ilgani chegaradan oshsa, ortiqchasi so'raladi
-  const yangi=s=>{if(!yoniq())return null;const ort=boylik(s)-BOSH-MEHMON;return ort>0?ajrat(s,{own:TEKIN,money:BOSH},ort):null},yangiYoz=(id,r,n=Date.now())=>{S.hQ.run(id,YANGI,n,r?1:0);if(r)ushla(id,r,n)};
+  const yangi=(s,n=Date.now())=>{if(!yoniq())return null;const E={own:TEKIN,money:BOSH},jami=boylik(s)-BOSH-MEHMON,[R,ish]=izohla(s,E,jami,0,n),ort=jami-ish;return{R,r:ort>0?ajrat(s,E,ort):null}},yangiYoz=(id,x,n=Date.now())=>{S.hQ.run(id,YANGI,n,x?.r?1:0);for(const i of x?.R||[])S.rO.run(i,id);if(x?.r)ushla(id,x.r,n)};
   /* ---------- Bot ---------- */
   const T=(text,callback_data)=>({text:String(text).slice(0,60).toWellFormed(),callback_data}),PANEL=[T('🛠 Admin panel','adpanel')],nima=u=>[u.pul?fmt(u.pul)+' so‘m':'',...JSON.parse(u.mash).map(i=>MASHINA[i]?.[0]||'mashina')].filter(Boolean).join(', ');
   const kim=a=>`<b>${e(a.nom)}</b>${oq(a.save).nick?` (o‘yinda ${e(String(oq(a.save).nick).slice(0,30))})`:''}`,TUG=u=>[[T('✅ Qaytarish','adzha'+u.id),T('❌ Bermaslik','adzyoq'+u.id)]];
@@ -58,6 +59,6 @@ CREATE TABLE IF NOT EXISTS nusxa(id INTEGER PRIMARY KEY AUTOINCREMENT,akk INTEGE
     if(m=/^adznol(\d+)$/.exec(k))return nolSora(+m[1]);if(m=/^adznolha(\w+)$/.exec(k)){const h=kut;kut=null;return h&&h.k==m[1]&&Date.now()-h.t<18e5?nol(h.id):[['Bu tugma eskirgan yoki allaqachon bosilgan.',[PANEL]]]}if(m=/^adztik(\d+)$/.exec(k))return tikla(+m[1]);return[]}
   // Akkaunt kartasidagi tugmalar
   const karta=id=>{const x=S.nO.get(id);return[[T('↩️ Boshlang‘ich holatga qaytarish','adznol'+id)],...(x?[[T('♻️ Eski holatini tiklash','adztik'+x.id)]]:[])]};
-  // O'yin ichidagi admin panel: sovg'a berilishidan oldin shu yerga ham yoziladi. Admin o'z akkaunti bilan kirsa, u nazoratdan chiqariladi
-  function ruxsat(m,a){const n=Date.now();if(m.ozim){if(a)S.oz.run(a.id,n);return{}}const v=+m.qiymat;if(m.tur=='pul'?!(v>=1000&&v<=2e9):!(m.tur=='mashina'&&MASHINA[v]))return{};S.rQ.run(m.tur,Math.round(v),kalit(String(m.nik||'').slice(0,40)),n);return{}}
+  // O'yin ichidagi admin panel: sovg'a berilishidan oldin shu yerga ham yoziladi. Admin o'z akkaunti bilan kirsa, u kalit almashguncha nazoratdan chiqariladi
+  function ruxsat(m,a,ver){const n=Date.now();if(m.ozim){if(a)S.oz.run(a.id,n,ver);return{}}const v=+m.qiymat;if(m.tur=='pul'?!(v>=1000&&v<=2e9):!(m.tur=='mashina'&&MASHINA[v]))return{};S.rQ.run(m.tur,Math.round(v),kalit(String(m.nik||'').slice(0,40)),n);return{}}
   return{tekshir,yangi,yangiYoz,tugma,karta,ruxsat}}
