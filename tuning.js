@@ -75,14 +75,16 @@ const TEKSHIR=(v,L)=>(v=v|0)>0&&v<L.length?v:0;
 export const tozala=t=>({d:TEKSHIR(t?.d,DISK),m:TEKSHIR(t?.m,MIG),a:TEKSHIR(t?.a,ANT),r:TEKSHIR(t?.r,RAQ)});
 const olch=u=>{if(u._gw)return u._gw;let r=u.S.r,w=.19,z=0;const g=u.wheels?.length&&u.wheels[0].sp.children[0]?.geometry;if(g){g.computeBoundingBox();const b=g.boundingBox;w=Math.min(.27,Math.max(.16,b.max.z-b.min.z));z=(b.max.z+b.min.z)/2;r=Math.max(b.max.y,.24)}return u._gw={r,w,z}};
 const dmat=d=>{const D=mat();return[D.shina,d==2||d==3||d==7?D.mat:D.disk,D.neon]};
+// tez.js uzoq qimirlamagan shoxni "uxlatadi": o'zgartirishdan oldin uyg'otiladi
+export const uygot=o=>{for(;o;o=o.parent)o._uy=0};
 // o'yinchi mashinasining bitta g'ildiragi
-export function disk1(car,w,d){const q=olch(car.userData),D=mat();w.tun?.removeFromParent();w.kal?.removeFromParent();w.tun=w.kal=null;for(const c of w.sp.children)c.visible=!d;w.sp.visible=true;if(!d)return;const m=new T.Mesh(gildirak(d,q.r,q.w,1),dmat(d));m.userData.tun=1;m.position.z=q.z;m.castShadow=true;w.sp.add(w.tun=m);const k=w.kal=new T.Mesh(kaliper(q.r*.775,q.w/2),D.qora);k.position.z=q.z;w.g.add(k)}
+export function disk1(car,w,d){uygot(w.sp);const q=olch(car.userData),D=mat();w.tun?.removeFromParent();w.kal?.removeFromParent();w.tun=w.kal=null;for(const c of w.sp.children)c.visible=!d;w.sp.visible=true;if(!d)return;const m=new T.Mesh(gildirak(d,q.r,q.w,1),dmat(d));m.userData.tun=1;m.position.z=q.z;m.castShadow=true;w.sp.add(w.tun=m);const k=w.kal=new T.Mesh(kaliper(q.r*.775,q.w/2),D.qora);k.position.z=q.z;w.g.add(k)}
 export const korin=(w,v)=>{w.sp.visible=v;w._y=v};
 // qo'lda ko'chiriladigan alohida g'ildirak: d=0 bo'lsa zavodniki
 export function gildirakM(car,d,w){const q=olch(car.userData),G=new T.Group();if(d){const m=new T.Mesh(gildirak(d,q.r,q.w,1),dmat(d));m.position.z=q.z;m.castShadow=true;G.add(m)}else for(const c of(w||car.userData.wheels[0]).sp.children)if(!c.userData.tun){const m=new T.Mesh(c.geometry,c.material);m.castShadow=true;G.add(m)}return G}
 // kartochka rasmi uchun: [shakl, rang] ro'yxati
-export function namuna(k,i,car){const G=k=='m'?migalka(i,car):antenna(i,car),D=mat(),L=[],N=[[1,.62,.12],[.24,.48,1],[1,.16,.12],[.94,.97,1]];G.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),j=D.nur.findIndex(q=>q.includes(o.material));L.push([g,j<0?0:()=>N[j]])});return L}
-export function qoy(car,t0){const u=car.userData,t=tozala(t0),o=u.tun||{d:0,m:0,a:0,r:0};if(!u.body||!u.S?.wx)return;const D=mat();
+export function namuna(k,i,car){const st=k=='m'&&i==5,G=st?migalka(3,car):k=='m'?migalka(i,car):antenna(i,car),D=mat(),L=[],N=[[1,.62,.12],[.24,.48,1],[1,.16,.12],[.94,.97,1]];G.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),j=D.nur.findIndex(q=>q.includes(o.material));L.push([g,j<0?0:()=>N[j]])});if(st){const t=tom(car);for(const s of[-1,1]){L.push([Kq('#121417',.10,.10,.26,t.xf+.42,t.mx-.10,s*.34),0],[new T.BoxGeometry(.06,.07,.22).translate(t.xf+.47,t.mx-.10,s*.34),()=>N[s<0?2:1]])}}return L}
+export function qoy(car,t0){const u=car.userData,t=tozala(t0),o=u.tun||{d:0,m:0,a:0,r:0};if(!u.body||!u.S?.wx)return;uygot(u.body);for(const a of u.ax||[])uygot(a);const D=mat();
   if(t.d!=o.d){if(u.wheels?.length)for(const w of u.wheels)disk1(car,w,t.d);else if(u.ax)for(const a of u.ax){a.userData.a0??=[a.geometry,a.material];if(!t.d)[a.geometry,a.material]=a.userData.a0;else{a.geometry=oq(t.d,u.S);a.material=dmat(t.d)}}}
   if(t.m!=o.m){u.mig?.removeFromParent();boshat(u.mig);u.mig=t.m?migalka(t.m,car):null;if(u.mig)u.body.add(u.mig)}
   if(t.a!=o.a){u.ant?.removeFromParent();boshat(u.ant);u.ant=t.a?antenna(t.a,car):null;if(u.ant)u.body.add(u.ant)}

@@ -41,7 +41,7 @@ export function kotargich(m){const G=new T.Group(),P=[],K='#1f4fb4',K2='#183f92'
   {const c=[];for(const s of[-1,1])c.push(Q('#183f92',.20,.52,.27,s*1.66,.02,0),Q(SAR,.26,.12,.46,s*1.53,.04,0));const k=new T.Mesh(mergeGeometries(c),m);k.castShadow=true;kar.add(k)}
   // har qo'l: ichki va tashqi quti, uchida rezina taglik. Burchagi 0 bo'lsa ustun bo'ylab turadi
   for(const s of[-1,1])for(const f of[-1,1]){const g=new T.Mesh(mergeGeometries([Q(SAR,.13,.09,.74,0,.055,f*.37),Q('#d39c0c',.095,.065,.56,0,.067,f*.92),S('#2b2f35',.05,.07,0,.09,f*1.17,12),S('#15171a',.075,.035,0,.15,f*1.17,14)]),m);g.castShadow=true;g.position.set(s*1.50,0,f*.15);kar.add(g);A.push([g,s,f])}
-  return{G,/** y - ko'tarilgan balandlik, k - qo'llar mashina ostida (0..1) */qoy(y,k){kar.position.y=y;for(const[g,s,f]of A)g.rotation.y=-s*f*.70*k}}}
+  let oy=0,ok=0;return{G,/** y - ko'tarilgan balandlik, k - qo'llar mashina ostida (0..1) */qoy(y,k){if(y==oy&&k==ok)return;oy=y;ok=k;kar.position.y=y;for(const[g,s,f]of A)g.rotation.y=-s*f*.70*k;/* uzoq qimirlamay uxlab qolgan bo'lsa (tez.js), uyg'onadi */kar._uy=0;for(const[g]of A)g._uy=0;for(let o=G;o;o=o.parent)o._uy=0}}}
 const inE={emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,1.,.90)*mix(.42,.34,night);',ns:1},IE=.35;
 let MI;export const ichM=()=>MI??=std({vertexColors:true,roughness:.52,metalness:.12,side:2,envMapIntensity:IE},inE);
 export function binoYasa(W={},{am}={}){
