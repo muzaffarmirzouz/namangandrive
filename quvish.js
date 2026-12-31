@@ -1,9 +1,10 @@
 // YPX quvishi: ekipajlar ketma-ket qo'shiladi, iz bo'ylab va qisqa yo'ldan quvadi, mashina to'xtaganda qurshab oladi
 import * as T from 'three';
 import {clamp,lerp,sm} from './util.js';
+import {obb} from './urish.js';
 export function makeChase(G){
   const {scene,P,cars,W,near,at,roads,elev,makeCar,setObj,snd,rand,cam,route,U,low,touch,posts}=G,N=low?3:touch?4:6,A=[];
-  const CH={A,on:false,t:0,n:0,hid:0,want:1,maxn:0};
+  const CH={A,D:[],on:false,t:0,n:0,hid:0,want:1,maxn:0};
   const make=()=>{const m=makeCar(A.length%2?'malibu':'gentra',0xf4f5f3,{police:true});m.visible=false;scene.add(m);const q={m,on:0,x:9999,z:9999,h:0,v:0,y:0,e:0,len:4.5,so:1,cp:1,id:undefined,rt:rand(),path:[],st:0,sw:rand()*6};A.push(q);return q};
   for(let i=0;i<N;i++)make();
   const put=(q,x,z,h,v)=>{Object.assign(q,{on:1,x,z,h,v,y:0,e:0,st:0,path:[],mode:'tr',k:0,rt:0,sh:0});q.m.visible=true;q.m.position.set(x,.02,z);q.m.rotation.y=-h};
@@ -29,10 +30,14 @@ export function makeChase(G){
       want=Math.min(46,Math.max(17,vp+clamp((D-14)*.24,2,15)))}
     // yo'ldagi mashinalarni aylanib o'tadi
     const c=Math.cos(q.h),s=Math.sin(q.h);let dg=0;for(const o of cars){if(o.off||Math.abs(o.x-q.x)>26||Math.abs(o.z-q.z)>26||Math.abs((o.y||0)-q.e)>1.5)continue;const X=o.x-q.x,Z=o.z-q.z,f=X*c+Z*s,l=-X*s+Z*c;if(f>0&&f<6+q.v*.7&&Math.abs(l)<2.3){dg+=(l>0?-1:1)*(1-f/(7+q.v*.7))*1.5;if(f<7&&Math.abs(l)<1.6)want=Math.min(want,Math.max(6,o.v+4))}if(Math.hypot(X,Z)<2.9){o.hit=Math.max(o.hit||0,1.1);o.haz=6;o.to=clamp((o.o||0)+(l>0?.9:-.9),-1.6,2.4);q.v*=1-1.6*dt;q.x-=X*dt*2.2;q.z-=Z*dt*2.2}}
+    // boshqa o'yinchilarning mashinalari: chetlab o'tadi, sig'masa orqasida sekinlashadi
+    for(const o of CH.D){const X=o.x-q.x,Z=o.z-q.z;if(Math.abs(X)>26||Math.abs(Z)>26)continue;const f=X*c+Z*s,l=-X*s+Z*c;if(f>0&&f<6+q.v*.7&&Math.abs(l)<2.4){dg+=(l>0?-1:1)*(1-f/(7+q.v*.7))*1.6;if(f<8&&Math.abs(l)<1.7)want=Math.min(want,Math.max(3,o.v+3))}}
     let h=Math.atan2(tz-q.z,tx-q.x)+clamp(dg,-.55,.55);let dh=Math.atan2(Math.sin(h-q.h),Math.cos(h-q.h));if(direct&&slow&&want<.5)dh=Math.atan2(Math.sin(P.h-q.h),Math.cos(P.h-q.h))*.0;
     if(Math.abs(dh)>.45)want=Math.min(want,Math.max(6.5,24-Math.abs(dh)*15));
     q.v+=clamp(want-q.v,-dt*11,dt*(q.v<12?7:4.6));const yr=clamp(dh*3.4,-1,1)*Math.min(2.3,10.5/Math.max(4.6,q.v))*Math.min(1,q.v/2.5);q.yw=(q.yw||0)+(yr-(q.yw||0))*Math.min(1,dt*8);q.h+=q.yw*dt;q.x+=Math.cos(q.h)*q.v*dt;q.z+=Math.sin(q.h)*q.v*dt;
     for(const o of A)if(o!=q&&o.on){const X=q.x-o.x,Z=q.z-o.z,d=Math.hypot(X,Z);if(d<3.5&&d>.01){q.x+=X/d*(3.5-d)*.5;q.z+=Z/d*(3.5-d)*.5}}
+    // ichidan o'tib ketmaydi
+    for(const o of CH.D){if(Math.abs(o.x-q.x)>7||Math.abs(o.z-q.z)>7)continue;const r=obb(q.x,q.z,q.h,2.3,.85,o.x,o.z,o.h,o.l,o.w);if(!r||r[2]>1.6)continue;q.x+=r[0]*r[2];q.z+=r[1]*r[2];const k=Math.cos(q.h)*r[0]+Math.sin(q.h)*r[1];if(k<0)q.v*=Math.max(0,1+k)}
     // devorlar
     for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
     const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:near(q.x,q.z).d>.1&&near(q.x,q.z).d<3.6&&!W.brd(q.x,q.z)?.165:.01+W.hill(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
@@ -40,7 +45,7 @@ export function makeChase(G){
     setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
     const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(-q.yw*q.v*.0095,-.08,.08)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
   CH.bars=(m,ph)=>{const k=(performance.now()/1000*2.6+ph)%1;m.userData.bar?.forEach((b,i)=>b.emissiveIntensity=(k<.5)==(i==0)&&(k*8%1)<.6?14:.2)};
-  CH.step=dt=>{if(!CH.on)return null;CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
+  CH.step=dt=>{if(!CH.on)return null;CH.D=G.dost?.()||[];CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
     // vaqt o'tgan sari ekipaj ko'payadi
     CH.want=Math.min(N,1+Math.floor(CH.t/11));let n=0,m=1e9;for(let i=0;i<N;i++){const q=A[i];if(!q.on){if(i<CH.want&&(CH.nt-=dt)<0){CH.nt=.7;if(spawn(q)&&i>=CH.maxn){CH.maxn=i+1;CH.news=i+1}}if(!q.on)continue}n++;m=Math.min(m,step(q,i,dt));CH.bars(q.m,i*.17)}CH.n=n;CH.d=m;
     CH.hid=m>150?CH.hid+dt:Math.max(0,CH.hid-dt*2);const v=clamp(1-m/170,.08,1);snd.sirenVol(v);{const D=A.filter(q=>q.on).map(q=>Math.hypot(q.x-P.x,q.z-P.z)).sort((a,b)=>a-b);snd.siren2(D.length>1?clamp(1-D[1]/170,0,1)*.7:0)}return m};
