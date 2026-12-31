@@ -101,7 +101,7 @@ export function binoYasa(W={},{am}={}){
   mesh(mergeGeometries(bp),M.b);mesh(mergeGeometries(qat),M.q);mesh(mergeGeometries(ichB),M.ib,0);mesh(mergeGeometries(ich),M.i,0);
   const L=new T.MeshStandardMaterial({color:0xffffff,emissive:0xf2f6ff,emissiveIntensity:2});const nr=nur.map(g=>rang(g,'#fff')),oy=nr.splice(0,win.length+2),gl=new T.MeshStandardMaterial({color:0x141c24,roughness:.12,metalness:.35,envMapIntensity:1.3,emissive:0xcfe0ff,emissiveIntensity:.10});W.words&&(W.jwin??=[]).push(gl);mesh(mergeGeometries(oy),gl,0);mesh(mergeGeometries(nr),L,0);
   const my=new T.MeshStandardMaterial({color:0xff9a10,emissive:0xff8a00,emissiveIntensity:2.2,transparent:true,opacity:.92,roughness:.15}),mo=mesh(new T.CylinderGeometry(.155,.17,.42,18).translate((DX0+DX1)/2,DH+.42+1.3+.37,.16),my,0);G.userData.mayoq=my;
-  if(am){const g=new T.PlaneGeometry(W2*2+5,16).rotateX(-Math.PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*3,u.getY(i)*2);const o=mesh(g,am,0);o.position.set(-.8,.012,7.7);const y=Q('#8f8b84',DX1-DX0+2.4,.05,5.6,(DX0+DX1)/2,.03,11.4);const k=mesh(y,M.q,0);k.receiveShadow=true}
+  if(am){const g=new T.PlaneGeometry(W2*2+5,16).rotateX(-Math.PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*3,u.getY(i)*2);const o=mesh(g,am,0);o.position.set(-.8,.012,7.7);const y=Q('#4a4c50',DX1-DX0+2.4,.05,8.9,(DX0+DX1)/2,.03,9.75);const k=mesh(y,M.q,0);k.receiveShadow=true}
   return G}
 /** services.js shu yerdan chaqiradi: b - moykaning mahalliy o'qlari */
 export function buildServis(W,s,b,{lampAt,am}){
