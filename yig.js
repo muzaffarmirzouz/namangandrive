@@ -2,7 +2,6 @@
 // turli rangdagi oddiy materiallar ham birga chiziladi. Agar o'yin yig'ilgan narsani qimirlatsa yoki yashirsa, o'sha to'plam o'z holiga qaytadi.
 import * as T from 'three';
 import {lit,rangSiq} from './util.js';
-import {saqlaG} from './saqla.js';
 import {nafas} from './nafas.js';
 
 const V=new T.Vector3,M=new T.Matrix4,I=new T.Matrix4,N3=new T.Matrix3,C=new T.Color,BM=new Map;
@@ -32,7 +31,7 @@ export async function yigish({GR,touch,ok,maxT,tebrat}){const st={manba:0,natija
         for(const k of A)if(k!='position'&&k!='normal'){const a=G.attributes[k],z=sz[k],d=D[k];for(let i=0;i<n;i++)for(let j=0;j<z;j++)d[(v+i)*z+j]=a.getComponent(i,j)}
         if(bk){const a=m.vertexColors&&G.attributes.color;C.copy(m.color);for(let i=0;i<n;i++){const w=v+i;co[w*3]=C.r*(a?a.getX(i):1);co[w*3+1]=C.g*(a?a.getY(i):1);co[w*3+2]=C.b*(a?a.getZ(i):1);rm[w*4]=Math.round(m.roughness*255);rm[w*4+1]=Math.round(m.metalness*255)}}v+=n}
       const G=new T.BufferGeometry;const rs=a=>touch?rangSiq(a):a;for(const k of A){const a=new T.BufferAttribute(D[k],sz[k],k=='normal');G.setAttribute(k,k=='color'?rs(a):a)}if(bk){G.setAttribute('color',rs(new T.BufferAttribute(co,3)));G.setAttribute('rm',new T.BufferAttribute(rm,4,true))}G.setIndex(new T.BufferAttribute(X,1));G.computeBoundingSphere();G.computeBoundingBox();G.userData.keep=G.userData.nf=1;
-      if(touch)saqlaG(G);
+      if(touch){const drop=function(){this.array=null};for(const k in G.attributes)G.attributes[k].onUpload(drop);G.index.onUpload(drop)}
       const q0=t[0].q,o=new T.Mesh(G,bk?bakM(q0.material):q0.material);o.castShadow=q0.castShadow;o.receiveShadow=q0.receiveShadow;o.renderOrder=q0.renderOrder;o.matrixAutoUpdate=false;root.add(o);o.updateMatrixWorld(true);
       const B={o,g,t,mat:bk?[...new Set(t.map(x=>x.q.material))].map(m=>[m,holat(m)]):[],ko:[...new Set(t.flatMap(x=>x.ch))]};for(const{q}of t){q._mb=B;q._mw=q.matrixWorld.clone()}(g.yB??=[]).push(B);L.push(B);st.manba+=t.length;st.natija++;st.uch+=ni/3;for(const k in G.attributes)st.mb+=nv*G.attributes[k].itemSize*({Int8Array:1,Uint8Array:1,Int16Array:2}[{normal:touch?'Int8Array':'Int16Array',rm:'Uint8Array'}[k]]||4)/1e6}
     if(g.yB)royxat(g)}
