@@ -22,9 +22,11 @@ export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.l
 
 // bir xil rasmning yana bir nusxasi: takrorlanishi o'ziniki, videokartadagi rasm esa umumiy (qayta chizilmaydi, joy olmaydi)
 export function nusxaTex(o){const t=o.clone(),c=o.lzc;if(c){t.lzc=c;t.nus=1;LZT.push(t);t.onUpdate=()=>{t._tay=1;c.free()}}return t}
-// uch rangi 0..1 oralig'ida bo'lsa, 12 bayt o'rniga 6 (yoki 3) baytda saqlanadi
+// uch rangi 0..1 oralig'ida bo'lsa, 12 bayt o'rniga 6 (yoki 3) baytda saqlanadi. Faqat Android'da: iPhone videokartasi (Metal) 4 ga karrali bo'lmagan
+// qadamni o'qiy olmaydi, brauzer har shaklning yana bir nusxasini yasaydi va xotira to'lib, tasvir yo'qolishi mumkin
+const ANDR=typeof navigator!='undefined'&&/Android/.test(navigator.userAgent);
 export const RB=SF?16:8;
-export function rangSiq(a,b=RB){const A=a.array;if(!(A instanceof Float32Array)||a.itemSize!=3)return a;const n=A.length,k=b>8?65535:255,o=b>8?new Uint16Array(n):new Uint8Array(n);for(let i=0;i<n;i++){const v=A[i];if(!(v>=0&&v<=1))return a;o[i]=v*k+.5}return new T.BufferAttribute(o,3,true)}
+export function rangSiq(a,b=RB){const A=a.array;if(!ANDR||!(A instanceof Float32Array)||a.itemSize!=3)return a;const n=A.length,k=b>8?65535:255,o=b>8?new Uint16Array(n):new Uint8Array(n);for(let i=0;i<n;i++){const v=A[i];if(!(v>=0&&v<=1))return a;o[i]=v*k+.5}return new T.BufferAttribute(o,3,true)}
 
 /* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
 export class Buf{
