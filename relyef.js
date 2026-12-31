@@ -2,6 +2,7 @@
 // Balandlik: Copernicus DEM (Open-Meteo orqali), ko'chalar bo'ylab silliqlangan.
 import * as T from 'three';
 import {DEM} from './relyef_data.js';
+import {nafas} from './nafas.js';
 const C=40,OX=-7600,OZ=-1560,NX=352,NZ=126,B0=500,H=new Float32Array(NX*NZ);
 export const HS={on:{value:0},tx:{value:new T.DataTexture(H,NX,NZ,T.RedFormat,T.FloatType)},hc:{value:0},cm:new T.Matrix4};
 export const GRID={C,OX,OZ,NX,NZ};
@@ -52,9 +53,9 @@ export function hookRender(ren,scene,lights){const r0=ren.render.bind(ren),p=new
     try{r0(s,c)}finally{c.position.copy(p);c.quaternion.copy(q);c.updateMatrixWorld();for(const[l,a,b]of sv){l.position.y=a;l.target.position.y=b;l.updateMatrixWorld();l.target.updateMatrixWorld()}HS.on.value=0}}}
 
 /* ---- Yotiq katta sirtlarni to'r chiziqlari bo'ylab bo'lish: yo'l, yo'lak va yer bir-biridan ajralmaydi ---- */
-export function conform(root,skip=()=>false){root.updateMatrixWorld(true);const use=new Map();let cut=0;root.traverse(o=>{if(o.isMesh)use.set(o.geometry,(use.get(o.geometry)||0)+1)});
-  const v=new T.Vector3;root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||skip(o))return;let g=o.geometry;if(!g.attributes.position||g.groups.length>1||Object.values(g.attributes).some(a=>a.isInterleavedBufferAttribute)||g.morphAttributes.position)return;
-    const pa=g.attributes.position,n=pa.count,X=new Float64Array(n),Y=new Float64Array(n),Z=new Float64Array(n),m=o.matrixWorld;for(let i=0;i<n;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m);X[i]=(v.x-OX)/C;Y[i]=v.y;Z[i]=(v.z-OZ)/C}
+function* kesish(root,skip=()=>false){root.updateMatrixWorld(true);const use=new Map(),L=[];let cut=0;root.traverse(o=>{if(o.isMesh){use.set(o.geometry,(use.get(o.geometry)||0)+1);L.push(o)}});
+  const bir=o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||skip(o))return;let g=o.geometry;if(!g.attributes.position||g.groups.length>1||Object.values(g.attributes).some(a=>a.isInterleavedBufferAttribute)||g.morphAttributes.position)return;
+    const pa=g.attributes.position,n=pa.count,X=new Float64Array(n),Y=new Float64Array(n),Z=new Float64Array(n),m=o.matrixWorld;{const e=m.elements,A=pa.array,q=pa.itemSize;for(let i=0;i<n;i++){let x,y,z;if(pa.normalized){x=pa.getX(i);y=pa.getY(i);z=pa.getZ(i)}else{x=A[i*q];y=A[i*q+1];z=A[i*q+2]}const w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);X[i]=((e[0]*x+e[4]*y+e[8]*z+e[12])*w-OX)/C;Y[i]=(e[1]*x+e[5]*y+e[9]*z+e[13])*w;Z[i]=((e[2]*x+e[6]*y+e[10]*z+e[14])*w-OZ)/C}}
     const ix=g.index,tn=(ix?ix.count:n)/3,out=[],names=Object.keys(g.attributes),add={};for(const k of names)add[k]=[];let nv=n,hit=0;const lim=2.5/C;
     for(let t=0;t<tn;t++){const a=ix?ix.getX(t*3):t*3,b=ix?ix.getX(t*3+1):t*3+1,c=ix?ix.getX(t*3+2):t*3+2;
       const x0=Math.min(X[a],X[b],X[c]),x1=Math.max(X[a],X[b],X[c]),z0=Math.min(Z[a],Z[b],Z[c]),z1=Math.max(Z[a],Z[b],Z[c]),s0=Math.min(X[a]+Z[a],X[b]+Z[b],X[c]+Z[c]),s1=Math.max(X[a]+Z[a],X[b]+Z[b],X[c]+Z[c]);
@@ -63,4 +64,7 @@ export function conform(root,skip=()=>false){root.updateMatrixWorld(true);const 
       const split=(f,l)=>{const R=[];for(const q of polys){const A=[],B=[];for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length],u=f(p)-l,w=f(r)-l;if(u<=1e-7)A.push(p);if(u>=-1e-7)B.push(p);if(u<-1e-7&&w>1e-7||u>1e-7&&w<-1e-7){const k=u/(u-w),e={x:p.x+(r.x-p.x)*k,z:p.z+(r.z-p.z)*k,w:p.w.map((y,j)=>y+(r.w[j]-y)*k),id:-1};A.push(e);B.push(e)}}if(A.length>2)R.push(A);if(B.length>2)R.push(B)}polys=R};
       for(let l=Math.floor(x0)+1;l<x1;l++)split(p=>p.x,l);for(let l=Math.floor(z0)+1;l<z1;l++)split(p=>p.z,l);for(let l=Math.floor(s0)+1;l<s1;l++)split(p=>p.x+p.z,l);
       for(const q of polys){for(const p of q)if(p.id<0){p.id=nv++;for(const k of names){const at=g.attributes[k],s=at.itemSize,r=at.array;for(let j=0;j<s;j++)add[k].push(r[a*s+j]*p.w[0]+r[b*s+j]*p.w[1]+r[c*s+j]*p.w[2])}}for(let i=1;i+1<q.length;i++)out.push(q[0].id,q[i].id,q[i+1].id)}}
-    if(!hit)return;cut+=hit;const G=new T.BufferGeometry();for(const k of names){const at=g.attributes[k],N=new at.array.constructor(nv*at.itemSize);N.set(at.array);N.set(add[k],n*at.itemSize);G.setAttribute(k,new T.BufferAttribute(N,at.itemSize,at.normalized))}G.setIndex(out);G.userData=g.userData;o.geometry=G;if(use.get(g)<2)g.dispose()});return cut}
+    if(!hit)return;cut+=hit;const G=new T.BufferGeometry();for(const k of names){const at=g.attributes[k],N=new at.array.constructor(nv*at.itemSize);N.set(at.array);N.set(add[k],n*at.itemSize);G.setAttribute(k,new T.BufferAttribute(N,at.itemSize,at.normalized))}G.setIndex(out);G.userData=g.userData;o.geometry=G;if(use.get(g)<2)g.dispose()};for(const o of L){bir(o);yield}return cut}
+export function conform(root,skip){const K=kesish(root,skip);for(;;){const q=K.next();if(q.done)return q.value}}
+// ochilishda: butun shahar bo'laklab kesiladi, sahifa qotmaydi
+export async function conformA(root,skip){const K=kesish(root,skip);for(;;){const q=K.next();if(q.done)return q.value;await nafas()}}
