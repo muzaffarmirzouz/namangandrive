@@ -6,6 +6,7 @@
 import * as T from 'three';
 import {tayyor} from './yukla.js';
 import {yigish,tekshir} from './yig.js';
+import {tashla} from './siq.js';
 import {nafas} from './nafas.js';
 import {uyqu,suyak,suyakKadr,nusxaM,pana} from './tez.js';
 
@@ -44,8 +45,8 @@ export const simpTugadi=()=>{Q3=REP=HV=HS_=new Int32Array(0);HK=new Float64Array
 // bir shaklning har bo'lagi o'z "qobig'i" bilan: videokarta holati qayta-qayta sozlanmaydi, uchlar xotirasi umumiy
 const qob=g=>{const c=new T.BufferGeometry();for(const k in g.attributes)c.setAttribute(k,g.attributes[k]);if(g.index)c.setIndex(g.index);g.boundingSphere||g.computeBoundingSphere();c.boundingSphere=g.boundingSphere;c.boundingBox=g.boundingBox;c.userData.keep=1;return c};
 
-export async function yengilla({scene,cam,sun,skip,people,yurgan,tebrat,touch,test,pxr=()=>Math.min(2,devicePixelRatio||1)}){const t0=performance.now();scene.updateMatrixWorld(true);const LOD=[],st={bolak:0,inst:0,lod:0},drop=function(){this.array=null},lods=new Map;
-  const getLod=(g,c)=>{const k=g.uuid+c;if(!lods.has(k)){const r=ok(g)?simp(g,c):null;if(r){st.lod++;if(touch)r.index.onUpload(drop)}lods.set(k,r)}return lods.get(k)};
+export async function yengilla({scene,cam,sun,skip,people,yurgan,tebrat,touch,test,pxr=()=>Math.min(2,devicePixelRatio||1)}){const t0=performance.now();scene.updateMatrixWorld(true);const LOD=[],st={bolak:0,inst:0,lod:0},lods=new Map;
+  const getLod=(g,c)=>{const k=g.uuid+c;if(!lods.has(k)){const r=ok(g)?simp(g,c):null;if(r){st.lod++;if(touch)tashla(r.index,'index')}lods.set(k,r)}return lods.get(k)};
   const list=[];(function go(o){if(skip.has(o))return;if(o.isMesh&&!o.isSkinnedMesh&&!Array.isArray(o.material))list.push(o);for(const c of o.children)go(c)})(scene);
   const uses=new Map;for(const o of list)uses.set(o.geometry,(uses.get(o.geometry)||0)+1);const cg=new Map;
   const like=(o,c)=>{c.castShadow=o.castShadow;c.receiveShadow=o.receiveShadow;c.renderOrder=o.renderOrder;c.customDepthMaterial=o.customDepthMaterial;c.customDistanceMaterial=o.customDistanceMaterial;c.matrixAutoUpdate=false;return c};
