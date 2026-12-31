@@ -17,7 +17,7 @@ export function makeChase(G){
   // YPX chiqishi mumkin bo'lgan katta ko'chalar: ichki ko'chalar keyin qo'shiladi va ulardan ancha ko'p, aralash qidirilsa joy topilmay, mashina chiqmay qolardi
   let KN=null;const katta=()=>KN||(KN=G.nodes.filter(n=>n.y<=.05&&!n.r.lk&&n.r.id!='Z'));
   // o'yinchi mahalla ichidami: katta ko'chadan chetda va atrofi uylar. U yerda uzoqdan ko'rinmaydi, YPX ham sekinlaydi
-  const mahalla=()=>{if(near(P.x,P.z).d<9||Math.abs(P.e||0)>1)return false;const S=new Set;for(let a=0;a<8;a++)for(const u of[12,26])for(const b of W.bNear(P.x+Math.cos(a*.785)*u,P.z+Math.sin(a*.785)*u))if(!b.lo&&b.h>=2.6&&Math.hypot(b.x-P.x,b.z-P.z)<45)S.add(b);return S.size>=3};
+  const mahalla=()=>{if(near(P.x,P.z).d<9||Math.abs(P.e||0)>1)return false;const S=new Set;for(let a=0;a<8;a++)for(const u of[12,26])for(const b of W.bNear(P.x+Math.cos(a*.785)*u,P.z+Math.sin(a*.785)*u))if(!b.lo&&b.h>=2.6&&Math.hypot(b.x-P.x,b.z-P.z)<45)S.add(b);return S.size>=(CH.mah?1:3)};
   const make=()=>{const m=makeCar(A.length%2?'malibu':'gentra',0xf4f5f3,{police:true});m.visible=false;scene.add(m);const q={m,on:0,x:9999,z:9999,h:0,v:0,y:0,e:0,len:4.5,so:1,cp:1,id:undefined,rt:rand(),path:[],st:0,sw:rand()*6};A.push(q);return q};
   for(let i=0;i<N;i++)make();
   const put=(q,x,z,h,v)=>{Object.assign(q,{on:1,x,z,h,v,y:0,e:0,st:0,path:[],mode:'tr',k:0,rt:0,sh:0});q.ket=q.pat=0;q.mz=null;q.m.visible=true;q.m.position.set(x,.02,z);q.m.rotation.y=-h};
@@ -52,7 +52,7 @@ export function makeChase(G){
         const Q=q.path;while(Q.length>1&&Math.hypot(Q[0][0]-q.x,Q[0][1]-q.z)<6+q.v*.35)Q.shift();if(Q.length){tx=Q[0][0];tz=Q[0][1]}}
       want=Math.min(46,Math.max(17,vp+clamp((D-14)*.24,2,K.ol)))}
     // mahalla ichida tor ko'chalarda orqada qolib ketadi: burilib-burilib ketgan o'yinchini yo'qotadi
-    if(CH.mah&&!izsiz&&vp>5)want=Math.min(want,Math.max(6.5,vp*.62));
+    if(CH.mah&&!izsiz&&vp>5)want=Math.min(want,Math.max(6,vp*(D<30?.5:.62)));
     // yo'ldagi mashinalarni aylanib o'tadi
     const c=Math.cos(q.h),s=Math.sin(q.h);let dg=0;for(const o of cars){if(o.off||Math.abs(o.x-q.x)>26||Math.abs(o.z-q.z)>26||Math.abs((o.y||0)-q.e)>1.5)continue;const X=o.x-q.x,Z=o.z-q.z,f=X*c+Z*s,l=-X*s+Z*c;if(f>0&&f<6+q.v*.7&&Math.abs(l)<2.3){dg+=(l>0?-1:1)*(1-f/(7+q.v*.7))*1.5;if(f<7&&Math.abs(l)<1.6)want=Math.min(want,Math.max(6,o.v+4))}if(Math.hypot(X,Z)<2.9){o.hit=Math.max(o.hit||0,1.1);o.haz=6;o.to=clamp((o.o||0)+(l>0?.9:-.9),-1.6,2.4);q.v*=1-1.6*dt;q.x-=X*dt*2.2;q.z-=Z*dt*2.2}}
     // boshqa o'yinchilarning mashinalari: chetlab o'tadi, sig'masa orqasida sekinlashadi
