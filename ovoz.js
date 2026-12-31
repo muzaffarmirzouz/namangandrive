@@ -1,10 +1,14 @@
 // Ovozli gaplar: tayyor yozuvlarni (ovoz/t*.js to'plamlari) yuklab, navbat bilan o'ynatadi. Ratsiya, telefon va karnay ohanglari shu yerda qo'shiladi.
 import D from './ovoz/royxat.js';
-const MAX=70;
+import {SIQ} from './siq.js';
+// iPhone'da xotira tejaladi: ochilgan gaplardan faqat oxirgilari turadi, to'plamlar matn emas, baytlar holida (2 MB gacha) saqlanadi
+const MAX=SIQ?8:70;
 export function makeOvoz(snd,ear){
   let xt=0,dk=0,dkT=0;const O={uz:0,now:null,q:[],nq:null},C=new Map(),bus={};let tk=0;
   const flat=(l,o=[])=>{if(!l)return o;if(l.id&&l.t)o.push(l);else if(typeof l=='object')for(const k in l)flat(l[k],o);return o};
-  const get=o=>{let p=C.get(o.id);if(p){C.delete(o.id);C.set(o.id,p);return p}const[k,i,n]=D[o.id];p=import(`./ovoz/t${k}.js`).then(m=>{const a=i%3,s=atob(m.default.slice((i-a)/3*4,Math.ceil((i+n)/3)*4)),b=new Uint8Array(n);for(let j=0;j<n;j++)b[j]=s.charCodeAt(a+j);return new Promise((y,x)=>snd.a.decodeAudioData(b.buffer,y,x))});p.catch(()=>{C.delete(o.id);if(++xt>2)O.uz=1});C.set(o.id,p);while(C.size>MAX)C.delete(C.keys().next().value);return p};
+  const TP=new Map,toplam=k=>{let p=TP.get(k);if(p){TP.delete(k);TP.set(k,p);return p}p=fetch(`./ovoz/t${k}.js`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const s=atob(t.slice(t.indexOf('"')+1,t.lastIndexOf('"'))),b=new Uint8Array(s.length);for(let j=0;j<b.length;j++)b[j]=s.charCodeAt(j);return b});p.catch(()=>TP.delete(k));TP.set(k,p);while(TP.size>8)TP.delete(TP.keys().next().value);return p};
+  const bayt=async([k,i,n])=>{if(SIQ)return(await toplam(k)).slice(i,i+n);const m=await import(`./ovoz/t${k}.js`),a=i%3,s=atob(m.default.slice((i-a)/3*4,Math.ceil((i+n)/3)*4)),b=new Uint8Array(n);for(let j=0;j<n;j++)b[j]=s.charCodeAt(a+j);return b};
+  const get=o=>{let p=C.get(o.id);if(p){C.delete(o.id);C.set(o.id,p);return p}p=bayt(D[o.id]).then(b=>new Promise((y,x)=>snd.a.decodeAudioData(b.buffer,y,x)));p.catch(()=>{C.delete(o.id);if(++xt>2)O.uz=1});C.set(o.id,p);while(C.size>MAX)C.delete(C.keys().next().value);return p};
   const curve=(()=>{const c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.6);return c})();
   // ohang yo'llari: toza ovoz, telefon, ratsiya, karnay
   const path=fx=>{if(bus[fx])return bus[fx];const a=snd.a;if(!bus.out){const k=a.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;k.attack.value=.004;k.release.value=.16;const g=a.createGain();g.gain.value=1.9;g.connect(k);k.connect(snd.m);bus.out=g}
@@ -14,7 +18,7 @@ export function makeOvoz(snd,ear){
     else if(fx=='kar'){const w=a.createWaveShaper();w.curve=curve;const g=gn(.62),d=a.createDelay(.4),h=gn(.26);d.delayTime.value=.13;ch(f('highpass',420),f('lowpass',3900),w,g);g.connect(d);d.connect(h);h.connect(d);h.connect(bus.out)}
     else if(fx=='xona'){const d=a.createDelay(.3),h=gn(.20),l=f('lowpass',2400);d.delayTime.value=.047;ch();i.connect(d);d.connect(l);l.connect(h);h.connect(d);h.connect(bus.out)}
     else ch();return bus[fx]=i};
-  O.ok=()=>!!snd.a&&!snd.mt&&!O.uz;O.has=o=>!!(o&&o.id&&D[o.id])&&O.ok();O.len=o=>D[o.id]?.[3]||1.2+o.t.length*.055;O.pre=l=>{if(O.ok())for(const o of flat(l))if(D[o.id])get(o)};
+  O.ok=()=>!!snd.a&&!snd.mt&&!O.uz;O.has=o=>!!(o&&o.id&&D[o.id])&&O.ok();O.len=o=>D[o.id]?.[3]||1.2+o.t.length*.055;O.pre=l=>{if(O.ok())for(const o of flat(l))if(D[o.id])SIQ?toplam(D[o.id][0]).catch(()=>{}):get(o)};
   // gap ketayotganda radio: 1 - musiqa zo'rg'a eshitilib turadi, 2 - radioda ham gapirishyapti, u butunlay jim bo'ladi (ikki kishi baravar gapirmasin)
   const duck=v=>{if(dk==v||!snd.a)return;const t=snd.a.currentTime;snd.eng.gain.setTargetAtTime(v?.5:1,t,.12);snd.mus?.gain.setTargetAtTime([1,.07,0][v],t,v?.06:.4);dk=v};O.radGap=()=>0;
   // to'xtatish: gap ham, uning ratsiya shovqini ham birga o'chadi
