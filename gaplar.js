@@ -34,7 +34,7 @@ export const RAT={
 /* ---- Qo'lga olish va militsiyaxona: qo'pol muomala ---- */
 export const QOL={tush:L('ypx1','Motorni o‘chir! Ikki qo‘lingni ko‘tarib, mashinadan tush!','loud'),yot:L('ypx1','Yerga yot! Qimirlama!','loud'),tur:L('ypx1','Tur o‘rningdan. Bo‘limga ketdik!','rude'),tushing:L('ypx2','Mashinadan tushing. Biz bilan bo‘limga borasiz.')};
 /* ---- Hokim korteji: oldindagi YPX mashinasi karnayidan ---- */
-export const KRV={yol:[L('ypx1','Diqqat! Hokim kelyapti, yo‘l bo‘shating!','loud'),L('ypx1','Hurmatli haydovchilar! Hokim kelyapti. O‘ng tomonga oling, yo‘l bo‘shating!','loud')],sen:[L('ypx1','Oldindagi mashina! O‘ngga oling, yo‘l bering!','loud'),L('ypx1','Haydovchi! Yo‘lni to‘smang, tez chetga oling!','loud')],rah:L('ypx1','Rahmat. Harakatni davom ettirishingiz mumkin.')};
+export const KRV={yol:[L('ypx1','Hurmatli haydovchilar, yo‘lni bo‘shatinglar! Viloyat hokimi o‘tyapti, o‘ng tomonga oling!','loud'),L('ypx1','Yo‘lni bo‘shatinglar! Viloyat hokimi o‘tyapti!','loud'),L('ypx1','Diqqat! Hokim kelyapti, yo‘l bo‘shating!','loud'),L('ypx1','Hurmatli haydovchilar! Hokim kelyapti. O‘ng tomonga oling, yo‘l bo‘shating!','loud')],sen:[L('ypx1','Oldindagi mashina! O‘ngga oling, yo‘l bering!','loud'),L('ypx1','Haydovchi! Yo‘lni to‘smang, tez chetga oling!','loud')],rah:L('ypx1','Rahmat. Harakatni davom ettirishingiz mumkin.')};
 export const IIB={
  yur:[L('terg','Yur, yur! Tezroq qadam tashla!','rude'),L('terg','Mana bu yerda boshqacha gaplashamiz sen bilan!','rude')],
  foto:[L('nav1','Devorga tur! Kameraga qara, qimirlama!','rude'),L('nav1','Endi yoningga buril! Tez bo‘l!','rude')],
