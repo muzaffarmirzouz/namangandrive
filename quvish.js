@@ -1,33 +1,47 @@
-// YPX quvishi: ekipajlar ketma-ket qo'shiladi, iz bo'ylab va qisqa yo'ldan quvadi, mashina to'xtaganda qurshab oladi
+// YPX quvishi: ekipajlar ketma-ket qo'shiladi, iz bo'ylab va qisqa yo'ldan quvadi, mashina to'xtaganda qurshab oladi.
+// Ko'zdan yo'qotsa (hech bir ekipaj 150 m ichida ko'rmayotgan bo'lsa), oxirgi ko'rgan joyiga boradi va atrofni qidiradi: yangi ekipaj chiqmaydi, iz ham bo'lmaydi.
+// QOCH soniya yashiringan o'yinchidan voz kechadi va birin-ketin tarqaladi
 import * as T from 'three';
 import {clamp,lerp,sm} from './util.js';
 import {obb} from './urish.js';
+export const QOCH=240;
 export function makeChase(G){
   const {scene,P,cars,W,near,at,roads,elev,makeCar,setObj,snd,rand,cam,route,U,low,touch,posts}=G,N=low?3:touch?4:6,A=[];
-  const CH={A,D:[],on:false,t:0,n:0,hid:0,want:1,maxn:0};
+  // iz: ortdan qancha masofada qayta chiqadi, ol: o'yinchidan ko'pi bilan qancha tez (m/s), kut: ortda qolgani qancha kutib qayta chiqadi, yt: necha soniya ko'rmasa, yo'qotgan hisoblanadi.
+  // 110 km/soat atrofida yurib qutulib bo'lmaydi, 130 dan tez va burilishlardan ustalik bilan o'tsa bo'ladi
+  const K={iz:110,ol:11,kut:5,yt:2.5};
+  const CH={A,D:[],on:false,t:0,n:0,hid:0,want:1,maxn:0,yoq:false,yt:0,kt:0,ko:0,oxir:[0,0]};
   const make=()=>{const m=makeCar(A.length%2?'malibu':'gentra',0xf4f5f3,{police:true});m.visible=false;scene.add(m);const q={m,on:0,x:9999,z:9999,h:0,v:0,y:0,e:0,len:4.5,so:1,cp:1,id:undefined,rt:rand(),path:[],st:0,sw:rand()*6};A.push(q);return q};
   for(let i=0;i<N;i++)make();
-  const put=(q,x,z,h,v)=>{Object.assign(q,{on:1,x,z,h,v,y:0,e:0,st:0,path:[],mode:'tr',k:0,rt:0,sh:0});q.m.visible=true;q.m.position.set(x,.02,z);q.m.rotation.y=-h};
-  const off=q=>{q.on=0;q.x=q.z=9999;q.v=0;q.m.visible=false};
-  CH.start=(post,x,z,h)=>{CH.on=true;CH.t=0;CH.hid=0;CH.want=1;CH.n=0;CH.maxn=1;CH.L=[];CH.nt=0;for(const q of A)off(q);if(post){put(A[0],post.x,post.z,post.h,3)}else spawn(A[0],1);snd.siren(1)};
+  const put=(q,x,z,h,v)=>{Object.assign(q,{on:1,x,z,h,v,y:0,e:0,st:0,path:[],mode:'tr',k:0,rt:0,sh:0});q.ket=0;q.mz=null;q.m.visible=true;q.m.position.set(x,.02,z);q.m.rotation.y=-h};
+  const off=q=>{q.on=q.ket=0;q.x=q.z=9999;q.v=0;q.m.visible=false};
+  CH.start=(post,x,z,h)=>{CH.on=true;CH.yoq=false;CH.t=CH.hid=CH.yt=CH.kt=CH.ko=0;CH.oxir=[P.x,P.z];CH.want=1;CH.n=0;CH.maxn=1;CH.L=[];CH.nt=0;for(const q of A)off(q);if(post){put(A[0],post.x,post.z,post.h,3)}else spawn(A[0],1);snd.siren(1)};
   CH.end=()=>{CH.on=false;for(const q of A)off(q);snd.siren(0)};
+  // Ekipaj o'yinchini ko'rib turibdimi: 45 m gacha doim, 150 m gacha orada bino bo'lmasa
+  const kor=q=>{const dx=P.x-q.x,dz=P.z-q.z,D=Math.hypot(dx,dz);if(D<45)return true;if(D>150)return false;for(let u=8;u<D-5;u+=6){const x=q.x+dx*u/D,z=q.z+dz*u/D;for(const b of W.bNear(x,z)){if(b.lo||b.h<2.6||(b.y0||0)>1.5)continue;const X=x-b.x,Z=z-b.z;if(Math.abs(X*b.c-Z*b.s)<b.w&&Math.abs(X*b.s+Z*b.c)<b.d)return false}}return true};
+  const yol=(q,x,z)=>{const r=route(q.x,q.z,x,z);q.path=r.p.map((p,k,a)=>{const n=a[Math.min(k+1,a.length-1)],o=a[Math.max(0,k-1)],l=Math.hypot(n[0]-o[0],n[1]-o[1])||1,R=near(p[0],p[1]).r,w=R&&!R.one&&!R.lk?R.hw*.42:0;return[p[0]-(n[1]-o[1])/l*w,p[1]+(n[0]-o[0])/l*w]})};
+  // qidiruv manzili: avval oxirgi ko'ringan joy, keyin uning atrofidagi ko'chalar, vaqt o'tgan sari kengroq. Ketayotgani o'yinchidan uzoqlashadi
+  const manzil=q=>{if(!q.ket&&!q.mz)return CH.oxir;const R=q.ket?420:Math.min(330,110+CH.yt*1.1),[x,z]=q.ket?[q.x,q.z]:CH.oxir;let b=null,bs=-1;for(const n of G.nodes){const d=Math.hypot(n.x-x,n.z-z);if(d>R||d<40||n.y>.05||n.r.lk||n.r.id=='Z')continue;const s=q.ket?Math.hypot(n.x-P.x,n.z-P.z):rand();if(s>bs){bs=s;b=n}}return b?[b.x,b.z]:null};
   // ko'rinmaydigan joydan, yo'l ustidan chiqadi
   function spawn(q,back){const c=cam(),L=G.nodes,vp=Math.hypot(P.vx,P.vz);
     // ko'pincha iz ustidan, orqadan yetib keladi
-    if((CH.sc=(CH.sc||0)+1)%4){const I=CH.L;let u=0;for(let k=I.length-1;k>0;k--){u+=Math.hypot(I[k][0]-I[k-1][0],I[k][1]-I[k-1][1]);if(u>62+(CH.sc%3)*16){const[x,z]=I[k-1],dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1;if((dx*c[0]+dz*c[1])/d>.2&&d<150||d<38||A.some(o=>o.on&&Math.hypot(o.x-x,o.z-z)<9))continue;for(const o of cars)if(!o.off&&!o.bus&&Math.hypot(o.x-x,o.z-z)<8)G.free(o);put(q,x,z,Math.atan2(I[k][1]-z,I[k][0]-x),Math.max(13,vp+3));q.y=q.e=0;const E=elev(x,z,P.e||0);if(E)q.y=q.e=E.h;return true}}}let b=null,bs=1e9;for(let i=0;i<70;i++){const n=L[rand()*L.length|0],dx=n.x-P.x,dz=n.z-P.z,d=Math.hypot(dx,dz);if(d<85||d>260||n.y>.05||n.r.lk||n.r.id=='Z')continue;const vis=(dx*c[0]+dz*c[1])/(d||1)>.45&&d<190;if(vis)continue;if(cars.some(o=>!o.off&&Math.hypot(o.x-n.x,o.z-n.z)<9)||A.some(o=>o.on&&Math.hypot(o.x-n.x,o.z-n.z)<14))continue;const s=Math.abs(d-130)+rand()*40;if(s<bs){bs=s;b=n}}
+    if(!CH.yoq&&(CH.sc=(CH.sc||0)+1)%4){const I=CH.L;let u=0;for(let k=I.length-1;k>0;k--){u+=Math.hypot(I[k][0]-I[k-1][0],I[k][1]-I[k-1][1]);if(u>K.iz+(CH.sc%3)*16){const[x,z]=I[k-1],dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1;if((dx*c[0]+dz*c[1])/d>.2&&d<150||d<38||A.some(o=>o.on&&Math.hypot(o.x-x,o.z-z)<9))continue;for(const o of cars)if(!o.off&&!o.bus&&Math.hypot(o.x-x,o.z-z)<8)G.free(o);put(q,x,z,Math.atan2(I[k][1]-z,I[k][0]-x),Math.max(13,vp+3));q.y=q.e=0;const E=elev(x,z,P.e||0);if(E)q.y=q.e=E.h;return true}}}let b=null,bs=1e9;for(let i=0;i<70;i++){const n=L[rand()*L.length|0],dx=n.x-P.x,dz=n.z-P.z,d=Math.hypot(dx,dz);if(d<(CH.yoq?170:85)||d>(CH.yoq?400:260)||n.y>.05||n.r.lk||n.r.id=='Z')continue;const vis=(dx*c[0]+dz*c[1])/(d||1)>.45&&d<190;if(vis)continue;if(cars.some(o=>!o.off&&Math.hypot(o.x-n.x,o.z-n.z)<9)||A.some(o=>o.on&&Math.hypot(o.x-n.x,o.z-n.z)<14))continue;const s=Math.abs(d-130)+rand()*40;if(s<bs){bs=s;b=n}}
     if(!b)return false;const p=at(b.r,b.s,b.r.one?0:b.r.hw*.4),h=Math.atan2(p.dz,p.dx),d=Math.atan2(P.z-p.z,P.x-p.x),f=b.r.one||Math.cos(h-d)>0?h:h+Math.PI;put(q,p.x,p.z,f,12);return true}
   const SL=[[-7.2,0],[-4.4,-2.9],[-4.4,2.9],[-12.5,-1.2],[-13,2.2],[-19,0]],BX=[[-6.4,.2],[4.9,-3.3],[-3.6,-3.9],[4.6,3.6],[-8.5,3.6],[-12,0]];
   function step(q,i,dt){const dx=P.x-q.x,dz=P.z-q.z,D=Math.hypot(dx,dz),vp=Math.hypot(P.vx,P.vz),L=CH.L,pc=Math.cos(P.h),ps=Math.sin(P.h);
     let tx=P.x,tz=P.z,want;const slow=vp<7,S=(slow?BX:SL)[i%6];
     // yaqin: joyiga boradi; uzoqroq: izdan; juda uzoq: yo'ldan
-    const direct=D<(slow?22:30)&&Math.abs((P.e||0)-q.e)<1;
+    const izsiz=CH.yoq||q.ket,direct=!izsiz&&D<(slow?22:30)&&Math.abs((P.e||0)-q.e)<1;
     if(direct){tx=P.x+pc*S[0]-ps*S[1];tz=P.z+ps*S[0]+pc*S[1];if(near(tx,tz).d>1.6){tx=P.x-pc*(7+i*5.5);tz=P.z-ps*(7+i*5.5)}q.path.length=0;const f=(tx-q.x)*pc+(tz-q.z)*ps;want=clamp((P.v<-1?0:vp)+f*.95,0,46);const dd=Math.hypot(tx-q.x,tz-q.z);if(dd<2.2&&slow)want=0;else if(slow&&dd>2.2)want=Math.max(want,Math.min(9,dd*1.1))}
+    else if(izsiz){// qidiruv yoki tarqalish
+      if((q.mt=(q.mt||0)-dt)<0&&CH.rb<=0){const m=manzil(q);CH.rb=.3;q.mt=1;if(m){q.mz=m;q.mt=q.ket?60:26+rand()*10;yol(q,...m)}}
+      const Q=q.path;while(Q.length>1&&Math.hypot(Q[0][0]-q.x,Q[0][1]-q.z)<6+q.v*.35)Q.shift();if(Q.length){tx=Q[0][0];tz=Q[0][1]}else{tx=q.x+Math.cos(q.h)*9;tz=q.z+Math.sin(q.h)*9}want=q.ket?13:q.mz==CH.oxir?24:15;if(Q.length<2&&Math.hypot(tx-q.x,tz-q.z)<12||!Q.length){want=Q.length?7:0;q.mt=Math.min(q.mt,.4)}}
     else{// iz
       let b=-1,bd=52*52;for(let k=L.length-1;k>=0;k-=2){const e=(L[k][0]-q.x)**2+(L[k][1]-q.z)**2;if(e<bd){bd=e;b=k}}
       if(b>=0&&(D<230||L.length>12)){const la=Math.min(L.length-1,b+2+(q.v*.32|0));tx=L[la][0];tz=L[la][1];q.path.length=0;if(la==L.length-1){tx=P.x;tz=P.z}}
-      else{if((q.rt-=dt)<0&&CH.rb<=0){CH.rb=.45;q.rt=2.2+rand();const r=route(q.x,q.z,P.x+P.vx*2,P.z+P.vz*2);q.path=r.p.map((p,k,a)=>{const n=a[Math.min(k+1,a.length-1)],o=a[Math.max(0,k-1)],l=Math.hypot(n[0]-o[0],n[1]-o[1])||1,R=near(p[0],p[1]).r,w=R&&!R.one&&!R.lk?R.hw*.42:0;return[p[0]-(n[1]-o[1])/l*w,p[1]+(n[0]-o[0])/l*w]})}
+      else{if((q.rt-=dt)<0&&CH.rb<=0){CH.rb=.45;q.rt=2.2+rand();yol(q,P.x+P.vx*2,P.z+P.vz*2)}
         const Q=q.path;while(Q.length>1&&Math.hypot(Q[0][0]-q.x,Q[0][1]-q.z)<6+q.v*.35)Q.shift();if(Q.length){tx=Q[0][0];tz=Q[0][1]}}
-      want=Math.min(46,Math.max(17,vp+clamp((D-14)*.24,2,15)))}
+      want=Math.min(46,Math.max(17,vp+clamp((D-14)*.24,2,K.ol)))}
     // yo'ldagi mashinalarni aylanib o'tadi
     const c=Math.cos(q.h),s=Math.sin(q.h);let dg=0;for(const o of cars){if(o.off||Math.abs(o.x-q.x)>26||Math.abs(o.z-q.z)>26||Math.abs((o.y||0)-q.e)>1.5)continue;const X=o.x-q.x,Z=o.z-q.z,f=X*c+Z*s,l=-X*s+Z*c;if(f>0&&f<6+q.v*.7&&Math.abs(l)<2.3){dg+=(l>0?-1:1)*(1-f/(7+q.v*.7))*1.5;if(f<7&&Math.abs(l)<1.6)want=Math.min(want,Math.max(6,o.v+4))}if(Math.hypot(X,Z)<2.9){o.hit=Math.max(o.hit||0,1.1);o.haz=6;o.to=clamp((o.o||0)+(l>0?.9:-.9),-1.6,2.4);q.v*=1-1.6*dt;q.x-=X*dt*2.2;q.z-=Z*dt*2.2}}
     // boshqa o'yinchilarning mashinalari: chetlab o'tadi, sig'masa orqasida sekinlashadi
@@ -41,14 +55,19 @@ export function makeChase(G){
     // devorlar
     for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
     const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:Math.max(.01,W.yo(q.x,q.z))+W.tp(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
-    if(q.v<1.4&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(D>210&&L.length>30||q.st>3.5||D>420){if(!spawn(q))off(q)}
+    if(q.v<1.4&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(q.ket){if(q.st>5)q.kd=0}else if(izsiz){if(q.st>5&&D>70){q.st=0;q.mt=0;spawn(q)}}else{q.uz=D>210&&L.length>30||q.st>3.5||D>420?(q.uz||0)+dt:0;if(q.uz>K.kut){q.uz=0;if(!spawn(q))off(q)}}
     setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
     const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(-q.yw*q.v*.0095,-.08,.08)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
   CH.bars=(m,ph)=>{const k=(performance.now()/1000*2.6+ph)%1;m.userData.bar?.forEach((b,i)=>b.emissiveIntensity=(k<.5)==(i==0)&&(k*8%1)<.6?14:.2)};
-  CH.step=dt=>{if(!CH.on)return null;CH.D=G.dost?.()||[];CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
+  CH.step=dt=>{if(!CH.on)return null;CH.D=G.dost?.()||[];if(!CH.yoq)CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!CH.yoq&&(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6)){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
     // vaqt o'tgan sari ekipaj ko'payadi
-    CH.want=Math.min(N,1+Math.floor(CH.t/11));let n=0,m=1e9;for(let i=0;i<N;i++){const q=A[i];if(!q.on){if(i<CH.want&&(CH.nt-=dt)<0){CH.nt=.7;if(spawn(q)&&i>=CH.maxn){CH.maxn=i+1;CH.news=i+1}}if(!q.on)continue}n++;m=Math.min(m,step(q,i,dt));CH.bars(q.m,i*.17)}CH.n=n;CH.d=m;
-    CH.hid=m>150?CH.hid+dt:Math.max(0,CH.hid-dt*2);const v=clamp(1-m/170,.08,1);snd.sirenVol(v);{const D=A.filter(q=>q.on).map(q=>Math.hypot(q.x-P.x,q.z-P.z)).sort((a,b)=>a-b);snd.siren2(D.length>1?clamp(1-D[1]/170,0,1)*.7:0)}return m};
+    CH.want=Math.min(N,1+Math.floor(CH.t/11));let n=0,m=1e9;for(let i=0;i<N;i++){const q=A[i];if(!q.on){if(!CH.yoq&&i<CH.want&&(CH.nt-=dt)<0){CH.nt=.7;if(spawn(q)&&i>=CH.maxn){CH.maxn=i+1;CH.news=i+1}}if(!q.on)continue}n++;m=Math.min(m,step(q,i,dt));CH.bars(q.m,i*.17)}CH.n=n;CH.d=m;
+    // 2,5 soniya hech kim ko'rmasa, yashiringan hisoblanadi. Yana ko'rinib qolsa, quvish o'sha joydan davom etadi va sanoq orqaga qaytadi
+    if((CH.kt-=dt)<0){CH.kt=.25;const k=A.some(q=>q.on&&kor(q));if(k){CH.ko=1;CH.yt=0;CH.oxir=[P.x,P.z];if(CH.yoq){CH.yoq=false;CH.L=[];for(const q of A){q.path=[];q.mz=null;q.rt=q.mt=0}}}else if(CH.ko){CH.yt+=.25;if(CH.yt>=K.yt&&!CH.yoq){CH.yoq=true;for(const q of A){q.path=[];q.mz=null;q.mt=0}}}}
+    CH.hid=CH.yoq?CH.hid+dt:Math.max(0,CH.hid-dt*2);const v=clamp(1-m/170,.08,1);snd.sirenVol(v);{const D=A.filter(q=>q.on).map(q=>Math.hypot(q.x-P.x,q.z-P.z)).sort((a,b)=>a-b);snd.siren2(D.length>1?clamp(1-D[1]/170,0,1)*.7:0)}return m};
+  // Voz kechish: chiroq va sirena o'chadi, ekipajlar birin-ketin, ko'zga tashlanmay yo'qoladi
+  CH.ket=()=>{CH.on=CH.yoq=false;snd.siren(0);let k=0;for(const q of A)if(q.on){q.ket=1;q.kd=2+k++*3.5;q.mt=0;q.path=[];q.m.userData.bar?.forEach(b=>b.emissiveIntensity=.1)}};
+  CH.tarqal=dt=>{if(CH.on||!A.some(q=>q.ket))return 0;CH.D=G.dost?.()||[];CH.rb=(CH.rb||0)-dt;const c=cam();let n=0;A.forEach((q,i)=>{if(!q.ket)return;const D=step(q,i,dt);if(!q.on)return;q.kd-=dt;const dx=q.x-P.x,dz=q.z-P.z;if(q.kd<0&&(D>190||(dx*c[0]+dz*c[1])/(D||1)<.2&&D>25))off(q);else n++});return n};
   // qurshash: mashinalar o'yinchi atrofiga joylashadi. Birinchisi (dpc) alohida turadi
   CH.ring=sig=>{const c=Math.cos(P.h),s=Math.sin(P.h),Q=[[6.4,-.7,2.55],[5.6,4.0,-2.3],[-9.6,4.3,.35],[-16.5,.4,.1],[10.5,2.4,2.9],[-22.5,.3,0],[13,-1.2,3.0]];let k=0;for(const q of A){let ok=0;while(q.on&&k<Q.length&&!ok){const p=Q[k++],x=P.x+c*p[0]-s*p[1],z=P.z+s*p[0]+c*p[1],h=P.h+p[2];if(!sig(x,z,h,2.5))continue;ok=1;q.x=x;q.z=z;q.h=h;q.v=0;q.fx=1;const y=Math.max(.01,W.yo(x,z))+W.tp(x,z);q.m.visible=true;q.m.rotation.z=0;setObj(q.m,x,y,z,q.h)}if(ok)continue;q.on=0;q.x=q.z=9999;q.m.visible=false}CH.on=false};
   CH.still=()=>{A.forEach((q,i)=>{if(q.on)CH.bars(q.m,i*.17)})};CH.clear=()=>{for(const q of A)off(q)};
