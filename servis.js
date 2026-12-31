@@ -5,8 +5,11 @@ import * as T from 'three';
 import {std,cv,tex,rng} from './util.js';
 import {word} from './joylar.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
+import {SERV} from './gaplar.js';
+import {ENGARZON} from './tuning.js';
 export const SX=-31.5,KX=-2.5,KZ=-7.4,HB=4.75;
-const W2=9.3,D=14.4,H=8.5,YO=4.95,DX0=-6.5,DX1=1.5,DH=4.15,IX0=-8.9,IX1=3.9,IZ=-13.6;
+export const DX0=-6.5,DX1=1.5;
+const W2=9.3,D=14.4,H=8.5,YO=4.95,DH=4.15,IX0=-8.9,IX1=3.9,IZ=-13.6;
 const QZ='#93382f',OQ='#ebe3d3',QR='#c41f22',QO='#17191c',KUL='#4b5056',SAR='#eeb211';
 export const rang=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),q=new T.Color(c);for(let i=0;i<n;i++)a.set([q.r,q.g,q.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
 export const Q=(c,w,h,d,x,y,z)=>rang(new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),c),S=(c,r,h,x,y,z,n=14,r2=r)=>rang(new T.CylinderGeometry(r2,r,h,n).translate(x,y+h/2,z),c);
@@ -107,21 +110,50 @@ export function binoYasa(W={},{am}={}){
 export function buildServis(W,s,b,{lampAt,am}){
   const G=binoYasa(W,{am}),p=b.L(SX,0),c=Math.cos(s.a),n=Math.sin(s.a),L=(x,z)=>b.L(SX+x,z),Hd=(x,z)=>Math.atan2(-x*n+z*c,x*c+z*n);
   G.position.x=SX;b.g.add(G);
-  const col=(x,z,w,d,h)=>b.col(SX+x,z,w,d,h);col(-7.9,-.1,1.4,.2,8);col((DX1+W2)/2,-.1,(W2-DX1)/2,.2,8);col(-9.1,-7,.25,7.2,8);col(9.2,-7,.2,7.2,8);col(0,-14.0,9.3,.45,8);col(4.1,-7,.2,7,8);col(-W2-1.35,-6,.7,5.2,8);col(KX-1.85,KZ,.3,.32,3);col(KX+1.85,KZ,.3,.32,3);col(KX,-13.2,2.7,.45,1.2);for(const x of[DX0-.75,DX0-1.6,DX1+.75,2.95,4.9])col(x,.75,.12,.12,1);
+  const col=(x,z,w,d,h)=>b.col(SX+x,z,w,d,h);col(-7.9,-.1,1.4,.2,8);col((DX1+W2)/2,-.1,(W2-DX1)/2,.2,8);col(-9.1,-7,.25,7.2,8);col(9.2,-7,.2,7.2,8);col(0,-14.0,9.3,.45,8);col(4.1,-7,.2,7,8);col(-W2-1.35,-6,.7,5.2,8);col(KX-1.85,KZ,.3,.32,3);col(KX+1.85,KZ,.3,.32,3);col(KX,-13.2,2.7,.45,1.2);/* darvoza: faqat navbati kelgan mashina kiradi (ish paytida o'yinchi to'siqlarsiz yuradi) */col(KX,.42,(DX1-DX0)/2,.08,1.15);for(const x of[DX0-.75,DX0-1.6,DX1+.75,2.95,4.9])col(x,.75,.12,.12,1);
   const lq=[.80,.84,.92];for(const[x,z,r]of[[KX,-3,8],[KX,-8,9],[-6.5,-11,7],[1.4,-11,7]])lampAt(b,SX+x,z,r,lq);lampAt(b,SX+KX,3.5,9,[.62,.60,.56]);lampAt(b,SX+6,3,9,[.55,.50,.42]);lampAt(b,SX-9,3,8,[.5,.46,.38]);
   W.servis={x:p[0],z:p[1],a:s.a,L,Hd}}
 // shu hovliga daraxt va buta tushmaydi
 export const servisYer=W=>{const s=W.sites?.find(q=>q.gta);if(!s)return()=>false;const c=Math.cos(s.a),n=Math.sin(s.a);return(x,z)=>{const X=x-s.x,Z=z-s.z;if(X*X+Z*Z>70*70)return false;const u=X*c-Z*n-SX,v=X*n+Z*c;return u>-14&&u<11&&v>-18&&v<16}};
 
-/* ---------- O'yin bilan bog'lanish: ish jarayoni yaqinlashganda yuklanadi, uzoqlashganda bo'shatiladi ---------- */
-export function makeServis(G){const Mo=G.W.servis,X={on:false,st1:'in',fast:0};if(!Mo)return{on:false,tick(){},act(){return null},cam(){},end(){},skip(){}};let I=null,yuk=0,xato=0;const{P,F}=G,g=Mo.L(KX,5.2);X.kirish=g;
+/* ---------- O'yin bilan bog'lanish: ish jarayoni yaqinlashganda yuklanadi, uzoqlashganda bo'shatiladi ----------
+   Servisga bir vaqtda bitta mashina kiradi. Har o'yinchi o'z holatini 39-o'rinda yuboradi: 1 - kirmoqchi, 2 - ichkarida, 3 - navbatda.
+   Qiymat har 4 soniyada o'zgarib turadi (yurak urishi): o'yinchi chiqib ketsa, aloqasi uzilsa yoki sahifani yopib qo'ysa, 14 soniyadan keyin hisobdan chiqadi. */
+const HOLI=14e3,NAV_KUT=20,TANLASH=60;
+export function makeServis(G){const Mo=G.W.servis,X={on:false,st1:'in',fast:0,band:null};if(!Mo)return{on:false,tick(){},act(){return null},cam(){},end(){},skip(){},zona(){return false},belgi(){return null}};let I=null,yuk=0,xato=0;const{P,F,net}=G,g=Mo.L(KX,5.2);X.kirish=g;
+  const N=X.N={h:0,t:0,kut:0,chaq:0,y:0};let ay='',nt=0,yo=0;const B0=Mo.L(0,0),B1=Mo.L(1,0),B2=Mo.L(0,1);
+  const mah=X.mah=(x,z)=>{const a=x-B0[0],b=z-B0[1];return[a*(B1[0]-B0[0])+b*(B1[1]-B0[1]),a*(B2[0]-B0[0])+b*(B2[1]-B0[1])]},soat=()=>Math.floor(net()?.clock()??0)%4000-2000,oldin=(a,b)=>((a-b+6000)%4000)-2000;
+  // servis oldidagi maydon: bu yerda o'yinchilar mashinasi bir-biriga to'siq emas (game.js), hech kim qisilib qolmaydi
+  X.zona=(x,z)=>{if(Math.abs(x-Mo.x)>34||Math.abs(z-Mo.z)>34)return false;const[u,v]=mah(x,z);return u>-14&&u<13&&v>-14.5&&v<18.5};
+  const boshqa=()=>{const n=net();if(!n)return[];const t=performance.now(),L=[];for(const p of n.pl.values())if(p.srv&&p.srv.h&&t-p.srv.k<HOLI)L.push(p);return L};
+  const hisob=()=>{const id=net()?.id??0,L=boshqa();X.band=L.find(p=>p.srv.h==2)||L.find(p=>p.srv.h==1&&(N.h!=1||p.id<id))||null;const Q=L.filter(p=>p.srv.h==3);X.oldda=Q.filter(p=>N.h!=3||(oldin(p.srv.t,N.t)||p.id-id)<0).length;X.ortda=Q.length};
+  X.belgi=()=>N.h?[39,Math.round(P.x/200)*200,Math.round(P.z/200)*200,N.t/1000,N.h,Math.floor(N.y/4)%50]:null;
+  const holat=h=>{N.h=h;N.kut=N.chaq=0;if(h)N.t=soat()};
+  // ishchi bir gapni har kelishda bir marta aytadi, bosilganda esa qayta
+  const degin=(k,qayta)=>{if(ay==k&&!qayta||G.gapda())return;ay=k;G.gapir([SERV[k]],{at:Mo.L(-4.6,.6)})};
   const yukla=()=>{if(I||yuk)return;yuk=1;import('./servis_ish.js').then(async m=>{const i=m.makeIsh(G,X);try{await G.tayyor?.()}catch{}I=i;yuk=0}).catch(e=>{yuk=0;xato=8;console.error(e)})};
-  const boshla=()=>{if(X.on)return;if(!I){yukla();G.toast('Servis tayyorlanmoqda, bir soniya kuting.');return}X.on=true;X.fast=0;X.bitti=0;X.st1='in';I.boshla()};
-  X.act=()=>Math.hypot(g[0]-P.x,g[1]-P.z)>11||F.on?null:{t:'Avto servis: kirish',f:boshla};
+  const pulKam=()=>G.save.money<ENGARZON,uz=()=>Math.hypot(g[0]-P.x,g[1]-P.z),
+    kir=()=>{N.h=0;ay='';X.on=true;X.fast=0;X.bitti=0;X.st1='in';holat(2);I.boshla()},
+    // yaqinda boshqa o'yinchi bo'lsa, oldin joy band qilinadi: ikki kishi birga bossa, bittasi navbatda qoladi
+    boshla=()=>{if(X.on||N.h==1)return;if(!I){yukla();G.toast('Servis tayyorlanmoqda, bir soniya kuting.');return}hisob();if(pulKam())return degin('kam',1);if(X.band||X.oldda)return navbat();const n=net(),q=n&&[...n.pl.values()].some(p=>p.d<150);if(!q)return kir();holat(1);N.kut=1.1},
+    navbat=()=>{const t=N.t,h=N.h;if(h!=3){holat(3);if(h==1)N.t=t}degin('band',1)},chiq=()=>{holat(0);ay='band'};
+  X.act=()=>{if(F.on||uz()>11)return null;if(N.h==1)return{t:'Darvoza ochilmoqda',f(){}};if(pulKam())return{t:'Avto servis: kamida 100 000 so‘m kerak',f:()=>degin('kam',1)};if(N.h==3)return{t:`Navbat: ${X.oldda+1}-o‘rindasiz. Navbatdan chiqish`,f:chiq};if(X.band||X.ortda)return{t:X.band?'Servis band: navbatga turish':'Avto servis: navbatga turish',f:navbat};return{t:'Avto servis: kirish',f:boshla}};
   X.skip=()=>{if(X.st1!='go')return;X.fast=X.fast?0:1;G.toast(X.fast?'Ish tezlashtirildi':'Odatdagi tezlik')};
-  X.tick=dt=>{const M=F.on?F:P,D=Math.hypot(Mo.x-M.x,Mo.z-M.z);if(xato>0)xato-=dt;if(D<95&&!xato)yukla();else if(D>190&&I&&!X.on){I.off();I=null}if(!I)return;I.qadam(dt*(X.on&&X.fast&&X.st1=='go'?3.2:1),M,D);if(X.on&&X.bitti)tugat(1)};
+  const navbatT=dt=>{hisob();const d=uz(),tur=!F.on&&Math.abs(P.v)<1,erk=G.erkin();
+    if(N.h==1){if(d>14||!erk||F.on)holat(0);else if(X.band)navbat();else if((N.kut-=dt)<=0)kir();return}
+    if(N.h==3){if(d>45||!erk||pulKam())return holat(0);if(!X.band&&!X.oldda&&I){if(!N.chaq){N.chaq=NAV_KUT;ay='';degin('navb');if(d>11)G.toast('Servisda navbatingiz keldi, darvoza oldiga keling')}N.chaq-=dt;/* chaqiriq aytib bo'lingach o'zi kiradi */if(tur&&d<11&&N.chaq<NAV_KUT-2.6){N.h=1;N.kut=1.1;N.chaq=0}else if(N.chaq<=0){holat(0);G.toast('Navbatingiz o‘tib ketdi. Kirish uchun darvoza oldiga qaytib keling.')}}else N.chaq=0;return}
+    if(d>24)ay='';else if(d<11&&tur&&erk){if(pulKam())degin('kam');else if(X.band)degin('band')}};
+  X.tick=dt=>{const M=F.on?F:P,D=Math.hypot(Mo.x-M.x,Mo.z-M.z);N.y+=dt;if(xato>0)xato-=dt;if(D<95&&!xato)yukla();else if(D>190&&I&&!X.on){I.off();I=null}
+    X.mijoz=!X.on&&!F.on&&Math.abs(P.v)<1&&uz()<11;if(D<95||N.h){if((nt-=dt)<0||N.h==1){const q=.25-Math.min(0,nt);nt=.25;if(!X.on)navbatT(N.h==1?dt:q);else hisob()}
+      // zalda qolib ketgan mashina (sahna uzilgan bo'lsa) tashqariga qo'yiladi
+      if(!X.on&&!F.on&&(yo-=dt)<0){yo=.5;const[u,v]=mah(P.x,P.z);if(u>IX0-.3&&u<IX1+.3&&v<-.4&&v>IZ&&G.erkin())tashqari()}}else X.band=null;
+    if(!I)return;I.qadam(dt*(X.on&&X.fast&&X.st1=='go'?3.2:1),M,D);
+    // kutayotganlar bo'lsa, tanlash oynasi ochiq qolib ketmaydi
+    if(X.on&&X.ortda&&I.sur()&&I.jim>TANLASH){G.toast('Boshqalar kutyapti, tanlash vaqti tugadi.');I.yop()}
+    if(X.on&&X.bitti)tugat(1)};
+  const tashqari=()=>{const p=Mo.L(KX+5,9.4);P.x=P.ox=p[0];P.z=P.oz=p[1];P.h=Mo.Hd(-1,0);P.vx=P.vz=P.v=P.st=0;P.y=0};
   X.cam=n=>I?.cam(n);
-  const tugat=ok=>{X.on=false;X.bye=ok?6:0;I?.tugat(ok);G.cine(false);document.body.classList.remove('wash');if(F.on)G.getIn();G.done()};
-  X.end=()=>{if(X.on)tugat(0)};Object.defineProperty(X,'I',{get:()=>I});return X}
+  const tugat=ok=>{X.on=false;holat(0);X.bye=ok?6:0;I?.tugat(ok);if(!ok)tashqari();G.cine(false);document.body.classList.remove('wash');if(F.on)G.getIn();G.done()};
+  X.end=()=>{if(X.on)tugat(0);holat(0)};Object.defineProperty(X,'I',{get:()=>I});return X}
 /** Moyka va servis o'yinga bitta obyekt bo'lib ko'rinadi */
 export const ulash=(a,b)=>({fov:60,a,b,get on(){return a.on||b.on},get yuv(){return a.on},get w(){return a.w},get st(){return b.on?b.st1:a.st},get fast(){return b.on?b.fast:a.fast},skip(){(b.on?b:a).skip()},act(){return b.act()||a.act()},piyoda(){return a.piyoda()},tick(dt,s){a.tick(dt,s);b.tick(dt)},dirtTick:dt=>a.dirtTick(dt),cam(n){(b.on?b:a).cam(n)},end(){a.end();b.end()}});
