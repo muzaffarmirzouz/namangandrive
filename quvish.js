@@ -40,7 +40,7 @@ export function makeChase(G){
     for(const o of CH.D){if(Math.abs(o.x-q.x)>7||Math.abs(o.z-q.z)>7)continue;const r=obb(q.x,q.z,q.h,2.3,.85,o.x,o.z,o.h,o.l,o.w);if(!r||r[2]>1.6)continue;q.x+=r[0]*r[2];q.z+=r[1]*r[2];const k=Math.cos(q.h)*r[0]+Math.sin(q.h)*r[1];if(k<0)q.v*=Math.max(0,1+k)}
     // devorlar
     for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
-    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:near(q.x,q.z).d>.1&&near(q.x,q.z).d<3.6&&!W.brd(q.x,q.z)?.165:.01+W.hill(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
+    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:Math.max(.01,W.yo(q.x,q.z))+W.tp(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
     if(q.v<1.4&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(D>210&&L.length>30||q.st>3.5||D>420){if(!spawn(q))off(q)}
     setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
     const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(-q.yw*q.v*.0095,-.08,.08)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
@@ -50,6 +50,6 @@ export function makeChase(G){
     CH.want=Math.min(N,1+Math.floor(CH.t/11));let n=0,m=1e9;for(let i=0;i<N;i++){const q=A[i];if(!q.on){if(i<CH.want&&(CH.nt-=dt)<0){CH.nt=.7;if(spawn(q)&&i>=CH.maxn){CH.maxn=i+1;CH.news=i+1}}if(!q.on)continue}n++;m=Math.min(m,step(q,i,dt));CH.bars(q.m,i*.17)}CH.n=n;CH.d=m;
     CH.hid=m>150?CH.hid+dt:Math.max(0,CH.hid-dt*2);const v=clamp(1-m/170,.08,1);snd.sirenVol(v);{const D=A.filter(q=>q.on).map(q=>Math.hypot(q.x-P.x,q.z-P.z)).sort((a,b)=>a-b);snd.siren2(D.length>1?clamp(1-D[1]/170,0,1)*.7:0)}return m};
   // qurshash: mashinalar o'yinchi atrofiga joylashadi. Birinchisi (dpc) alohida turadi
-  CH.ring=sig=>{const c=Math.cos(P.h),s=Math.sin(P.h),Q=[[6.4,-.7,2.55],[5.6,4.0,-2.3],[-9.6,4.3,.35],[-16.5,.4,.1],[10.5,2.4,2.9],[-22.5,.3,0],[13,-1.2,3.0]];let k=0;for(const q of A){let ok=0;while(q.on&&k<Q.length&&!ok){const p=Q[k++],x=P.x+c*p[0]-s*p[1],z=P.z+s*p[0]+c*p[1],h=P.h+p[2];if(!sig(x,z,h,2.5))continue;ok=1;q.x=x;q.z=z;q.h=h;q.v=0;q.fx=1;const y=(near(x,z).d>.1&&near(x,z).d<3.6?.165:.01)+W.hill(x,z);q.m.visible=true;q.m.rotation.z=0;setObj(q.m,x,y,z,q.h)}if(ok)continue;q.on=0;q.x=q.z=9999;q.m.visible=false}CH.on=false};
+  CH.ring=sig=>{const c=Math.cos(P.h),s=Math.sin(P.h),Q=[[6.4,-.7,2.55],[5.6,4.0,-2.3],[-9.6,4.3,.35],[-16.5,.4,.1],[10.5,2.4,2.9],[-22.5,.3,0],[13,-1.2,3.0]];let k=0;for(const q of A){let ok=0;while(q.on&&k<Q.length&&!ok){const p=Q[k++],x=P.x+c*p[0]-s*p[1],z=P.z+s*p[0]+c*p[1],h=P.h+p[2];if(!sig(x,z,h,2.5))continue;ok=1;q.x=x;q.z=z;q.h=h;q.v=0;q.fx=1;const y=Math.max(.01,W.yo(x,z))+W.tp(x,z);q.m.visible=true;q.m.rotation.z=0;setObj(q.m,x,y,z,q.h)}if(ok)continue;q.on=0;q.x=q.z=9999;q.m.visible=false}CH.on=false};
   CH.still=()=>{A.forEach((q,i)=>{if(q.on)CH.bars(q.m,i*.17)})};CH.clear=()=>{for(const q of A)off(q)};
   return CH}
