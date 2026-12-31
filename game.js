@@ -167,7 +167,7 @@ await loadHi(GAR[clamp(save.car|0,0,GAR.length-1)][0]).catch(()=>{});await Promi
 const ypxT=i=>i%2&&hasHi('malibu')?'malibu':'gentra';
 let car,cu,CAR;const RQ=()=>save.raqam||(CAR[0]=='sparkn'?'50 M 202 QA':'50 N 777 DR');
 // UZB raqami akkauntniki: ro'yxatini akkaunt serveri yuritadi, bitta raqam ikki kishiga tushmaydi. Hamma mashinasiga shu raqamni taqadi
-const uzN=()=>AK.nom?save.uzb|0:0,tunS=(i=save.car)=>{const t=save.tun?.[i];return t&&{...t,n:uzN()}};
+const uzN=()=>AK.nom?save.uzb|0:0,tunS=(i=save.car)=>({...save.tun?.[i],n:uzN()});
 // mashinada hozir turgan raqam: servisda olingan UZB raqami yoki o'yinchining o'ziniki
 const RQU=()=>{const t=tunT(tunS());return t.r==UZB?uzbR(t.n):RQ()};function setCar(i){save.car=i;CAR=GAR[i];if(car){scene.remove(car);tunQoy(car,null)}if(!hasHi(CAR[0]))loadHi(CAR[0]).then(()=>{if(CAR[0]==GAR[i][0]){const v=car.visible;setCar(i);car.visible=v;if(mode=='play')showDmg()}}).catch(()=>{});car=makeCar(CAR[0],COLORS[save.color][1],{route:CAR[0]=='damas'?'4':'',hi:true,name:RQ()});scene.add(car);cu=car.userData;try{fixN(car)}catch{}tunQoy(car,tunS(i))}setCar(clamp(save.car|0,0,GAR.length-1));
 // fara oldidagi yaqin narsa (mashina, odam, bordyur) kuyib oqarib ketmasin: 10 metrdan yaqinda yorug'lik boshqa kuchaymaydi
