@@ -1,14 +1,16 @@
-// Porshcha va Bemve motori: haqiqiy Porsche va BMW yozuvlaridan yasalgan halqalar (yasa/motor.py, manbalari CREDITS.md da).
-// Fayl faqat shu mashina minilganda yoki yaqinda boshqa o'yinchi shunday mashinada yurganda yuklanadi (har biri 130 KB dan kam, ochilganda taxminan 1 MB).
+// Porshcha, Bemve va Boy Aka motori: haqiqiy Porsche, BMW va Mercedes-AMG (G63) yozuvlaridan yasalgan halqalar (yasa/motor.py, manbalari CREDITS.md da).
+// Fayl faqat shu mashina minilganda yoki yaqinda boshqa o'yinchi shunday mashinada yurganda yuklanadi (har biri 140 KB gacha, ochilganda taxminan 1 MB).
 // h - halqalar: [boshi, uzunligi, aylanishi], p - gaz qo'yilgandagi portlashlar: [boshi, uzunligi], birinchi to'rttasi kattasi
 const J={
  porsh:{h:[[0.21,1.26235,1180],[1.77235,0.43152,2470],[2.50387,0.45629,3464],[3.26017,1.34029,5193],[4.90046,1.28692,7200]],
   p:[[6.39738,0.24],[6.75737,0.2],[7.07737,0.26],[7.45737,0.18],[7.75737,0.13],[8.00737,0.12],[8.24737,0.12],[8.48738,0.15]]},
  x6:{h:[[0.21,2.06083,757],[2.57083,1.36596,2050],[4.23679,0.6719,3500],[5.20869,1.07796,4700],[6.58665,1.37281,6200]],
-  p:[[8.16946,0.24],[8.52946,0.2],[8.84946,0.26],[9.22946,0.18],[9.52946,0.13],[9.77946,0.12],[10.01946,0.12],[10.25946,0.15]]}};
-// i - salt yurish, k - o'yindagi aylanishni haqiqiysiga o'tkazish, c - eng yuqorisi, f - tiniqligi, v - balandligi
-const S={porsh:{i:1180,k:1.72,c:8100,f:1.15,v:1},x6:{i:757,k:1.40,c:6600,f:1.05,v:1.22}};
-export const SPORT=t=>!!S[t];
+  p:[[8.16946,0.24],[8.52946,0.2],[8.84946,0.26],[9.22946,0.18],[9.52946,0.13],[9.77946,0.12],[10.01946,0.12],[10.25946,0.15]]},
+ g900:{h:[[0.21,1.54333,700],[2.05333,1.27638,1600],[3.62971,1.13219,2400],[5.0619,0.8689,3450],[6.23079,1.07504,4800],[7.60583,1.3826,6250]],
+  p:[[9.19844,0.24],[9.55844,0.2],[9.87844,0.26],[10.25844,0.24],[10.61844,0.13],[10.86844,0.13],[11.11844,0.12],[11.35844,0.14]]}};
+// i - salt yurish, k - o'yindagi aylanishni haqiqiysiga o'tkazish, c - eng yuqorisi, f - tiniqligi, v - balandligi, p - portlashlar balandligi
+const S={porsh:{i:1180,k:1.72,c:8100,f:1.15,v:1},x6:{i:757,k:1.40,c:6600,f:1.05,v:1.22},g900:{i:700,k:1.14,c:6400,f:1.05,v:1.2,p:1.4}};
+export const OVOZ=t=>!!S[t];// haqiqiy motor yozuvi bor mashina
 const chek=(x,a,b)=>x<a?a:x>b?b:x;
 export class Motor{
   constructor(snd){this.s=snd;this.B={};this.V=new Map()}
@@ -29,5 +31,5 @@ export class Motor{
     if(t-v.te<.034)return;v.te=t;const s=(p,x,q=.04)=>p.setTargetAtTime(x,t,q),L=v.L;
     for(let i=0;i<L.length;i++){const l=L[i],o=L[i-1],n=L[i+1];let w;if(R<=l.r)w=o?Math.max(0,(R-o.r)/(l.r-o.r)):1;else w=n?Math.max(0,1-(R-l.r)/(n.r-l.r)):1;s(l.w.gain,Math.sin(w*Math.PI/2));s(l.s.playbackRate,chek(R/l.r,.45,1.9),.03)}
     s(v.f.frequency,Math.min(12000,(520+R*.34+h*(1500+R*1.05))*k.f));s(v.g.gain,bal*k.v*(.42+.50*h+.14*R/k.c)*(sh?.8:1));if(v.p.pan)s(v.p.pan,pan,.08)}
-  pop(v,at,bal,kat){const P=J[v.t].p,i=Math.random()<.18+.34*kat?Math.random()*4|0:4+(Math.random()*4|0),[b,l]=P[i],a=this.s.a,s=a.createBufferSource(),g=a.createGain();s.buffer=this.B[v.t]?.b;if(!s.buffer)return;s.playbackRate.value=.82+Math.random()*.5;g.gain.value=bal*(i<4?1.15:1.0);s.connect(g);g.connect(v.po);s.onended=()=>g.disconnect();s.start(at,Math.max(0,b+this.B[v.t].d),l)}
+  pop(v,at,bal,kat){const P=J[v.t].p,i=Math.random()<.18+.34*kat?Math.random()*4|0:4+(Math.random()*4|0),[b,l]=P[i],a=this.s.a,s=a.createBufferSource(),g=a.createGain();s.buffer=this.B[v.t]?.b;if(!s.buffer)return;s.playbackRate.value=.82+Math.random()*.5;g.gain.value=bal*(i<4?1.15:1.0)*(S[v.t].p||1);s.connect(g);g.connect(v.po);s.onended=()=>g.disconnect();s.start(at,Math.max(0,b+this.B[v.t].d),l)}
 }

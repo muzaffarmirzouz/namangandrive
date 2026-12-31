@@ -1,14 +1,14 @@
-// Porshcha va Bemve: drift va g'ildirak tutuni; shu mashinalarning motori (motor.js) ham shu yerdan boshqariladi.
+// Porshcha va Bemve: drift va g'ildirak tutuni; haqiqiy yozuvli motorlar (motor.js; Boy Aka ham) ham shu yerdan boshqariladi.
 // Boshqarish: burilib turib qo'l tormozi (probel yoki ekrandagi tugma) - katta burchak, gaz bilan ushlab turiladi; gazni bosib uzoq burilsa - kichik burchak.
 // Teskari burish yoki gazni qo'yish mashinani tekislaydi. Boshqa o'yinchilarniki server orqali keladigan holatdan (yo'nalish va yurish yo'li farqidan) hisoblanadi.
 import * as T from 'three';
 import {HW} from './relyef.js';
 import {U,clamp,sm} from './util.js';
-import {Motor,SPORT} from './motor.js';
-export {SPORT};
+import {Motor,OVOZ} from './motor.js';
 const bur=d=>Math.atan2(Math.sin(d),Math.cos(d));
 // qol - qo'l tormozi bilan eng katta burchak, gaz - faqat gaz bilan, kuch - burilish kuchi, tez - gaz bilan sirpanish boshlanadigan tezlik, ws - joyidan qo'zg'alganda tutun
 const K={porsh:{qol:.80,gaz:.33,kuch:7.6,tez:9.5,ws:1,tut:1},x6:{qol:.64,gaz:.24,kuch:7,tez:11,ws:.6,tut:.72}};
+export const SPORT=t=>!!K[t];// drift qiladigan mashina
 
 /* ---- Tutun: zarracha tug'ilganda bir marta yoziladi, qolganini videokarta hisoblaydi ---- */
 export function makeTutun(scene,{low,touch}){const N=low?46:touch?100:230,UM=low?1.05:touch?1.5:2.3,g=new T.BufferGeometry(),A=(n)=>{const a=new T.BufferAttribute(new Float32Array(N*n),n).setUsage(T.DynamicDrawUsage);return a},p=A(3),v=A(4),k=A(4);g.setAttribute('position',p);g.setAttribute('v',v);g.setAttribute('k',k);v.array.fill(-99);
@@ -44,10 +44,10 @@ export function makeSport({scene,snd,P,F,net,GAR,near,cam,low,touch}){const TU=m
   const orqa=(tut,x,y,z,h,vx,vz,k,o,dt,ish)=>{o.tu=(o.tu||0)+E*tut*(.35+.65*k)*dt;while(o.tu>1){o.tu--;const s=(o.tp=!o.tp)?.72:-.72,c=Math.cos(h),n=Math.sin(h);TU.qosh(x-c*1.3-n*s,y,z-n*1.3+c*s,vx-c*ish,vz-n*ish,k)}};
   // boshqa o'yinchining motori: aylanishi tezligidan, gazi tezlanishidan taxmin qilinadi
   const uz=(p,dt)=>{const o=p.sp??={v:p.v||0,a:0,g:1,r:900,gz:0,x:p.x,z:p.z,vx:0,vz:0},k=1-Math.exp(-dt*7),d=Math.max(dt,.004);o.vx+=((p.x-o.x)/d-o.vx)*k;o.vz+=((p.z-o.z)/d-o.vz)*k;o.x=p.x;o.z=p.z;const v=Math.hypot(o.vx,o.vz);if(v>95){o.vx=o.vz=0;return o}o.a+=((v-o.v)/d-o.a)*(1-Math.exp(-dt*4));o.v=v;if(o.a>.7)o.gz=1;else if(o.a<-.25||v<1)o.gz=0;const G=[0,13.5,7.4,5,3.7,3],q=i=>v*31.8*G[i];o.sh=0;if(o.g<5&&q(o.g)>2700+2000*o.gz){o.g++;o.sh=1}else if(o.g>1&&q(o.g)<1350+950*o.gz)o.g--;o.r+=(clamp(q(o.g),850,6200)-o.r)*Math.min(1,dt*8);o.b=v>5&&(p.v||0)>0?bur(p.h-Math.atan2(o.vz,o.vx)):0;return o};
-  return{TU,M,tick(dt,play,pr){const men=GAR(),sp=SPORT(men),ovoz=snd.a&&snd.a.state=='running';
-      {const v=play&&sp&&snd.a?M.ovoz('men',men):null;if(!sp)M.yop('men');snd.mq=!!v;if(v){const d=F.on?Math.hypot(F.x-P.x,F.z-P.z):0,sh=P.sh>.2&&!(sh0>.2);sh0=P.sh;M.yur(v,dt,{rpm:P.rpm,gaz:F.on?0:P.thr||0,sir:Math.max(P.ws||0,P.da?.45:0),bal:Math.max(0,1-d/32)**2,sh:sh&&P.thr})}}
+  return{TU,M,tick(dt,play,pr){const men=GAR(),sp=SPORT(men),mt=OVOZ(men),ovoz=snd.a&&snd.a.state=='running';
+      {const v=play&&mt&&snd.a?M.ovoz('men',men):null;if(!mt)M.yop('men');snd.mq=!!v;if(v){const d=F.on?Math.hypot(F.x-P.x,F.z-P.z):0,sh=P.sh>.2&&!(sh0>.2);sh0=P.sh;M.yur(v,dt,{rpm:P.rpm,gaz:F.on?0:P.thr||0,sir:sp?Math.max(P.ws||0,P.da?.45:0):0,bal:Math.max(0,1-d/32)**2,sh:sh&&P.thr})}}
       if(play&&sp&&!F.on){const k=Math.max(P.ws>.18?P.ws:0,P.da&&Math.abs(P.db)>.10?clamp((Math.abs(P.db)-.05)*2.1,.2,1):0);if(k&&near(P.x,P.z).d<.3)orqa(K[men].tut,P.x,P.y||0,P.z,P.h,P.vx*.16,P.vz*.16,k,P,dt,P.ws*2.4)}
       // yaqindagi boshqa o'yinchilar: tutuni hammasiniki, ovozi faqat eng yaqiniki
-      let bz=null,bd=62;if(net.on)for(const p of net.pl.values()){const b=p.b[p.b.length-1],t=b&&!b.foot&&!p.kl&&p.car?.visible?net.types[b.ty]:null;if(!SPORT(t)||p.x===undefined){p.sp=null;continue}if(p.d>95)continue;const o=uz(p,dt),a=Math.abs(o.b||0);if(a>.14&&a<1.35)orqa(K[t].tut,p.x,p.car.position.y,p.z,p.h,o.vx*.16,o.vz*.16,clamp((a-.05)*2.1,.2,1),o,dt,0);if(p.d<bd){bd=p.d;bz=p;bz.st_=t}}
+      let bz=null,bd=62;if(net.on)for(const p of net.pl.values()){const b=p.b[p.b.length-1],t=b&&!b.foot&&!p.kl&&p.car?.visible?net.types[b.ty]:null;if(!OVOZ(t)||p.x===undefined){p.sp=null;continue}if(p.d>95)continue;const o=uz(p,dt),a=Math.abs(o.b||0);if(SPORT(t)&&a>.14&&a<1.35)orqa(K[t].tut,p.x,p.car.position.y,p.z,p.h,o.vx*.16,o.vz*.16,clamp((a-.05)*2.1,.2,1),o,dt,0);if(p.d<bd){bd=p.d;bz=p;bz.st_=t}}
       if(bz&&play&&!low&&snd.a&&!net.sokin?.()){if(this.bk!=bz.id){if(this.bk!==undefined)M.yop('u');this.bk=bz.id}const v=M.ovoz('u',bz.st_);if(v){const o=bz.sp,e=cam.matrixWorld.elements,x=bz.x-cam.position.x,z=bz.z-cam.position.z;M.yur(v,dt,{rpm:o.r,gaz:o.gz,bal:(1-bd/62)**2*.75,pan:clamp((x*e[0]+z*e[2])/Math.max(7,Math.hypot(x,z))*.8,-.8,.8),sh:o.sh})}}else if(this.bk!==undefined){M.yop('u');this.bk=undefined}
       TU.tick(pr)}}}
