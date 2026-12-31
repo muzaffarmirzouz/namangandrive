@@ -2,7 +2,7 @@
 // 1) Qo'lda (hozirgi holat): o'yinchi oddiy Click/Payme havolasi orqali to'laydi va "To'ladim" ni bosadi. O'yin egasi pul tushganini Click/Payme'da
 //    ko'rib, botdagi tugma bilan tasdiqlaydi. Tasdiqlanmaguncha pul berilmaydi. Bot egasiga ulanmagan bo'lsa, sotuv yopiq turadi.
 //    Click va Payme to'lov haqida Telegram guruhga xabar yozadi (CLICKUZ, PaymeBusinessNotifier). Bot o'sha guruhda bo'lsa, xabarni o'qib, buyurtmani
-//    o'zi tasdiqlaydi: Click'da buyurtma raqami (ND-7), Payme'da kartaning oxirgi 4 raqami bo'yicha. Mos kelmasa, egasidan so'raydi.
+//    o'zi tasdiqlaydi: Click'da buyurtma raqami (ND-7), Payme'da to'lovdan oldin yozilgan kartaning oxirgi 4 raqami bo'yicha. Mos kelmasa, egasidan so'raydi.
 // 2) Avtomatik: Railway'ga CLICK_SECRET yoki PAYME_KEY kiritilsa, to'lovni Click (SHOP API) yoki Payme (Merchant API) ning o'zi tasdiqlaydi.
 // To'langan pul saqlangan o'yinga yozilmaydi (brauzer uni har 30 soniyada bosib yozadi). Server faqat akkauntga jami qancha pul
 // to'langanini biladi, brauzer esa saqlangan o'yinida qanchasini qo'shganini belgilab boradi va farqini oladi. Shuning uchun pul ikki marta
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
     kutS:q('SELECT count(*) n FROM buyurtma WHERE akk=? AND holat=2'),radS:q('SELECT count(*) n FROM buyurtma WHERE akk=? AND holat=-1 AND t>?'),royx:q('SELECT * FROM buyurtma WHERE holat=2 ORDER BY t LIMIT 10'),kutJ:q('SELECT count(*) n FROM buyurtma WHERE holat=2'),savdo:q('SELECT count(*) n,count(DISTINCT akk) o,coalesce(sum(narx),0) s,count(tashqi) a FROM buyurtma WHERE holat=1 AND tolandi>=?'),
     man:q('SELECT * FROM manba WHERE chat=? AND bot=? AND usul=?'),manQ:q('INSERT INTO manba(chat,bot,usul,nom) VALUES(?,?,?,?)'),manI:q('SELECT * FROM manba WHERE id=?'),manH:q('UPDATE manba SET holat=? WHERE id=?'),manU:q('SELECT count(*) n FROM manba WHERE usul=? AND holat=1'),manK:q('SELECT count(*) n FROM manba WHERE usul=? AND holat=0'),
     xb:q('SELECT * FROM xabarnoma WHERE usul=? AND id=?'),xbQ:q('INSERT INTO xabarnoma(usul,id,manba,summa,karta,nd,vaqt) VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING'),xbE:q('UPDATE xabarnoma SET manba=0 WHERE usul=? AND id=?'),xbB:q('UPDATE xabarnoma SET buyurtma=? WHERE usul=? AND id=?'),xbM:q('SELECT * FROM xabarnoma WHERE manba=? AND buyurtma IS NULL'),
-    xbK:q("SELECT x.* FROM xabarnoma x LEFT JOIN manba m ON m.id=x.manba WHERE x.usul='payme' AND x.karta=? AND x.buyurtma IS NULL AND (x.manba=0 OR m.holat=1) ORDER BY x.vaqt"),dedK:q("SELECT * FROM buyurtma WHERE usul='payme' AND holat=2 AND t BETWEEN ? AND ? ORDER BY t"),
+    xbK:q("SELECT x.* FROM xabarnoma x LEFT JOIN manba m ON m.id=x.manba WHERE x.usul='payme' AND x.karta=? AND x.buyurtma IS NULL AND (x.manba=0 OR m.holat=1) ORDER BY x.vaqt"),dedK:q("SELECT * FROM buyurtma WHERE usul='payme' AND holat IN(0,2) AND izoh IS NOT NULL AND t BETWEEN ? AND ? ORDER BY t"),karta:q('UPDATE buyurtma SET izoh=?,t=? WHERE id=? AND holat=0'),
     p:q('SELECT * FROM payme WHERE id=?'),pB:q('SELECT * FROM payme WHERE buyurtma=? AND holat=1'),pQ:q('INSERT INTO payme(id,buyurtma,vaqt,yaratildi) VALUES(?,?,?,?)'),pOk:q('UPDATE payme SET holat=2,bajarildi=? WHERE id=?'),pY:q('UPDATE payme SET holat=?,bekor=?,sabab=? WHERE id=?'),pR:q('SELECT p.*,b.narx FROM payme p JOIN buyurtma b ON b.id=p.buyurtma WHERE p.vaqt BETWEEN ? AND ? ORDER BY p.vaqt')};
   const bir=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
   const teng=(a,b)=>{const h=s=>createHash('sha256').update(String(s)).digest();return timingSafeEqual(h(a),h(b))};
@@ -55,16 +55,17 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
   const kart4=b=>/(?<!\d)(\d{4})(?!\d)/.exec(b.izoh||'')?.[1];
   // To'lovni buyurtmaga biriktiradi va pulni beradi. Bitta xabarnoma bitta buyurtmaga ishlatiladi
   function ber(x,b){const ok=bir(()=>{S.xbB.run(b.id,x.usul,x.id);return S.tola.run(Date.now(),x.id,b.id).changes});if(ok){b=S.ol.get(b.id);ayt(b,false,QAYTAR(b))}return b}
+  const nomzod=x=>S.dedK.all(x.vaqt-108e5,x.vaqt+108e5).filter(b=>kart4(b)==x.karta);
   function mosla(x){if(x.buyurtma||avto().includes(x.usul))return null;
     if(x.usul=='click'){const b=x.nd&&S.ol.get(x.nd);if(!b||b.usul!='click'||x.summa!==b.narx)return null;
       if(b.holat==1){if(!b.tashqi){db.prepare('UPDATE buyurtma SET tashqi=? WHERE id=?').run(x.id,b.id);S.xbB.run(b.id,x.usul,x.id);return b} // egasi qo'lda tasdiqlab bo'lgan
         return ber(x,S.ol.get(Number(S.qosh.run(b.akk,'click',b.narx,b.pul,Date.now()).lastInsertRowid)))} // shu havola bilan ikkinchi marta to'langan
       return ber(x,b)}
-    // Payme: "To'ladim" to'lovdan keyingi 3 soat ichida bosilgan (soat farqiga 10 daqiqa) va karta raqamining oxiri bir xil. Ikki akkauntda mos kelsa, egasi hal qiladi
-    if(!x.karta||x.summa!==NARX)return null;const L=S.dedK.all(x.vaqt-6e5,x.vaqt+108e5).filter(b=>kart4(b)==x.karta);return L.length&&L.every(b=>b.akk==L[0].akk)?ber(x,L[0]):null}
+    // Payme: karta raqamining oxiri to'lovdan oldin yozilgan yoki "To'ladim" keyin bosilgan (3 soat ichida). Ikki akkauntda mos kelsa, egasi hal qiladi
+    if(!x.karta||x.summa!==NARX)return null;const L=nomzod(x);return L.length&&L.every(b=>b.akk==L[0].akk)?ber(x,L[0]):null}
   // Nega mos kelgani yoki kelmagani logdan bilinsin: karta raqami, ism va akkauntlar yozilmaydi
-  const soat=t=>new Date(t+5*36e5).toISOString().slice(5,19),izla=x=>{const L=S.dedK.all(x.vaqt-6e5,x.vaqt+108e5),K=L.filter(b=>kart4(b)==x.karta),b=x.buyurtma&&S.ol.get(x.buyurtma);
-    return`${x.usul} xabari ${soat(x.vaqt)}, ${x.summa===NARX?'50 000':'boshqa summa'}, karta ${x.karta?'bor':"yo'q"}, manba ${x.manba?S.manI.get(x.manba)?.holat:'egasi'}, ${b?`buyurtma #${b.id} holati ${b.holat}`:`mos kelmadi: shu vaqtda "To'ladim" ${L.length} ta, kartasi bir xil ${K.length} ta, ${new Set(K.map(b=>b.akk)).size} akkauntda`}`};
+  const soat=t=>new Date(t+5*36e5).toISOString().slice(5,19),izla=x=>{const L=S.dedK.all(x.vaqt-108e5,x.vaqt+108e5),K=nomzod(x),b=x.buyurtma&&S.ol.get(x.buyurtma);
+    return`${x.usul} xabari ${soat(x.vaqt)}, ${x.summa===NARX?'50 000':'boshqa summa'}, karta ${x.karta?'bor':"yo'q"}, manba ${x.manba?S.manI.get(x.manba)?.holat:'egasi'}, ${b?`buyurtma #${b.id} holati ${b.holat}`:`mos kelmadi: shu vaqtda karta yozgan ${L.length} ta, kartasi bir xil ${K.length} ta, ${new Set(K.map(b=>b.akk)).size} akkauntda`}`};
   // m: Telegram xabari. egasi: o'yin egasi xabarni botga o'zi yubordi, unda javob matni qaytadi
   function guruh(m,egasi){const x=oqi(m.text||m.caption);if(!x){if(!egasi)console.log('guruhdagi bot xabari to\'lov deb o\'qilmadi:',m.chat.id);return null}const bor=S.xb.get(x.usul,x.id);
     if(!x.ok){if(x.bekor&&bor?.buyurtma&&!egasi&&S.man.get(m.chat.id,m.from.id,x.usul)?.holat==1){const b=S.ol.get(bor.buyurtma);if(b.holat==1)yubor(BOT.egasiga('⚠️ <b>To‘lov bekor qilingan ko‘rinadi</b>\n'+matn(b),QAYTAR(b)))}return egasi?'Bu xabarda to‘lov o‘tgani yozilmagan.':null}
@@ -77,6 +78,7 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
     if(bor){if(egasi&&!bor.buyurtma)S.xbE.run(x.usul,x.id)}else S.xbQ.run(x.usul,x.id,man?.id||0,x.summa,x.karta,x.nd,x.vaqt);
     const y=S.xb.get(x.usul,x.id);if(egasi&&y.buyurtma)return`Bu to‘lov allaqachon hisobga olingan: #${y.buyurtma}.`;if(!egasi&&man.holat!=1)return null;const b=mosla(y);console.log(izla(S.xb.get(x.usul,x.id)));
     if(b)return egasi?`✅ To‘lov #${b.id} buyurtmaga mos keldi, ${BOT.e(S.nom.get(b.akk)?.nom)} ga o‘yin puli berildi.`:null;
+    if(x.usul=='payme'&&!egasi&&!bor&&x.karta){const K=nomzod(x).slice(0,5);if(K.length>1)yubor(BOT.egasiga(`⚠️ <b>Payme’da ${fmt(x.summa)} so‘m tushdi</b>, lekin bir xil karta raqamini bir nechta akkaunt yozgan. Kim to‘laganini tanlang:`,K.map(b=>[{text:`#${b.id} ${S.nom.get(b.akk)?.nom||''}`,callback_data:'tlha'+b.id}])))}
     if(x.nd&&!egasi&&!bor)yubor(BOT.egasiga(`⚠️ Click’da ND-${x.nd} uchun ${fmt(x.summa)} so‘m tushdi, lekin buyurtmaga mos kelmadi. O‘yin puli berilmadi.`));
     return egasi?'To‘lov ko‘rindi, lekin unga mos buyurtma topilmadi. O‘yinchi «To‘ladim» ni bossa va karta raqami to‘g‘ri kelsa, o‘zi tasdiqlanadi.':null}
   const kuzat=u=>S.manU.get(u).n>0;
@@ -92,7 +94,9 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
     const m=/^tl(ha|yoq)(\d+)$/.exec(k);if(!m){const L=S.royx.all(),n=S.kutJ.get().n;return[[hisob(BOT.kun())+(n>L.length?`\n\nEng eski ${L.length} tasi quyida:`:'')],...L.map(b=>[SAVOL+matn(b),TUG(b)])]}
     const b=S.ol.get(+m[2]);if(!b)return[['Bunday buyurtma yo‘q.']];
     if(avto().includes(b.usul))return[[`Bu to‘lovni ${NOM[b.usul]} o‘zi tasdiqlaydi.`]];
-    if(m[1]=='ha'){if(!S.tola.run(Date.now(),null,b.id).changes)return[[`#${b.id} allaqachon tasdiqlangan.`]];yubor(BOT.oyinchiga(b.akk,`✅ To‘lovingiz tasdiqlandi: o‘yinda +${fmt(b.pul)} so‘m.`));return[[`✅ #${b.id} tasdiqlandi, ${BOT.e(S.nom.get(b.akk)?.nom)} ga ${fmt(b.pul)} so‘m o‘yin puli berildi.`,[[{text:'↩️ Xato bosdim, qaytarib olish',callback_data:'tlyoq'+b.id}]]]]}
+    if(m[1]=='ha'){if(b.holat==1)return[[`#${b.id} allaqachon tasdiqlangan.`]];
+      // shu to'lovning guruhdagi xabari bo'lsa, u ham band qilinadi: aks holda boshqa odam o'sha xabar bo'yicha pul olishi mumkin
+      const k=b.usul=='payme'&&kart4(b),x=k&&S.xbK.all(k).find(x=>x.summa===b.narx&&Math.abs(x.vaqt-b.t)<=108e5);if(x)S.xbB.run(b.id,x.usul,x.id);S.tola.run(Date.now(),x?x.id:null,b.id);yubor(BOT.oyinchiga(b.akk,`✅ To‘lovingiz tasdiqlandi: o‘yinda +${fmt(b.pul)} so‘m.`));return[[`✅ #${b.id} tasdiqlandi, ${BOT.e(S.nom.get(b.akk)?.nom)} ga ${fmt(b.pul)} so‘m o‘yin puli berildi.`,[[{text:'↩️ Xato bosdim, qaytarib olish',callback_data:'tlyoq'+b.id}]]]]}
     if(b.holat==-1)return[[`#${b.id} allaqachon rad etilgan.`,[[{text:'✅ Baribir tasdiqlash',callback_data:'tlha'+b.id}]]]];S.bekor.run(b.id);
     yubor(BOT.oyinchiga(b.akk,b.holat==1?`↩️ #${b.id} to‘lovi bekor qilindi, berilgan o‘yin puli qaytarib olindi.`:`❌ #${b.id} to‘lovi topilmadi, shuning uchun o‘yin puli berilmadi.`));return[[`❌ #${b.id} rad etildi${b.holat==1?', berilgan o‘yin puli qaytarib olinadi':''}.`,[[{text:'✅ Baribir tasdiqlash',callback_data:'tlha'+b.id}]]]]},guruh,hisob);
   // Brauzer so'rovlari
@@ -100,9 +104,13 @@ CREATE TABLE IF NOT EXISTS xabarnoma(usul TEXT NOT NULL,id TEXT NOT NULL,manba I
     '/tolov/holat'(m){const j={usul:usullar(),narx:NARX,pul:PUL};if(!m.token)return j;const a=kim(m);const o=S.oxirgi.get(a.id);return{...j,id:a.id,jami:S.jami.get(a.id).j,oxirgi:o?[o.id,o.holat]:null}},
     '/tolov/och'(m){const a=kim(m);if(!usullar().includes(m.usul))throw new Xato(400,'Bu to‘lov usuli hozir ishlamayapti.');if(soni('t'+a.id)>=20)throw new Xato(429,'Juda ko‘p urinish bo‘ldi. Bir soatdan keyin qayta urinib ko‘ring.');sana('t'+a.id,36e5);
       const qol=!avto().includes(m.usul),id=qol&&S.ochiq.get(a.id,m.usul)?.id||Number(S.qosh.run(a.id,m.usul,NARX,PUL,Date.now()).lastInsertRowid);return{buyurtma:id,havola:havola(S.ol.get(id)),qol}},
+    // Payme: karta raqamining oxirgi 4 tasi to'lovdan oldin yoziladi. To'lov xabari kelganda buyurtma shu bo'yicha topiladi, o'yinchi qaytib "To'ladim" ni bosishi shart emas.
+    // Bu yerda oldin kelgan xabarlar qidirilmaydi: aks holda raqamlarni birma-bir sinab, birovning to'lovini olish mumkin bo'lardi
+    '/tolov/karta'(m){const a=kim(m),b=S.ol.get(Number.isSafeInteger(m.buyurtma)?m.buyurtma:0);if(!b||b.akk!=a.id||b.usul!='payme'||avto().includes('payme'))throw new Xato(404,'Bunday buyurtma yo‘q.');if(!/^\d{4}$/.test(m.karta))throw new Xato(400,'Karta raqamining oxirgi 4 tasini yozing.');
+      if(!S.karta.run(m.karta,Date.now(),b.id).changes)throw new Xato(409,'Bu buyurtma yopilgan. Oynani qayta oching.');return{}},
     // Qo'lda tekshiriladigan to'lov: o'yinchi to'laganini aytadi, egasiga tugmali xabar boradi
     '/tolov/toladim'(m){const a=kim(m),b=S.ol.get(Number.isSafeInteger(m.buyurtma)?m.buyurtma:0),izoh=String(m.izoh??'').replace(/\s+/g,' ').trim().slice(0,40);if(!b||b.akk!=a.id||avto().includes(b.usul))throw new Xato(404,'Bunday buyurtma yo‘q.');
-      if(b.holat==2)return{};if(b.holat)throw new Xato(409,'Bu buyurtma yopilgan. Oynani qayta oching.');if(b.usul=='payme'&&izoh.length<3)throw new Xato(400,'Kim to‘laganini yozing: ism yoki kartaning oxirgi 4 raqami.');
+      if(b.holat>0)return{};if(b.holat)throw new Xato(409,'Bu buyurtma yopilgan. Oynani qayta oching.');if(b.usul=='payme'&&izoh.length<3)throw new Xato(400,'Kim to‘laganini yozing: ism yoki kartaning oxirgi 4 raqami.');
       if(S.kutS.get(a.id).n>=2)throw new Xato(429,'Oldingi to‘lovlaringiz hali tekshirilmoqda. Tasdiqlanishini kuting.');if(S.radS.get(a.id,Date.now()-864e5).n>=3)throw new Xato(429,'Bugun bir nechta to‘lovingiz topilmadi. Ertaga qayta urinib ko‘ring.');
       S.dedi.run(b.usul=='payme'?izoh:null,Date.now(),b.id);const sora=()=>{const y=S.ol.get(b.id);if(y.holat==2)yubor(BOT.egasiga(SAVOL+matn(y)+ESLAT(y),TUG(y)))},k=kart4({izoh});
       if(b.usul=='payme'&&k)for(const x of S.xbK.all(k))if(mosla(x))break;
