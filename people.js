@@ -127,7 +127,7 @@ const yigitGeo=()=>{if(YG)return YG;const{n,v,t,l}=YD,B=ub(YD.d);let o=0;const o
   const P=ol(Int16Array,n*3),M=ol(Uint16Array,v),U=ol(Uint16Array,v*2),I=ol(Uint16Array,t),L=ol(Uint16Array,l),S=ol(Uint8Array,n*4),W=ol(Uint8Array,n*4),N=new Float32Array(n*3);
   for(let i=0;i<t;i+=3){const[a,b,c]=[M[I[i]]*3,M[I[i+1]]*3,M[I[i+2]]*3],ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const q of[a,b,c]){N[q]+=x;N[q+1]+=y;N[q+2]+=z}}
   const p=new Float32Array(v*3),m=new Int8Array(v*4),s=new Uint8Array(v*4),w=new Uint8Array(v*4);
-  for(let i=0;i<v;i++){const q=M[i],h=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let j=0;j<3;j++){p[i*3+j]=P[q*3+j]/3e4;m[i*4+j]=Math.round(N[q*3+j]/h*127)}for(let j=0;j<4;j++){s[i*4+j]=S[q*4+j];w[i*4+j]=W[q*4+j]}}
+  for(let i=0;i<v;i++){const q=M[i],h=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let j=0;j<3;j++){p[i*3+j]=P[q*3+j]/17e3;m[i*4+j]=Math.round(N[q*3+j]/h*127)}for(let j=0;j<4;j++){s[i*4+j]=S[q*4+j];w[i*4+j]=W[q*4+j]}}
   const at={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(m,4,true),uv:new T.BufferAttribute(U,2,true),skinIndex:new T.BufferAttribute(s,4),skinWeight:new T.BufferAttribute(w,4,true)};
   const yas=ix=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(ix,1));g.userData.keep=1;return g};
   const uz=yas(L),g=SF?yas(I):uz;g.userData.uzoq=uz;return YG=g};
