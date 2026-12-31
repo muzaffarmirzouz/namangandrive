@@ -217,24 +217,23 @@ export function makeQamoq(D){
   X.holat=()=>{const u=hero.userData;if(X.st=='yol'&&X.t<8.4)return{x:.8,z:1.2,h:-E,v:0,o:'idle',i:0};if(X.yot)return{x:KAR[X.joy][0],z:-4.6,h:E,v:0,o:'yot',i:0};return{x:C.x,z:C.z,h:C.h,v:X.otir?0:C.v,o:X.otir?'sit':u.ps,i:0}};
   X.dost=(p,dt)=>{const l=p.b[p.b.length-1],T_=p.tag;if(!p.kl||kamera(l.x,l.z)!=X.kam){p.kd?.yo();p.kd=null;T_.visible=false;return}
     const x=p.x-X.eshik[0],z=p.z-X.eshik[1],o=p.o||'idle',v=Math.abs(p.v||0),j=clamp(p.kl[7]|0,0,3);if(z>.1){T_.visible=false;if(p.kd)p.kd.m.visible=p.kd.iz.visible=false;return}
-    let d=p.kd;if(!d){const m=makeHero(D.rang(p.id)),iz=X.K.iz();m.userData.giveTel();X.K.S.add(m);d=p.kd={m,iz,yo(){DS.delete(p.id);m.removeFromParent();m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});iz.removeFromParent();p.tag.removeFromParent();if(X.on&&X.st=='ich'&&d.k)toast(`${p.n} kameradan chiqdi`)}};DS.set(p.id,d);if(X.st=='ich'&&X.t>3){d.k=1;temir(.7);toast(`${p.n} kamerangizga keldi`);if(!gapda()&&X.t>12)gapir([QAM.yangi],{fx:'xona',w:.5})}else setTimeout(()=>d.k=1,1500)}
+    let d=p.kd;if(!d){const m=makeHero(D.rang(p.id)),iz=X.K.iz();m.userData.giveTel();X.K.S.add(m);d=p.kd={m,iz,yo(){DS.delete(p.id);m.removeFromParent();m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});iz.removeFromParent();p.tag.removeFromParent();if(X.on&&X.st=='ich'&&d.k&&net.on)toast(`${p.n} kameradan chiqdi`)}};DS.set(p.id,d);if(X.st=='ich'&&X.t>3){d.k=1;temir(.7);toast(`${p.n} kamerangizga keldi`);if(!gapda()&&X.t>12)gapir([QAM.yangi],{fx:'xona',w:.5})}else setTimeout(()=>d.k=1,1500)}
     d.m.visible=true;let hy=1.93;if(o=='yot'){yotqiz(d.m,j,dt);d.iz.visible=false;hy=KAR[j][1]+.55}else{set(d.m,x,z,p.h);d.m.userData.pose(o=='jump'||o=='sit'||o=='beg'||o=='wave'||o=='text'||o=='phone'?o:v>.25?'walk':'idle',v,dt);d.iz.visible=true;d.iz.position.set(x,.007,z);if(o=='sit')hy=1.5}
     d.x=x;d.z=z;d.o=o;const bz=o=='yot'?-5.3:z,bx=o=='yot'?KAR[j][0]:x,R=Math.hypot(cam.position.x-bx,cam.position.y-hy,cam.position.z-bz-OZ),s=Math.max(.13,R/17);if(T_.parent!=X.K.S)X.K.S.add(T_);T_.visible=X.st!='yol';T_.material.depthTest=false;T_.position.set(bx,Math.min(2.75,hy+.49*s),bz+OZ);T_.scale.set(2.7*s,1.316*s,1)};
   /* ---------- Kirish va chiqish ---------- */
   // kirib: 1 - suddan, nazoratchi olib keladi; 0 - o'yinga qayta kirdi, muddat davom etyapti
-  X.enter=kirib=>{const K=sahna();X.on=true;X.t=0;X.st=kirib?'yol':'ich';X.sh=0;X.k=0;X.yot=X.otir=null;X.eski=0;X.xar=net.on&&net.far?1:0;X.tuy=0;X.bir=0;X.cool=3;X.mt=0;X.joy=Math.random()*4|0;joyla(net.on?tanla():0);X.bor=DS.size;
+  X.enter=kirib=>{const K=sahna();X.on=true;X.t=0;X.st=kirib?'yol':'ich';X.sh=0;X.k=0;X.yot=X.otir=null;X.eski=0;X.xar=net.on&&net.far?1:0;X.tuy=0;X.bir=0;X.cool=3;X.mt=0;X.w0=X.n0=null;X.joy=Math.random()*4|0;joyla(net.on?tanla():0);
     Object.assign(C,kirib?{x:-5.4,z:1.35,h:0,v:0}:{x:0,z:-2.4,h:E,v:0});F.cy=kirib?-E:-E;F.vy=0;F.lt=0;X.snap=1;K.ES.rotation.y=0;K.ES.userData.tq.rotation.x=0;
     K.S.environment=scene.environment;K.S.environmentIntensity=.10;rpass.scene=K.S;ren.toneMappingExposure=1;K.S.add(hero);hero.visible=true;hero.rotation.set(0,0,0);naz.visible=!!kirib;document.body.classList.add('klub');document.body.classList.toggle('cine',!!kirib);OV.pre(QAM);
     if(!kirib){C.h=-E;gapir([QAM.qayt],{fx:'xona',w:.9});X.tuy=4.5}X.step(.016)};
   X.end=()=>{if(!X.on)return;X.on=false;jim();for(const p of net.pl.values())if(p.kd){p.kd.k=0;p.kd.yo();p.kd=null}hero.rotation.set(0,0,0);hero.rotation.order='XYZ';hero.position.y=0;rpass.scene=scene;ren.toneMappingExposure=D.exp();scene.add(hero);document.body.classList.remove('klub','cine');$('say').hidden=true;D.yoz('','');D.out(X.ozod?1:0);X.ozod=0};
-  const chiqar=()=>{X.st='chiq';X.t=0;X.k=0;X.w=[C.x,C.z,C.h];X.yot0=X.yot;X.yot=X.otir=null;X.act=X.b=null;document.body.classList.add('cine');naz.visible=true;kalit();if(!$('dlg').hidden)$('dlg').hidden=true};
+  const chiqar=()=>{X.st='chiq';X.t=0;X.k=0;X.w=[C.x,C.z,C.h];X.yot=X.otir=null;X.act=X.b=null;document.body.classList.add('cine');naz.visible=true;kalit();if(!$('dlg').hidden)$('dlg').hidden=true};
   const mv=(m,w,x,z,v,dt,ps='walk')=>{const dx=x-w[0],dz=z-w[1],d=Math.hypot(dx,dz);if(d<.05)return true;const k=Math.min(d,v*dt),h=Math.atan2(dz,dx);w[0]+=dx/d*k;w[1]+=dz/d*k;w[2]+=Math.atan2(Math.sin(h-w[2]),Math.cos(h-w[2]))*Math.min(1,dt*9);set(m,w[0],w[1],w[2]);m.userData.pose(ps,v,dt);return false};
   const bur=(w,h,dt,k=7)=>{w[2]+=Math.atan2(Math.sin(h-w[2]),Math.cos(h-w[2]))*Math.min(1,dt*k)};
   const taqil=()=>{if(X.cool>0)return;X.cool=7;taq();X.tuy=5.2;X.tn=((X.tn??(Math.random()*3|0))+1)%QAM.taq.length;setTimeout(()=>{if(X.on&&X.st=='ich')gapir([QAM.taq[X.tn]],{fx:'xona',w:.2})},1300)};
   const cp=new T.Vector3,ct=new T.Vector3,CP=new T.Vector3,CT=new T.Vector3,qoy=fov=>{cp.z+=OZ;ct.z+=OZ;cam.position.copy(cp);cam.up.set(0,1,0);cam.lookAt(ct);CP.copy(cp);CT.copy(ct);if(cam.fov!=fov){cam.fov=fov;cam.updateProjectionMatrix()}};
   const qad=(i,t,f)=>{if(X.k==i&&X.t>=t){X.k++;f()}};
-  function yolak(dt,pt){const t=X.t,ES=X.K.ES,w=X.w0??=[-5.4,1.35,0],n=X.n0??=[-5.9,1.5,0];if(t<.05){X.w0=[-5.4,1.35,0];X.n0=[-5.9,1.5,0];return yolak2(dt,pt)}return yolak2(dt,pt)}
-  function yolak2(dt,pt){const t=X.t,ES=X.K.ES,w=X.w0,n=X.n0;
+  function yolak(dt,pt){if(X.t<.05)X.w0=null;const t=X.t,ES=X.K.ES,w=X.w0??=[-5.4,1.35,0],n=t<.05?X.n0=[-5.9,1.5,0]:X.n0;
     qad(0,.3,()=>gapir([QAM.tur],{fx:'xona',w:2.4}));qad(1,5.0,kalit);qad(2,5.8,qulf);qad(3,6.1,girch);qad(4,7.2,()=>gapir([QAM.kir],{fx:'xona'}));qad(5,10.0,()=>{temir(1.1);snd.door(0)});qad(6,10.5,qulf);
     if(t<4.35){mv(hero,w,.02,1.35,1.28,dt,'cuff');n[0]=w[0]-.46;n[1]=w[1]+.14;n[2]=w[2];set(naz,...n);naz.userData.pose('hold',1.28,dt)}
     else if(t<7.3){if(mv(hero,w,-.12,.86,.9,dt,'cuff')||t>5.2){bur(w,-E,dt);set(hero,...w);hero.userData.pose('cuff',0,dt)}if(mv(naz,n,.62,1.12,1.3,dt)){bur(n,-E,dt);set(naz,...n);naz.userData.pose(t<6.4?'hold':'idle',0,dt)}}
@@ -246,7 +245,7 @@ export function makeQamoq(D){
   function chiqish(dt,pt){const t=X.t,ES=X.K.ES,w=X.w;qad(0,.7,qulf);qad(1,.9,girch);qad(2,1.5,()=>gapir([QAM.chiq],{fx:'xona'}));ES.rotation.y=1.62*sm(.9,2.0,t);const n=[.05,1.05,-E+.5];set(naz,...n);naz.userData.pose(t>1.4&&t<4?'point':'idle',0,dt);izN.visible=true;izN.position.set(n[0],.007,n[1]);
     const yo=t>2.4&&(w[1]<-1.4?mv(hero,w,.4,-1.35,1.3,dt):mv(hero,w,.80,.95,1.3,dt));if(t<=2.4||yo){bur(w,Math.atan2(.5-w[1],.8-w[0]),dt);set(hero,...w);hero.userData.pose('idle',0,dt)}C.x=w[0];C.z=w[1];C.h=w[2];
     cp.set(-1.0,1.72,-4.0);ct.set(.70,1.10,0);qoy(pt?66:52);const ov=OV.len(QAM.chiq)+2;if(t>Math.max(5.2,Math.min(9,ov))&&!X.sh){X.sh=1;$('fade').classList.add('on');setTimeout(()=>{X.sh=0;X.ozod=1;X.end();$('fade').classList.remove('on')},650)}}
-  X.chiqar=chiqar;X.C=C;X.DS=DS;X.D=D;
+  X.chiqar=chiqar;X.C=C;X.DS=DS;
   X.step=dt=>{X.t+=dt;const pt=innerWidth<innerHeight,dlg=!$('dlg').hidden,ES=X.K.ES,TQ=ES.userData.tq,q=D.qoldi();X.act=X.b=null;hero.visible=true;
     if(X.st!='yol'||X.t>3)tartib(dt);
     D.yoz(`${X.kam+1}-kamera`,X.st=='chiq'?'Muddat tugadi':`Ozod bo‘lishga ${daq(q)} qoldi`);
@@ -259,7 +258,7 @@ export function makeQamoq(D){
     if(q<60e3&&!X.bir&&D.jami()>90e3){X.bir=1;X.tuy=4.5;gapir([QAM.bir],{fx:'xona'})}
     /* yurish */
     const jm=Math.hypot(inp.jx||0,inp.jy||0),js=jm>.12,f=js?-(inp.jy||0):(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=js?inp.jx||0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),yur=(f||r)&&!dlg;
-    const tur=()=>{const j=X.otir||X.yotJ;X.otir=null;X.yot=null;if(j){C.x=j[0]+Math.cos(j[2])*.62;C.z=j[1];C.h=j[2]}hero.rotation.order='XYZ';X.snap=1};
+    const tur=()=>{const j=X.otir||X.yotJ;X.otir=null;X.yot=null;if(j){C.x=j[0]+Math.cos(j[2])*(j[3]?.62:-.62);C.z=j[1];C.h=j[2]}hero.rotation.order='XYZ';X.snap=1};
     if((X.otir||X.yot)&&yur&&(X.mt+=dt)>.25){X.mt=0;tur()}
     if(!X.otir&&!X.yot){X.mt=0;C.v+=((yur?js?.8+jm*.7:1.45:0)-C.v)*Math.min(1,dt*8);if(yur){const w=F.cy+Math.atan2(r,f);C.h+=Math.atan2(Math.sin(w-C.h),Math.cos(w-C.h))*Math.min(1,dt*9)}F.lt=(F.lt||0)-dt;if(yur&&F.lt<0&&f>=0)F.cy+=Math.atan2(Math.sin(C.h-F.cy),Math.cos(C.h-F.cy))*Math.min(1,dt*1.6);
       C.x+=Math.cos(C.h)*C.v*dt;C.z+=Math.sin(C.h)*C.v*dt;const R=.24;for(let i=0;i<3;i++)for(const c of X.K.cols){const a=C.x-c[0]+R,b=c[1]+R-C.x,d=C.z-c[2]+R,e=c[3]+R-C.z;if(a>0&&b>0&&d>0&&e>0){const m=Math.min(a,b,d,e);if(m==a)C.x-=a;else if(m==b)C.x+=b;else if(m==d)C.z-=d;else C.z+=e}}
@@ -272,7 +271,7 @@ export function makeQamoq(D){
     const mik=net.on&&!net.live&&DS.size?{t:'Mikrofonni yoqish',f:()=>D.mik()}:null;
     if(X.yot){X.act={t:'Turish',f:tur};X.b=mik}
     else if(X.otir){X.act={t:'Turish',f:tur};X.b=X.otir[3]?{t:'Yotish',f:()=>{X.yotJ=X.otir;X.otir=null;X.yot=1;X.snap=1;F.cy=E;F.vy=.1}}:mik}
-    else{const s=JOY.filter(j=>!band(j)).map(j=>[Math.hypot(C.x-j[0]-Math.cos(j[2])*.5,C.z-j[1]),j]).sort((a,b)=>a[0]-b[0])[0];if(Math.hypot(C.x-.8,C.z+.35)<.75)X.act={t:'Eshikni taqillatish',f:taqil};else if(s&&s[0]<.8)X.act={t:'O‘tirish',f:()=>{X.otir=s[1];X.snap=1;F.cy=s[1][2];F.vy=0;F.lt=3}};X.b=mik}
+    else{const s=JOY.filter(j=>!band(j)).map(j=>[Math.hypot(C.x-j[0]-Math.cos(j[2])*(j[3]?.5:-.45),C.z-j[1]),j]).sort((a,b)=>a[0]-b[0])[0];if(Math.hypot(C.x-.8,C.z+.35)<.75)X.act={t:'Eshikni taqillatish',f:taqil};else if(s&&s[0]<.8)X.act={t:'O‘tirish',f:()=>{X.otir=s[1];X.snap=1;F.cy=s[1][2];F.vy=0;F.lt=3}};X.b=mik}
     /* kamera */
     if(X.yot){const[x,y]=KAR[X.joy],cv=Math.cos(F.vy||0);cp.set(x-Math.sign(x)*.10,y+.36,-5.25+OZ);ct.set(cp.x+Math.cos(F.cy)*cv,cp.y+Math.sin(F.vy||0),cp.z+Math.sin(F.cy)*cv);hero.visible=false;CP.copy(cp);CT.copy(ct)}
     else{const ca=Math.cos(F.cy),sa=Math.sin(F.cy),yo=X.otir?.62:1,sol=(x,z)=>{for(const c of X.K.cols)if(c[4]>1.7&&x>c[0]-.1&&x<c[1]+.1&&z>c[2]-.1&&z<c[3]+.1)return 1;return 0};let d=.06;for(;d<(X.otir?2.6:1.95);d+=.08)if(sol(C.x-ca*(d+.08)-sa*.18,C.z-sa*(d+.08)+ca*.18))break;const yq=d<.7,vy=F.vy||0,tez=performance.now()-(F.ms??-1e4)<300;if(yq){d=X.otir?-.06:-.04}
