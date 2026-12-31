@@ -249,7 +249,7 @@ function chaseTick(dt){const D0=CH.step(dt),v=Math.hypot(P.vx,P.vz);if(CH.news){
 // ratsiyadagi gaplar: joy, tezlik, ko'zdan yo'qotish
 const JOYQ=[['chorsu',3330,480,420],['bozor',-119,-34,260],['park',-2000,150,420],['aero',-4900,1700,900],['sardoba',2180,1690,330]];
 function chaseTalk(dt,d,v){Y.rt-=dt;Y.ka-=dt;if(gapda()||Y.rt>0)return;for(const[k,x,z,r]of JOYQ)if(!Y.jy[k]&&Math.hypot(P.x-x,P.z-z)<r){Y.jy[k]=1;Y.rt=6;return ratsiya([RAT.joy[k]])}
-  if(CH.hid>7&&!Y.ko){Y.ko=1;Y.rt=9;return ratsiya(RAT.kor)}if(CH.hid<1)Y.ko=0;if(Y.ka<0&&d<34){Y.ka=18;Y.rt=6;Y.kr=((Y.kr??-1)+1)%RAT.karnay.length;return gapir([RAT.karnay[Y.kr]],{fx:'kar',jim:1})}
+  if(CH.hid>7&&!Y.ko){Y.ko=1;Y.rt=9;return ratsiya(RAT.kor)}if(CH.hid<1)Y.ko=0;if(Y.ka<0&&d<100){Y.ka=18;Y.rt=6;Y.kr=((Y.kr??-1)+1)%RAT.karnay.length;return gapir([RAT.karnay[Y.kr]],{fx:'kar',jim:1})}
   Y.rt=6+rand()*5;if(CH.hid>7)return;if(v>27&&rand()<.55)return ratsiya([pick(RAT.tez)]);Y.od=((Y.od??-1)+1)%RAT.oddiy.length;ratsiya([RAT.oddiy[Y.od]])}
 const goalBack=()=>{if(J.on&&(J.st=='drive'||J.st=='pick'))goal(J.st=='drive'?'Yo‘lovchini eltib qo‘ying':'Yo‘lovchini oling',J.st=='drive'?J.dst.name:J.who.name);else goal(J.on?'Yangi buyurtma kutilmoqda':'Erkin haydash',J.on?'':'Tezlik chegarasi 60 km/soat')};
 function resetPost(p){p.mode='idle';p.cv=0;p.py=.17;p.oy=.17;Object.assign(p,p.carHome);p.ox=p.home.x;p.oz=p.home.z;p.oh=p.home.h}
