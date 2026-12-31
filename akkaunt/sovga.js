@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS elon(id INTEGER PRIMARY KEY AUTOINCREMENT,chat INTEGE
   // hali o'yinga kirib olinmagan sovg'a mashinalar ham "bor" hisoblanadi
   const mashinalari=(a,s)=>new Set([...(Array.isArray(s.own)?s.own:[]),...S.yangi.all(a.id,olgan(a,s)).filter(x=>x.tur=='mashina').map(x=>x.qiymat)]);
   const nima=(tur,n)=>tur=='pul'?fmt(n)+' so‘m':(MASHINA[n]?.[0]||'mashina')+' mashinasi';
-  const panel=()=>[['🛠 <b>Admin panel</b>\nNima qilamiz?',[[T('💵 Pul berish','adnikp'),T('🚗 Mashina berish','adnikm')],[T('📢 Hammaga e’lon yuborish','adelon')],[T('📊 Hisobot','hisob'),T('💰 To‘lovlar','tl')]]]];
+  const panel=()=>[['🛠 <b>Admin panel</b>\nNima qilamiz?',[[T('💵 Pul berish','adnikp'),T('🚗 Mashina berish','adnikm')],[T('📢 Hammaga e’lon yuborish','adelon')],[T('📊 Hisobot','hisob'),T('💰 To‘lovlar','tl')],[T('🔎 Qimmat mashinalar kimda','adqim')]]]];
   const nikSora=(nega)=>{qoy({q:'nik',nega});return[[`🔎 O‘yinchining <b>nikini</b> yozing.\n\nO‘yinda mashina ustida ko‘rinadigan ism ham, akkaunt nomi ham bo‘ladi. Bosh qismini yozsangiz ham topaman.`,[BEKOR]]]};
   function karta(id,nega){const a=S.akk.get(id);if(!a)return[['Bunday akkaunt yo‘q.',[PANEL]]];qoy(null);if(nega=='p')return pulSora(a.id);if(nega=='m')return mashSora(a.id);
     const s=saqlangan(a),n=olgan(a,s),L=S.oxir.all(a.id);
@@ -47,6 +47,23 @@ CREATE TABLE IF NOT EXISTS elon(id INTEGER PRIMARY KEY AUTOINCREMENT,chat INTEGE
   async function berish(h){const a=S.akk.get(h.id);if(!a)return[['Bunday akkaunt yo‘q.',[PANEL]]];S.qosh.run(a.id,h.tur,h.n,Date.now());console.log(`sovg'a: akkaunt ${a.id}, ${h.tur} ${h.n}`);
     const b=await BOT.oyinchiga(a.id,`🎁 O‘yin egasi sizga <b>${e(nima(h.tur,h.n))}</b> sovg‘a qildi!\nO‘yinga kirsangiz, akkauntingizga o‘zi qo‘shiladi.`,[[BOT.OYIN]]);
     return[[`✅ <b>${e(a.nom)}</b> ga ${e(nima(h.tur,h.n))} berildi.\n${onlayn(a.id)?'U hozir o‘yinda, bir daqiqa ichida qo‘shiladi.':'O‘yinga kirganda o‘zi qo‘shiladi.'}${b?' Telegram’da ham xabar bordi.':''}`,[[T('💵 Yana pul','adp'+a.id),T('🚗 Yana mashina','adm'+a.id)],[T('👤 Shu o‘yinchi','ado'+a.id),T('🔎 Boshqa o‘yinchi','adnik')],PANEL]]]}
+  /* ---------- Qimmat mashinalar tekshiruvi ---------- */
+  // Faqat o'qiydi. Pul va mashinalarni brauzer yozadi, shuning uchun ular serverdagi yozuvlar bilan solishtiriladi: boshlang'ich pul, akkaunt sovg'asi,
+  // tasdiqlangan to'lovlar, botdan berilgan sovg'alar va taksi buyurtmalari (bittasi eng ko'pi TAKSI so'm). Yetmay qolgani "izohsiz" bo'ladi.
+  // O'yin ichidagi admin paneldan berilgan sovg'a serverda yozilmaydi: mashinada save.sovg belgisi qoladi, pulda esa hech narsa qolmaydi. Tuning puli hisobga olinmaydi
+  const QIMMAT=[16,17,18],TAKSI=95000,BOSH=200000,OCHISH=500000,KOP=60;
+  function qimmat(){const L=[],tol=new Map(q('SELECT akk,sum(pul) j FROM buyurtma WHERE holat=1 GROUP BY akk').all().map(x=>[x.akk,x.j])),sov=new Map();
+    for(const x of q('SELECT akk,tur,qiymat FROM sovga').all()){const g=sov.get(x.akk)||sov.set(x.akk,{pul:0,m:new Set()}).get(x.akk);x.tur=='pul'?g.pul+=x.qiymat:g.m.add(x.qiymat)}
+    for(const a of q('SELECT id,nom,save,oxirgi,tg IS NOT NULL bot FROM akk').iterate()){const s=saqlangan(a),own=[...new Set(Array.isArray(s.own)?s.own:[])],Q=own.filter(i=>QIMMAT.includes(i));if(!Q.length)continue;
+      const g=sov.get(a.id)||{pul:0,m:new Set()},bel=new Set(Array.isArray(s.sovg)?s.sovg:[]),t=tol.get(a.id)||0,taksi=Math.max(0,+s.rides||0),pul=Math.max(0,+s.money||0);
+      const bot=Q.filter(i=>g.m.has(i)),ich=Q.filter(i=>!g.m.has(i)&&bel.has(i)),ol=Q.filter(i=>!g.m.has(i)&&!bel.has(i));
+      const boylik=pul+own.filter(i=>!g.m.has(i)&&!bel.has(i)).reduce((j,i)=>j+(i==15?0:MASHINA[i]?.[1]||0),0),izoh=BOSH+(a.bot?OCHISH:0)+t+g.pul+taksi*TAKSI,farq=Math.max(0,boylik-izoh);
+      L.push({a,s,bot,ich,ol,t,g,taksi,pul,farq,tur:ol.length&&farq?0:ich.length?1:2})}
+    return L.sort((x,y)=>x.tur-y.tur||y.farq-x.farq)}
+  function qimmatRoyx(){const L=qimmat(),n=t=>L.filter(x=>x.tur==t).length,nom=X=>X.map(i=>MASHINA[i][0]).join(', '),B=['⚠️','🎁','✅'];
+    const Q=L.slice(0,KOP).map(({a,s,bot,ich,ol,t,g,taksi,pul,farq,tur})=>`\n\n${B[tur]} <b>${e(a.nom)}</b>${kalit(qisqa(s.nick))&&kalit(qisqa(s.nick))!=kalit(a.nom)?` (o‘yinda ${e(qisqa(s.nick))})`:''}${onlayn(a.id)?' 🟢':''}${ol.length?`\nSotib olingan: ${nom(ol)}`:''}${bot.length?`\nBotdan sovg‘a: ${nom(bot)}`:''}${ich.length?`\nO‘yin ichidagi sovg‘a deb belgilangan: ${nom(ich)}`:''}\nPuli ${fmt(pul)}, to‘lovi ${fmt(t)}, sovg‘a puli ${fmt(g.pul)}, taksi ${fmt(taksi)} ta${farq?`\n<b>Izohsiz: ${fmt(farq)} so‘m</b>`:''}`);
+    const bosh=`🔎 <b>Qimmat mashinalar</b> (${QIMMAT.map(i=>MASHINA[i][0]).join(', ')})\nJami ${L.length} akkaunt\n⚠️ ${n(0)} ta: to‘lov, sovg‘a va taksi puli yetmaydi\n🎁 ${n(1)} ta: o‘yin ichida siz sovg‘a qilgan deb belgilangan, eslab ko‘ring\n✅ ${n(2)} ta: izohi bor\n\n⚠️ hali aldagan degani emas: o‘yin ichidagi paneldan bergan pulingiz serverda yozilmaydi. Akkauntsiz (mehmon) o‘yinchilar bu ro‘yxatda ko‘rinmaydi.${L.length>KOP?`\nBirinchi ${KOP} tasi ko‘rsatildi.`:''}`;
+    const X=[bosh];for(const x of Q)X.at(-1).length+x.length>3800?X.push(x.trim()):X[X.length-1]+=x;return X.map((x,i)=>i<X.length-1?[x]:[x,[PANEL]])}
   /* ---------- E'lon ---------- */
   const elonSora=()=>{qoy({q:'elon'});return[['📢 E’lonni shu yerga yuboring: matn, rasm yoki video (tagiga yozuv bilan).\n\nAvval qanday ko‘rinishini ko‘rsataman, siz tasdiqlamaguncha hech kimga ketmaydi.',[BEKOR]]]};
   const oyinMatn=m=>{const s=String(m.text||m.caption||'').replace(/\s+/g,' ').trim(),L=[...s];return(L.length>UZUN?L.slice(0,UZUN-1).join('').trim()+'…':s).toWellFormed()};
@@ -69,7 +86,7 @@ CREATE TABLE IF NOT EXISTS elon(id INTEGER PRIMARY KEY AUTOINCREMENT,chat INTEGE
   /* ---------- Bot bilan bog'lanish ---------- */
   // Tugma bosildi. Bu yerga faqat o'yin egasi yetib keladi (bot.js tekshiradi)
   async function tugma(k){let m;if(k=='adpanel'){qoy(null);return panel()}if(k=='adbekor'){qoy(null);return[['Bekor qilindi, hech narsa yuborilmadi.',[PANEL]]]}
-    if(m=/^adnik([pm]?)$/.exec(k))return nikSora(m[1]);if(k=='adelon')return elonSora();if(m=/^ado([pm]?)(\d+)$/.exec(k))return karta(+m[2],m[1]);if(m=/^adp(\d+)$/.exec(k))return pulSora(+m[1]);if(m=/^adm(\d+)$/.exec(k))return mashSora(+m[1]);
+    if(m=/^adnik([pm]?)$/.exec(k))return nikSora(m[1]);if(k=='adelon')return elonSora();if(k=='adqim')return qimmatRoyx();if(m=/^ado([pm]?)(\d+)$/.exec(k))return karta(+m[2],m[1]);if(m=/^adp(\d+)$/.exec(k))return pulSora(+m[1]);if(m=/^adm(\d+)$/.exec(k))return mashSora(+m[1]);
     if(m=/^ads(\d+)_(\d+)$/.exec(k))return SUMMA.includes(+m[2])?tasdiq(+m[1],'pul',+m[2]):[];if((m=/^adc(\d+)_(\d+)$/.exec(k))&&MASHINA[+m[2]]){const a=S.akk.get(+m[1]);return a&&mashinalari(a,saqlangan(a)).has(+m[2])?[['Bu mashina o‘yinchida bor.',[[T('🚗 Boshqa mashina','adm'+a.id)],PANEL]]]:tasdiq(+m[1],'mashina',+m[2])}
     const h=hol();if((m=/^adha(\w+)$/.exec(k))&&h?.q=='ha'&&h.k==m[1]){qoy(null);return berish(h)}if((m=/^ade([123])(\w+)$/.exec(k))&&h?.q=='elonha'&&h.k==m[2]&&(h.matn||m[1]=='1')){qoy(null);return elonBer(h,+m[1])}
     return[['Bu tugma eskirgan yoki allaqachon bosilgan.',[PANEL]]]}
