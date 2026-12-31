@@ -1,6 +1,8 @@
 // Dvigatel, shamol va yo'l tovushi brauzerning o'zida hosil qilinadi. Qadam, eshik, sirena, signal kabi maxsus tovushlar - tovush/tovush.mp3 dagi yozuvlar;
 // ular hali yuklanmagan yoki ochilmagan bo'lsa, o'rniga hosil qilingani eshitiladi
 import J from './tovush/royxat.js';
+// mashina eshigi tovushlari (tovush/eshik.mp3, yasa/eshik_tovush.py yozadi): ochilish, yengil va og'ir eshik yopilishi, damas eshigining surilishi
+const ESH={eoch:[.12,.46],eyop:[.71,.52],eyop2:[1.36,.52],esur:[2.01,1.12],esuy:[3.26,1.12]};
 export class Sound{
   start(){if(this.a){this.a.resume();this.eng.gain.value=1;return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=this.a=new A();this.m=a.createGain();this.m.gain.value=this.mt?0:.55;// duk: mikrofon yoniq paytda o'yin tovushini pasaytiradi; mikrofon filtri ham shu nuqtadan namuna oladi
     this.duk=a.createGain();this.duk.gain.value=[1,.4,.18][this.mk||0];this.m.connect(this.duk);this.duk.connect(a.destination);this.mus=a.createGain();this.mus.connect(this.m);
@@ -17,11 +19,12 @@ export class Sound{
     this.np=this.pan();this.np.connect(this.m);this.ng=G(0,this.np);const nf=a.createBiquadFilter();nf.type='lowpass';nf.frequency.value=700;nf.connect(this.ng);this.ns=L(this.lp[1].b,nf);this.nn=G(0,this.np);N(900,.4,this.nn);
     this.cg=G(.02,this.m);N(210,.5,this.cg,'lowpass');this.yozuv(sf)}
   // yozuvlar bitta faylda; xotirani tejash uchun 32 kHz da ochiladi (taxminan 4 MB)
-  async yozuv(sf){try{const r=await fetch('./tovush/tovush.mp3');if(!r.ok)return;const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new Promise((y,x)=>{let c=this.a;try{c=new O(1,1,32000)}catch{}c.decodeAudioData(d,y,x)}),D=b.getChannelData(0),R=b.sampleRate;
+  async yozuv(sf){const yech=async(f,J)=>{const r=await fetch('./tovush/'+f);if(!r.ok)return;const d=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new Promise((y,x)=>{let c=this.a;try{c=new O(1,1,32000)}catch{}c.decodeAudioData(d,y,x)}),D=b.getChannelData(0),R=b.sampleRate;
       // brauzerlar mp3 boshini turlicha suradi: har bir tovushning haqiqiy boshi topiladi
-      const B={};for(const k in J){let[t,l,h]=J[k];if(!h){let i=Math.max(0,(t-.06)*R|0),m=0;const e=Math.min(D.length,(t+l)*R|0);for(let j=i;j<e;j++)m=Math.max(m,Math.abs(D[j]));while(i<e&&Math.abs(D[i])<m*.05)i++;t=Math.max(0,i/R-.002)}B[k]=[t,l,h]}this.yb=b;this.J=B;
-      if(this.sq){const g=this.G(1.1,sf),q=this.hal('shina',g);this.sq.stop();this.sq=q}}catch{}}
-  ol(k,vol,{rate=1,pan=0}={}){const j=this.J?.[k];if(!j)return false;if(this.a.state!='running')return true;/* to'xtab turganda yig'ilib, keyin birdan chalinmasin */const a=this.a,s=a.createBufferSource(),g=this.G(vol,this.m);s.buffer=this.yb;s.playbackRate.value=rate;s.connect(g);if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;g.disconnect();g.connect(p);p.connect(this.m);s.onended=()=>p.disconnect()}else s.onended=()=>g.disconnect();s.start(0,j[0],j[1]);return true}
+      const B={};for(const k in J){let[t,l,h]=J[k];if(!h){let i=Math.max(0,(t-.06)*R|0),m=0;const e=Math.min(D.length,(t+l)*R|0);for(let j=i;j<e;j++)m=Math.max(m,Math.abs(D[j]));while(i<e&&Math.abs(D[i])<m*.05)i++;t=Math.max(0,i/R-.002)}B[k]=[t,l,h,b]}return[b,B]};
+    try{const q=await yech('tovush.mp3',J);if(q){[this.yb,this.J]=q;if(this.sq){const g=this.G(1.1,sf),q=this.hal('shina',g);this.sq.stop();this.sq=q}}}catch{}
+    try{const q=await yech('eshik.mp3',ESH);if(q)this.J={...this.J,...q[1]}}catch{}}
+  ol(k,vol,{rate=1,pan=0}={}){const j=this.J?.[k];if(!j)return false;if(this.a.state!='running')return true;/* to'xtab turganda yig'ilib, keyin birdan chalinmasin */const a=this.a,s=a.createBufferSource(),g=this.G(vol,this.m);s.buffer=j[3];s.playbackRate.value=rate;s.connect(g);if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;g.disconnect();g.connect(p);p.connect(this.m);s.onended=()=>p.disconnect()}else s.onended=()=>g.disconnect();s.start(0,j[0],j[1]);return true}
   hal(k,to,bosh=0){const j=this.J?.[k];if(!j)return null;const s=this.a.createBufferSource();s.buffer=this.yb;s.loop=true;s.loopStart=j[0];s.loopEnd=j[0]+j[1];s.connect(to);s.start(0,j[0]+bosh*j[1]);return s}
   // mikrofon: 0 - o'chiq, 1 - yoniq, 2 - o'yinchi gapiryapti
   mikDuk(v){if(this.mk===v)return;this.mk=v;if(this.a)this.duk.gain.setTargetAtTime([1,.4,.18][v],this.a.currentTime,v==2?.05:.25)}
@@ -44,6 +47,8 @@ export class Sound{
   crash(k){if(this.ol(k>.3?'zarba':'turt',k>.3?.45+.5*k:.25+k,{rate:1.08-.16*k}))return;this.burst(150,.6,.55*k,.30,'lowpass');this.burst(480,1.1,.34*k,.20);if(k>.3)this.burst(2600,.9,.16*k,.16)}
   water(v){if(!this.a)return;if(!this.wa){if(!v)return;this.wa=this.G(0,this.m);if(!this.hal('suv',this.G(1.8,this.wa))){this.N(3400,.5,this.wa);this.N(900,.6,this.G(.4,this.wa))}}this.wa.gain.setTargetAtTime(v*.16,this.a.currentTime,.12)}
   sakra(k){if(k?this.ol('tushish',.5):this.ol('q0',.2,{rate:1.15}))return;this.burst(k?120:240,.8,k?.34:.10,k?.11:.06,'lowpass')}
+  // mashina eshigi: t - och, yop (og: og'ir mashina), sur va suy - damasning suriladigan eshigi
+  eshik(t,{vol=1,pan=0,rate=1,og=0}={}){if(!this.a||vol<.02)return;if(this.ol('e'+t+(og&&t=='yop'?2:''),.62*vol,{pan,rate:rate*(.97+Math.random()*.06)}))return;this.burst(t=='och'||t=='sur'?900:210,.8,.5*vol,t=='och'?.05:.14,t=='och'?'bandpass':'lowpass')}
   door(o){if(this.ol(o?'och':'yop',.6))return;this.burst(170,.7,.6,.17,'lowpass')}
   whistle(){if(this.ol('hushtak',.4)){setTimeout(()=>this.ol('hushtak',.4,{rate:1.03}),560);return}for(let i=0;i<14;i++)this.tone(i%2?2350:2550,i*.045,.06,.09,'square')}
   cash(){if(this.ol('tanga',.5))return;this.tone(1320,0,.2);this.tone(1760,.09,.4)}

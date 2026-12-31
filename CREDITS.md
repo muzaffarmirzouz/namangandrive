@@ -62,6 +62,7 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
   - "Car, BMW M6, Start, Idle, Accelerate", Kinoton, CC0: https://freesound.org/people/Kinoton/sounds/478597/ ; BMW 320 (1988), ninebilly, CC0: https://freesound.org/people/ninebilly/sounds/173005/
 - Gaz qo'yilgandagi portlashlar (ikkala faylda): "S41-25 Car backfires; reverberant.wav", craigsmith, CC0: https://freesound.org/people/craigsmith/sounds/675723/ ; "Car Antilag", modusmogulus, CC0: https://freesound.org/people/modusmogulus/sounds/797835/
 - Bu yozuvlarning kesilgan nusxalari ochiq GitHub loyihalaridan olindi: Jxstrr0/350Chev, fggngnd-dot/Redline, berkdemir18/kukreme, titichot1345-cell/Diao-Motorsport.
+- Mashina eshiklari tovushi (`tovush/eshik.mp3`): shu loyiha uchun dasturda hosil qilingan (`yasa/eshik_tovush.py`), begona yozuv ishlatilmagan.
 - Yomg'ir va momaqaldiroq (`yomgir/`): Mirelo SFX 2.0 sun'iy ovoz modeli (Higgsfield orqali).
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
 - Shahar bo'ylab ko'chalar, ichki ko'chalar, uylar, qurilishlar, do'kon va ko'cha nomlari (`shahar/`, `shahar_yol.js`): (c) OpenStreetMap ishtirokchilari, ODbL. Uylarning ko'rinishi taxminiy.
