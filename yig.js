@@ -2,6 +2,7 @@
 // turli rangdagi oddiy materiallar ham birga chiziladi. Agar o'yin yig'ilgan narsani qimirlatsa yoki yashirsa, o'sha to'plam o'z holiga qaytadi.
 import * as T from 'three';
 import {lit} from './util.js';
+import {nafas} from './nafas.js';
 
 const V=new T.Vector3,M=new T.Matrix4,I=new T.Matrix4,N3=new T.Matrix3,C=new T.Color,BM=new Map;
 // rangi uchlarda saqlanadigan material: asl materialning sirt ishlovi (bo'rtma, qor, ho'llik) o'zgarmaydi
@@ -11,14 +12,15 @@ const XAR=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaM
 const oddiy=m=>m._lo&&m.type=='MeshStandardMaterial'&&!m._lo.leaf&&!m._lo.wet&&!m._lo.vMain&&!m._lo.color&&!m._lo.emis&&!m._lo.rough&&!XAR.some(k=>m[k])&&!m.emissive.getHex()&&Object.getPrototypeOf(m)==T.MeshStandardMaterial.prototype;
 const holat=m=>m.color.getHex()+'|'+m.roughness+'|'+m.metalness+'|'+m.emissive.getHex()+'|'+m.visible+'|'+m.opacity;
 
-export function yigish({GR,touch,ok,maxT,tebrat}){const st={manba:0,natija:0,uch:0,mb:0},H=new Set(GR.map(g=>g.o)),L=[];
+export async function yigish({GR,touch,ok,maxT,tebrat}){const st={manba:0,natija:0,uch:0,mb:0},H=new Set(GR.map(g=>g.o)),L=[];
   // 1. qimirlaydigan va ko'rinishi almashib turadiganlar: o'yin soati va joyini bir necha marta surib ko'riladi
   {const S=new Map,hh=o=>[o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,o.scale.x,o.scale.y,o.scale.z].join();for(const g of GR)g.o.traverse(o=>{if(!S.has(o)){S.set(o,[hh(o),o.visible]);o._kv=o.visible}});
     tebrat(()=>{for(const[o,s]of S){if(!o._qim&&hh(o)!=s[0])o._qim=1;if(o.visible!=s[1])o._kor=1;if(o.visible)o._kv=true}})}
+  await nafas();
   // 2. nomzodlar: ko'rinishi almashadigan guruhning ichi o'z holicha yig'iladi
   const jo=[];for(const g of GR){const c=new Map,put=(r,x)=>{let l=c.get(r);if(!l)c.set(r,l=[]);l.push(x)};(function go(o,ch,r){for(const q of o.children){if(H.has(q)||q.isLight||q._qim||!q._kv)continue;if(q.isMesh){const m=q.material;if(!q._kor&&!q.isInstancedMesh&&!q.isSkinnedMesh&&q.layers.mask==1&&!q.children.length&&!Array.isArray(m)&&!m.transparent&&!m.isShaderMaterial&&m.isMeshStandardMaterial&&!Object.hasOwn(q,'onBeforeRender')&&!q.customDepthMaterial&&ok(q.geometry)&&q.frustumCulled&&q.matrixWorld.determinant()>0)put(r,{q,ch:[...ch,q]})}else if(!q.isSprite&&!q.isPoints)q._kor?go(q,[],q):go(q,[...ch,q],r)}})(g.o,[],g.o);for(const[r,l]of c)if(l.length>1)jo.push([g,l,r])}
   // 3. yig'ish
-  for(const[g,c,root]of jo){const T0=new Map;for(const x of c){const q=x.q,m=q.material,G=q.geometry,n=(G.index?G.index.count:G.attributes.position.count)/3;if(n>maxT*.6)continue;const A=Object.keys(G.attributes).filter(k=>k!='uv'&&k!='uv1'&&k!='uv2'&&k!='color'||k=='color'&&m.vertexColors||k=='uv'&&(m.map||m.normalMap||m.emissiveMap||m.roughnessMap)).sort().join(),b=oddiy(m)&&!A.replace('position','').replace('normal','').replace('color','').replace(/,/g,'');
+  for(const[g,c,root]of jo){await nafas(.97);const T0=new Map;for(const x of c){const q=x.q,m=q.material,G=q.geometry,n=(G.index?G.index.count:G.attributes.position.count)/3;if(n>maxT*.6)continue;const A=Object.keys(G.attributes).filter(k=>k!='uv'&&k!='uv1'&&k!='uv2'&&k!='color'||k=='color'&&m.vertexColors||k=='uv'&&(m.map||m.normalMap||m.emissiveMap||m.roughnessMap)).sort().join(),b=oddiy(m)&&!A.replace('position','').replace('normal','').replace('color','').replace(/,/g,'');
       const k=(b?'B'+m.customProgramCacheKey()+m.side+m.polygonOffset+m.polygonOffsetFactor+m.polygonOffsetUnits+m.flatShading:'M'+m.uuid+A)+'|'+q.castShadow+q.receiveShadow+q.renderOrder;let l=T0.get(k);if(!l)T0.set(k,l={b,A,t:[[]],n:0});if(l.n+n>maxT){l.t.push([]);l.n=0}l.n+=n;l.t[l.t.length-1].push(x)}
     for(const l of T0.values())for(const t of l.t){if(t.length<2)continue;const bir=t.every(x=>x.q.material==t[0].q.material),bk=l.b&&!bir,A=bir&&l.b?(t[0].q.material.vertexColors?['color','normal','position']:['normal','position']):bk?['normal','position']:l.A.split(',');if(!A.includes('normal'))continue;
       let nv=0,ni=0;for(const{q}of t){const G=q.geometry;nv+=G.attributes.position.count;ni+=G.index?G.index.count:G.attributes.position.count}

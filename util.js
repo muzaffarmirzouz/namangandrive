@@ -23,7 +23,7 @@ export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.l
 /* ---- Yig'uvchi: bitta meshga ko'p bo'lak ---- */
 export class Buf{
   constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.x=[];this.i=[];this.l=null}
-  quad(a,b,c,d,n,uv,col,ex){const k=this.p.length/3;this.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++){this.n.push(...n);if(col)this.c.push(...col);if(ex)this.x.push(...ex)}this.u.push(...(uv||[0,0,1,0,1,1,0,1]));this.i.push(k,k+1,k+2,k,k+2,k+3)}
+  quad(a,b,c,d,n,uv,col,ex){const k=this.p.length/3,N=this.n,C=this.c,X=this.x;this.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);for(let i=0;i<4;i++){N.push(n[0],n[1],n[2]);if(col)C.push(col[0],col[1],col[2]);if(ex)X.push(ex[0],ex[1],ex[2],ex[3])}if(uv)this.u.push(uv[0],uv[1],uv[2],uv[3],uv[4],uv[5],uv[6],uv[7]);else this.u.push(0,0,1,0,1,1,0,1);this.i.push(k,k+1,k+2,k,k+2,k+3)}
   // burilgan quti: markaz x,z; pastki y; o'lcham; burchak
   box(x,y,z,w,h,d,a,col,ex){const c=Math.cos(a),s=Math.sin(a),P=(u,v,t)=>[x+u*c+v*s,t,z-u*s+v*c],W=w/2,D=d/2,Y=y+h,N=(u,v)=>[u*c+v*s,0,-u*s+v*c];
     const f=(a0,b0,len,n)=>this.quad(P(...a0,y),P(...b0,y),P(...b0,Y),P(...a0,Y),n,[0,0,len,0,len,h,0,h],col,ex);
