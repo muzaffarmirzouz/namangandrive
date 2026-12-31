@@ -11,14 +11,16 @@ let qurN=ol(KQ);if(typeof qurN!='string'){qurN=[...crypto.getRandomValues(new Ui
 let A=URL_?ol(KA):null,yub='',tm=0,ketdi=null,muz=0;if(!A?.token)A=null; // A: {token, nom, yangi: yuborilmagan o'zgarish bor, n: yuborish tartib raqami}
 const tartib=()=>{A.n=(A.n||0)+1;qoy(KA,A);return A.n};
 export const AK={yoq:!URL_,get nom(){return A?.nom||''},ui(){},almashdi(){},chiqarildi(){}};
+// Mashina chiptasi (server imzosi): boshqa o'yinchilar qimmat mashinani shu bilan ko'radi
+AK.chipta='';AK.chiptaKeldi=()=>{};const chip=c=>{if(typeof c=='string'&&c!=AK.chipta){AK.chipta=c;AK.chiptaKeldi()}};
 export const store={get:()=>ol(K)||{},set(v){if(muz)return;qoy(K,v);if(A){if(!A.yangi){A.yangi=1;qoy(KA,A)}tm||=setTimeout(yubor,30000)}}};
 class Xato extends Error{constructor(s,kod,j){super(s);this.kod=kod;this.j=j}}
-async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato('Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok)throw new Xato(j.xato||'Xato bo‘ldi',r.status,j);return j}
+async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato('Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok)throw new Xato(j.xato||'Xato bo‘ldi',r.status,j);if(j.ch)chip(j.ch);return j}
 // serverdagi holat shu qurilmaga yoziladi, qurilmaning o'z sozlamalari qoladi
 const yozib=s=>{qoy(K,{...ajrat(s,false),...ajrat(ol(K),true),dv:1});yub=JSON.stringify(ajrat(ol(K),false))};
 const uz=()=>{A=null;qoy(KA,null);clearTimeout(tm);tm=0;AK.ui()};
 function yubor(o={}){clearTimeout(tm);tm=0;if(!A||muz)return Promise.resolve();if(ketdi&&!o.keepalive)return ketdi.then(()=>yubor(o));const s=ajrat(ol(K),false),j=JSON.stringify(s);if(j==yub){A.yangi=0;qoy(KA,A);return Promise.resolve()}
-  const a=A,p=sora('/saqla',{token:a.token,save:s,t:tartib()},o).then(()=>{yub=j;if(A==a){a.yangi=JSON.stringify(ajrat(ol(K),false))==j?0:1;qoy(KA,a);if(a.yangi)tm||=setTimeout(yubor,30000)}},e=>{if(A!=a)return;if(e.kod==409){muz=1;AK.almashdi()}else if(e.kod==401){uz();AK.chiqarildi()}else tm||=setTimeout(yubor,60000);if(o.qat)throw e});const k=ketdi=p.catch(()=>{}).then(()=>{if(ketdi==k)ketdi=null});return p}
+  const a=A,p=sora('/saqla',{token:a.token,save:s,t:tartib()},o).then(()=>{yub=j;if(A==a){a.yangi=JSON.stringify(ajrat(ol(K),false))==j?0:1;qoy(KA,a);if(a.yangi)tm||=setTimeout(yubor,30000)}},e=>{if(A!=a)return;if(e.kod==409){muz=1;AK.almashdi(e.j?.tekshir)}else if(e.kod==401){uz();AK.chiqarildi()}else tm||=setTimeout(yubor,60000);if(o.qat)throw e});const k=ketdi=p.catch(()=>{}).then(()=>{if(ketdi==k)ketdi=null});return p}
 const tez=()=>{if(A?.yangi)yubor({keepalive:true}).catch(()=>{})};
 addEventListener('pagehide',tez);document.addEventListener('visibilitychange',()=>{if(document.hidden)tez()});
 // O'yin ochilishida, saqlangan holat o'qilishidan oldin (index.html shu va'dani kutadi): akkauntdagi eng so'nggi holat olinadi. 4 soniyada javob kelmasa kutilmaydi
@@ -57,6 +59,6 @@ export function akkOyna({$,save,fmt,toast,qayta,pul}){
   $('akc').onclick=async()=>{if(band)return;band=1;xato();try{await AK.chiq();qayta()}catch{xato('Oxirgi o‘zgarishlar hali saqlanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}finally{band=0}};
   B.onclick=()=>AK.och();D.addEventListener('close',()=>{keyin=null});D.addEventListener('click',e=>{if(e.target==D)D.close()});
   // akkaunt boshqa qurilmada ochilsa, bu yerdagi o'yin to'xtaydi: aks holda ikkisi bir-birining pulini o'chirib yuborardi
-  AK.almashdi=()=>{const d=$('akz');if(d.open)return;d.addEventListener('cancel',e=>e.preventDefault());$('akzb').onclick=qayta;d.showModal()};
+  AK.almashdi=tek=>{const d=$('akz');if(d.open)return;if(tek){d.querySelector('h2').textContent='Pulingiz tekshirilmoqda';d.querySelector('p').textContent='Pul yoki mashinangizning bir qismi o‘yin egasi tasdiqlaguncha chetga olib qo‘yildi. Tasdiqlansa, o‘zi qaytadi. Hozir o‘yinni qolgani bilan davom ettiring.'}d.addEventListener('cancel',e=>e.preventDefault());$('akzb').onclick=qayta;d.showModal()};
   AK.chiqarildi=()=>{AK.ui();toast('Akkauntga qayta kiring: bosh menyudagi «Akkaunt» tugmasi')};
   AK.ui();if(muz)AK.almashdi()}
