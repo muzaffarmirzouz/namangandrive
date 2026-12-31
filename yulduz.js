@@ -1,5 +1,5 @@
 // Quvish yulduzlari va radar surati.
-// Yulduz: ortdan quvayotgan har bir YPX mashinasi uchun bitta. O'yinchi yashirinsa, ichi bo'sh bo'lib miltillaydi va qolgan vaqt sanaladi.
+// Yulduz: ortdan quvayotgan har bir YPX mashinasi uchun bitta. O'yinchi yashirinsa, ichi bo'sh bo'lib miltillaydi va qolgan vaqt sanaladi. Ko'rib qolishsa, yulduz to'ladi va sanoq to'xtab turadi.
 // Radar surati: tezlik va jarima bilan bir chekkada 5 soniya turadi. Tugmalar, xarita va o'rtadagi xabarlar joyiga kirmaydi.
 const KOR=5000,EN=320,BO=204;
 const CSS=`
@@ -26,9 +26,9 @@ export function makeYulduz(){
   const r=document.createElement('div');r.id='rsm';r.hidden=true;r.setAttribute('role','status');const c=el('canvas',r),p=el('p',r),km=el('b',p),d=el('div',r);c.width=c.height=0;c.setAttribute('aria-hidden','true');el('em',p,'km/soat');el('i',p,'60');const nom=el('span',d,'Jarima'),pul=el('b',d);document.getElementById('hud').append(r);
   let n0=0,b0=null,t0='',T1,T2;
   return{
-    // n: yulduzlar soni, bosh: yashiringan, q: qolgan soniya (0 bo'lsa vaqt ko'rsatilmaydi)
+    // n: yulduzlar soni, bosh: yashiringan, q: qolgan soniya (0 bo'lsa vaqt ko'rsatilmaydi). Ko'rinib turganda sanoq to'xtagan holda ko'rsatiladi
     yulduz(n,bosh,q){if(n!=n0){while(Q.children.length>n)Q.lastChild.remove();while(Q.children.length<n){const s=document.createElementNS(S,'svg');s.setAttribute('viewBox','0 0 24 24');for(let i=0;i<2;i++){const y=document.createElementNS(S,'path');y.setAttribute('d',YOL);s.append(y)}Q.append(s)}n0=n;yul.hidden=!n;yul.setAttribute('aria-label',n+' ta YPX mashinasi quvmoqda')}
-      if(n&&bosh!==b0){b0=bosh;Q.className=bosh?'bosh':''}const s=n&&bosh&&q>0?Math.ceil(q):0,t=s?`Yashirindingiz ${s/60|0}:${String(s%60).padStart(2,'0')}`:'';if(t!=t0){t0=t;vq.textContent=t;vq.hidden=!t}},
+      if(n&&bosh!==b0){b0=bosh;Q.className=bosh?'bosh':''}const s=n&&q>0?Math.ceil(q):0,t=s?`${bosh?'Yashirindingiz':'Yashirining'} ${s/60|0}:${String(s%60).padStart(2,'0')}`:'';if(t!=t0){t0=t;vq.textContent=t;vq.hidden=!t}},
     // chiz(ctx,en,bo'y) shu lahzadagi suratni chizadi. 5 soniyadan keyin rasm xotiradan bo'shatiladi
     radar(tez,jar){clearTimeout(T1);clearTimeout(T2);km.textContent=tez;pul.textContent=jar;c.width=EN;c.height=BO;r.hidden=false;void r.offsetWidth;r.classList.add('bor');T1=setTimeout(()=>{r.classList.remove('bor');T2=setTimeout(()=>{r.hidden=true;c.width=c.height=0},300)},KOR);return c}}}
 export {EN,BO};
