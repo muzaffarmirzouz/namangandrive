@@ -34,7 +34,7 @@ export function makeQoch(G){
     // bo'limdan chiqqanda: uch daqiqa shu paytdan boshlanadi
     chiqdi(){Z.length=ushl=0;tin=60;X.bosh();if(naz){naz=0;save.nz=Date.now()+NAZ;G.stamp();return true}},
     yopildi(){tin=Math.max(tin,14)},
-    tick(dt){if(G.erkin())return;if(tin>0)tin-=dt;const b=bor();if(!b||F.on){if(!b&&Z.length)Z.length=0;return}yoz(dt);
+    tick(dt){if(G.erkin())return;if(tin>0)tin-=dt;const b=bor();if(!b||F.on){if(!b&&Z.length)Z.length=0;return}/* qo'lga olish sahnasida mashina ochiqroq joyga suriladi: yozuv shu paytgacha */if(D.st=='off')yoz(dt);
       if(Y.st=='chase'){tin=45;if(Y.tn&&Y.t>10&&Math.hypot(P.vx,P.vz)>4&&!Y.viol.includes(FINE.flee))Y.viol.push(FINE.flee);return}
       if(tin>0||Y.st!='off'||Y.cool>0||D.st!='off'||Q.st||(tekshir-=dt)>0)return;tekshir=.2;
       for(const q of posts){if(q.mode!='idle')continue;const x=q.home.x-P.x,z=q.home.z-P.z;if(Math.abs(x)>KOR||Math.abs(z)>KOR||Math.hypot(x,z)>KOR||Math.abs(P.e||0)>1.5)continue;if(!ochiq(q.home.x,q.home.z,1.7,P))continue;snd.whistle();G.quv(q,[pick(TUNG.kor),pick(TUNG.qab)]);Y.tn=1;Y.viol=[FINE.tun];OV.pre({a:TUNG.video,b:TUNG.men,c:TUNG.bir,d:TUNG.ikki});return}}};
