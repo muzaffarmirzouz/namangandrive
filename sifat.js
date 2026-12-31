@@ -2,6 +2,7 @@
 // Uch narsaga qaraladi: videokarta, xotira va protsessor; o'yin fayllari qancha tez yuklangani; o'yindagi haqiqiy silliqlik.
 // Qaror qurilmada saqlanadi (nd_avto), shuning uchun har kirishda almashib turmaydi. O'yinchi sifatni o'zi tanlagan bo'lsa (save.dq==2), unga tegilmaydi.
 // index.html fayllarni yuklashdan oldin oldin(), yuklab bo'lgach tanla() ni chaqiradi: darajani util.js import paytida o'qiydi.
+import {OXIRGI} from './yurak.js';
 const K='namangandrive',KA='nd_avto',KO='nd_ochilish',HAFTA=6048e5;
 const ol=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},qoy=(k,v)=>{try{localStorage.setItem(k,typeof v=='string'?v:JSON.stringify(v))}catch{}},bor=k=>{try{return localStorage.getItem(k)}catch{return null}};
 export const ANDROID=/Android/.test(navigator.userAgent)&&matchMedia('(pointer:coarse)').matches;
@@ -21,7 +22,10 @@ const daraja=mb=>{const m=kuch(gpu(),navigator.deviceMemory,navigator.hardwareCo
 // Yuklashdan oldin: true bo'lsa, faqat eng kerakli fayllar olinadi
 export const oldin=()=>{if(!ANDROID)return false;if(qolda())return ol(K).q==0;return bor(KO)>'0'||daraja()==0};
 // Yuklab bo'lgach: mb - o'lchangan tezlik (Mbit/s, o'lchanmagan bo'lsa 0)
-export function tanla(mb=0){if(!ANDROID)return null;const t=hisob();A.cpu=Math.min(A.cpu||1e9,Math.round(t*10)/10);let qulab=0;const o=ol(K);
+export function tanla(mb=0){
+  // bir soat ichida ikkinchi marta yopilsa: iPhone'da rasmlar yarim o'lchamda, Android'da bir daraja pastroq ochiladi
+  if(OXIRGI?.soni>1&&!qolda()&&matchMedia('(pointer:coarse)').matches){if(ANDROID){if(!(bor(KO)>'0'))qoy(KO,'2')}else if(bor('nd_mt')!='0'){qoy('nd_mt','0');return{qulab:1}}}
+  if(!ANDROID)return null;const t=hisob();A.cpu=Math.min(A.cpu||1e9,Math.round(t*10)/10);let qulab=0;const o=ol(K);
   if(!qolda()){// o'tgan safar sahifa ochilishda yopilib qolgan ('1', odatda xotira yetmaydi): bir hafta eng yengil turida ochiladi. O'yin o'rtasida tasvir yo'qolgan bo'lsa ('2'), bir daraja pastroq
     if(bor(KO)>'0'){A.c=A.q===undefined||bor(KO)=='2'?Math.max(0,(A.q??daraja(mb))-1):0;A.ct=Date.now();qulab=1;qoy(KO,'0')}
     o.q=A.q=daraja(mb);o.mq=2;qoy(K,o);qoy('nd_mt',o.q?'1':'0')}else tarmoq(mb);
