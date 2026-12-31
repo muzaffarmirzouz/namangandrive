@@ -70,8 +70,8 @@ export function buildJunctions(W,{scene,near,at,R,project,bg,lowQ}){
     pole.push(new T.CylinderGeometry(.07,.1,9,8).translate(x,4.5,z));if(t)tulB.push([x,z]);col(x,z,.2,.2,8)};
   corner(12,-17,3,1);corner(-52,30,2.6,1);corner(16,31,2.8,1);corner(-64,-6,2.2,0);corner(-2100,-26,3.2,1);corner(-2024,-75,3,1);corner(-2078,24,2.8,1);corner(-2020,-3,2.4,1);
   for(const[x,z]of tulB)for(const[y0,sc]of[[4.4,1],[6.2,.8]])for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,P=(u,v)=>new T.Vector3(x+Math.cos(a)*u*sc,y0+v*sc,z+Math.sin(a)*u*sc),c=new T.CatmullRomCurve3([P(.08,0),P(.75,.45),P(.62,1.25),P(.95,1.9),P(.28,1.25),P(.08,1.75)]);tul.push(new T.TubeGeometry(c,16,.028,4))}
-  const m1=(a,m,s)=>{if(a.length)mesh(mg(a),m,s)};m1(pil,brick);m1(ped,conc);m1(rail,dark,0);m1(pot,std({color:0x8b9197,roughness:.8}));m1(pole,steel);m1(curb,white);m1(bed,grass);
-  const tm=new T.MeshStandardMaterial({color:0xf2f2ee,emissive:0xffe2b0,emissiveIntensity:.05,roughness:.4});if(tul.length)mesh(mg(tul),tm,0);W.tulM=tm;
+  const m1=(a,m,s)=>{if(a.length)mesh(mg(a.splice(0)),m,s)};m1(pil,brick);m1(ped,conc);m1(rail,dark,0);m1(pot,std({color:0x8b9197,roughness:.8}));m1(pole,steel);m1(curb,white);m1(bed,grass);
+  const tm=new T.MeshStandardMaterial({color:0xf2f2ee,emissive:0xffe2b0,emissiveIntensity:.05,roughness:.4});if(tul.length)mesh(mg(tul.splice(0)),tm,0);W.tulM=tm;
   // gul va butalar (instans)
   const M4=new T.Matrix4,C=new T.Color,inst=(g,m,n,f,sh)=>{const o=new T.InstancedMesh(g,m,n);o.castShadow=!!sh;for(let i=0;i<n;i++)f(o,i);o.frustumCulled=false;G.add(o)};const FC=[0xe8482c,0xf2b21c,0xd8408c,0xffffff,0xf07a1e];
   for(const s of J2){const L=flo.filter(f=>Math.hypot(f[0]-s.x,f[1]-s.z)<160);if(L.length)inst(new T.IcosahedronGeometry(.17,0),std({roughness:.9}),L.length,(o,i)=>{const[x,z,c,y]=L[i],k=.8+(i%5)*.12;o.setMatrixAt(i,M4.makeScale(k,k*.9,k).setPosition(x,(y||.16)+.08,z));o.setColorAt(i,C.setHex(i%3==2?0x4d8a35:FC[c]))})}

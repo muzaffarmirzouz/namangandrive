@@ -41,7 +41,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
   const site=(x,z,a,far)=>{const g=new T.Group(),c=Math.cos(a),s=Math.sin(a),q={};g.position.set(x,0,z);g.rotation.y=a;root.add(g);S.push({g,x,z,far:lowQ?far*.6:far});const L=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
     return{g,L,P:(m,...G)=>{(q[m]??=[]).push(...G)},col:(u,v,w,d,h)=>{const p=L(u,v);W.bAdd({x:p[0],z:p[1],w:w/2,d:d/2,c,s,h})},lamp:(u,v,r=14,col=[1,.8,.54])=>{const p=L(u,v);W.lamps.push({x:p[0],z:p[1],c:col,r,hide:1,y:4})},
       word:(t,o,u,y,v,ry=0)=>{const m=word(t,o);m.position.set(u,y,v);m.rotation.y=ry;m.castShadow=false;g.add(m);W.words.push(m.material);return m},floor:(m,w,d,u,v,y=.012,k=6)=>(q[m]??=[]).push(uvS(new T.PlaneGeometry(w,d).rotateX(-PI/2).translate(u,y,v),k)),
-      done:(sh=1)=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].map(nq)),M[k]);o.castShadow=!!sh&&!/asp|pav|lawn|run|line|pitch/.test(k);o.receiveShadow=true;g.add(o)}}}};
+      done:(sh=1)=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].splice(0).map(nq)),M[k]);o.castShadow=!!sh&&!/asp|pav|lawn|run|line|pitch/.test(k);o.receiveShadow=true;g.add(o)}}}};
   const flagT=std({map:tex(cv(96,56,g=>{g.fillStyle='#0b93c9';g.fillRect(0,0,96,18);g.fillStyle='#fff';g.fillRect(0,18,96,20);g.fillStyle='#12a05a';g.fillRect(0,38,96,18);g.fillStyle='#d3151b';g.fillRect(0,18,96,2);g.fillRect(0,36,96,2);g.fillStyle='#fff';g.beginPath();g.arc(12,9,6,0,7);g.fill();g.fillStyle='#0b93c9';g.beginPath();g.arc(15,9,5,0,7);g.fill()}),{clamp:1}),side:2,roughness:.8});
   const flag=(o,u,v,h)=>{o.P('steel',cyl(.05,.09,h,u,0,v,8));const f=new T.Mesh(new T.PlaneGeometry(2.7,1.6),flagT);f.position.set(u+1.4,h-.95,v);o.g.add(f)};
 

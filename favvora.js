@@ -1,7 +1,7 @@
 // Favvora maydoni: yodgorlik, vokzal, Lokomotiv mehmonxonasi, Milliy pochta, g'ishtli uylar va do'konlar qatori.
 // O'rni va o'lchami OpenStreetMap bo'yicha, ko'rinishi o'yin egasi yuborgan rasmlarga qarab o'zimiz chizgan (2026-yil dekabr).
 import * as T from 'three';
-import PL from './cars/z/places.js';
+import {JOYLAR as PL} from './malumot.js';
 import {geo} from './models.js';
 import {U,MOB,std,cv,lcv,tex,rng} from './util.js';
 import {parkedCars} from './car.js';
@@ -189,7 +189,7 @@ export function buildFavvora(W,{rand,scene,G,paver,asphalt,lowQ,near}){
    for(const[x,z,a]of[[330,903.5,.3],[302,909.5,.3],[421,853.5,.9],[446,837,.9],[338,858.5,-.7],[352,943,.4]]){if(!erkin(x,z,1))continue;P('och',cyl(.09,.14,6.2,x,0,z,8));for(const s of[-1,1]){const c=new T.Shape();c.moveTo(0,0);c.bezierCurveTo(.25,1.6,1.1,2.5,3.1,2.9);c.bezierCurveTo(2.2,2.1,1.5,.9,.35,-.5);const g=new T.ShapeGeometry(c,8);if(s<0)g.scale(-1,1,1);P('qanot',g.translate(0,5.2,0).rotateY(a).translate(x,0,z))}o.lamp(x,z,13);o.col(x,z,.3,.3,5)}
    {const x=297,z=926.5;if(erkin(x,z,.6)){P('temir',cyl(.06,.07,3.4,x,0,z,8));P('taxta',taxta('vok',1.9,.48,x-.7,2.8,z+.07,0),taxta('vok',1.9,.48,x-.7,2.8,z-.07,PI));P('qora',bx(2,.56,.08,x-.7,2.76,z),new T.CylinderGeometry(.4,.4,.08,3).rotateX(PI/2).rotateZ(PI/2).translate(x-1.8,3.04,z))}}}
   M.yash=std({color:0x2f9a54,roughness:.45,side:2});M.qanot=std({map:tex(cv(128,128,g=>{g.fillStyle='#d8cfae';g.fillRect(0,0,128,128);const r=rng(3);for(let y=0;y<9;y++)for(let x=0;x<9;x++){g.fillStyle='#8d8569';g.beginPath();g.arc(x*15+(y%2)*7,y*15,3.5+r()*3,0,7);g.fill()}})),side:2,roughness:.6});M.qanot.map.repeat.set(.45,.45);
-  for(const k in q){const m=new T.Mesh(mergeGeometries(q[k]),M[k]);const yer=k=='pav'||k=='asp'||k=='chiz';m.castShadow=!yer&&k!='taxta'&&k!='harf'&&k!='der';m.receiveShadow=true;m.name='fav_'+k;G.add(m)}
+  for(const k in q){const m=new T.Mesh(mergeGeometries(q[k].splice(0)),M[k]);const yer=k=='pav'||k=='asp'||k=='chiz';m.castShadow=!yer&&k!='taxta'&&k!='harf'&&k!='der';m.receiveShadow=true;m.name='fav_'+k;G.add(m)}
   W.favM=M}
 
 /* ---- Yodgorlik: ko'k minora, besh oyoq, bayroq rangli halqa, suv pardasi va tilla Humo. Balandligi 23 m ---- */
