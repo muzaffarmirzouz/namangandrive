@@ -239,7 +239,7 @@ export function makeQamoq(D){
   /* ---------- Kirish va chiqish ---------- */
   // kirib: 1 - suddan, nazoratchi olib keladi; 0 - o'yinga qayta kirdi, muddat davom etyapti
   X.enter=kirib=>{const K=sahna();X.on=true;X.t=0;X.st=kirib?'yol':'ich';X.sh=0;X.k=0;X.yot=X.otir=null;X.eski=0;X.xar=net.on&&net.far?1:0;X.tuy=0;X.bir=0;X.gp=0;X.q=X.yoq=0;for(const p of net.pl.values())p.qx=undefined;D.hofiz.hofizOl(QOSH);X.cool=3;X.mt=0;X.w0=X.n0=null;X.joy=Math.random()*4|0;joyla(net.on?tanla():0);
-    Object.assign(C,kirib?{x:-5.4,z:1.35,h:0,v:0}:{x:0,z:-2.4,h:E,v:0});F.cy=kirib?-E:-E;F.vy=0;F.lt=0;X.snap=1;K.ES.rotation.y=0;K.ES.userData.tq.rotation.x=0;
+    Object.assign(C,kirib?{x:-5.4,z:1.35,h:0,v:0}:{x:.55,z:-2.6,h:E,v:0});F.cy=kirib?-E:-E;F.vy=0;F.lt=0;X.snap=1;K.ES.rotation.y=0;K.ES.userData.tq.rotation.x=0;
     K.S.environment=scene.environment;K.S.environmentIntensity=.10;rpass.scene=K.S;ren.toneMappingExposure=1;K.S.add(hero);hero.visible=true;hero.rotation.set(0,0,0);naz.visible=!!kirib;document.body.classList.add('klub');document.body.classList.toggle('cine',!!kirib);OV.pre(QAM);OV.pre(HOF);
     if(!kirib){C.h=-E;gapir([QAM.qayt],{fx:'xona',w:.9});X.tuy=4.5}X.step(.016)};
   X.end=()=>{if(!X.on)return;X.on=false;jim();X.q=0;D.hofiz.hofiz(-1);for(const p of net.pl.values())if(p.kd){p.kd.k=0;p.kd.yo();p.kd=null}hero.rotation.set(0,0,0);hero.rotation.order='XYZ';hero.position.y=0;rpass.scene=scene;ren.toneMappingExposure=D.exp();scene.add(hero);document.body.classList.remove('klub','cine');$('say').hidden=true;D.yoz('','');D.out(X.ozod?1:0);X.ozod=0};

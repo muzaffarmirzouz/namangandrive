@@ -37,6 +37,8 @@ export function gitara(low){
 const ZARB=.5085,AKK=[.455,.395,.355,.430];
 export function makeHofiz(low){
   const m=makePerson({mahkum:1,skin:'#b88a66',hair:'#ffffff'}),g=gitara(low);m.add(g);const B={};for(const b of m.userData.bones)B[b.name]=b;
+  // yeng uchlari: bilak burilganda choki ko'rinmaydi
+  for(const S of['Left','Right']){const F=B[S+'ForeArm'],h=B[S+'Hand'].position,e=new T.Mesh(new T.CylinderGeometry(.0325,.0385,.085,18,1,true),std0({color:new T.Color(.036,.041,.054),roughness:.86,side:2}));e.quaternion.setFromUnitVectors(V(0,1,0),h.clone().normalize());e.position.copy(h).multiplyScalar(.925);F.add(e)}
   // gitara gavdaga nisbatan: o'ng songa qo'yilgan, dastasi chap yelka tomon ko'tarilgan
   const X_=V(.17,.40,-.90).normalize(),Z_=V(1,.10,.10);Z_.addScaledVector(X_,-Z_.dot(X_)).normalize();const Y_=Z_.clone().cross(X_),gq=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X_,Y_,Z_)),gp=V(.275,.820,.085);g.quaternion.copy(gq);g.position.copy(gp);
   const gn=(x,y,z,o=V())=>o.set(x,y,z).applyQuaternion(g.quaternion).add(g.position);
