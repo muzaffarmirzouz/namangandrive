@@ -5,7 +5,7 @@
 import * as T from 'three';
 import {clamp,lerp,sm} from './util.js';
 import {obb} from './urish.js';
-export const QOCH=240;
+export const QOCH=180;
 export function makeChase(G){
   const {scene,P,cars,W,near,at,roads,elev,makeCar,setObj,snd,rand,cam,route,U,low,touch,posts}=G,N=4,A=[];
   // iz: ortdan qancha masofada qayta chiqadi, ol: o'yinchidan ko'pi bilan qancha tez (m/s), kut: ortda qolgani qancha kutib qayta chiqadi, yt: necha soniya ko'rmasa, yo'qotgan hisoblanadi, yan: necha soniyada yana bitta ekipaj qo'shiladi.

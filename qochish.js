@@ -1,7 +1,7 @@
 // Qayta jihozlangan mashina: YPX uni taniydi, qochish yozib boriladi, bo'limda o'sha "video" ko'rsatiladi, ikkinchi marta ushlansa mashina 3 daqiqa nazoratda turadi.
 import {clamp} from './util.js';
 import {TUNG} from './gaplar.js';
-import {borMi,nurli} from './tuning.js';
+import {borMi,nurli,UZB} from './tuning.js';
 export const NAZ=180000,CHEK=5;
 // oddiy jihoz (disk, antenna, yopilgan raqam) yaqindan, migalka yoki sirena esa uzoqdan taniladi
 const KOR=46,KORM=95,HZ=.1,XOT=300;
@@ -29,7 +29,7 @@ export function makeQoch(G){
     get video(){return!!ushl},
     korsat(keyin){ushl=0;const s=S;gapir([TUNG.video],{fx:'xona',cb:()=>{if(!G.OF.on||S!=s)return;const ayt=()=>{const ikki=(save.tj|0)+1>=2;save.tj=ikki?0:1;if(ikki){naz=1;save.nz=Date.now()+NAZ}
       /* migalka yoki sirena bilan ushlanganlar sanaladi: CHEK-marta ikkalasi olib qo'yiladi va sanoq boshidan boshlanadi */const t=tun(),son=nurli(t)?(save.tq|0)+1:0,oxir=son>=CHEK;if(son){save.tq=oxir?0:son;xab=oxir?'Migalka va sirena olib qo‘yildi. Yangisini avto servisda o‘rnatish mumkin.':`Migalka yoki sirena bilan ${son}-marta ushlandingiz, yana ${CHEK-son} martadan keyin olib qo‘yiladi.`}if(oxir){t.m=t.s=0;olin=1}G.stamp();
-      gapir([TUNG.men,...(ikki?[son>2?TUNG.yana:TUNG.ikki]:oxir?[]:[TUNG.bir]),...(oxir?[TUNG.olindi]:son?[TUNG.qoldi[CHEK-son]]:[])],{fx:'xona',cb:()=>{X.bosh();if(G.OF.on)keyin()}})};if(!s||s.n<4)return ayt();const k=$('kpc'),g=k.getContext('2d'),d=new Date;let t0=performance.now(),yop=0,sav=0;$('kpt').textContent=`Namanganda qayta jihozlangan mashina YPX ekipajlaridan qochdi. Raqami: ${tun()?.r?'yopib qo‘yilgan':G.raqam()}.`;$('kpv').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('kpost').hidden=false;snd.tone(660,0,.10);snd.tone(990,.10,.16);
+      gapir([TUNG.men,...(ikki?[son>2?TUNG.yana:TUNG.ikki]:oxir?[]:[TUNG.bir]),...(oxir?[TUNG.olindi]:son?[TUNG.qoldi[CHEK-son]]:[])],{fx:'xona',cb:()=>{X.bosh();if(G.OF.on)keyin()}})};if(!s||s.n<4)return ayt();const k=$('kpc'),g=k.getContext('2d'),d=new Date;let t0=performance.now(),yop=0,sav=0;$('kpt').textContent=`Namanganda qayta jihozlangan mashina YPX ekipajlaridan qochdi. Raqami: ${tun()?.r&&tun().r!=UZB?'yopib qo‘yilgan':G.raqam()}.`;$('kpv').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('kpost').hidden=false;snd.tone(660,0,.10);snd.tone(990,.10,.16);
       const nx=()=>{if(yop++)return;cancelAnimationFrame(anim);if(!G.OF.on)return;$('kpost').hidden=true;$('c').focus();ayt()};
       const chiz=()=>{if(yop)return;if(!G.OF.on||S!=s||!s.c.width){$('kpost').hidden=true;return}anim=requestAnimationFrame(chiz);const t=(performance.now()-t0)/1000,i=Math.floor(t/HZ/s.q)%s.n;g.drawImage(s.c,i%s.U*s.w,(i/s.U|0)*s.h,s.w,s.h,0,0,k.width,k.height);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,k.height-6,k.width,6);g.fillStyle='#ff3b30';g.fillRect(0,k.height-6,k.width*(i+1)/s.n,6);const c=Math.round(18400*Math.min(1,t/6)**1.5)+1,m=c>999?(c/1000).toFixed(1).replace('.',',')+' ming':String(c);if(m!=sav)$('kko').textContent=sav=m;if(t>s.n*s.q*HZ*2+.6)nx()};
       $('kpb').onclick=nx;chiz()}})},
@@ -39,7 +39,7 @@ export function makeQoch(G){
     yopildi(){tin=Math.max(tin,14)},
     tick(dt){if(G.erkin())return CH.patBos();if(tin>0)tin-=dt;const b=bor();if(!b||F.on){CH.patBos();if(!b&&Z.length)Z.length=0;return}/* qo'lga olish sahnasida mashina ochiqroq joyga suriladi: yozuv shu paytgacha */if(D.st=='off')yoz(dt);
       if(Y.st=='chase'){tin=20;if(Y.tn&&Y.t>10&&Math.hypot(P.vx,P.vz)>4&&!Y.viol.includes(FINE.flee))Y.viol.push(FINE.flee);return}
-      if(tin>0||Y.st!='off'||Y.cool>0||D.st!='off'||Q.st)return CH.patBos();const osh=nurli(tun()),K=osh?KORM:KOR,quv=(q,j)=>{snd.whistle();if(j)CH.joy=j;G.quv(q,[pick(TUNG.kor),pick(TUNG.qab)]);Y.tn=1;Y.viol=[FINE.tun];OV.pre({a:TUNG.video,b:TUNG.men,c:TUNG.bir,d:(save.tq|0)>1?TUNG.yana:TUNG.ikki,...(nurli(tun())?(save.tq|0)+1>=CHEK?{e:TUNG.olindi}:{e:TUNG.qoldi[CHEK-1-(save.tq|0)]}:{})});pt=25};
+      if(tin>0||Y.st!='off'||Y.cool>0||D.st!='off'||Q.st)return CH.patBos();const osh=nurli(tun());/* migalka va sirena chiroqqa ulangan: chirog'ini o'chirib yurganni YPX bilmay o'tkazib yuboradi */if(osh&&!P.lights)return CH.patBos();const K=osh?KORM:KOR,quv=(q,j)=>{snd.whistle();if(j)CH.joy=j;G.quv(q,[pick(TUNG.kor),pick(TUNG.qab)]);Y.tn=1;Y.viol=[FINE.tun];OV.pre({a:TUNG.video,b:TUNG.men,c:TUNG.bir,d:(save.tq|0)>1?TUNG.yana:TUNG.ikki,...(nurli(tun())?(save.tq|0)+1>=CHEK?{e:TUNG.olindi}:{e:TUNG.qoldi[CHEK-1-(save.tq|0)]}:{})});pt=25};
       // shaharda postlar kam: migalka bilan yurganga patrul mashinasi ham uchraydi
       if(osh&&(pt-=dt)<0&&Math.abs(P.e||0)<.2){const j=CH.patrul(dt);if(j)return quv(null,j);if(j===0)pt=4+Math.random()*10}
       if((tekshir-=dt)>0)return;tekshir=.2;
