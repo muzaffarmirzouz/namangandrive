@@ -7,7 +7,7 @@ export function makeKirish({$,save,store,yangi}){
   const joriy=()=>H.value+' '+niqob(R.value),xato=(e,t)=>{const x=$('isx');x.hidden=!t;x.textContent=t||'';if(t)e.focus()};
   const chiz=()=>{const r=joriy(),t=niqob(R.value).replace(/ /g,''),n=(t+'').split('');belgi($('rqc'),togri(r)?r:H.value+' '+[n[0]||'_',((t.slice(1,4))||'').padEnd(3,'_'),(t.slice(4)||'').padEnd(2,'_')].join(' '))};
   R.addEventListener('input',()=>{const v=niqob(R.value);if(R.value!=v)R.value=v;xato();chiz()});H.onchange=chiz;I.addEventListener('input',()=>xato());$('rqt').onclick=()=>{R.value=tasodif();xato();chiz()};
-  const chip=()=>{const b=$('ib');b.hidden=!save.nick;$('ibn').textContent=save.nick||'';b.setAttribute('aria-label',`Ism va raqam: ${save.nick||''}, ${save.raqam||''}`);if(save.raqam)belgi($('ibc'),save.raqam)};
+  const chip=()=>{const b=$('ib');b.hidden=!save.nick;$('ibn').textContent=save.nick||'';b.setAttribute('aria-label',`Ism va raqam: ${save.nick||''}, ${save.raqam||''}`);$('ibc').hidden=!save.raqam;if(save.raqam)belgi($('ibc'),save.raqam)};
   const och=f=>{keyin=f||null;I.value=save.nick||'';H.value=(save.raqam||'50').slice(0,2);R.value=(save.raqam||'').slice(3);xato();$('iso').textContent=f?'Boshlash':'Saqlash';D.showModal();chiz();if(!matchMedia('(pointer:coarse)').matches)I.focus()};
   const saqla=()=>{const n=tozaIsm(I.value);if([...n.replace(/[^\p{L}\p{N}]/gu,'')].length<2)return xato(I,'Ismingizni yozing: kamida ikki harf.');const r=joriy();if(!togri(r))return xato(R,niqob(R.value).length<8?'Raqamni to‘liq yozing: harf, uch raqam, ikki harf. Masalan: N 777 DR.':'Bunday raqam bo‘lmaydi, boshqasini yozing.');
     const y=save.raqam!=r;save.nick=n;save.raqam=r;store.set(save);chip();if(y)yangi(r);D.close();const f=keyin;keyin=null;f?.()};
