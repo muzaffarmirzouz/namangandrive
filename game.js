@@ -9,6 +9,7 @@ import {makeKirish} from './kirish.js';
 import {makeAdmin} from './admin.js';
 import {AK,store,akkOyna} from './akkaunt.js';
 import {makeTolov} from './tolov.js';
+import {makeSovga} from './sovga.js';
 import {makeShahar} from './shahar.js';
 import {makeNav} from './nav.js';
 import * as T from 'three';
@@ -136,7 +137,7 @@ if(!save.mz){save.mz=1;if(save.own){if(!save.own.includes(14))save.own.push(14)}
 const UPN=[['e','Dvigatel'],['b','Tormoz'],['t','Shina']],UPC=[150000,350000,700000];
 const MASS={nexia2:1100,onix:1085,spark:950,damas:810,captiva:1750,cobalt:1120,cielo:1000,dolphin:1230,equinox:1560,sealu:2020,seal5:1620,songplus:1930,tang:2420,gentra:1190,matiz:795,sparkn:920,x6:2100,g900:2550,porsh:1300};
 const upg=k=>(save.up[save.car]||{})[k]||0;
-// Garaj: nomlari va shakllari o'zimizniki
+// Garaj: nomlari va shakllari o'zimizniki. Yangi mashina qo'shilsa, akkaunt/sovga.js dagi MASHINA ro'yxatiga ham qo'shing (botdan sovg'a qilish uchun)
 const GAR=[['nexia2','2 Legenda','Klassik sedan',109,185,6.0,51],['onix','Onexo','Yangi sedan',132,200,7.0,55],['spark','Sparto Tuning','Tyuning xetchbek',85,165,5.4,46],['damas','Pul topar','Mikroavtobus',52,130,4.1,36],['captiva','Kaptilo','Yo‘ltanlamas',167,190,6.7,53],['cobalt','Kobalit','Shahar sedani',106,180,5.8,50],['cielo','Nekki','Eski sedan',75,163,5.0,45],['dolphin','Pover bank','Yangi xetchbek',75,150,6.4,42],['equinox','Ekonks','Katta krossover',175,205,6.9,56],['sealu','BVD','Elektr krossover',218,175,7,49],['seal5','Zazor','Gibrid sedan',212,185,7,51],['songplus','S Plus','Elektr krossover',204,175,7,49],['tang','Uchqo‘rg‘on','Elektr, to‘rt g‘ildirak',380,190,7,53],['gentra','KOTTA BOLLA','Qulay sedan',107,180,5.8,50],['matiz','Toshbuloq','Kichkina shahar mashinasi',51,144,4,40],['sparkn','Sparto','Ixcham xetchbek',82,164,5.1,46],['x6','Bemve','Kupe-krossover',340,250,8,62],['g900','Boy Aka','Kvadrat yo‘ltanlamas',500,220,8,58],['porsh','Porshcha','Poyga mashinasi',565,280,9,68]],EVS=new Set(['dolphin','sealu','songplus','tang']),isEV=()=>EVS.has(CAR[0]);
 await loadHi(GAR[clamp(save.car|0,0,GAR.length-1)][0]).catch(()=>{});await Promise.all([loadHi('gentra'),loadHi('evak'),loadHi('malibu')]).catch(()=>{});
 // YPX mashinalari: faqat Gentra va Malibu, navbat bilan
@@ -1143,6 +1144,6 @@ const ich={
   async sovga(i,kim,bor){const c=$('sovr'),g=c.getContext('2d'),W0=c.width,H0=c.height;g.clearRect(0,0,W0,H0);$('sovn').textContent=GAR[i][1];$('sovt').textContent=bor?`${kim} sizga shu mashinani sovg‘a qildi. U garajingizda bor edi, endi doim sizniki.`:`${kim} sizga mashina sovg‘a qildi. U endi doim garajingizda turadi.`;const hz=()=>bosh()&&Math.abs(P.v)<25;$('sovh').hidden=!hz();
     $('sovh').onclick=()=>{$('sovd').close();if(!hz())return toast('Mashina garajingizda. Bo‘shaganingizda minasiz.');if(F.yol)YL.uz();if(F.on)getIn();setCar(i);save.last=i;undent(car);save.dmg=save.dm[i]||0;showDmg();camSnap=true;carUI();store.set(save);$('c').focus()};$('sovk').onclick=()=>{$('sovd').close();carUI();$('c').focus()};if(!$('sovd').open)$('sovd').showModal();for(const k in keys)keys[k]=0;snd.cash?.();
     try{const y=n=>new Promise((r,x)=>{const m=new Image;m.onload=()=>r(m);m.onerror=x;m.src='rasm/c'+i+n+'.webp'}),[a,d]=await Promise.all([y('_k'),y('_d')]);const k=Math.min(W0/a.naturalWidth,H0/a.naturalHeight)*.98,w=a.naturalWidth*k,h=a.naturalHeight*k,t=document.createElement('canvas');t.width=w;t.height=h;const q=t.getContext('2d');q.drawImage(d,0,0,w,h);const X=(W0-w)/2,Yy=(H0-h)/2;g.globalCompositeOperation='source-over';g.drawImage(a,X,Yy,w,h);g.globalCompositeOperation='lighter';g.drawImage(t,X,Yy);g.globalCompositeOperation='source-over';g.save();g.translate(X,Yy);g.scale(k,k);rasmga(g,i,save.raqam);g.restore()}catch{}}};
-ADM=makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G:{snd}});$('ads').hidden=!net.enabled;net.xab=m=>{if(m.t=='x'){if(m.k=='ur'){urildi(m.id,m.v);return}if(m.k=='tush'&&F.yol?.id==m.id){toast(`${net.pl.get(m.id)?.n||'Haydovchi'} sizni tushirdi`);YL.tush(1)}}else ADM.xab(m)};
+ADM=makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G:{snd}});makeSovga({save,store,money,fmt,toast,snd,GAR,ich,admin:ADM,oynayapti:()=>mode=='play',ui:()=>carUI()});$('ads').hidden=!net.enabled;net.xab=m=>{if(m.t=='x'){if(m.k=='ur'){urildi(m.id,m.v);return}if(m.k=='tush'&&F.yol?.id==m.id){toast(`${net.pl.get(m.id)?.n||'Haydovchi'} sizni tushirdi`);YL.tush(1)}}else ADM.xab(m)};
 const boot=()=>{if(!TEST){if(save.dr>.7&&save.dr<1){drQ(Math.min(1,save.dr/.91))}const n=save.yn=Math.max(0,(save.yn||0)-1);for(let i=0;i<n;i++)yengil(1)}$('load').remove();document.body.classList.add('ready');if(!location.hash.includes('test'))requestAnimationFrame(loop)};
 const T0=performance.now();warm(scene,cam,k=>{$('lt').textContent='Grafika tayyorlanmoqda: '+Math.round(k*100)+'%';RASM.foiz(k)}).then(()=>requestAnimationFrame(()=>{step(.016);EN.tick(1);chiz(.016);window.OCH=performance.now()-T0|0;boot()}));

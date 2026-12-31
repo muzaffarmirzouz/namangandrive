@@ -27,8 +27,8 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   // Boshqa bo'limlar (masalan, to'lov) uchun: HTML matn yuboradi. true - yetib bordi. Matndagi begona so'zlar botE bilan tozalansin
   const yubor=async(chat,t,b)=>{if(!TOKEN||!chat)return false;for(let i=0;i<3;i++)try{await yoz(chat,t,b);return true}catch(x){if(x.kod==403||x.kod==400){xat(x);return false}await kut(TEST?10:(x.kutish||2)*1000)}return false};
   const egasiga=(t,b)=>yubor(+ol('ega'),t,b),oyinchiga=(id,t,b)=>yubor(S.id.get(id)?.tg,t,b);
-  const M={kod:{text:'🔑 Kod olish',callback_data:'kod'},akk:{text:'👤 Akkauntim',callback_data:'akk'},oyin:{text:'🎮 O‘yinni ochish',url:SAYT},haqida:{text:'ℹ️ O‘yin haqida',callback_data:'haqida'},parol:{text:'🔁 Parolni yangilash',callback_data:'parol'},hisob:{text:'📊 Hisobot',callback_data:'hisob'},tolov:{text:'💰 To‘lovlar',callback_data:'tl'}};
-  const menyu=id=>[S.akk.get(id)?[M.akk,M.parol]:[M.kod],[M.oyin,M.haqida],...(id==+ol('ega')?[[M.hisob,M.tolov]]:[])];
+  const M={kod:{text:'🔑 Kod olish',callback_data:'kod'},akk:{text:'👤 Akkauntim',callback_data:'akk'},oyin:{text:'🎮 O‘yinni ochish',url:SAYT},haqida:{text:'ℹ️ O‘yin haqida',callback_data:'haqida'},parol:{text:'🔁 Parolni yangilash',callback_data:'parol'},hisob:{text:'📊 Hisobot',callback_data:'hisob'},tolov:{text:'💰 To‘lovlar',callback_data:'tl'},pul:{text:'💵 Pul berish',callback_data:'adnikp'},mash:{text:'🚗 Mashina berish',callback_data:'adnikm'},elon:{text:'📢 Hammaga e’lon yuborish',callback_data:'adelon'}};
+  const menyu=id=>[S.akk.get(id)?[M.akk,M.parol]:[M.kod],[M.oyin,M.haqida],...(id==+ol('ega')?[[M.pul,M.mash],[M.elon],[M.hisob,M.tolov]]:[])];
   const OBUNA=[[{text:'📢 Kanalga obuna bo‘lish',url:'https://t.me/'+KANAL.slice(1)}],[{text:'✅ Obuna bo‘ldim',callback_data:'tek'}]];
   let shik=0;const obuna=async id=>{try{const m=await tg('getChatMember',{chat_id:KANAL,user_id:id});return['creator','administrator','member'].includes(m.status)||m.status=='restricted'&&m.is_member===true}catch(x){if(/user not found|participant_id_invalid/i.test(x.message))return false;xat(x);if(Date.now()-shik>36e5){shik=Date.now();egasiga(`⚠️ Kanal obunasini tekshirib bo‘lmayapti, yangi akkaunt ochilmayapti. Bot ${KANAL} kanalida admin ekanini tekshiring.`)}throw x}};
   // Bot faqat kanal obunachilariga ishlaydi: obuna har bir amalda qayta tekshiriladi, kanaldan chiqib ketgan odam faqat obuna so'rovini ko'radi
@@ -43,7 +43,9 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
   let guruh=null; // guruhda boshqa bot yozgan xabar yoki egasi botga yuborgan xabar (to'lov xabarnomasi): tolov.js o'qiydi
   let boshqa=null; // boshqa bo'limning egaga ko'rsatadigan tugmalari (to'lov): kalit 'tl' bilan boshlanadi
+  let admT=null,admX=null; // admin paneli (sovga.js): egasi bosgan tugma ('ad' bilan boshlanadi) va egasi yozgan xabar
   async function amal(u,k){
+    if(k.startsWith('ad')&&admT&&u.id==+ol('ega')){for(const[t,b]of await admT(k))await yoz(u.id,t,b);return}
     if(k.startsWith('tl')&&boshqa&&u.id==+ol('ega')){for(const[t,b]of await boshqa(k))await yoz(u.id,t,b);return}
     if(k=='kod')return kodBer(u);if(k=='haqida')return yoz(u.id,HAQ,menyu(u.id));
     if(k=='hisob'&&u.id==+ol('ega'))return yoz(u.id,await hisobot(),[[M.hisob]]);
@@ -66,9 +68,10 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
     if(g&&/group$/.test(g.chat?.type)){if(!g.sender_chat)guruhQosh(g.chat,g.from);const k=g.chat.id+(g.from?.is_bot?' bot':' odam');if(!korgan.has(k)&&korgan.size<50){korgan.add(k);console.log('guruh xabari keldi:',k)} // guruhga ulanganini logdan bilish uchun, matnsiz
       if(guruh&&g.from?.is_bot&&!g.sender_chat&&!g.forward_origin&&!g.via_bot)guruh(g);return}if(y.edited_message)return;
     const c=y.callback_query,m=y.message,u=(c||m)?.from;if(!u||u.is_bot)return;if(c)tg('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});else if(m.chat?.type!='private')return;
-    const n=Date.now(),v=tez.get(u.id);if(v&&n-v.t<60000){if(++v.n>20)return}else tez.set(u.id,{t:n,n:1});
+    const n=Date.now(),v=tez.get(u.id);if(v&&n-v.t<60000){if(++v.n>20&&u.id!=+ol('ega'))return}else tez.set(u.id,{t:n,n:1});
     const t=c?'':String(m.text||'').trim(),b=/^\/start(?:\s+(\S+))?/.exec(t);
-    if(b?.[1]?.startsWith('ega_')){const[k,d]=ol('egakod').split('|');if(k&&b[1]=='ega_'+k&&+d>n){qoy('ega',u.id);qoy('egakod','');return yoz(u.id,'Siz o‘yin egasi sifatida ulandingiz. Yangi akkauntlar, muammolar va har kuni soat 21:00 da kunlik hisobot shu yerga keladi.',menyu(u.id))}return yoz(u.id,'Havola eskirgan. Admin panelidan yangisini oling.')}
+    if(b?.[1]?.startsWith('ega_')){const[k,d]=ol('egakod').split('|');if(k&&b[1]=='ega_'+k&&+d>n){qoy('ega',u.id);qoy('egakod','');egaBuyruq().catch(xat);return yoz(u.id,'Siz o‘yin egasi sifatida ulandingiz. Yangi akkauntlar, muammolar va har kuni soat 21:00 da kunlik hisobot shu yerga keladi.',menyu(u.id))}return yoz(u.id,'Havola eskirgan. Admin panelidan yangisini oling.')}
+    if(!c&&admX&&u.id==+ol('ega')){const j=await admX(m);if(j){for(const[x,y]of j)await yoz(u.id,x,y);return}}
     if(!c&&guruh&&u.id==+ol('ega')){const j=guruh(m,true);if(j)return yoz(u.id,j)}
     if(!await eshik(u))return;if(c&&c.data!='tek')return amal(u,String(c.data));if(c&&!S.akk.get(u.id))return kodBer(u);
     if(b?.[1]=='kod'||t=='/kod')return kodBer(u);if(t=='/akkaunt')return amal(u,'akk');if(t=='/haqida')return amal(u,'haqida');if(t=='/hisobot'&&u.id==+ol('ega'))return amal(u,'hisob');
@@ -76,16 +79,19 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
   // Yangi akkauntlar egasiga daqiqada bitta xabar bo'lib boradi: ko'p odam birdan kirsa ham Telegram chegarasidan oshmaydi
   let navbat=[];setInterval(()=>{if(!navbat.length||!ol('ega'))return navbat.length=0;const L=navbat;navbat=[];egasiga(`🆕 Yangi akkauntlar: ${L.length}\n${L.slice(0,30).map(a=>'• '+a).join('\n')}${L.length>30?`\n…va yana ${L.length-30} ta`:''}\n\nJami: ${fmt(S.son.get().n)}`)},TEST?300:60000).unref();
   setInterval(()=>{const d=new Date(Date.now()+5*36e5),k=d.toISOString().slice(0,10);if(d.getUTCHours()==21&&ol('ega')&&ol('hisobot')!=k){qoy('hisobot',k);hisobot().then(egasiga)}for(const[i,v]of tez)if(Date.now()-v.t>60000)tez.delete(i)},60000).unref();
+  // «/» menyusida /admin faqat egasiga ko'rinadi
+  const BUYRUQ=[{command:'kod',description:'Akkaunt ochish uchun kod'},{command:'akkaunt',description:'Akkauntim: pul va mashinalar'},{command:'haqida',description:'O‘yin haqida'}];
+  const egaBuyruq=()=>tg('setMyCommands',{scope:{type:'chat',chat_id:+ol('ega')},commands:[{command:'admin',description:'Admin panel: pul, mashina, e’lon'},{command:'hisobot',description:'Hisobot'},...BUYRUQ]});
   async function yur(){let boshi=0,oq='';for(;;)try{
       if(!boshi){const b=await tg('getMe');nomi=b.username;qoy('bot',nomi);console.log(`bot ulandi: @${nomi}, guruhda hamma xabarni o'qiydi: ${!!b.can_read_all_group_messages}`);
-        await tg('setMyCommands',{commands:[{command:'kod',description:'Akkaunt ochish uchun kod'},{command:'akkaunt',description:'Akkauntim: pul va mashinalar'},{command:'haqida',description:'O‘yin haqida'}]});await tg('setMyDescription',{description:'Namangan Drive: Namangan ko‘chalarida mashina haydash o‘yini. Shu bot orqali akkaunt oching, pulingiz va mashinalaringiz saqlansin.'});await tg('setMyShortDescription',{short_description:'Namangan Drive o‘yini: akkaunt ochish va yordam. namangandrive.uz'});boshi=1}
+        await tg('setMyCommands',{commands:BUYRUQ});if(ol('ega'))await egaBuyruq().catch(xat);await tg('setMyDescription',{description:'Namangan Drive: Namangan ko‘chalarida mashina haydash o‘yini. Shu bot orqali akkaunt oching, pulingiz va mashinalaringiz saqlansin.'});await tg('setMyShortDescription',{short_description:'Namangan Drive o‘yini: akkaunt ochish va yordam. namangandrive.uz'});boshi=1}
       if(!faol)try{const a=await tg('getChatMember',{chat_id:KANAL,user_id:+TOKEN.split(':')[0]});if(!['administrator','creator'].includes(a.status))throw new Error('bot kanalda admin emas: '+a.status);faol=true;qoy('faol',1);console.log('bot faol: kod endi majburiy')}catch(x){const s=String(x.message);if(s!=oq){oq=s;xat(x)}}
       if(Date.now()-tekshirildi>3e5)await tekshir().catch(xat);
       const L=await tg('getUpdates',{timeout:faol?50:20,offset:+ol('offset')||0,allowed_updates:['message','edited_message','callback_query','my_chat_member']},65000);
       for(const y of L){qoy('offset',y.update_id+1);yangilik(y).catch(xat)}
     }catch(x){xat(x);await kut(TEST?50:(x.kutish||5)*1000)}}
   if(TOKEN)yur();else console.log('BOT_TOKEN yo‘q: akkaunt kodsiz ochiladi');
-  return{get faol(){return faol},kun,get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f,g,h){boshqa=f;guruh=g;savdo=h},
+  return{get faol(){return faol},kun,get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f,g,h){boshqa=f;guruh=g;savdo=h},ulashAdmin(f,g){admT=f;admX=g},tg,ol,qoy,TEST,OYIN:M.oyin,
     // kod to'g'rimi: {tg, tgn} yoki null
     kod(k){const r=S.kod.get(String(k??'').replace(/\D/g,''));return r&&Date.now()-r.t<KODV?r:null},
     // kod olgandan keyin kanaldan chiqib ketganmi. Telegram javob bermasa, o'yinchi to'xtatilmaydi
