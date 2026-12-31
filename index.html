@@ -2,7 +2,6 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Namangan Drive</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="description" content="Namangan ko‘chalarida 3D haydash o‘yini: Yangi bozor, favvora maydoni va Afsonalar vodiysi. Bepul, brauzerda.">
@@ -285,7 +284,7 @@ body:has(#kpost:not([hidden])) #say{display:none!important}#yozuv::before{conten
 <div id="pause" hidden><img src="rasm/logo.svg" alt="" class="plg"><h2>Pauza</h2><button id="res">Davom etish</button><button id="rad2" type="button">Radio va qo‘shiqlarim</button><button id="rlk2" type="button" hidden>Rul va pedal</button><button id="menu">Bosh menyu</button><button id="adp" hidden>Admin paneli</button><div class="qs" role="group" aria-label="Tasvir sifati"><span>Sifat</span><button data-q="a">Avto</button><button data-q="0">Tejamkor</button><button data-q="1">O‘rta</button><button data-q="2">Yuqori</button></div><label id="msw">Sichqoncha tezligi<input id="ms" type="range" min="1" max="10" step="1" value="5"></label></div>
 </div>
 <script>
-(()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';
+(()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';else if(/iPhone/.test(navigator.userAgent))$('rots').textContent='O‘yin yotiq holatda ochiladi. Ekran aylanmasa, iPhone’ning Boshqaruv markazini oching va aylanish qulfini (qulf belgisi) o‘chiring.';
 window.yotqiz=async()=>{if(!can)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await o.lock('landscape')}catch{$('rob').hidden=true;$('rots').textContent='Telefonni yonboshlatib ushlang. Ekran aylanmasa, sozlamada aylanish qulfini o‘chiring.'}};
 $('rob').onclick=()=>yotqiz();$('tko').onclick=()=>{document.documentElement.classList.add('tikok');dispatchEvent(new Event('tik'))}})();
 // Videokarta o'chiq bo'lsa, o'yin yuklanishidan oldin chiqadigan yo'riqnoma oynasi
@@ -322,7 +321,7 @@ if(window.ESKI)await new Promise(()=>{});if(window.vkKut)await vkKut;
 // Fayl faqat butun yuklanish ham to'xtaganda (yoki o'zi 45 soniya jim tursa) qayta so'raladi: sekin internetda navbat kutayotgani uzilmaydi.
 // Ro'yxat import qatorlaridan o'zi topiladi; BOSH - o'yin ochilishida import() bilan so'raladiganlari
 const SF=await import('./sifat.js').catch(()=>null),YENGIL=!!SF?.oldin();
-const BOSH=['./game.js','./cars/z/sparkn.js',...(YENGIL?[]:['./cars/z/gentra.js','./cars/z/malibu.js']),'./cars/z/evak.js','./cars/z/lo.js','./cars/z/places.js','./shahar/ichki.js'],JAMI=YENGIL?10.16e6:11.39e6,lt=document.getElementById('lt');
+const BOSH=['./game.js','./cars/z/sparkn.js',...(YENGIL?[]:['./cars/z/gentra.js','./cars/z/malibu.js']),'./cars/z/evak.js','./cars/z/lo.js','./cars/z/places.js','./cars/ypx.js','./shahar/ichki.js'],JAMI=YENGIL?10.40e6:11.63e6,lt=document.getElementById('lt');
 // Internet tezligi (Mbit/s): shu fayllar tarmoqdan haqiqatda qancha tez kelgani. Fayllar brauzer xotirasidan olingan bo'lsa, 0
 performance.setResourceTimingBufferSize?.(600);
 const tezlik=t0=>{let b=0,a=1e12,z=0;for(const e of performance.getEntriesByType?.('resource')||[])if(e.startTime>=t0-5&&/\.js(\?|$)/.test(e.name)&&e.transferSize>400){b+=e.transferSize;a=Math.min(a,e.startTime);z=Math.max(z,e.responseEnd)}return b>5e5&&z>a?b*8/1e3/(z-a):0};
