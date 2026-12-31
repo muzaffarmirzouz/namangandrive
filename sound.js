@@ -35,6 +35,8 @@ export class Sound{
     const f=90+v*34;s(this.e1.frequency,f);s(this.e2.frequency,f*3.02);s(this.e3.frequency,f*6.1);s(this.ev.gain,ev?Math.min(.05,.004+v*.0016)+h*.022*Math.min(1,v/3+.2):0);
     s(this.wg.gain,Math.min(.22,v*v*.00036));s(this.wf.frequency,260+v*26);s(this.rg.gain,Math.min(.22,v*.0105));s(this.rf.frequency,90+v*7);
     s(this.sg.gain,sk*.30,sk>this.lk0?.03:.10);s(this.sn.gain,sk*.16,.06);s(this.sq.playbackRate,.80+.22*sk+Math.min(.25,v*.008));this.lk0=sk}
+  // xona ichiga kirildi: ko'chadagi dvigatel, yo'l va o'tayotgan mashina tovushi eshitilib qolmaydi
+  ichki(){if(!this.a)return;const t=this.a.currentTime;for(const g of[this.eg,this.ev,this.wg,this.rg,this.sg,this.sn])g.gain.setTargetAtTime(0,t,.08);this.et_=0;this.pass(99,0,0)}
   pass(d,p,v){if(!this.a)return;const t=this.a.currentTime,g=d<45?(1-d/45)**2:0;this.ng.gain.setTargetAtTime(g*(.05+v*.008),t,.08);this.nn.gain.setTargetAtTime(g*v*.006,t,.08);this.np.pan?.setTargetAtTime(Math.max(-.9,Math.min(.9,p)),t,.08);this.ns.playbackRate.setTargetAtTime(.65+v*.055,t,.1)}
   horn(v){if(!this.a)return;if(v&&!this.h){const q=this.G(.34,this.m),s=this.hal('signal',q);if(s){this.h=[s];return}const g=this.G(.10,this.m);this.h=[this.O('sawtooth',415,g),this.O('sawtooth',523,g)]}else if(!v&&this.h){this.h.forEach(o=>o.stop());this.h=null}}
   burst(f,q,vol,len,ty){if(this.a?.state!='running')return;const a=this.a,g=this.G(0,this.m),s=a.createBufferSource(),b=a.createBiquadFilter();s.buffer=this.nb;b.type=ty||'bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+len);s.start(0,Math.random());s.stop(a.currentTime+len)}
