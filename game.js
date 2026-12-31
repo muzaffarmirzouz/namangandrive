@@ -44,7 +44,7 @@ import {makeKino,KINOH,RANGH,rangQiymat,makeSuv} from './kino.js';
 import {yengilla} from './engil.js';
 import {yuklovchi} from './yukla.js';
 import {nafas,nafasTugadi} from './nafas.js';
-import {SF,LZT,TS,U,NL,clamp,lerp,sm,rng} from './util.js';
+import {SF,LZT,TS,U,NL,clamp,lerp,sm,rng,rangSiq} from './util.js';
 import {Sound} from './sound.js';
 import {Net,rang,OH,maxsus,kamera} from './net.js';
 import {YPX,MEN,RAT,QOL,IIB,AVA,EVA,URD,SUD,MAY,ODAM,QAYTA,YOLOV,YOQ,NAVB,KLB,NAV,KRV} from './gaplar.js';
@@ -1119,8 +1119,11 @@ const fixN=root=>root.traverse(o=>{const g=o.geometry,n=g&&g.attributes.normal;i
 await nafas(.84);
 // Telefon xotirasi: shahar shakllari videokartaga o'tgach, oddiy xotiradagi nusxasi bo'shatiladi
 if(touch){const keep=new Set,mark=o=>o&&o.traverse&&o.traverse(m=>m.geometry&&keep.add(m.geometry));for(const q of cars)mark(q.m);for(const q of posts){mark(q.pc);mark(q.of)}for(const q of peds)mark(q.m);for(const q of[...PAX,...BP])mark(q.m);for(const m of LOT4)mark(m);mark(car);mark(hero);mark(dpc);mark(amb);mark(tow);keep.add(skM.geometry);
+  // rasmsiz sirtlarga uv kerak emas; rang va normallar kichik sonlarda saqlanadi
+  const UVK=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap','bumpMap','lightMap','displacementMap'],uvK=new Set;scene.traverse(o=>{if(o.geometry)for(const m of[o.material].flat())if(!m||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||!m._lo||m._lo.leaf||m._lo.vMain||m._lo.vHead||m._lo.color||UVK.some(k=>m[k]))uvK.add(o.geometry)});
   const drop=function(){this.array=null},seen=new Set;scene.traverse(o=>{const G=o.geometry;if(!G||o.isSkinnedMesh||keep.has(G)||G.userData.keep||seen.has(G)||o.frustumCulled===false&&!o.isInstancedMesh)return;seen.add(G);const P=G.attributes.position;if(!P||P.count<60||Object.values(G.attributes).some(a=>a.isInterleavedBufferAttribute||a.usage!=T.StaticDrawUsage)||G.morphAttributes.position)return;
     G.computeBoundingSphere();const N=G.attributes.normal;if(N&&N.itemSize==3&&N.array instanceof Float32Array){const a=N.array,b=new Int8Array(N.count*4);for(let i=0,k=0;k<a.length;i+=4,k+=3){b[i]=Math.round(clamp(a[k],-1,1)*127);b[i+1]=Math.round(clamp(a[k+1],-1,1)*127);b[i+2]=Math.round(clamp(a[k+2],-1,1)*127)}G.setAttribute('normal',new T.BufferAttribute(b,4,true))}
+    if(G.attributes.uv&&!uvK.has(G))G.deleteAttribute('uv');if(G.attributes.color)G.setAttribute('color',rangSiq(G.attributes.color));
     for(const k in G.attributes)G.attributes[k].onUpload(drop);if(G.index)G.index.onUpload(drop)})}
 await nafas(.86);
 // ko'rinmaydigan va uzoqdagi narsalarni yengillashtirish (tasvir o'zgarmaydi)
