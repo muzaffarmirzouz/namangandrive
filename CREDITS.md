@@ -17,7 +17,7 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 - "Chevrolet Equinox RS", ItsDiyor: https://sketchfab.com/3d-models/chevrolet-equinox-rs-5ce0949b13264256a96c912e393a41de
 - "Mosque Namangan", Nurali: https://sketchfab.com/3d-models/mosque-namangan-a5e2506ca4c9439b8448a900989b10b2
 - "Namangan" (favvora yodgorligi; o'yinda faqat tepasidagi Humo qushi ishlatiladi), nuraliblender: https://sketchfab.com/3d-models/namangan-0a6b776996f842a3ad6dc730f456db6c
-- "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: barcha odamlar va qahramon shu modeldan; kiyim va yuz rangi o'zgartirildi)
+- "Police", Alihan: https://sketchfab.com/3d-models/police-8f939bfdf22f476d91f480f4d6f5d72a (cars/odam.js: qahramondan boshqa odamlar shu modeldan; kiyim va yuz rangi o'zgartirildi)
 - "Posed Police People", Jungle Jim: https://sketchfab.com/3d-models/posed-police-people-d4673446817a4bed990b1f9f5be8cfb8 (cars/xodim.js: 3 ta shakl olindi, soddalashtirildi)
 - "SAMAUTO Avtobus Uz otayo'l ISUZU SAZ HC 40", ItsDiyor: https://sketchfab.com/3d-models/samauto-avtobus-uz-otayol-isuzu-saz-hc-40-3265b28d8ab048ecbe10db29616f7c9c (cars/bus.js: soddalashtirildi, zavod yozuvi olib tashlandi, bo'yog'i o'zgartirildi)
 - "Gbus Bus Stop", sheba1998: https://sketchfab.com/3d-models/gbus-bus-stop-ba4808305d8544eca08c0dcffda79ef4 (cars/bekat.js: yozuvlari almashtirildi, bir qismi olib tashlandi)
@@ -56,6 +56,10 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 - Yomg'ir va momaqaldiroq (`yomgir/`): Mirelo SFX 2.0 sun'iy ovoz modeli (Higgsfield orqali).
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
 - Shahar bo'ylab ko'chalar, ichki ko'chalar, uylar, qurilishlar, do'kon va ko'cha nomlari (`shahar/`, `shahar_yol.js`): (c) OpenStreetMap ishtirokchilari, ODbL. Uylarning ko'rinishi taxminiy.
+
+## Asosiy qahramon
+
+Loyiha egasi bergan rasm bo'yicha yasalgan: gavda shakli Hunyuan3D (Tencent) yordamida Higgsfield orqali olindi, bo'yog'i asl rasmdan ko'chirildi, suyak va harakatlari o'yinning o'ziniki (`cars/yigit.js`, `rasm/yigit.webp`, `rasm/yigit_k.webp`).
 
 ## Kirish oynasidagi rasm (rasm/)
 
