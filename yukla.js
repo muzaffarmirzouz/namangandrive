@@ -16,8 +16,6 @@ export function yuklovchi({ren,SM,LZT,touch,hammasi,chegara}){const Q=[],W0=new 
     let L=[...G.values()].filter(g=>g.bor&&g.d>min);if(!L.length)return 0;const kr=new Set;let R=SM[0].o;while(R.parent)R=R.parent;R.traverse(o=>{if(o.material&&!O_.has(o))for(const m of[o.material].flat())for(const k of KL)if(m[k]?.lzc)kr.add(m[k].lzc)});
     let n=0;for(const g of L.sort((a,b)=>b.d-a.d)){if(mb<=B*.85)break;const T_=[...g.t];if(kr.has(T_[0].lzc))continue;for(const t of T_){t.dispose();t._tay=0}mb-=g.mb;n++}return n};
   const Y={get mb(){return mb},Q,boshat,
-    // tasvir yo'qolib qaytgan: videokartada hech narsa yo'q, hammasi boshidan o'tkaziladi
-    qayta(){for(const t of LZT)t._tay=0;for(const s of Q)s._yu=0;mb=lz=i=0},
     markaz(x,z){X=x;Z=z;for(const s of Q)s._d=joy(s);Q.sort((a,b)=>a._d-b._d);i=0},
     get uzoq(){return Math.hypot},
     // R metr ichidagilar tayyorlanadi; bir chaqiruvda ko'pi bilan ms millisoniya. true: ish qoldi
