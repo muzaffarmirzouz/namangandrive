@@ -129,7 +129,7 @@ const yigitGeo=()=>{if(YG)return YG;const{n,v,t,l}=YD,B=ub(YD.d);let o=0;const o
   const p=new Float32Array(v*3),m=new Int8Array(v*4),s=new Uint8Array(v*4),w=new Uint8Array(v*4);
   for(let i=0;i<v;i++){const q=M[i],h=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let j=0;j<3;j++){p[i*3+j]=P[q*3+j]/17e3;m[i*4+j]=Math.round(N[q*3+j]/h*127)}for(let j=0;j<4;j++){s[i*4+j]=S[q*4+j];w[i*4+j]=W[q*4+j]}}
   const at={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(m,4,true),uv:new T.BufferAttribute(U,2,true),skinIndex:new T.BufferAttribute(s,4),skinWeight:new T.BufferAttribute(w,4,true)};
-  const yas=ix=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(ix,1));g.userData.keep=1;return g};
+  const yas=ix=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(ix,1));g.userData.keep=g.userData.nf=1;return g};
   const uz=yas(L),g=yas(I);g.userData.uzoq=uz;return YG=g};
 // Belbog' rangi: boshqa o'yinchilarda har xil. Material rangi faqat belbog'ga o'tadi, oq bo'lsa rasmdagi ko'k qoladi
 const YM=new Map;let YT;
