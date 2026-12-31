@@ -81,7 +81,7 @@ function antenna(a,car){const G=new T.Group(),t=tom(car),D=mat(),q=[],E=[];
   if(q.length){const o=new T.Mesh(mergeGeometries(q),D.qora);o.castShadow=true;G.add(o)}G.userData.egil=E;return G}
 /* ---------- Taqish va yechish ---------- */
 const TEKSHIR=(v,L)=>(v=v|0)>0&&v<L.length?v:0;
-// n - sotib olingan UZB raqami: ustiga plyonka yopilsa ham o'ziniki bo'lib qoladi
+// n - o'yinchining UZB raqami (save.uzb, akkaunt serveri beradi): ustiga plyonka yopilsa ham o'ziniki bo'lib qoladi
 export const tozala=t=>{const n=Number.isInteger(t?.n)&&t.n>0&&t.n<1000?t.n:0,r=TEKSHIR(t?.r,RAQ);return{d:TEKSHIR(t?.d,DISK),m:TEKSHIR(t?.m,MIG),a:TEKSHIR(t?.a,ANT),r:r==UZB&&!n?0:r,s:TEKSHIR(t?.s,SIR),n}};
 const olch=u=>{if(u._gw)return u._gw;let r=u.S.r,w=.19,z=0;const g=u.wheels?.length&&u.wheels[0].sp.children[0]?.geometry;if(g){g.computeBoundingBox();const b=g.boundingBox;w=Math.min(.27,Math.max(.16,b.max.z-b.min.z));z=(b.max.z+b.min.z)/2;r=Math.max(b.max.y,.24)}return u._gw={r,w,z}};
 const dmat=d=>{const D=mat();return[D.shina,d==2||d==3||d==7?D.mat:D.disk,D.neon]};
