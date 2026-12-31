@@ -1,7 +1,7 @@
 // Telefonda o'yin paytida: ikkinchi barmoq bilan tez-tez bosilganda sahifa kattalashib qolmaydi,
 // tugmalar esa bir barmoq gazda yoki jostikda turganda ham ishlaydi (brauzer bunday paytda "click" yubormaydi)
 export function barmoq(oyinda){
-  const B=new Map(),O={passive:false,capture:true},ERK='#xar,#dlg,#plist,#rdp,#vk,dialog',vp=document.querySelector('meta[name=viewport]'),c0=vp?.content||'';let ot=0,ox=0,oy=0;
+  const B=new Map(),O={passive:false,capture:true},ERK='#xar,#dlg,#plist,#rdp,#vk,#tun,dialog',vp=document.querySelector('meta[name=viewport]'),c0=vp?.content||'';let ot=0,ox=0,oy=0;
   const tugma=e=>e?.closest?.('button,#map,a[href]');
   document.addEventListener('touchstart',e=>{if(!oyinda())return;let bor=false;for(const t of e.changedTouches){const q=t.target;if(q.closest?.(ERK)||q.matches?.('input,select')){bor=true;continue}const b=tugma(q);if(b)B.set(t.identifier,b)}if(!bor&&e.cancelable)e.preventDefault()},O);
   document.addEventListener('touchmove',e=>{if(oyinda()&&e.cancelable&&(e.touches.length>1||!e.target.closest?.(ERK)))e.preventDefault()},O);
