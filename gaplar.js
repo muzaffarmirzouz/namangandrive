@@ -58,7 +58,18 @@ export const SUD={
  sav:[L('sud','Aybingizga iqrormisiz?'),L('sud','Jabrlanganlarga nima deysiz?')],
  jav:[[L('men','Ha, hurmatli sudya, aybimga to‘liq iqrorman.'),L('men','Ataylab qilmadim, bilmay qoldim.'),L('men','Ularning o‘zi yo‘lga chiqib qoldi!')],[L('men','Ulardan chin dildan kechirim so‘rayman, davolanishini ham to‘layman.'),L('men','Boshqa takrorlanmaydi.'),L('men','Shoshib turgandim, vaqtim yo‘q edi.')]],
  rad:[L('sud','Iqror bo‘lganingiz hisobga olinadi.'),L('sud','Gapingiz bayonnomaga yozildi.'),L('sud','Bunday gap sizga yordam bermaydi!','angry')],
+ // uchinchidan boshqa har qanday marta, beshinchi va o'ninchi: son aytilmaydi, chunki bitta voqeada bir necha odam urilishi mumkin
+ iibk:L('terg','Yana odam urding-a! Endi sen bilan sud gaplashadi. Ketdik!','rude'),
+ ochk:L('sud','O‘tiringlar. Sud majlisini ochiq deb e’lon qilaman. Siz odamlarni qayta-qayta urib yuborganlikda ayblanyapsiz.','angry'),
+ och10:L('sud','O‘tiring! Shuncha odamni urib yuborgan haydovchini ko‘chada qoldirib bo‘lmaydi!','angry'),
+ qamoq:[L('sud','Sud hukmi: besh daqiqa qamoq jazosi! Mahkumni qamoqxonaga olib boring!','angry'),L('sud','Sud hukmi: o‘n daqiqa qamoq jazosi! Mahkumni qamoqxonaga olib boring!','angry')],
  hukm:[L('sud','Sud hukmi: eng og‘ir jazo! Katta jarima, mashina jarima maydoniga, haydash huquqi to‘xtatiladi!','angry'),L('sud','Sud hukmi: katta jarima, mashina esa jarima maydoniga olib qo‘yiladi!','angry'),L('sud','Sud hukmi: jarima, haydash huquqi vaqtincha to‘xtatiladi.'),L('sud','Sud hukmi: jarima. Mashinangiz o‘zingizda qoladi.'),L('sud','Sud hukmi: yengil jarima va ogohlantirish. Boshqa bu yerga tushmang.')]};
+/* ---- Qamoqxona: nazoratchi ---- */
+export const QAM={tur:L('naz','To‘xta! Yuzing bilan devorga qarab tur!','rude'),kir:L('naz','Kir ichkariga! Muddating tugamaguncha shu yerda o‘tirasan.','rude'),
+ qayt:L('naz','Qochib qutulaman deb o‘yladingmi? Muddating tugaguncha shu yerdasan!','rude'),
+ taq:[L('naz','Taqillatma! Muddating tugasa, eshikni o‘zim ochaman.','rude'),L('naz','Nima deysan? Joyingga borib, jim o‘tir!','rude'),L('naz','Soat o‘zi yuradi, sen esa kut. Boshqa bezovta qilma!','rude')],
+ yangi:L('naz','Yana bittasini olib keldim. Joy beringlar unga!','rude'),bir:L('naz','Tayyorlan, bir daqiqang qoldi.'),
+ chiq:L('naz','Muddating tugadi, ozodsan. Endi mashinani odamga o‘xshab hayda!','rude')};
 /* ---- Avariya ---- */
 export const AVA={
  ular:[L('odr','Hoy, nima qilyapsiz! Yo‘lga qaramaysizmi?','angry'),L('odr','Eh, mashinamni rasvo qildingiz-ku!','angry')],kech:L('odr','Uzr, aka, tormoz berishga ulgurmadim. Ayb menda.'),
