@@ -4,6 +4,7 @@
 // 3) kamera ham, soyasi ham ko'rinmaydigan guruhlar chizishdan oldin chetga olinadi;
 // 4) bitta material yakka va ko'p nusxali shakllarda aralash ishlatilsa, har safar qayta hisoblanmasligi uchun ikkiga ajratiladi.
 import * as T from 'three';
+import {SIQ} from './siq.js';
 import {TH} from './relyef.js';
 import {buzildi} from './yig.js';
 
@@ -52,3 +53,9 @@ export function pana(cam,sun){let on=false,fx=1,fz=0,sA=0,cA=1,cx=0,cz=0,tx=0,ty
       // soyasi tushadigan joy: quyoshning teskari tomoniga cho'zilgan
       const nx=-sx/(Math.hypot(sx,sz)||1),nz=-sz/(Math.hypot(sx,sz)||1);if(this.tashqi(x+nx*q/2,z+nz*q/2,r+q/2+12))return true;
       const wx=x-tx,wy=y+TH(x,z)-ty,wz=z-tz,k=wx*sx+wy*sy+wz*sz;return Math.hypot(wx-k*sx,wy-k*sy,wz-k*sz)>box+r+h}}}
+
+/* ---- Material qiymatlari umumiy (faqat iPhone) ----
+   three har material uchun 120 ta tayyor qiymatning alohida nusxasini yasaydi: 4000 materialda yarim million mayda obyekt. Bu qiymatlarni three material har
+   almashganda qaytadan yozadi, shuning uchun nusxa bitta bo'lsa yetadi. Chiroqlar sahnaga bog'liq (bir marta yoziladi), ular avvalgidek har materialning o'zida. */
+if(SIQ){const k0=T.UniformsUtils.clone,ORT=new Map,L=T.UniformsLib.lights;for(const n of['physical','standard','basic'])ORT.set(T.ShaderLib[n].uniforms,null);
+  T.UniformsUtils.clone=u=>{if(!ORT.has(u))return k0(u);let c=ORT.get(u);if(!c)ORT.set(u,c=k0(u));const o={},l={};for(const k in u)if(k in L)l[k]=u[k];else o[k]=c[k];return Object.assign(o,k0(l))}}
