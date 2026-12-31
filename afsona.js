@@ -150,5 +150,5 @@ export function buildAfsona(W,{scene,at,R,lowQ,mob}){
    const M4=new T.Matrix4,Q=new T.Quaternion,U=new T.Vector3(0,1,0);for(const[ge,m,L_]of[[kr,bm,L.slice(0,n0)],[kr.clone().scale(1.05,1.36,1.05),bm2,L.slice(n0)]]){const o=new T.InstancedMesh(ge,m,L_.length);L_.forEach(([x,z,s,a,y=0],i)=>o.setMatrixAt(i,M4.compose(new T.Vector3(x,y,z),Q.setFromAxisAngle(U,a),new T.Vector3(s,s,s))));o.castShadow=true;o.computeBoundingSphere();scene.add(o)}
    for(const[x,z]of L)tosiq(x,-z,.3,.3,0,3)}
 
-  for(const[m,l]of q){const o=new T.Mesh(mergeGeometries(l),m);o.receiveShadow=true;o.castShadow=m==vc||m==FK||m==FU||m==FO||m==MT;G.add(o)}
+  for(const[m,l]of q){const o=new T.Mesh(mergeGeometries(l.splice(0)),m);o.receiveShadow=true;o.castShadow=m==vc||m==FK||m==FU||m==FO||m==MT;G.add(o)}
   W.parkNames.push(['S-Fit va Afsona Residence',-1700,378,21,0],['Korzinka',KM[0],-KM[1],15,0])}

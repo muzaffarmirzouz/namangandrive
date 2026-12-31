@@ -40,7 +40,7 @@ export function buildNafis(W,s,b,{lampM,lampAt,sign}){
   for(const x of[-13.7,-.5,12.7])P('may',new T.IcosahedronGeometry(.62,1).scale(1.2,.85,1).translate(x,.5,15.3));
   // uchta tik chiroq
   for(let i=0;i<3;i++){P('kul',box(.16,8.4+i*.5,.1,20.7+i*.55,0,14.6));P('nur',box(.08,8+i*.5,.05,20.7+i*.55,.3,14.67))}
-  for(const k in q){const o=b.add(mergeGeometries(q[k]),M[k],0,0,0,k!='nur'&&k!='ekran'&&k!='oyna');o.receiveShadow=k!='nur'}
+  for(const k in q){const o=b.add(mergeGeometries(q[k].splice(0)),M[k],0,0,0,k!='nur'&&k!='ekran'&&k!='oyna');o.receiveShadow=k!='nur'}
   /* ---- yozuvlar ---- */
   const yoz=(t,w,h,x,y,z,ry=0,o={})=>{const m=word(t,{w,h,fg:'#ff0d05',em:1.25,...o});b.add(m,0,x,y,z,0);m.rotation.y=ry;W.words.push(m.material)};
   const Z=CZ+CD/2+.1,xl=CX-CW/2-.1,xr=CX+CW/2+.1;yoz('METAN',11,2.6,-21.6,6.93,Z);yoz('METAN',11,2.6,15.6,6.93,Z);yoz('METAN',12,2.6,xl,6.93,3.6,-Math.PI/2);yoz('METAN',12,2.6,xr,6.93,3.6,Math.PI/2);

@@ -12,15 +12,17 @@ const yoz=(I,s,z,n,L,i,oxir)=>{joy((oxir-i)*5+16);while(i<oxir){const d=I[s+i*z]
     if(q>0x3fffffff)return-1;if(r>1){son((q<<1|1)>>>0);son(r)}else son((q<<1)>>>0);i=j}return i};
 const TUR=[Float32Array,Uint32Array,Uint16Array,Int16Array,Uint8Array,Int8Array],BOL=12000;
 // bo'laklab ishlaydi: har yield da kadrga joy beriladi
-export function*siqQ(A,z,nom){const n=A.length/z,T=A.length;let I=A,k=0;if(n!==(n|0)||!n)return null;
+function*siqA(A,z,nom){const n=A.length/z,T=A.length;let I=A,k=0;if(n!==(n|0)||!n)return null;
   if(A instanceof Float32Array){if(nom=='color'||nom=='skinWeight'){k=1/65535;for(let i=0;i<T;i++)if(!(A[i]>=0&&A[i]<=1))return null}else{let R=0;for(let c=0;c<z;c++){let a=1e9,b=-1e9;for(let i=c;i<T;i+=z){const v=A[i];if(!(v>-1e5&&v<1e5))return null;if(v<a)a=v;if(v>b)b=v}R=Math.max(R,b-a)}
       const q=2**Math.floor(Math.log2(Math.max(R,1e-6)/32768));k=nom=='position'?Math.min(1/512,q):nom=='normal'?1/32767:nom=='uv'?Math.min(1/32768,q):0;if(!k)return null}
     yield;const e=1/k;I=new Int32Array(T);for(let i=0;i<T;){const o=Math.min(T,i+BOL*4);for(;i<o;i++){const v=A[i]*e;if(v>1e9||v<-1e9)return null;I[i]=Math.round(v)}yield}}
   let P=[];N=0;for(let c=0;c<z;c++){const L=qadamTop(I,c,z,n);joy(16);B[N++]=L;for(let i=0;i<n;){i=yoz(I,c,z,n,L,i,Math.min(n,i+BOL));if(i<0)return null;if(N>1<<17){P.push(B.slice(0,N));N=0}yield}}
   P.push(B.slice(0,N));let u=0;for(const p of P)u+=p.length;if(u>A.byteLength*.8)return null;let b=P[0];if(P.length>1){b=new Uint8Array(u);let j=0;for(const p of P){b.set(p,j);j+=p.length}}return{b,n:T,z,k,t:TUR.findIndex(t=>A instanceof t)}}
+// kasr sonni yuqoridagi to'rlarga sig'dirib bo'lmasa (yorqin rang, nusxalar o'rni), 32 biti ikkiga bo'linib, aynan o'zi saqlanadi
+export function*siqQ(A,z,nom){const s=yield*siqA(A,z,nom);if(s||!(A instanceof Float32Array))return s;const q=yield*siqA(new Uint16Array(A.buffer,A.byteOffset,A.length*2),z*2,'');if(q)q.f=1;return q}
 export const siq=(A,z,nom)=>{const g=siqQ(A,z,nom);for(;;){const r=g.next();if(r.done)return r.value}};
 export function och(s){const{b,n,z,k}=s,A=new TUR[s.t](n);let p=0;const w=new Int32Array(8);for(let c=0;c<z;c++){const L=b[p++];w.fill(0);let i=c,h=0;while(i<n){let v=b[p++],q=v&127,m=7;while(v>127){v=b[p++];q|=(v&127)<<m;m+=7}let r=1;const o=q&1;q>>>=1;const d=q>>>1^-(q&1);if(o){r=0;m=0;do{v=b[p++];r|=(v&127)<<m;m+=7}while(v>127)}
-      if(!d&&L==1){const x=k?w[0]*k:w[0];while(r--){A[i]=x;i+=z}}else while(r--){const x=w[h]=w[h]+d|0;if(++h==L)h=0;A[i]=k?x*k:x;i+=z}}}return A}
+      if(!d&&L==1){const x=k?w[0]*k:w[0];while(r--){A[i]=x;i+=z}}else while(r--){const x=w[h]=w[h]+d|0;if(++h==L)h=0;A[i]=k?x*k:x;i+=z}}}return s.f?new Float32Array(A.buffer):A}
 
 /* ---- Shaklga ulash ----
    iPhone videokarta tasvirini yo'qotib qo'ysa (tiklash.js), hammasi shu siqilgan nusxadan qaytadan o'tkaziladi. Boshqa qurilmalarda videokartaga o'tgach
@@ -38,10 +40,16 @@ const hisob=a=>!a._siq&&!a._yoq&&a.array&&a.array.byteLength>=1500&&!a.isInterle
 export const tashla=(a,nom)=>{a.onUpload(otdi);if(SIQ)NAV.push([a,nom])};
 export const tashlaG=G=>{for(const k in G.attributes)tashla(G.attributes[k],k);if(G.index)tashla(G.index,'index');if(SIQ)G.addEventListener('dispose',()=>{for(const a of hamma(G)){olib(a);a._yoq=1}})};
 // o'zgarmaydigan, lekin keyin ham kerak bo'ladigan shakl (odamlar): faqat siqiladi
-export const saqlaG=G=>{if(!SIQ||G._sq)return;G._sq=1;for(const k in G.attributes)if(k!='skinIndex')NAV.push([G.attributes[k],k]);if(G.index)NAV.push([G.index,'index'])};
+export const saqlaG=G=>{if(!SIQ||G._sq)return;G._sq=1;for(const k in G.attributes)if(k!='skinIndex'&&G.attributes[k].usage==35044)NAV.push([G.attributes[k],k]);if(G.index)NAV.push([G.index,'index'])};
+// ko'p nusxali buyum (daraxt, ustun): nusxalar o'rni va rangi. Keyin kimdir o'rnini o'zgartirsa, massiv avval oddiy holatiga qaytadi
+export const saqlaN=o=>{if(!SIQ||o._sq||o.instanceMatrix.usage!=35044)return;o._sq=1;for(const[a,f,nom]of[[o.instanceMatrix,'setMatrixAt','iM'],[o.instanceColor,'setColorAt','iC']]){if(!a||a.usage!=35044)continue;NAV.push([a,nom]);
+  const f0=o[f];o[f]=function(i,v){const b=f=='setMatrixAt'?this.instanceMatrix:this.instanceColor;if(b?._siq)b.array=b.array;return f0.call(this,i,v)}}};
+// mayda qutilarning normal, rasm o'rni va indekslari ko'pincha aynan bir xil: bitta massiv hammasiga yetadi
+let MAY=new Map;const birxil=a=>{const A=a.array,L=A.length,k=A.constructor.name+L+'_'+A[0]+'_'+A[L>>1]+'_'+A[L-2];let l=MAY.get(k);if(!l)MAY.set(k,l=[]);k1:for(const b of l){if(b===A)return;for(let i=0;i<L;i++)if(b[i]!==A[i])continue k1;a.array=b;return}l.push(A)};
+const mayda=a=>!a._siq&&!a._yoq&&a.array&&a.array.byteLength<1500&&a.array.length>3&&!a.isInterleavedBufferAttribute;
 // o'yin ochilgach, kadrlar orasida oz-ozdan siqiladi: ochilish vaqti cho'zilmaydi. true: ish qoldi
-const ish=function*(L){for(const[a,nom]of L){if(!hisob(a))continue;const s=yield*siqQ(a.array,a.itemSize,nom);if(s&&hisob(a))ula(a,s);yield}};
-export const siqTick=ms=>{if(!IS){if(!NAV.length)return false;const K=new Set,L=NAV.filter(([a])=>hisob(a)&&!K.has(a)&&K.add(a)).sort((p,q)=>q[0].array.byteLength-p[0].array.byteLength);NAV=[];IS=ish(L)}
+const ish=function*(L,Y){let n=0;for(const a of Y){if(mayda(a))birxil(a);if(!(++n&31))yield}MAY.clear();for(const[a,nom]of L){if(!hisob(a))continue;const s=yield*siqQ(a.array,a.itemSize,nom);if(s&&hisob(a))ula(a,s);yield}};
+export const siqTick=ms=>{if(!IS){if(!NAV.length)return false;const K=new Set,L=NAV.filter(([a])=>hisob(a)&&!K.has(a)&&K.add(a)).sort((p,q)=>q[0].array.byteLength-p[0].array.byteLength);const Y=NAV.filter(([a])=>mayda(a)&&!K.has(a)&&K.add(a)).map(q=>q[0]);NAV=[];IS=ish(L,Y)}
   const t0=performance.now();do{if(IS.next().done){IS=null;return NAV.length>0}}while(performance.now()-t0<ms);return true};
 // videokartaga o'tishidan oldin massivlar bittadan ochiladi: katta shakl kadrni to'xtatib qo'ymaydi. true: yana bor
 export const ochil=(G,t0,ms)=>{for(const a of hamma(G))if(a._siq&&!a._tut&&a._k!==0){a._tut=1;st.tayyor++;a._och||=och(a._siq);if(performance.now()-t0>ms)return true}return false};

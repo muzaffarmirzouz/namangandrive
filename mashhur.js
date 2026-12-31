@@ -207,5 +207,5 @@ export function buildLM(W,{scene,paver,lowQ,rd}){const G=new T.Group();scene.add
       const mx=w/2+4;P('brick',uvW(cyl(1.4,2,24,mx,0,z0-3,24),2.2));P('tile',cyl(1.75,1.8,1,mx,12,z0-3,24));P('stone',cyl(2.3,1.5,1,mx,24,z0-3,24));for(let k=0;k<8;k++)P('white',box(.25,3,.25,mx+Math.cos(k*PI/4)*1.5,25,z0-3+Math.sin(k*PI/4)*1.5));P('blue',dome(1.9,3,mx,28,z0-3));col(0,0,w,d,9);col(mx,z0-3,3.6,3.6,24);for(const x of[-10,10])lamp(x,z0+6,18)}
     // atrofidagi daraxtlar
     const tr=(x,z,k,z0)=>{if(l.yard&&z>0)return;const X=l.x+x*c+z*s,Z=l.z-x*s+z*c;if(rd(X,Z)>7&&!W.bNear(X,Z).some(b=>{const e=X-b.x,f=Z-b.z;return Math.abs(e*b.c-f*b.s)<b.w+2.5&&Math.abs(e*b.s+f*b.c)<b.d+2.5}))W.moreTrees.push([X,Z,k,.75+((i*7+x*3|0)%5+5)%5*.08])};for(let x=-w/2-6;x<=w/2+6;x+=8.5){if(Math.abs(x)>9&&l.k!='pahl')tr(x,d/2+13,2);if(l.road>30&&l.k!='pahl')tr(x+3,d/2+24,(x|0)&1);tr(x,-d/2-8,1)}for(let z=-d/2;z<d/2+8;z+=9)for(const e of[-1,1])tr(e*(w/2+8),z,0);
-    for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].map(nq)),M[k]);o.castShadow=k!='pave';o.receiveShadow=true;g.add(o)}});
+    for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].splice(0).map(nq)),M[k]);o.castShadow=k!='pave';o.receiveShadow=true;g.add(o)}});
 }
