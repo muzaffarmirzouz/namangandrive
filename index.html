@@ -2,7 +2,6 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Namangan Drive</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="description" content="Namangan ko‘chalarida 3D haydash o‘yini: Yangi bozor, favvora maydoni va Afsonalar vodiysi. Bepul, brauzerda.">
@@ -285,7 +284,7 @@ body:has(#kpost:not([hidden])) #say{display:none!important}#yozuv::before{conten
 <div id="pause" hidden><img src="rasm/logo.svg" alt="" class="plg"><h2>Pauza</h2><button id="res">Davom etish</button><button id="rad2" type="button">Radio va qo‘shiqlarim</button><button id="rlk2" type="button" hidden>Rul va pedal</button><button id="menu">Bosh menyu</button><button id="adp" hidden>Admin paneli</button><div class="qs" role="group" aria-label="Tasvir sifati"><span>Sifat</span><button data-q="a">Avto</button><button data-q="0">Tejamkor</button><button data-q="1">O‘rta</button><button data-q="2">Yuqori</button></div><label id="msw">Sichqoncha tezligi<input id="ms" type="range" min="1" max="10" step="1" value="5"></label></div>
 </div>
 <script>
-(()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';
+(()=>{const $=i=>document.getElementById(i),o=screen.orientation,can=!!(o&&o.lock&&document.documentElement.requestFullscreen&&document.fullscreenEnabled&&/Android/i.test(navigator.userAgent));$('rob').hidden=!can;if(can)$('rots').textContent='O‘yin yotiq holatda ochiladi.';else if(/iPhone/.test(navigator.userAgent))$('rots').textContent='O‘yin yotiq holatda ochiladi. Ekran aylanmasa, iPhone’ning Boshqaruv markazini oching va aylanish qulfini (qulf belgisi) o‘chiring.';
 window.yotqiz=async()=>{if(!can)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await o.lock('landscape')}catch{$('rob').hidden=true;$('rots').textContent='Telefonni yonboshlatib ushlang. Ekran aylanmasa, sozlamada aylanish qulfini o‘chiring.'}};
 $('rob').onclick=()=>yotqiz();$('tko').onclick=()=>{document.documentElement.classList.add('tikok');dispatchEvent(new Event('tik'))}})();
 // Videokarta o'chiq bo'lsa, o'yin yuklanishidan oldin chiqadigan yo'riqnoma oynasi
