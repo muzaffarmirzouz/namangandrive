@@ -3,7 +3,7 @@ import {makeCar,makeTow} from './car.js';
 import {makePerson,makeHero} from './people.js';
 import {makeMoon} from './moon.js';
 import {makeAmb} from './tezyordam.js';
-import {makeTahoe} from './karvon.js';
+import {makeTahoe} from './tahoe.js';
 import * as T from 'three';
 export const POZ=['idle','walk','stop','salute','write','photo','wave','point','hold','cuff','kneel','prone','sit','type','beg','lie','fall','taslim','och','tort','qayirt','bosh','tortil','qayir'];
 // 0 Gentra YPX, 1 Malibu YPX, 2 xodim, 3 qahramon, 4 tez yordam, 5 shifokor, 6 evakuator, 7 Tahoe, 8 MOON (tarmoqda 2-tur bo'lib, 36 va 37-o'rinda keladi: eski nusxadagi o'yinchi YPX xodimini ko'radi)
