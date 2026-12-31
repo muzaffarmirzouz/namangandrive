@@ -12,7 +12,7 @@ export function yuklovchi({ren,SM,LZT,touch,hammasi,chegara}){const Q=[],W0=new 
     markaz(x,z){X=x;Z=z;for(const s of Q)s._d=joy(s);Q.sort((a,b)=>a._d-b._d);i=0},
     get uzoq(){return Math.hypot},
     // R metr ichidagilar tayyorlanadi; bir chaqiruvda ko'pi bilan ms millisoniya. true: ish qoldi
-    qadam(ms,R=1e9,son=1e9){const t0=performance.now();let n=0;const G=[];while(i<Q.length){const s=Q[i];if(s._d>R||!hammasi&&mb>chegara&&s._d>250)break;let k=0;if(s.tx)for(const t of s.tx)if(!t._tay){k+=rasm(t);if(performance.now()-t0>ms||n+k>=son)break}n+=k;if(s.tx&&s.tx.some(t=>!t._tay&&t.version>0)){if(G.length)isit(G);return true}
+    qadam(ms,R=1e9,son=1e9){const t0=performance.now();let n=0;const G=[];while(i<Q.length){const s=Q[i];if(s._d>R||!hammasi&&mb>chegara()&&s._d>250)break;let k=0;if(s.tx)for(const t of s.tx)if(!t._tay){k+=rasm(t);if(performance.now()-t0>ms||n+k>=son)break}n+=k;if(s.tx&&s.tx.some(t=>!t._tay&&t.version>0)){if(G.length)isit(G);return true}
         if(!s._yu){s._yu=1;if(s.o.isMesh&&s.o.geometry.attributes.position){G.push(s.o);if(G.length>=(son<9?6:24)){isit(G.splice(0));n++}}}i++;if(performance.now()-t0>ms||n>=son){if(G.length)isit(G);return true}}
       if(G.length)isit(G);
       // sahnaga bog'lanmagan rasmlar (mashina, belgi)

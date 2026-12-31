@@ -5,7 +5,7 @@ export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 /* Telefonda xotira tejash: rasm faqat kerak bo'lganda (videokartaga yuborilayotganda) chiziladi, yarim o'lchamda, so'ng darhol bo'shatiladi */
 export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').matches;
 // telefonda tiniqlik darajasi: 1 - to'liq, 0 - xotira yetmay qolgan qurilmalar uchun
-export const TS=(()=>{try{return MOB&&(localStorage.getItem('nd_mt')=='0'||localStorage.getItem('nd_ochilish')=='1'&&localStorage.getItem('nd_mt')=='1')?0:1}catch{return 1}})();
+export const TS=(()=>{try{return MOB&&(localStorage.getItem('nd_mt')=='0'||/Android/.test(navigator.userAgent)&&JSON.parse(localStorage.getItem('namangandrive')||'{}').q===0||localStorage.getItem('nd_ochilish')=='1'&&localStorage.getItem('nd_mt')=='1')?0:1}catch{return 1}})();
 // tasvir darajasi: 0 - tejamkor, 1 - telefon uchun yengil, 2 - to'liq
 export const SF=(()=>{let q=MOB?1:2;try{const o=JSON.parse(localStorage.getItem('namangandrive'))||{};if(o.q>=0&&o.q<=2&&(!MOB||o.mq>1))q=o.q}catch{}return q==0||!TS?0:MOB||q==1?1:2})();
 export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB||f&&/ImageData/.test(f+'')?1:w*h>=400000?(TS?.62:.42):w*h>=131072?(TS?.85:.6):1}
