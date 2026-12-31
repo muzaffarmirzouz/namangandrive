@@ -52,7 +52,16 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 
 - Ovozlar: ElevenLabs (Eleven v4) sun'iy ovozlari, matnlari loyiha uchun yozilgan. Suhbatlardagi voqealar o'yin ichida to'qilgan, haqiqiy xabarlar emas.
 - Hozirgi ob-havo: Open-Meteo.com (CC BY 4.0), o'yin serveri orqali. Bepul xizmat notijorat foydalanish uchun.
-- Maxsus tovushlar (`tovush/`: qadam, eshik, urilish, signal, sirena, hushtak, tanga, benzin, chig'ir, muhr, kamera, ruchka, shina, suv): Mirelo SFX 2.0 modeli bilan yaratilgan (Higgsfield orqali), `yasa/tovush.py` bilan kesilgan. Dvigatel tovushi dasturda hosil qilinadi.
+- Maxsus tovushlar (`tovush/`: qadam, eshik, urilish, signal, sirena, hushtak, tanga, benzin, chig'ir, muhr, kamera, ruchka, shina, suv): Mirelo SFX 2.0 modeli bilan yaratilgan (Higgsfield orqali), `yasa/tovush.py` bilan kesilgan. Porshcha va Bemve'dan boshqa mashinalarning dvigatel tovushi dasturda hosil qilinadi.
+- Porshcha motori (`tovush/porsh.mp3`, CC BY-SA 3.0 litsenziyasi bilan tarqatiladi, https://creativecommons.org/licenses/by-sa/3.0/): haqiqiy Porsche yozuvlaridan `yasa/motor.py` bilan kesildi, bir xil aylanishga keltirildi, halqa qilindi, bo'g'iqroq va kuchliroq qilindi.
+  - "Porsche idle.aif" va "Porsche Exhaust.aif", victormalloy, CC0: https://freesound.org/people/victormalloy/sounds/113216/ , https://freesound.org/people/victormalloy/sounds/113214/
+  - "2006 Porsche Cayman S engine sound.wav", John64, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:2006_Porsche_Cayman_S_engine_sound.wav
+  - "Porsche 997 GT3 RS.ogg", Edvvc, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Porsche_997_GT3_RS.ogg
+- Bemve motori (`tovush/x6.mp3`): haqiqiy BMW yozuvlaridan, xuddi shu usulda o'zgartirildi.
+  - "BMWM3_01.wav", ikbenraar, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): https://freesound.org/people/ikbenraar/sounds/415276/
+  - "Car, BMW M6, Start, Idle, Accelerate", Kinoton, CC0: https://freesound.org/people/Kinoton/sounds/478597/ ; BMW 320 (1988), ninebilly, CC0: https://freesound.org/people/ninebilly/sounds/173005/
+- Gaz qo'yilgandagi portlashlar (ikkala faylda): "S41-25 Car backfires; reverberant.wav", craigsmith, CC0: https://freesound.org/people/craigsmith/sounds/675723/ ; "Car Antilag", modusmogulus, CC0: https://freesound.org/people/modusmogulus/sounds/797835/
+- Bu yozuvlarning kesilgan nusxalari ochiq GitHub loyihalaridan olindi: Jxstrr0/350Chev, fggngnd-dot/Redline, berkdemir18/kukreme, titichot1345-cell/Diao-Motorsport.
 - Yomg'ir va momaqaldiroq (`yomgir/`): Mirelo SFX 2.0 sun'iy ovoz modeli (Higgsfield orqali).
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
 - Shahar bo'ylab ko'chalar, ichki ko'chalar, uylar, qurilishlar, do'kon va ko'cha nomlari (`shahar/`, `shahar_yol.js`): (c) OpenStreetMap ishtirokchilari, ODbL. Uylarning ko'rinishi taxminiy.
