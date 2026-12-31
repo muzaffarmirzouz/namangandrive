@@ -39,7 +39,7 @@ export function makeQoch(G){
       if(Y.st=='chase'){tin=20;if(Y.tn&&Y.t>10&&Math.hypot(P.vx,P.vz)>4&&!Y.viol.includes(FINE.flee))Y.viol.push(FINE.flee);return}
       if(tin>0||Y.st!='off'||Y.cool>0||D.st!='off'||Q.st)return CH.patBos();const osh=oshkor(),K=osh?KORM:KOR,quv=(q,j)=>{snd.whistle();if(j)CH.joy=j;G.quv(q,[pick(TUNG.kor),pick(TUNG.qab)]);Y.tn=1;Y.viol=[FINE.tun];OV.pre({a:TUNG.video,b:TUNG.men,c:TUNG.bir,d:TUNG.ikki});pt=25};
       // shaharda postlar kam: migalka bilan yurganga patrul mashinasi ham uchraydi
-      if(osh&&(pt-=dt)<0&&Math.abs(P.e||0)<.2){const j=CH.patrul(dt);if(j)return quv(null,j);if(j===0)pt=15+Math.random()*20}
+      if(osh&&(pt-=dt)<0&&Math.abs(P.e||0)<.2){const j=CH.patrul(dt);if(j)return quv(null,j);if(j===0)pt=4+Math.random()*10}
       if((tekshir-=dt)>0)return;tekshir=.2;
       for(const q of posts){if(q.mode!='idle')continue;const x=q.home.x-P.x,z=q.home.z-P.z;if(Math.hypot(x,z)>K||Math.abs(P.e||0)>1.5)continue;if(!ochiq(q.home.x,q.home.z,1.7,P))continue;quv(q);return}}};
   return X}
