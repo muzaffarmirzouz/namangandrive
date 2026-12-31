@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
     const n=Date.now();S.kodE.run(n-KODV);let k=S.kodT.get(u.id);if(!k||n-k.t>12e5){S.kodY.run(u.id);let c;do c=String(randomInt(1e6)).padStart(6,'0');while(S.kod.get(c));S.kodQ.run(c,u.id,JSON.stringify([u.username||'',[u.first_name,u.last_name].filter(Boolean).join(' ').slice(0,60)]),n);k={kod:c}}
     return yoz(u.id,`Kodingiz: <code>${k.kod}</code>\n\nO‘yinga qayting, «Akkaunt ochish» oynasida nom va parol o‘ylab toping va shu kodni kiriting. Yangi akkauntga <b>${fmt(sovga)} so‘m</b> o‘yin puli beriladi.\n\nKod kamida 10 daqiqa ishlaydi. Uni hech kimga bermang.`,[[M.oyin]])}
   const kun=()=>{const T=5*36e5,d=864e5;return Math.floor((Date.now()+T)/d)*d-T}; // Toshkent vaqti bilan bugun boshlanishi
-  async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}`}
+  let savdo=null; // hisobotdagi sotuv qismi: (bugun boshlanishi) => HTML matn, tolov.js beradi
+  async function hisobot(){let on='noma’lum';try{on=(await(await fetch(ONLAYN,{signal:AbortSignal.timeout(8000)})).json()).online}catch{}const t=kun();return`📊 <b>Namangan Drive</b>\nHozir onlayn: ${e(on)}\nJami akkaunt: ${fmt(S.son.get().n)}\nBugun ochilgan: ${fmt(S.yangi.get(t).n)}\nBugun kirgan: ${fmt(S.faol.get(t).n)}${savdo?'\n\n'+savdo(t):''}`}
   const HAQ=`<b>Namangan Drive</b> - Namangan ko‘chalarida mashina haydash o‘yini. Telefon va kompyuterda brauzerda ochiladi, yuklab olish shart emas.\n\n• Erkin haydash yoki taksida pul ishlash\n• Do‘stlar bilan birga o‘ynash va ovozli gaplashish\n• Mashina sotib olish va tuning\n\nAkkaunt ochsangiz, pulingiz va mashinalaringiz saqlanadi, istalgan qurilmadan kirsangiz, qaytadi.\n\nSayt: ${SAYT}\nKanal: ${KANAL}`;
   let guruh=null; // guruhda boshqa bot yozgan xabar yoki egasi botga yuborgan xabar (to'lov xabarnomasi): tolov.js o'qiydi
   let boshqa=null; // boshqa bo'limning egaga ko'rsatadigan tugmalari (to'lov): kalit 'tl' bilan boshlanadi
@@ -73,7 +74,7 @@ CREATE TABLE IF NOT EXISTS sozlama(k TEXT PRIMARY KEY,v TEXT NOT NULL) STRICT;`)
       for(const y of L){qoy('offset',y.update_id+1);yangilik(y).catch(xat)}
     }catch(x){xat(x);await kut(TEST?50:(x.kutish||5)*1000)}}
   if(TOKEN)yur();else console.log('BOT_TOKEN yo‘q: akkaunt kodsiz ochiladi');
-  return{get faol(){return faol},get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f,g){boshqa=f;guruh=g},
+  return{get faol(){return faol},kun,get nomi(){return nomi},egasiga,oyinchiga,e,get ega(){return !!TOKEN&&!!ol('ega')},ulash(f,g,h){boshqa=f;guruh=g;savdo=h},
     // kod to'g'rimi: {tg, tgn} yoki null
     kod(k){const r=S.kod.get(String(k??'').replace(/\D/g,''));return r&&Date.now()-r.t<KODV?r:null},
     // kod olgandan keyin kanaldan chiqib ketganmi. Telegram javob bermasa, o'yinchi to'xtatilmaydi
