@@ -320,7 +320,7 @@ if(window.ESKI)await new Promise(()=>{});if(window.vkKut)await vkKut;
 // Fayl faqat butun yuklanish ham to'xtaganda (yoki o'zi 45 soniya jim tursa) qayta so'raladi: sekin internetda navbat kutayotgani uzilmaydi.
 // Ro'yxat import qatorlaridan o'zi topiladi; BOSH - o'yin ochilishida import() bilan so'raladiganlari
 const SF=await import('./sifat.js').catch(()=>null),YENGIL=!!SF?.oldin();
-const BOSH=['./game.js','./cars/z/sparkn.js',...(YENGIL?[]:['./cars/z/gentra.js','./cars/z/malibu.js']),'./cars/z/evak.js','./shahar/ichki.js'],JAMI=YENGIL?9.89e6:11.12e6,lt=document.getElementById('lt');
+const BOSH=['./game.js','./cars/z/sparkn.js',...(YENGIL?[]:['./cars/z/gentra.js','./cars/z/malibu.js']),'./cars/z/evak.js','./shahar/ichki.js'],JAMI=YENGIL?10.16e6:11.39e6,lt=document.getElementById('lt');
 // Internet tezligi (Mbit/s): shu fayllar tarmoqdan haqiqatda qancha tez kelgani. Fayllar brauzer xotirasidan olingan bo'lsa, 0
 performance.setResourceTimingBufferSize?.(600);
 const tezlik=t0=>{let b=0,a=1e12,z=0;for(const e of performance.getEntriesByType?.('resource')||[])if(e.startTime>=t0-5&&/\.js(\?|$)/.test(e.name)&&e.transferSize>400){b+=e.transferSize;a=Math.min(a,e.startTime);z=Math.max(z,e.responseEnd)}return b>5e5&&z>a?b*8/1e3/(z-a):0};
