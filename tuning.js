@@ -1,5 +1,5 @@
 // Tuning: disklar, migalkalar, antennalar va raqamni yashirish. Hammasi kod bilan chizilgan, o'zimiznikidir.
-// Istalgan mashinaga (o'yinchiniki yoki do'stniki) qoy(car,{d,m,a,r}) bilan taqiladi. Fayl faqat tuningli mashina ko'ringanda yuklanadi.
+// Istalgan mashinaga (o'yinchiniki yoki do'stniki) qoy(car,{d,m,a,r,s}) bilan taqiladi. Fayl faqat tuningli mashina ko'ringanda yuklanadi.
 import * as T from 'three';
 import {std0,cv,tex} from './util.js';
 import {glowTex} from './car.js';
@@ -9,7 +9,8 @@ export const DISK=[null,['Yulduz',150000],['Turbina',200000],['Qora mat',250000]
 export const MIG=[null,['Sariq mayoq',100000],['Ko‘k mayoq',200000],['Qizil-ko‘k tasma',300000],['Ko‘k LED tasma',350000],['Strobo to‘plam',400000]];
 export const ANT=[null,['Akula suzgichi',100000],['Uzun antenna',150000],['Qo‘sh antenna',200000]];
 export const RAQ=[null,['Qora plyonka',200000],['Aylanma ramka',300000]];
-export const BOLIM=[['d','Disklar',DISK],['m','Migalka',MIG],['a','Antenna',ANT],['r','Raqam',RAQ]];
+export const SIR=[null,['Uzun ohang',200000],['Qisqa ohang',300000],['Ikki ohangli',400000]];
+export const BOLIM=[['d','Disklar',DISK],['m','Migalka',MIG],['s','Sirena',SIR],['a','Antenna',ANT],['r','Raqam',RAQ]];
 const C0=new T.Color;
 // har uchiga rang yozilgan bo'lak
 const R=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3);C0.set(c);for(let i=0;i<n;i++)a.set([C0.r,C0.g,C0.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
@@ -65,6 +66,10 @@ function migalka(m,car){const G=new T.Group(),t=tom(car),D=mat(),S=car.userData.
     for(const s of[-1,1])Y(yupqa?1:s<0?2:1,yupqa?+(s>0):s<0?0:1,x0,y+.10,s*W*.3,1.9);Y(3,0,x0,y+.08,0,.9);
     if(m==5){for(const f of[1,-1])for(const s of[-1,1]){const yb=f>0?.46:.95,xb=f>0?t.old+.012:t.xr-.12,z=s*(f>0?.36:.30);if(f>0){q.push(Kq('#121417',.05,.075,.17,xb,yb,z));B(new T.BoxGeometry(.02,.055,.15).translate(xb+.028,yb,z),s<0?2:1,s<0?0:1);Y(s<0?2:1,s<0?0:1,xb+.10,yb,z,.75)}else{const yy=t.y(xb)+.03;q.push(Kq('#121417',.05,.05,.17,xb,yy,z));B(new T.BoxGeometry(.02,.038,.15).translate(xb-.028,yy,z),s<0?1:2,s<0?1:0);Y(s<0?1:2,s<0?1:0,xb-.08,yy,z,.65)}}}}
   const o=new T.Mesh(mergeGeometries(q),D.qora);o.castShadow=true;G.add(o);return G}
+/* ---------- Sirena karnaylari: tomda, migalkaning oldida ---------- */
+function karnay(s,car){const G=new T.Group(),t=tom(car),x=Math.min((t.xf+t.xr)/2+.46,t.xf-.02),y=t.y(x)-.006,q=[],K=(z,r,l)=>{const Y=y+.055+r;q.push(Kq('#1b1e22',.10,.03,.07,x-.02,y+.018,z),Kq('#2b2f35',.03,.05+r,.03,x-.02,y+.03+r/2,z),R(new T.CylinderGeometry(r*.52,r*.62,.10,16).rotateZ(Math.PI/2).translate(x-l*.55,Y,z),'#2b2f35'),R(new T.CylinderGeometry(r,r*.34,l,22,1,true).rotateZ(-Math.PI/2).translate(x,Y,z),'#d9dce0'),R(new T.TorusGeometry(r,.008,6,22).rotateY(Math.PI/2).translate(x+l/2,Y,z),'#c41f22'),R(new T.CylinderGeometry(r*.26,r*.10,l*.7,12).rotateZ(-Math.PI/2).translate(x+l*.05,Y,z),'#15171a'))};
+  if(s==1)K(0,.085,.20);else if(s==2){K(-.13,.075,.18);K(.13,.075,.18)}else{K(-.25,.085,.20);K(.25,.085,.20);q.push(Kq('#15171a',.09,.12,.30,x-.01,y+.09,0));for(let i=0;i<4;i++)q.push(Kq('#aab0b6',.006,.010,.26,x+.038,y+.052+i*.025,0))}
+  const o=new T.Mesh(mergeGeometries(q),mat().mat);o.castShadow=true;G.add(o);return G}
 /* ---------- Antennalar: uzunlari yurganda egiladi ---------- */
 function antenna(a,car){const G=new T.Group(),t=tom(car),D=mat(),q=[],E=[];
   if(a==1){const x=t.xr+.16,y=t.y(x)-.01,s=new T.Shape();s.moveTo(-.09,0);s.lineTo(-.105,.035);s.quadraticCurveTo(-.10,.095,-.075,.10);s.quadraticCurveTo(-.01,.075,.10,0);const g=new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.012,bevelThickness:.016,bevelSegments:3,curveSegments:8}).translate(x,y,-.006),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=1-Math.min(1,Math.max(0,(p.getY(i)-y)/.10))*.55;p.setZ(i,p.getZ(i)*1.9*k)}g.computeVertexNormals();q.push(R(g,'#15171a'))}
@@ -72,7 +77,7 @@ function antenna(a,car){const G=new T.Group(),t=tom(car),D=mat(),q=[],E=[];
   if(q.length){const o=new T.Mesh(mergeGeometries(q),D.qora);o.castShadow=true;G.add(o)}G.userData.egil=E;return G}
 /* ---------- Taqish va yechish ---------- */
 const TEKSHIR=(v,L)=>(v=v|0)>0&&v<L.length?v:0;
-export const tozala=t=>({d:TEKSHIR(t?.d,DISK),m:TEKSHIR(t?.m,MIG),a:TEKSHIR(t?.a,ANT),r:TEKSHIR(t?.r,RAQ)});
+export const tozala=t=>({d:TEKSHIR(t?.d,DISK),m:TEKSHIR(t?.m,MIG),a:TEKSHIR(t?.a,ANT),r:TEKSHIR(t?.r,RAQ),s:TEKSHIR(t?.s,SIR)});
 const olch=u=>{if(u._gw)return u._gw;let r=u.S.r,w=.19,z=0;const g=u.wheels?.length&&u.wheels[0].sp.children[0]?.geometry;if(g){g.computeBoundingBox();const b=g.boundingBox;w=Math.min(.27,Math.max(.16,b.max.z-b.min.z));z=(b.max.z+b.min.z)/2;r=Math.max(b.max.y,.24)}return u._gw={r,w,z}};
 const dmat=d=>{const D=mat();return[D.shina,d==2||d==3||d==7?D.mat:D.disk,D.neon]};
 // tez.js uzoq qimirlamagan shoxni "uxlatadi": o'zgartirishdan oldin uyg'otiladi
@@ -83,11 +88,12 @@ export const korin=(w,v)=>{w.sp.visible=v;w._y=v};
 // qo'lda ko'chiriladigan alohida g'ildirak: d=0 bo'lsa zavodniki
 export function gildirakM(car,d,w){const q=olch(car.userData),G=new T.Group();if(d){const m=new T.Mesh(gildirak(d,q.r,q.w,1),dmat(d));m.position.z=q.z;m.castShadow=true;G.add(m)}else for(const c of(w||car.userData.wheels[0]).sp.children)if(!c.userData.tun){const m=new T.Mesh(c.geometry,c.material);m.castShadow=true;G.add(m)}return G}
 // kartochka rasmi uchun: [shakl, rang] ro'yxati
-export function namuna(k,i,car){const st=k=='m'&&i==5,G=st?migalka(3,car):k=='m'?migalka(i,car):antenna(i,car),D=mat(),L=[],N=[[1,.62,.12],[.24,.48,1],[1,.16,.12],[.94,.97,1]];G.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),j=D.nur.findIndex(q=>q.includes(o.material));L.push([g,j<0?0:()=>N[j]])});if(st){const t=tom(car);for(const s of[-1,1]){L.push([Kq('#121417',.10,.10,.26,t.xf+.42,t.mx-.10,s*.34),0],[new T.BoxGeometry(.06,.07,.22).translate(t.xf+.47,t.mx-.10,s*.34),()=>N[s<0?2:1]])}}return L}
-export function qoy(car,t0){const u=car.userData,t=tozala(t0),o=u.tun||{d:0,m:0,a:0,r:0};if(!u.body||!u.S?.wx)return;uygot(u.body);for(const a of u.ax||[])uygot(a);const D=mat();
+export function namuna(k,i,car){const st=k=='m'&&i==5,G=st?migalka(3,car):k=='m'?migalka(i,car):k=='s'?karnay(i,car):antenna(i,car),D=mat(),L=[],N=[[1,.62,.12],[.24,.48,1],[1,.16,.12],[.94,.97,1]];G.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),j=D.nur.findIndex(q=>q.includes(o.material));L.push([g,j<0?0:()=>N[j]])});if(st){const t=tom(car);for(const s of[-1,1]){L.push([Kq('#121417',.10,.10,.26,t.xf+.42,t.mx-.10,s*.34),0],[new T.BoxGeometry(.06,.07,.22).translate(t.xf+.47,t.mx-.10,s*.34),()=>N[s<0?2:1]])}}return L}
+export function qoy(car,t0){const u=car.userData,t=tozala(t0),o=u.tun||{d:0,m:0,a:0,r:0,s:0};if(!u.body||!u.S?.wx)return;uygot(u.body);for(const a of u.ax||[])uygot(a);const D=mat();
   if(t.d!=o.d){if(u.wheels?.length)for(const w of u.wheels)disk1(car,w,t.d);else if(u.ax)for(const a of u.ax){a.userData.a0??=[a.geometry,a.material];if(!t.d)[a.geometry,a.material]=a.userData.a0;else{a.geometry=oq(t.d,u.S);a.material=dmat(t.d)}}}
   if(t.m!=o.m){u.mig?.removeFromParent();boshat(u.mig);u.mig=t.m?migalka(t.m,car):null;if(u.mig)u.body.add(u.mig)}
   if(t.a!=o.a){u.ant?.removeFromParent();boshat(u.ant);u.ant=t.a?antenna(t.a,car):null;if(u.ant)u.body.add(u.ant)}
+  if(t.s!=o.s){u.kar?.removeFromParent();boshat(u.kar);u.kar=t.s?karnay(t.s,car):null;if(u.kar)u.body.add(u.kar)}
   if(t.r!=o.r)for(const m of u.body.userData.rq||[]){m.userData.m0??=m.material;m.material=t.r==1?D.plyonka:t.r==2?D.ramka:m.userData.m0}
   u.tun=t}
 const boshat=g=>g?.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
@@ -96,5 +102,9 @@ const KL=new Map,kaliper=(rr,h)=>{const k=rr.toFixed(3)+h.toFixed(3);if(!KL.has(
 const OQ=new Map,oq=(d,S)=>{const k=d+'/'+S.r+'/'+S.wz;if(OQ.has(k))return OQ.get(k);const g=gildirak(d,S.r,.20,0),L=[1,-1].map(s=>{const q=g.clone();if(s<0)q.rotateY(Math.PI);return q.translate(0,0,s*S.wz)}),n=g.groups.length,P=[];for(let i=0;i<n;i++)for(const q of L){const{start,count}=q.groups[i],b=new T.BufferGeometry();for(const a in q.attributes){const A=q.attributes[a],z=A.itemSize;b.setAttribute(a,new T.BufferAttribute(A.array.slice(start*z,(start+count)*z),z))}P.push([i,b])}const by=[...Array(n)].map((_,i)=>mergeGeometries(P.filter(p=>p[0]==i).map(p=>p[1]))),r=mergeGeometries(by,true);r.userData.keep=r.userData.nf=1;OQ.set(k,r);return r};
 // uzun antennalar: a - tezlanish, v - tezlik
 export function egil(car,v,t,dt){const E=car.userData.ant?.userData.egil;if(!E?.length)return;const u=car.userData;u.av=(u.av||0)+(v-(u.av||0))*Math.min(1,dt*3);const a=Math.max(-.35,Math.min(.35,(v-u.av)*.05));for(const[i,o]of E.entries())o.rotation.z=.16+Math.min(.34,Math.abs(v)*.011)+a+Math.sin(t*(8.5+i)+i)*Math.min(.045,Math.abs(v)*.003+.004)}
-export const borMi=t=>!!(t&&(t.d||t.m||t.a||t.r));
+export const borMi=t=>!!(t&&(t.d||t.m||t.a||t.r||t.s));
+// YPX sanaydigan va beshinchi marta olib qo'yadigan jihozlar
+export const nurli=t=>!!(t&&(t.m||t.s));
 export const jami=t=>BOLIM.reduce((s,[k,,L])=>s+(t[k]?L[t[k]][1]:0),0);
+// eng arzon jihoz: hisobida shuncha puli yo'q mashina servisga kiritilmaydi
+export const ENGARZON=Math.min(...BOLIM.flatMap(([,,L])=>L.filter(Boolean).map(q=>q[1])));
