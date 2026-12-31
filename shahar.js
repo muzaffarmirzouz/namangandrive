@@ -2,6 +2,7 @@
 // Uylar, ko'chalar, do'konlar, qurilishlar xaritadan (c) OpenStreetMap ishtirokchilari (ODbL).
 import * as T from 'three';
 import {std,cv,tex,rng,clamp} from './util.js';
+import {saqlaG} from './saqla.js';
 import {conform} from './relyef.js';
 const TS=300,X0=-7200,Y0=-3600,NT=48,PI=Math.PI;
 // ixcham yig'uvchi: koordinatalar bo'lak markaziga nisbatan
@@ -150,8 +151,8 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
       function P2(x,y,z,w,h,a){BK.box(x,y,z,w,h,.12,a,[.14,.15,.17],0,2)}t.bm=belM(t2);add(YB,t.bm)}
     BK=null;add(P,MT.plm,{c:1});yield;
     /* kichik xarita bo'lagi */
-    {const m=touch?.5:.8,c=document.createElement('canvas');c.width=c.height=TS*m;const q=c.getContext('2d');q.scale(m,m);q.translate(150-ox,150-oz);q.fillStyle='rgba(255,255,255,.10)';for(const b of t.col){if(b.k===undefined)continue;q.save();q.translate(b.x,b.z);q.rotate(-Math.atan2(b.s,b.c));if(b.k==5)q.fillStyle='rgba(255,170,60,.30)';q.fillRect(-b.w,-b.d,b.w*2,b.d*2);q.restore()}
-      q.lineCap='round';const sg=LT.get(k0)||[],rs=ST.get(k0)||[];for(const[w,co]of[[2,'#0c0f1a'],[0,'#6d7388']]){q.strokeStyle=co;for(const k of sg){const s=S[k];q.lineWidth=s[0].w+w;q.beginPath();q.moveTo(s[1],s[2]);q.lineTo(s[3],s[4]);q.stroke()}}for(const[w,co]of[[3,'#0c0f1a'],[0,'#8d93a8']]){q.strokeStyle=co;for(const[r,i]of rs){q.lineWidth=r.w+w;q.beginPath();q.moveTo(r.pts[i].x,r.pts[i].z);q.lineTo(r.pts[i+1].x,r.pts[i+1].z);q.stroke()}}t.map=c}
+    {const c=document.createElement('canvas');(t.mapQ=()=>{const m=touch?.5:.8;c.width=c.height=TS*m;const q=c.getContext('2d');q.scale(m,m);q.translate(150-ox,150-oz);q.fillStyle='rgba(255,255,255,.10)';for(const b of t.col){if(b.k===undefined)continue;q.save();q.translate(b.x,b.z);q.rotate(-Math.atan2(b.s,b.c));if(b.k==5)q.fillStyle='rgba(255,170,60,.30)';q.fillRect(-b.w,-b.d,b.w*2,b.d*2);q.restore()}
+      q.lineCap='round';const sg=LT.get(k0)||[],rs=ST.get(k0)||[];for(const[w,co]of[[2,'#0c0f1a'],[0,'#6d7388']]){q.strokeStyle=co;for(const k of sg){const s=S[k];q.lineWidth=s[0].w+w;q.beginPath();q.moveTo(s[1],s[2]);q.lineTo(s[3],s[4]);q.stroke()}}for(const[w,co]of[[3,'#0c0f1a'],[0,'#8d93a8']]){q.strokeStyle=co;for(const[r,i]of rs){q.lineWidth=r.w+w;q.beginPath();q.moveTo(r.pts[i].x,r.pts[i].z);q.lineTo(r.pts[i+1].x,r.pts[i+1].z);q.stroke()}}})();t.map=c}
     t.tay=1}
   const BK0=()=>0;let BK=null;
   // yotiq sirtlarni relyef to'ri bo'yicha bo'lish
@@ -164,7 +165,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
   const FAR=low?250:touch?330:560,DF=low?0:touch?190:330;let kt=0,lx=1e9,lz=1e9;
   function rejala(x,z){const i0=tx(x-FAR),i1=tx(x+FAR),j0=ty(z+FAR),j1=ty(z-FAR);t_navbat.length=0;for(let i=Math.max(0,i0);i<=i1;i++)for(let j=Math.max(0,j0);j<=j1;j++){const cx=X0+(i+.5)*TS,cz=-(Y0+(j+.5)*TS),d=Math.hypot(Math.max(0,Math.abs(x-cx)-TS/2),Math.max(0,Math.abs(z-cz)-TS/2));if(d>FAR)continue;const p=bino(i,j);if(TL.has(tkey(i,j)))continue;if(p&&!p.b){kut=1;continue}t_navbat.push([d,i,j])}t_navbat.sort((a,b)=>a[0]-b[0]);
     for(const[k,t]of TL){const d=Math.hypot(Math.max(0,Math.abs(x-t.x)-TS/2),Math.max(0,Math.abs(z-t.z)-TS/2));t.dn.visible=d<DF;if(d>FAR+140){if(ish&&ish.t==t)ish=null;boshat(t);TL.delete(k)}}}
-  const t_navbat=[],och=[];let kut=0;function bosh(){this.array=null}
+  const t_navbat=[],och=[];let kut=0;
   const X={L,yaqin,GRP,TL,K,S,
     band:()=>och.length||kut||t_navbat.length>0||!!ish,
     tick(ms,x,z){
@@ -172,5 +173,5 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
       for(let n=touch||low?2:4;n>0&&och.length;){const[o,t]=och.shift();if(t.o)continue;o.visible=true;n--}
       kt-=1;if(kt<=0||Math.hypot(x-lx,z-lz)>40||!t_navbat.length&&!ish&&kut){kt=30;kut=0;lx=x;lz=z;rejala(x,z)}const t0=performance.now();
       while(performance.now()-t0<ms){if(!ish){const n=t_navbat.shift();if(!n)return;const t={i:n[1],j:n[2],x:X0+(n[1]+.5)*TS,z:-(Y0+(n[2]+.5)*TS),g:new T.Group,dn:new T.Group,col:[],cel:[],chir:[]};t.g.add(t.dn);t.dn.visible=n[0]<DF;t.g.visible=false;GRP.add(t.g);TL.set(tkey(t.i,t.j),t);ish={t,q:qur(t)}}
-        if(ish.q.next().done){const t=ish.t;t.g.updateMatrixWorld(true);t.g.traverse(o=>{if(o.isMesh){if(!o.isInstancedMesh){const G=o.geometry;for(const k in G.attributes)G.attributes[k].onUpload(bosh);G.index?.onUpload(bosh)}o.visible=false;och.push([o,t])}});t.g.visible=true;ish=null}}}};
+        if(ish.q.next().done){const t=ish.t;t.g.updateMatrixWorld(true);t.g.traverse(o=>{if(o.isMesh){if(!o.isInstancedMesh){saqlaG(o.geometry)}o.visible=false;och.push([o,t])}});t.g.visible=true;ish=null}}}};
   return X}
