@@ -62,7 +62,7 @@ export function buildShoh(W,{scene,at,R,near,lowQ,asphalt,paver}){
   const uvS=(g,k)=>{g=nq(g);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/k,p.getZ(i)/k);return g};
   const site=(j,y=0)=>{const g=new T.Group(),q={};g.position.set(j.x,y,j.z);g.rotation.y=j.a;root.add(g);qism.push(g);return{g,L:j.L,P:(m,...G)=>{(q[m]??=[]).push(...G)},add:(ge,m,sh=1)=>{const o=new T.Mesh(ge,m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},col:(u,v,w,d,h)=>{const p=j.L(u,v);W.bAdd({x:p[0],z:p[1],w:w/2,d:d/2,c:j.c,s:j.n,h})},
       lamp:(u,v,r,c=[1,.88,.66],h=4)=>{const p=j.L(u,v);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:h})},yer:(m,w,d,u,v,h=.012,k=6)=>(q[m]??=[]).push(uvS(new T.PlaneGeometry(w,d).rotateX(-PI/2).translate(u,h,v),k)),
-      word:(t,o,u,h,v,ry=0)=>{const m=word(t,o);m.position.set(u,h,v);m.rotation.y=ry;m.castShadow=false;g.add(m);W.words.push(m.material);return m},done:()=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].map(nq)),M[k]);o.castShadow=!/asf|pav|maysa|led|lampa|chiroq|nur/.test(k);o.receiveShadow=true;g.add(o)}}}};
+      word:(t,o,u,h,v,ry=0)=>{const m=word(t,o);m.position.set(u,h,v);m.rotation.y=ry;m.castShadow=false;g.add(m);W.words.push(m.material);return m},done:()=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].splice(0).map(nq)),M[k]);o.castShadow=!/asf|pav|maysa|led|lampa|chiroq|nur/.test(k);o.receiveShadow=true;g.add(o)}}}};
 
   /* ---------- S-Namangan mehmonxonasi ---------- */
   {const S=site(MH),P=S.P,PY=1.5,H=PY+FH,D=16,fm=oldi(),ym=yon();W.jwin.push(fm);

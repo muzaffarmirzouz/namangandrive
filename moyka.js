@@ -73,7 +73,7 @@ export function buildMoyka(W,s,b,{lampAt,signs}){
    for(const[x,w]of[[-19.5,23],[9,14]]){P('beige',B(w,2.2,.3,x+(x<0?-.9:0),0,Z));P('white',B(w+.2,.15,.5,x+(x<0?-.9:0),2.2,Z));b.col(x+(x<0?-.9:0),Z,w/2,.2,2.2)}
    for(const[x,c]of[[-27,'white'],[-14,'beige'],[4,'white'],[16.5,'beige']]){const z=Z+11;P(c,B(10.5,7.4,9.5,x,0,z));P('roof',new T.ConeGeometry(8.4,3.2,4,1).rotateY(Math.PI/4).scale(1,1,.92).translate(x,9,z));P(c=='white'?'beige':'white',B(4,.3,1.6,x,3.6,z-5.3),B(.35,3.6,.35,x-1.7,0,z-5.9),B(.35,3.6,.35,x+1.7,0,z-5.9),B(10.7,.25,9.7,x,3.65,z));for(const y of[1,4.6])for(const u of[-3.6,3.6])P('hole',B(1.7,1.7,.1,x+u,y,z-4.78));P('hole',B(1.5,2.4,.1,x,.1,z-4.78),B(1.9,1.8,.1,x,4.6,z-4.78));b.col(x,z,5.25,4.75,7)}
    lampAt(b,cx,Z-3,12,[.7,.6,.4]);lampAt(b,10,Z+4,10,[.5,.42,.3])}
-  for(const m in q)mesh(mergeGeometries(q[m]),M[m]).castShadow=m!='ceil'&&m!='wood';
+  for(const m in q)mesh(mergeGeometries(q[m].splice(0)),M[m]).castShadow=m!='ceil'&&m!='wood';
   // mijozlar mashinalari
   const Hd=(x,z)=>Math.atan2(-x*Math.sin(s.a)+z*Math.cos(s.a),x*Math.cos(s.a)+z*Math.sin(s.a));
   G.parent.add(parkedCars([['x6',-.6,5.2,.02],['seal5',-4.0,5.0,.7],['cobalt',-15.5,6.2,.02],['gentra',18.5,5.6,.3],['spark',21.6,5.6,.02]].map(([t,x,z,c])=>{const p=b.L(x,z),h=Hd(0,-1);b.col(x,z,.88,2.2,1.5);return{t,x:p[0],z:p[1],h,c}})));

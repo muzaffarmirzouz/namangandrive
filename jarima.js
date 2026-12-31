@@ -35,7 +35,7 @@ export function jarimaBino(W,s,b,{sign,lampM,lampAt}){
   P('yog',B(1.5,.04,.6,KX+2.2,.80,z1-.42));P('qora',B(.52,.33,.03,KX+2.0,1.16,z1-.42),B(.05,.18,.05,KX+2.0,.92,z1-.42),B(.24,.015,.16,KX+2.0,.83,z1-.42),B(.42,.02,.15,KX+2.0,.835,z1-.66),B(.46,.06,.46,KX+2.05,.52,z1-1.15),B(.44,.5,.05,KX+2.05,.86,z1-1.36),B(.06,.4,.06,KX+2.05,.3,z1-1.15),B(.5,.04,.5,KX+2.05,.15,z1-1.15));
   // peshtaxta ustida: muhr, qog'ozlar
   P('oq',B(.21,.018,.30,KX+.10,1.095,KZ+.72),B(.21,.012,.30,KX+.12,1.11,KZ+.70));P('qora',B(.05,.06,.05,KX+.12,1.12,KZ-.74));P('kok',B(.07,.025,.07,KX+.12,1.10,KZ-.74),B(.018,.09,.018,KX+.12,1.16,KZ-.74));
-  for(const m in Q)b.add(mergeGeometries(Q[m]),M[m],0,0,0);
+  for(const m in Q)b.add(mergeGeometries(Q[m].splice(0)),M[m],0,0,0);
   const sc=new T.MeshStandardMaterial({color:0x0a1420,emissive:0x5fa8ff,emissiveIntensity:.7});b.add(B(.48,.29,.01),sc,KX+2.0,1.16,z1-.438,0);b.add(B(1.6,.04,.5),lampM,cx,2.79,KZ,0);b.add(B(.12,.03,1.7),lampM,KX-.62,2.30,KZ,0);
   const gl=new T.MeshStandardMaterial({color:0x9fc0cf,transparent:true,opacity:.20,roughness:.05,metalness:.2,depthWrite:false,side:2}),g1=b.add(new T.PlaneGeometry(3.0,1.18),gl,cx,1.67,z1+.01,0);g1.receiveShadow=false;
   // yozuvlar

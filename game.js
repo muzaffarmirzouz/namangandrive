@@ -59,7 +59,7 @@ import {sudZali,bolgacha,SX,KAYF,kayfTanla,kayfYakun,kayfBar} from './sud.js';
 import {makeAmb} from './tezyordam.js';
 import {aktyor} from './sahna.js';
 import {makeOvoz} from './ovoz.js';
-import {SIQ,tashlaG,saqlaG,siqTick,siqHol,qaytaYukla} from './siq.js';
+import {SIQ,tashlaG,saqlaG,saqlaN,siqTick,siqHol,qaytaYukla} from './siq.js';
 import {makeYomgir} from './yomgir.js';
 import {PARK,POOLS,RES,LOT} from './data.js';
 import {kirXarita} from './kirma.js';
@@ -1178,10 +1178,10 @@ menuPos();size();if(!TEST)vaqtTick(1);if(!AV)setTime(save.time);P.lights=save.ti
 const fixN=root=>root.traverse(o=>{const g=o.geometry,n=g&&g.attributes.normal;if(!n||g.userData.nf)return;g.userData.nf=1;const a=n.array;for(let i=0;i<a.length;i+=3){const l=a[i]**2+a[i+1]**2+a[i+2]**2;if(!(l>1e-6)){a[i]=a[i+2]=0;a[i+1]=1}}});fixN(scene);if(location.hash.includes('test'))console.time('conform');const cfN=await conformA(scene);if(location.hash.includes('test')){console.timeEnd('conform');console.log('kesildi',cfN)}
 await nafas(.84);
 // Telefon xotirasi: shahar shakllari videokartaga o'tgach, oddiy xotiradagi nusxasi bo'shatiladi
-if(touch){const keep=new Set,mark=o=>o&&o.traverse&&o.traverse(m=>m.geometry&&keep.add(m.geometry));for(const q of cars)mark(q.m);for(const q of posts){mark(q.pc);mark(q.of)}for(const q of peds)mark(q.m);for(const q of[...PAX,...BP])mark(q.m);for(const m of LOT4)mark(m);mark(car);mark(hero);mark(dpc);mark(amb);mark(tow);keep.add(skM.geometry);
+if(touch){const keep=new Set,mark=o=>o&&o.traverse&&o.traverse(m=>m.geometry&&keep.add(m.geometry));for(const q of cars)mark(q.m);for(const q of posts){mark(q.pc);mark(q.of)}for(const q of peds)mark(q.m);for(const q of[...PAX,...BP])mark(q.m);for(const m of LOT4)mark(m);mark(car);mark(hero);mark(dpc);mark(amb);mark(tow);keep.add(skM.geometry);for(const G of keep)if(G!=skM.geometry&&!Object.values(G.attributes).some(a=>a.isInterleavedBufferAttribute||a.usage!=T.StaticDrawUsage))saqlaG(G);
   // rasmsiz sirtlarga uv kerak emas; rang va normallar kichik sonlarda saqlanadi
   const UVK=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap','bumpMap','lightMap','displacementMap'],uvK=new Set;scene.traverse(o=>{if(o.geometry)for(const m of[o.material].flat())if(!m||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||!m._lo||m._lo.leaf||m._lo.vMain||m._lo.vHead||m._lo.color||UVK.some(k=>m[k]))uvK.add(o.geometry)});
-  const seen=new Set;scene.traverse(o=>{const G=o.geometry;if(o.isSkinnedMesh)saqlaG(G);if(!G||o.isSkinnedMesh||keep.has(G)||G.userData.keep||seen.has(G)||o.frustumCulled===false&&!o.isInstancedMesh)return;seen.add(G);const P=G.attributes.position;if(!P||P.count<60||Object.values(G.attributes).some(a=>a.isInterleavedBufferAttribute||a.usage!=T.StaticDrawUsage)||G.morphAttributes.position)return;
+  const seen=new Set;scene.traverse(o=>{const G=o.geometry;if(o.isSkinnedMesh||G?.attributes.kd)saqlaG(G);if(!G||o.isSkinnedMesh||keep.has(G)||G.userData.keep||seen.has(G)||o.frustumCulled===false&&!o.isInstancedMesh)return;seen.add(G);const P=G.attributes.position;if(!P||P.count<60||Object.values(G.attributes).some(a=>a.isInterleavedBufferAttribute||a.usage!=T.StaticDrawUsage)||G.morphAttributes.position)return;
     G.computeBoundingSphere();const N=G.attributes.normal;if(N&&N.itemSize==3&&N.array instanceof Float32Array){const a=N.array,b=new Int8Array(N.count*4);for(let i=0,k=0;k<a.length;i+=4,k+=3){b[i]=Math.round(clamp(a[k],-1,1)*127);b[i+1]=Math.round(clamp(a[k+1],-1,1)*127);b[i+2]=Math.round(clamp(a[k+2],-1,1)*127)}G.setAttribute('normal',new T.BufferAttribute(b,4,true))}
     if(G.attributes.uv&&!uvK.has(G))G.deleteAttribute('uv');if(G.attributes.color)G.setAttribute('color',rangSiq(G.attributes.color));
     tashlaG(G)})}
@@ -1189,7 +1189,7 @@ await nafas(.86);
 // ko'rinmaydigan va uzoqdagi narsalarni yengillashtirish (tasvir o'zgarmaydi)
 for(const p of[...peds,...VL])p.m.userData.xalq=1;for(const p of[...peds,...BP])p.m.userData.tirik=1;
 const EN=await (()=>{const sk=new Set,pe=[];for(const o of scene.children){const u=o.userData;let h=false;o.traverse(q=>{if(q.isSkinnedMesh)h=true});if(h)pe.push(o);if(h||u.S||u.type||u.pose||u.bones||u.wheels||u.roll!==undefined||o==car)sk.add(o)}sk.add(W.sky);const yr=[...cars.map(q=>({o:q.m,r:q.bus?12:9,h:q.bus?3.2:2})),...peds.map(p=>({o:p.m,r:1.2,h:2})),...VL.flatMap(p=>[{o:p.m,r:1.4,h:2.1},{o:p.v3,r:1.4,h:1.4}]),...LOT4.map(o=>({o,r:3.2,h:2})),...posts.flatMap(q=>[{o:q.pc,r:9,h:2},{o:q.of,r:1.2,h:2}])];return yengilla({scene,cam,sun,skip:sk,people:pe,yurgan:yr,touch,test:TEST,pxr:()=>pr,tebrat:f=>{const u=(t,x,z)=>{W.parkUpdate(t,x,z);W.park2Tick(t,x,z);W.aeroTick(t,x,z);W.stationUpdate(x,z);W.sardUpdate(x,z);W.jamTick(x,z)};for(const t of[.11,.23,.31])for(const[x,z]of[[-2080,330],[-2030,500],[3600,-900],[3300,-400],[300,900],[2140,1700],[1000,0],[-1000,0]]){u(t,x,z);f()}u(.32,me().x,me().z)}})})();
-if(TEST)console.log('yengil',JSON.stringify(EN.st));await nafas(1);
+if(TEST)console.log('yengil',JSON.stringify(EN.st));if(SIQ)scene.traverse(o=>{if(o.isInstancedMesh)saqlaN(o)});await nafas(1);
 // mahallalar bo'laklari shu yerdan boshlanadi: undan oldin hamma narsa tayyor bo'lishi kerak
 makeShahar({W,scene,near,inJ,at,roads,U,low:lowQ,touch}).then(s=>{SHA=s;NV.ichki(s)}).catch(e=>console.error(e));
 // rasm va shakllarni oldindan tayyorlash navbati: menyuda boshlanadigan joydan, haydashda o'yinchi atrofidan

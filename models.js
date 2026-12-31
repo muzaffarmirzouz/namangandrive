@@ -1,7 +1,8 @@
 // Tayyor 3D modellar (mualliflari CREDITS.md faylida). cars/lo.js: oqim uchun yengil nusxalar, cars/<nom>.js: o'yinchi mashinasi. cars/z/: ochilishda kerak bo'ladiganlarining siqilgani (yasa/siqish.mjs yasaydi).
 import * as T from 'three';
-import LO from './cars/z/lo.js';
+import {olib} from './malumot.js';
 import {RJ} from './raqamjoy.js';
+const LO=await olib('./cars/z/lo.js');
 export const META=Object.fromEntries(Object.entries(LO).map(([k,v])=>[k,v.meta]));
 export const ALIAS={sedan:'nexia2',lux:'cobalt',hatch:'spark',van:'damas',suv:'equinox'};
 const SIQ=new Set(['gentra','malibu','sparkn','evak','porsh']),HI={},raw=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s).buffer:s=>{const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o.buffer},c1=new T.Color();
@@ -12,7 +13,7 @@ export function geo(o,flat){const u=s=>new Uint8Array(raw(s)),P=o.z?yoy(u(o.p),I
   for(let i=0;i<n;i++){const k=(flat?I[i]:i)*3;for(let j=0;j<3;j++){p[i*3+j]=P[k+j]/10000;q[i*3+j]=Q[k+j]/127}if(C){c1.setRGB(C[k]/255,C[k+1]/255,C[k+2]/255,o.lin?T.LinearSRGBColorSpace:T.SRGBColorSpace);c[i*3]=c1.r;c[i*3+1]=c1.g;c[i*3+2]=c1.b}}
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));if(C)g.setAttribute('color',new T.BufferAttribute(c,3));if(!flat)g.setIndex(new T.BufferAttribute(I,1));g.userData.keep=1;return g}
 export const hasHi=t=>!!HI[ALIAS[t]||t];
-export const loadHi=async t=>{t=ALIAS[t]||t;if(!HI[t])HI[t]=(await import(`./cars/${SIQ.has(t)?'z/':''}${t}.js`)).default};
+export const loadHi=async t=>{t=ALIAS[t]||t;if(!HI[t])HI[t]=await olib(`./cars/${SIQ.has(t)?'z/':''}${t}.js`)};
 export const hiGeo=t=>{const s=HI[t],G={};if(!s)return null;for(const k in s)G[k]=geo(s[k],false);return G};
 export function model(t,hi){t=ALIAS[t]||t;const m=META[t];if(!m)return null;const src=hi&&HI[t]||LO[t].g,G={};for(const k in src)G[k]=geo(src[k],hi);
   // old oyna: yoriqlar uchun qatlam

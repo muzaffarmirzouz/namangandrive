@@ -38,7 +38,7 @@ export function buildYashil(W,{scene,R,at,S,near,lowQ,asphalt,paver}){
       lamp:(u,v,r=14,k=[1,.84,.6])=>{const p=L(u,v);W.lamps.push({x:p[0],z:p[1],c:k,r,hide:1,y:4})},
       add:(ge,m,sh=0)=>{const o=new T.Mesh(ge,m);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},
       floor:(m,w,d,u,v,y,k=4)=>{const o=new T.PlaneGeometry(w,d).rotateX(-HP).translate(u,y,v),t=o.attributes.uv;for(let i=0;i<t.count;i++)t.setXY(i,t.getX(i)*w/k,t.getY(i)*d/k);put(m,o)},
-      done:()=>{for(const[m,l]of q){if(!l.length)continue;for(const o of l)if(m!=vc&&m!=vm&&o.attributes.color)o.deleteAttribute('color');const o=new T.Mesh(mergeGeometries(l),m);o.castShadow=m==vc||m==vm;o.receiveShadow=true;g.add(o)}}}};
+      done:()=>{for(const[m,l]of q){if(!l.length)continue;for(const o of l)if(m!=vc&&m!=vm&&o.attributes.color)o.deleteAttribute('color');const o=new T.Mesh(mergeGeometries(l.splice(0)),m);o.castShadow=m==vc||m==vm;o.receiveShadow=true;g.add(o)}}}};
   const krem=0xebe6da,oq=0xf1eee5,pushti=0xc7ab97,qora=0x1d2023,tosh=0xb4aea2,gisht=0x9c4a2f;
 
   /* ---------- Umumiy: qarag'aylar, g'ishtli panjara, to'qima temir ---------- */
