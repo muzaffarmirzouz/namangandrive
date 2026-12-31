@@ -946,14 +946,14 @@ await nafas();/* ---------- Yangilash ---------- */
 let camSnap=true,time=0,ftick=0,lastSig=null;const cp=new T.Vector3,ct=new T.Vector3,camP=new T.Vector3,camT=new T.Vector3;
 // ko'prikdan tushib ketmaslik uchun chekka to'siq
 function deck(M,m){const e=elev(M.x,M.z,M.e||0);if(e&&e.h>.7){const hi=e.r.lk?e.r.hw+.1-m*.75:e.r.hw+3.2-m*.8,lo=e.r.lk?-hi:-(e.r.hw+(e.p.g!==undefined?e.p.g/2-.42-m*.92:.6-m*.85));if(e.o>hi||e.o<lo){const s=e.o>hi?1:-1,nx=-e.p.dz*s,nz=e.p.dx*s,x=M.x+nx*.8,z=M.z+nz*.8,q=elev(x,z,e.h);if(q&&q.r!=e.r&&Math.abs(q.h-e.h)<1.2){M.lx=M.x;M.lz=M.z;return}const pen=s>0?e.o-hi:lo-e.o;if(M==P)resolve(-nx,-nz,pen);else{M.x-=nx*pen;M.z-=nz*pen}}M.lx=M.x;M.lz=M.z}else if((M.e||0)>1&&M.lx!==undefined&&Math.hypot(M.x-M.lx,M.z-M.lz)<4){const dx=M.lx-M.x,dz=M.lz-M.z,d=Math.hypot(dx,dz)||1;if(M==P)resolve(dx/d,dz/d,d);else{M.x=M.lx;M.z=M.lz}}}
-// gaz bosilsa ham joyidan jilmay qolgan mashina (qutqar.js)
+// gaz bosilsa ham joyidan jilmay qolgan mashina (qutqar.js). YPX to'xtatganda, quvganda va mashina nazoratda bo'lganda ishlamaydi
 const qtChek=(x,z)=>x<-6897||x>4897||z<-1497||z>3367,qtTosiq=(X,Z,h)=>{const e=P.e||0,c=Math.cos(h),s=Math.sin(h);for(const f of[1.35,-1.35]){const x=X+c*f,z=Z+s*f;if(qtChek(X,Z))return true;for(const b of W.bNear(x,z)){if(e>1.5&&b.h<e+.6)continue;const dx=x-b.x,dz=z-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c;if(Math.hypot(u-clamp(u,-b.w,b.w),v-clamp(v,-b.d,b.d))<.8)return true}
   const i=x/20|0,j=z/20|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const o of hash.get((i+a)+','+(j+b))||[])if(Math.abs((o[3]||0)-e)<2&&Math.hypot(x-o[0],z-o[1])<o[2]+.72)return true}return false};
 const qtXiz=function*(){for(const L of[VIS.A||[],CH.A,KV.A,[TX]])for(const q of L)if(q.x<9000&&!q.off)yield q;for(const q of posts)if(q.mode!='chase')yield q;for(const a of sahnaM())yield a};
 const qtMash=(x,z,h)=>{const l=cu.S.L*.485,w=Math.min(1.8,cu.S.W)*.47,e=P.e||0,ur=(X,Z,H,L,B,E)=>Math.abs(X-x)<10&&Math.abs(Z-z)<10&&Math.abs((E||0)-e)<2&&obb(x,z,h,l,w,X,Z,H,L,B)?.[2]>.12;
   for(const q of cars)if(!q.off&&ur(q.x,q.z,q.h,q.bus?5.05:q.ud.S.L*.485,q.bus?1.22:Math.min(1.84,q.ud.S.W)*.47,q.y))return true;for(const q of qtXiz())if(ur(q.x,q.z,q.h,...yarim(q),q.e))return true;
   if(net.on&&!net.taksi)for(const[p,c]of JL.mashina())if(p.tx_&&ur(c.x,c.z,c.h,2.2,.85,0))return true;return false};
-const qtOk=()=>mode=='play'&&!paused&&!F.on&&!WS.on&&!OF.on&&!KL.on&&D.st=='off'&&(Y.st=='off'||Y.st=='signal')&&!P.chg&&save.fuel>0&&save.dmg<100;
+const qtOk=()=>mode=='play'&&!paused&&!F.on&&!WS.on&&!OF.on&&!KL.on&&D.st=='off'&&Y.st=='off'&&!CH.on&&!Q.st&&!nazT()&&!huqT()&&!P.chg&&save.fuel>0&&save.dmg<100;
 let qtP=null;const QT=makeQutqar({P,W,JL,near,project,at,tosiq:qtTosiq,mashina:qtMash,toast,
   ichki:(x,z)=>{const L=[],B=new Set;if(SHA)for(const m of[0,16,32,50])for(let a=0;a<(m?8:1);a++){const s=SHA.yaqin(x+Math.cos(a*.785)*m,z+Math.sin(a*.785)*m).s;if(s&&s[0].w>=5&&!B.has(s)){B.add(s);const l=Math.hypot(s[3]-s[1],s[4]-s[2])||1;for(let u=Math.min(3,l/2);u<l;u+=5)L.push([s[1]+(s[3]-s[1])*u/l,s[2]+(s[4]-s[2])*u/l,Math.atan2(s[4]-s[2],s[3]-s[1])])}}return L},
   tozala:(x,z,m)=>{for(const q of cars)if(!q.off&&Math.hypot(q.x-x,q.z-z)<(q.bus?m:m-1.5))carFree(q)},ustida:(x,z)=>{for(const q of qtXiz())if(Math.hypot(q.x-x,q.z-z)<6)return true;return false},
