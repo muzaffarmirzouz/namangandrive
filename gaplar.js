@@ -39,6 +39,8 @@ export const IIB={
  yur:[L('terg','Yur, yur! Tezroq qadam tashla!','rude'),L('terg','Mana bu yerda boshqacha gaplashamiz sen bilan!','rude')],
  foto:[L('nav1','Devorga tur! Kameraga qara, qimirlama!','rude'),L('nav1','Endi yoningga buril! Tez bo‘l!','rude')],
  ask:[L('terg','O‘tir! Ko‘zimga qarab gapir: nega to‘xtash talabiga bo‘ysunmading?','rude'),L('terg','Shuncha odamning hayotini xavf ostiga qo‘yding! Buni tushunasanmi o‘zi?','rude'),L('terg','Xo‘sh, endi seni nima qilaylik? O‘zing ayt!','rude')],
+ // 2-savolning ikkinchi varianti, eskisi bilan almashib chiqadi. Shevada, egasi yozganidek
+ davlat:L('terg','manga qarang sag‘zixon, Kim ruxsat berdi bunaqa qilib yurishga davlat bilang ekalashmang xo‘pmi?','rude','Manga qarang, sag‘zixon! Kim ruxsat berdi bunaqa qilib yurishga? Davlat bilang ekalashmang, xo‘pmi?'),
  jav:[[L('men','Qo‘rqib ketdim, aka.'),L('men','Juda shoshayotgan edim.'),L('men','Signalni ko‘rmay qoldim.')],[L('men','Ha, tushundim. Ayb o‘zimda.'),L('men','Hech kimga zarar yetmadi-ku.')],[L('men','Jarimasini to‘layman, aka.'),L('men','Sizlar bilasizlar.')]],
  rad:[L('terg','Bahonangni o‘zingga ol! Hammasi bayonnomaga yoziladi.','rude'),L('terg','Tushungan bo‘lsang, yaxshi. Boshqa takrorlanmasin!','rude'),L('terg','Bugun yetmadi, ertaga yetadi! Miyangga quyib ol buni!','rude'),L('terg','Unda gapni qisqa qilamiz.','rude')],
  uzr:L('terg','Endi kameraga qarab, butun Namangandan uzr so‘raysan! Seni Namanganliklar telegram kanaliga joylaymiz, hamma ko‘rib qo‘ysin!','rude'),kam:L('nav1','Kameralar yoniq, yozuv ketyapti. Boshla!'),
