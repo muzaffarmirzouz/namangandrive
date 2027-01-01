@@ -23,6 +23,7 @@ import {makeBus,DOOR} from './avtobus.js';
 import {raqamChiz,rasmga} from './raqam.js';
 import {matbuot,UX,KADR} from './uzr.js';
 import {reja,joyi,yolTop,nuqta,UCHI as UCH} from './evak.js';
+import {makeYaqin} from './yaqin.js';
 import {YER,makeCar,makeTow,TOW,dent,undent,makeFleet,door,shut,doorAt,SLIDE} from './car.js';
 import {skuter,velosiped,riderLights} from './gildirak.js';
 import {linkRoutes,parkStreets,makeFlow} from './oqim.js';
@@ -222,7 +223,7 @@ for(const p of W.busPark||[]){const m=makeBus('4','CHORSU');m.position.set(p.x,0
 const carAt=(x,z,h,y,me0)=>{const c=Math.cos(h),s=Math.sin(h);for(const o of veh){if(o==me0||o.off)continue;const dx=o.x-x,dz=o.z-z;if(Math.abs(dx)>16||Math.abs(dz)>16||Math.abs((o.y||0)-y)>2)continue;const f=dx*c+dz*s,l=-dx*s+dz*c;if(Math.abs(f)<(o==P||o.bus?15:11)&&Math.abs(l)<1.9)return true}return false};
 const flow=makeFlow({RT,cars,me,cam:{h:()=>Math.atan2(camT.z-camP.z,camT.x-camP.x)},rand,far:FAR,free:carFree,blocked:c=>[...net.pl.values(),...(net.acts||[])].some(a=>Math.hypot(a.x-c[1],a.z-c[2])<9)||KV.on&&KV.A.some(a=>Math.hypot(a.x-c[1],a.z-c[2])<75)||carAt(c[1],c[2],c[4],c[3])||inJ(c[1],c[2],4)});
 
-const VIS={};
+const VIS={};fleet.yaqin(makeYaqin({scene,uz:lowQ?11:touch?18:30,son:lowQ?3:touch?6:12,qoy:(...a)=>setObj(...a)}));
 await nafas();/* ---------- Piyodalar ---------- */
 const NR={t:-9,x:0,z:0,l:[]};let zbOk=0;const SK=['#c99570','#b8835f','#d3a37f'],peds=[];for(let i=0;i<(lowQ?16:touch?30:52);i++){await nafas(.72);const w=i%3==0;const m=makePerson(w?{top:['#a2264f','#2c6e73','#c98a2b'][i%9/3|0],dress:['#8a1d42','#235a5e','#b3701c'][i%9/3|0],skin:SK[i%3]}:{top:['#37506b','#6b3a34','#50584a','#c9c5ba','#23262c'][i%5],pants:['#1f2229','#30343c','#4a4338'][i%3],skin:SK[(i+1)%3],hat:i%4==1});scene.add(m);m.userData.giveTel();m.userData.tc=i%5==2;peds.push({m,on:0,tx:i%6==1})}
 function spawnPed(p,first){if(!p.m.userData.o0)p.m.userData.o0=1;if(rand()<.4&&zbOk){const L=ZB.filter(z=>{const a=at(z.r,z.s,0),d=Math.hypot(a.x-me().x,a.z-me().z);return d<140&&d>(first?18:45)});if(L.length){const z=L[rand()*L.length|0],r=z.r,sd=r.one?1:rand()<.5?-1:1,d=rand()<.5?-1:1,s=z.s-d*(1+rand()*9),o=sd*(r.hw+1.2+rand()*1.2),a=at(r,s,o);if(s>3&&s<r.len-3&&near(a.x,a.z,r.id).d>1&&a.e<.02){Object.assign(p,{r,s,o,d,v:1.1+rand()*.5,on:1,sd:0});return}}}const M=me(),cx=camT.x-camP.x,cz=camT.z-camP.z,cl=Math.hypot(cx,cz)||1;if(time-NR.t>1.5||first||Math.hypot(M.x-NR.x,M.z-NR.z)>60){NR.t=time;NR.x=M.x;NR.z=M.z;NR.l=[];for(const r of roads){if(r.lk)continue;const q=project(r,M.x,M.z);if(q.d<135)NR.l.push([r,q.s])}}
