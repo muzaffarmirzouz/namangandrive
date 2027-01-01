@@ -5,7 +5,7 @@ import * as T from 'three';
 import {std,tex,cv,rng} from './util.js';
 import {PI,HP,GR,box,cyl,beam,joy,tosh,qopla,devorAtlas,yozuvAtlas,dastgoh,blok,uy} from './jihoz.js';
 const DOK=joy(2620,-1493,300),EK=[[2608,-1472,290],[2606,-1483,285],[2604,-1494,278]],ASA=joy(2646,-1452.5,319),TEA=joy(2633,-1389,139),YOS=joy(2717,-1248,120),ZAG=joy(2776,-1131,118),OXF=joy(2932,-1003,305),SAF=joy(2972,-946,304),PAR=joy(3060,-793,305),BLK=joy(3066,-822,305),BOZ=joy(3112,-676,268);
-export const BOBFIX=(()=>{const o=[],f=(...a)=>qopla(o,...a);f(DOK,34,14,8,-6);f(ASA,31,34,10,-16);f(TEA,34,44,11,-20);f(YOS,34,64,11,-31);f(ZAG,56,46,12,-10);f(OXF,48,17,9,-8);f(SAF,36,32,10,-15);f(PAR,30,14,8,-6);f(BLK,72,22,10,-10);f(BOZ,60,40,11,6);for(const[x,y]of EK)o.push({x,z:-y,r:6});return o})();
+export const BOBFIX=(()=>{const o=[],f=(...a)=>qopla(o,...a);f(DOK,34,14,8,-6);f(ASA,31,34,10,-16);f(TEA,34,44,11,-20);f(YOS,34,64,11,-31);{const[x,z]=YOS.L(42,0);o.push({x,z,r:20},{x:x+4,z:z-8,r:20})}f(ZAG,56,46,12,-10);f(OXF,48,17,9,-8);f(SAF,36,32,10,-15);f(PAR,30,14,8,-6);f(BLK,72,22,10,-10);f(BOZ,60,40,11,6);for(const[x,y]of EK)o.push({x,z:-y,r:6});return o})();
 
 const{reg,F,fasM}=devorAtlas(2048,1024);
 const tr=(g,c,x,w,y0,y1)=>{g.fillStyle=c;g.fillRect(x,y0,w,y1-y0)};
@@ -71,7 +71,7 @@ export function buildBobchor(W,X){
    for(const e of[-1,1])S.r(oq,box(7.4,14,2.4,e*12.3,0,.4),box(8.6,.7,4,e*12.3,14.2,.2),box(7.8,.5,3.2,e*12.3,13.7,.3)),S.y(Y('y35',9.6,e*12.3,6.6,1.64));
    S.r(oq,box(17.4,3.4,3.4,0,12.6,.9),box(19.4,.8,5,0,16,.8),box(18.4,.5,4.2,0,15.6,.8),box(31.5,.8,61.5,0,14.1,-31.4));S.r('#d8a94e',box(14.6,1.9,.1,0,13.2,2.62));S.y(Y('yos',1.7,0,14.15,2.7));for(const u of[-6.4,-2.15,2.15,6.4])S.r(oq,cyl(.42,.48,10.6,u,1.2,1.9,16),box(1.3,.35,1.3,u,.9,1.9),new T.CylinderGeometry(.75,.45,1.1,8).translate(u,12,1.9));
    for(let i=0;i<4;i++)S.r('#c4bba8',box(18+i*.6,.22,.5,0,(3-i)*.22,2.8+i*.45));bayroq(S,-1,-3,16.8,5);for(const[u,v]of[[17.6,10],[18.8,10],[20,10]])bayroq(S,u,v,0,9);S.col(0,-30,32,62,15);S.lamp(0,5,17);S.lamp(-12,5,13);S.yer(plita,36,10,0,7,.02,3);
-   ustunli(S,-22,20,14.5,'#5a3a2e',7);{const u=-19,v=10,p=S.L(u,v);if(near(p[0],p[1]).d>2){S.r('#4a4f54',box(1.4,5,1,u,0,v),box(1.6,9,6,u,4,v));S.y(Y('e3',8,u+.83,8.5,v,HP,5.4),Y('e3',8,u-.83,8.5,v,-HP,5.4));S.col(u,v,1.6,1.4,12)}}ochiq(YOS,[0,12,15],[-12,14,9],[12,14,9]);S.done()}
+   ustunli(S,-22,20,14.5,'#5a3a2e',7);/* shimoldagi turargoh: to'q sariq ustunli panjara, kashtan va qarag'aylar */S.yer(asf,46,19,42,2.5,.014,8);ustunli(S,21,62,14.6,'#d9562a',5);K.mashq(S,['damas','gentra','damas','cobalt','damas','spark','gentra'].slice(0,X.lowQ?3:7),8.5,24,5,HP+.5);K.mashq(S,['damas','cobalt','damas','gentra'].slice(0,X.lowQ?2:4),-1,26,8,HP-.4);for(let i=0;i<9;i++){const p=S.L(23+i*4.8,12.6);if(i%3==2)qar(p[0],-p[1],.85);else if(near(p[0],p[1]).d>1.5)W.moreTrees.push([p[0],p[1],i%2,.7])}ochiq(YOS,[26,6,10],[38,6,10],[50,6,10],[60,4,9]);{const u=-19,v=10,p=S.L(u,v);if(near(p[0],p[1]).d>2){S.r('#4a4f54',box(1.4,5,1,u,0,v),box(1.6,9,6,u,4,v));S.y(Y('e3',8,u+.83,8.5,v,HP,5.4),Y('e3',8,u-.83,8.5,v,-HP,5.4));S.col(u,v,1.6,1.4,12)}}ochiq(YOS,[0,12,15],[-12,14,9],[12,14,9]);S.done()}
 
   /* ---------- ZAGS: baxt uyi va to'y mashinalari turargohi ---------- */
   {const S=site(ZAG,900);S.yer(asf,52,22,0,1,.014,8);
