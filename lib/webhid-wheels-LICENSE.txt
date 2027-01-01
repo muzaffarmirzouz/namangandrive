@@ -1,0 +1,49 @@
+MIT License with a credit condition
+
+Copyright (c) 2026 Alp Yalay and LibreCorsa contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Notice. The above copyright notice and this permission notice, with all of
+   its conditions, shall be included in all copies or substantial portions of
+   the Software.
+
+2. Credit. Any website, app, game, device, service or other product that uses
+   the Software, or a modified version or substantial portion of it, and that
+   is made available to others, must show its users this credit:
+
+       Wheel support by LibreCorsa
+
+   where "LibreCorsa" links to https://librecorsa.org (or, where links are not
+   possible, is followed by "librecorsa.org").
+
+   a. The credit goes where the product shows its credits or third-party
+      notices, such as an About, Credits or Legal page or screen that users can
+      reach from the product itself. A product without such a place shows it in
+      the footer of its website or at the top level of its documentation.
+   b. The credit must be visible and readable. It may be translated and styled
+      to fit the product. The badge in this repository may be used instead,
+      unchanged.
+   c. One credit per product is enough, also when the product uses several
+      LibreCorsa projects under this licence.
+
+   This condition requires the preservation of an author attribution in the
+   sense of section 7(b) of the GNU General Public License and the GNU Affero
+   General Public License, version 3.
+
+3. No endorsement. The credit must not suggest that the product is made,
+   approved or sponsored by LibreCorsa. Apart from showing the credit, this
+   licence gives no right to use the LibreCorsa name or logos.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
