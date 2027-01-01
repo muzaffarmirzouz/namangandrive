@@ -124,6 +124,8 @@ export const borMi=t=>!!(t&&(t.d||t.m||t.a||t.r&&t.r!=UZB||t.s));
 export const nurli=t=>!!(t&&(t.m||t.s));
 // YPX to'xtatadigan, sanaydigan va beshinchi marta birga olib qo'yadigan jihozlar: disk va raqam bular qatoriga kirmaydi
 export const olinadi=t=>!!(t&&(t.m||t.s||t.a));
+// raqam plyonka yoki ramka bilan yopilganmi: bu alohida qoidabuzarlik, avtoraqamsiz harakatlanish
+export const yopiq=t=>!!(t&&t.r&&t.r!=UZB);
 export const jami=t=>BOLIM.reduce((s,[k,,L])=>s+(t[k]?L[t[k]][1]:0),0);
 // eng arzon jihoz: hisobida shuncha puli yo'q mashina servisga kiritilmaydi
 export const ENGARZON=Math.min(...BOLIM.flatMap(([,,L])=>L.filter(Boolean).map(q=>q[1])));
