@@ -5,7 +5,7 @@ import * as T from 'three';
 import {U} from './util.js';
 import {makeCar} from './car.js';
 import {loadHi} from './models.js';
-import {qoy,yondir,nurMat,MAROM} from './tuning.js';
+import {qoy,yondir,nurMat,MAROM,yukla} from './tuning.js';
 // rasm o'lchami va kamerasi: 19 ta rasmdagi raqam burchaklari va kuzov chetidan hisoblangan, xatosi 1-2 piksel. Kamera mashina uzunligiga (L) qarab suriladi
 const W=1034,H=731,F=2063,KX=143,KY=196,QIYA=.0412,BUR=2.4007,KAM=(L,i)=>[7.220+.5136*(L-4.52)+(i==15?.075:0),1.1693,-4.369-.1939*(L-4.52)-(i==15?.028:0)];
 const TUSIQ=1,JIHOZ=2,NUR=(k,j)=>4+k*2+j;
@@ -22,12 +22,12 @@ void main(){vec4 c=texture2D(t,u);if(n>.5){c.rgb=e(c.rgb);c.a=max(c.r,max(c.g,c.
     return J={S,C,Q,QS,qora:new T.MeshBasicMaterial({colorWrite:false,side:2})}};
   // mashina yasaladi, jihozlar taqiladi, qatlamlarga ajratiladi
   const yasa=(tip,t)=>{const o=makeCar(tip,0,{hi:true}),u=o.userData,K=new Map,Y=[];qoy(o,{...t,r:0});o.traverse(m=>m.layers.disableAll());for(const m of u.body.children)if(m.isMesh&&(!m.material.transparent||m.geometry.attributes.position.count>60))m.layers.enable(TUSIQ);
-    for(const w of u.wheels)for(const m of[w.tun,w.kal])m?.layers.enable(JIHOZ);for(const g of[u.mig,u.kar,u.ant])g?.traverse(m=>{const q=m.userData.nk;if(q){K.set(q.join(),q);m.layers.enable(JIHOZ);m.layers.enable(NUR(...q))}else if(m.isSprite){m.layers.enable(NUR(...m.userData.sk));/* tomdagi va old bamperdagi chiroq shu'lasi kuzovda kesilib qolmaydi */if(m.scale.x>.7){const[k,j]=m.userData.sk,x=m.material;nurMat(k,j);m.material=x.clone();m.material.depthTest=false;m.material.opacity=k==3?.5:.8;Y.push(m.material)}}else if(m.isMesh)m.layers.enable(JIHOZ)});
+    for(const w of u.wheels)for(const m of[w.tun,w.kal])m?.layers.enable(JIHOZ);for(const g of[u.mig,u.mf,u.mo,u.kar,u.ant])g?.traverse(m=>{const q=m.userData.nk;if(q){K.set(q.join(),q);m.layers.enable(JIHOZ);m.layers.enable(NUR(...q))}else if(m.isSprite){m.layers.enable(NUR(...m.userData.sk));/* tomdagi va old bamperdagi chiroq shu'lasi kuzovda kesilib qolmaydi */if(m.scale.x>.7){const[k,j]=m.userData.sk,x=m.material;nurMat(k,j);m.material=x.clone();/* orqa oynadagi esa oldidan qaralganda kuzov ortida qoladi */m.material.depthTest=g==u.mo;m.material.opacity=k==3||k==5?.5:k==4?.45:.8;Y.push(m.material)}}else if(m.isMesh)m.layers.enable(JIHOZ)});
     return{o,Y,K:[...K.values()]}};
   // jihozlar rasmda egallagan to'rtburchak
-  const quti=(o,C)=>{const b=[1e9,1e9,-1e9,-1e9],v=new T.Vector3,B=new T.Box3;o.updateMatrixWorld(true);o.traverse(m=>{if(!(m.layers.mask&~(1<<TUSIQ)))return;let L=[];if(m.isSprite){const r=m.scale.x/2,x=new T.Vector3(1,0,0).applyQuaternion(C.quaternion).multiplyScalar(r),y=new T.Vector3(0,1,0).applyQuaternion(C.quaternion).multiplyScalar(r);m.getWorldPosition(v);L=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([p,q])=>v.clone().addScaledVector(x,p).addScaledVector(y,q))}else{m.geometry.computeBoundingBox();B.copy(m.geometry.boundingBox);for(let i=0;i<8;i++)L.push(new T.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:B.min.y,i&4?B.max.z:B.min.z).applyMatrix4(m.matrixWorld))}
+  const quti=(o,C)=>{const b=[1e9,1e9,-1e9,-1e9],v=new T.Vector3,B=new T.Box3;o.updateMatrixWorld(true);o.traverse(m=>{if(!(m.layers.mask&~(1<<TUSIQ)))return;let L=[];if(m.isSprite){const x=new T.Vector3(m.scale.x/2,0,0).applyQuaternion(C.quaternion),y=new T.Vector3(0,m.scale.y/2,0).applyQuaternion(C.quaternion);m.getWorldPosition(v);L=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([p,q])=>v.clone().addScaledVector(x,p).addScaledVector(y,q))}else{m.geometry.computeBoundingBox();B.copy(m.geometry.boundingBox);for(let i=0;i<8;i++)L.push(new T.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:B.min.y,i&4?B.max.z:B.min.z).applyMatrix4(m.matrixWorld))}
       for(const p of L){p.project(C);const x=(p.x+1)*W/2,y=(1-p.y)*H/2;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}});/* baland migalka va antenna rasm chetidan chiqishi mumkin */return[Math.max(-120,Math.floor(b[0])-2),Math.max(-250,Math.floor(b[1])-2),Math.min(W+120,Math.ceil(b[2])+2),Math.min(H,Math.ceil(b[3])+2)]};
-  async function chiz(n,i,tip,t){await loadHi(tip);if(n!=no||ren.getContext().isContextLost())return;const{S,C,Q,QS,qora}=jihat(),{o,Y,K}=yasa(tip,t);let A=null;const BB=[];
+  async function chiz(n,i,tip,t){await Promise.all([loadHi(tip),yukla(t)]);if(n!=no||ren.getContext().isContextLost())return;const{S,C,Q,QS,qora}=jihat(),{o,Y,K}=yasa(tip,t);let A=null;const BB=[];
     try{S.add(o);C.clearViewOffset();C.position.set(...KAM(o.userData.S.L,i));C.updateProjectionMatrix();C.projectionMatrix.elements[8]=1-2*KX/W;C.projectionMatrix.elements[9]=2*KY/H-1;C.projectionMatrixInverse.copy(C.projectionMatrix).invert();C.updateMatrixWorld(true);
       const[x0,y0,x1,y1]=quti(o,C),w=x1-x0,h=y1-y0;if(!(w>4&&h>4))return;
       // kamera faqat shu to'rtburchakni ko'radi
@@ -50,7 +50,7 @@ void main(){vec4 c=texture2D(t,u);if(n>.5){c.rgb=e(c.rgb);c.a=max(c.r,max(c.g,c.
   const ol=()=>{const b=bor;bor=null;if(b){b.D.classList.remove('bor');setTimeout(()=>b.D.remove(),380)}};
   return{
     // i - garajdagi tartibi, tip - shakli, t - jihozlar; jihoz bo'lmasa, menyudagi mashina oddiy holida qoladi
-    qoy(i,tip,t){const k=t?[i,t.d,t.m,t.a,t.s].join():'';if(k==kalit)return;kalit=k;const n=++no;ol();if(k)chiz(n,i,tip,t).catch(e=>{if(n==no)kalit='';console.warn(e)})},
+    qoy(i,tip,t){const k=t?[i,t.d,t.m,t.f,t.o,t.a,t.s].join():'';if(k==kalit)return;kalit=k;const n=++no;ol();if(k)chiz(n,i,tip,t).catch(e=>{if(n==no)kalit='';console.warn(e)})},
     // har kadrda: chiroqlar o'yindagi maromda yonib-o'chadi
     tick(){if(bor)for(const q of bor.N){const v=Math.round(MAROM[q.k][q.j]*50)/50;if(v!=q.v){q.v=v;q.e.style.opacity=v}}},
     get holat(){return{kalit,bor}}}}

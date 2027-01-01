@@ -140,7 +140,7 @@ export {door,shut,doorAt,SLIDE} from './eshik.js';
 // Siljish faqat ichkariga va chuqurlashgan sari so'nadi: kuzov, chiroq, bamper birga eziladi, hech narsa bo'rtib chiqmaydi
 const joyida=m=>!m.position.x&&!m.position.y&&!m.position.z&&!m.rotation.x&&!m.rotation.y&&!m.rotation.z;
 export function dent(o,lx,ly,lz,k,dx,dz){shutD(o);const u=o.userData,S=u.S;if(!S||!u.body)return;const L=(S.L||4.4)/2,B=(S.W||1.7)/2;if(dx===undefined){if(Math.abs(lx)/L>=Math.abs(lz)/B){dx=-Math.sign(lx);dz=0}else{dx=0;dz=-Math.sign(lz)}}
-  if(!u.soft){u.soft=[];u.ezik={};for(const m of u.body.children){if(!m.geometry&&!m.isSprite)continue;if(m.isMesh&&joyida(m)&&m.geometry.attributes.position.count>3){const g=m.geometry.clone();u.soft.push([m,m.geometry,g]);m.geometry=g}else u.soft.push([m,null,null,m.position.clone()])}}
+  if(!u.soft){u.soft=[];u.ezik={};for(const m of u.body.children){if(!m.geometry&&!m.isSprite&&!m.userData.ezil)continue;if(m.isMesh&&joyida(m)&&m.geometry.attributes.position.count>3){const g=m.geometry.clone();u.soft.push([m,m.geometry,g]);m.geometry=g}else u.soft.push([m,null,null,m.position.clone()])}}
   const jy=Math.round(dx*2)+','+Math.round((lx*-dz+lz*dx)/.7),nn=u.ezik[jy]=(u.ezik[jy]||0)+1;k/=1+.5*(nn-1);if(k<.008)return;
   const yon=Math.abs(dz)>.7,SM=yon?1.15:1.3,A=(yon?.62:.5)+k*1.5,H=.36+k*.7,wx=Array.isArray(S.wx)?S.wx:[],
     f=(x,y,z)=>{const s=(x-lx)*dx+(z-lz)*dz;if(s>=SM)return 0;const a=((z-lz)*dx-(x-lx)*dz)/A,v=(y-ly)/H,g=a*a+v*v;if(g>7)return 0;const t=1-Math.max(0,s)/SM;let q=k*Math.exp(-g)*t*t*(1+.34*Math.sin(a*A*12+y*5)*Math.sin(y*14+s*7));
@@ -229,7 +229,7 @@ export function makeCar(type,color,{hi=false,police=false,taxi=false,amb=false,r
   const P=parts(type,hi||police&&hasHi(type)),S=P.S,o=new T.Group(),body=new T.Group();o.add(body);
   const pm=hi?lit(new T.MeshPhysicalMaterial({color,roughness:.42,metalness:.25,clearcoat:1,clearcoatRoughness:.06,side:2})):std({color,roughness:.28,metalness:.2,side:2});
   const mdl=P.model,add=(g,m,c)=>{if(!g)return;const x=new T.Mesh(g,m);x.castShadow=!!c;body.add(x);return x};
-  add(P.paint,pm,1).receiveShadow=hi;add(P.dark,mdl?M.vdark:M.dark,hi);add(P.glass,M.glass);add(P.chrome,M.chrome);
+  add(P.paint,pm,1).receiveShadow=hi;add(P.dark,mdl?M.vdark:M.dark,hi);o.userData.oyna=add(P.glass,M.glass);add(P.chrome,M.chrome);
   const hm=new T.MeshStandardMaterial({color:0xcfd6dd,emissive:0xfff0d8,emissiveIntensity:3,roughness:.1}),tm=new T.MeshStandardMaterial({color:0x7d0a0c,emissive:0xff1410,emissiveIntensity:1.2,roughness:.2}),im=new T.MeshStandardMaterial({color:0xb35a10,emissive:0xff8a00,emissiveIntensity:0,roughness:.25}),rm=new T.MeshStandardMaterial({color:0xb9bdc2,emissive:0xffffff,emissiveIntensity:0,roughness:.2});
   add(P.head,hm);add(P.tail,tm);const n0=body.children.length;add(P.ind,im);add(P.rev,rm);
   const wheels=[];
