@@ -21,7 +21,7 @@ export function makeOvoz(snd,ear){
     else ch();return bus[fx]=i};
   O.ok=()=>!!snd.a&&!snd.mt&&!O.uz;O.has=o=>!!((o=mos(o))&&o.id&&D[o.id])&&O.ok();O.len=o=>{o=mos(o);return D[o.id]?.[3]||1.2+o.t.length*.055};O.pre=l=>{if(O.ok())for(const o of flat(l).map(mos))if(D[o.id])SIQ?toplam(D[o.id][0]).catch(()=>{}):get(o)};
   // gap ketayotganda radio: 1 - musiqa zo'rg'a eshitilib turadi, 2 - radioda ham gapirishyapti, u butunlay jim bo'ladi (ikki kishi baravar gapirmasin)
-  const duck=v=>{if(dk==v||!snd.a)return;const t=snd.a.currentTime;snd.eng.gain.setTargetAtTime(v?.5:1,t,.12);snd.mus?.gain.setTargetAtTime([1,.07,0][v],t,v?.06:.4);dk=v};O.radGap=()=>0;
+  const duck=v=>{if(dk==v||!snd.a)return;const t=snd.a.currentTime;snd.eng.gain.setTargetAtTime(v?.5:1,t,.12);snd.sirGap(!!v);snd.mus?.gain.setTargetAtTime([1,.07,0][v],t,v?.06:.4);dk=v};O.radGap=()=>0;
   // to'xtatish: gap ham, uning ratsiya shovqini ham birga o'chadi
   const hush=()=>{const n=O.now;if(!n)return;O.now=null;n.uz=1;if(n.s){const a=snd.a,t=a.state=='running'?a.currentTime+.15:0;n.g.gain.setTargetAtTime(0,a.currentTime,.03);for(const s of[n.s,n.z])try{s?.stop(t)}catch{}}};
   // yuklanmagan gap: ovozi o'rniga matni chiqadi

@@ -12,7 +12,8 @@ export const ANT=[null,['Akula suzgichi',100000],['Uzun antenna',150000],['Qo‘
 export const RAQ=[null,['Qora plyonka',200000],['Aylanma ramka',300000],['50 UZB raqami',350000]];
 // maxsus raqam: hokimnikiga o'xshab uch raqam va uch harf, raqamini o'yinchi tanlaydi (1..999). Yopib qo'ymaydi va YPX'dan himoya qilmaydi
 export const UZB=3,uzbR=n=>`50 ${String(n).padStart(3,'0')} UZB`;
-export const SIR=[null,['Uzun ohang',200000],['Qisqa ohang',300000],['Ikki ohangli',400000]];
+// tartibi sirtovush.js dagi bilan bir xil. Birinchi uchtasining narxi akkaunt serveridagi bilan bir xil turadi: eskisini olganlar yangi ovozga bepul o'tadi
+export const SIR=[null,['Elena',200000],['Elena tez',300000],['Elena 2013',400000],['Inspector',400000]];
 export const BOLIM=[['d','Disklar',DISK],['m','Migalka',MIG],['s','Sirena',SIR],['a','Antenna',ANT],['r','Raqam',RAQ]];
 const C0=new T.Color;
 // har uchiga rang yozilgan bo'lak
