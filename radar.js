@@ -17,6 +17,6 @@ export function buildRadars(W,{scene,at,near}){
       for(let i=0;i<12;i++){const a=i*.5236,r=i%2?.085:.045;R.push(new T.SphereGeometry(.017,5,4).translate(-.06,Y-.30+Math.sin(a)*r,z0-.36+Math.cos(a)*r))}g.push(box(.08,.26,.26,.0,Y-.30,z0-.36,DK))}
     const o=[mergeGeometries(g),mergeGeometries(R),mergeGeometries(P)];GE.set(L,o);return o};
   const fl=new T.SpriteMaterial({color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});W.radars=[];
-  for(const g of W.signals){if(g.g==10)continue;const r=g.r,d=g.dir;let s=0,p=null;for(const k of[17,22,28,13,36,46]){const q=g.s-d*k;if(q<4||q>r.len-4)continue;const a=at(r,q,d*(r.hw+.95));if(a.e>.05||near(a.x,a.z,r.id).d<.7||W.bstops?.some(b=>Math.hypot(b.x-a.x,b.z-a.z)<7))continue;s=q;p=a;break}if(!p)continue;
+  for(const g of W.signals){if(g.g==10||g.g>11)continue;const r=g.r,d=g.dir;let s=0,p=null;for(const k of[17,22,28,13,36,46]){const q=g.s-d*k;if(q<4||q>r.len-4)continue;const a=at(r,q,d*(r.hw+.95));if(a.e>.05||near(a.x,a.z,r.id).d<.7||W.bstops?.some(b=>Math.hypot(b.x-a.x,b.z-a.z)<7))continue;s=q;p=a;break}if(!p)continue;
     const L=Math.round(Math.min(r.one?r.w-.6:r.hw+.2,10.5)),G=new T.Group(),[a,b,c]=geo(L);G.position.set(p.x,.12,p.z);G.rotation.y=Math.atan2(-d*p.dz,d*p.dx);const m=new T.Mesh(a,mm);m.castShadow=true;G.add(m,new T.Mesh(b,red),new T.Mesh(c,pan));G.updateMatrixWorld();G.children.forEach(o=>{o.matrixAutoUpdate=false});G.matrixAutoUpdate=false;scene.add(G);W.trees.push([p.x,p.z]);
     W.radars.push({r,s,dir:d,g,x:p.x,z:p.z,G,L,a:G.rotation.y})}}
