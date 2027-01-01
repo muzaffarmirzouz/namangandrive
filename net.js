@@ -19,7 +19,8 @@ export const OH=['','jump','land','walk','idle','type','sip','holdit','coffee','
 // 33 - do'stining mashinasida yo'lovchi: ikki bo'lakda haydovchi raqami (id) va o'rindiq. 34 - qamoqxona kamerasida: karavot raqami va joylashib bo'lgani
 export const yolov=(x,z,id,o)=>[33,3,Math.round(x*100)/100,Math.round(z*100)/100,-2,(id%256)/100,(id>>8)/100,o,0];
 // Qamoqxona kameralari: shahardan uzoqdagi ko'rinmas nuqtalar, oralari 60 metr. Har kamera o'z nuqtasida, shuning uchun server bitta kameradagilarnigina bir-biriga eshittiradi
-const QX=-8940,QZ=-5940;export const QJ=k=>[QX+k%16*60,QZ+(k>>4)*60],kamera=(x,z)=>x<QX-20||x>-7980||z<QZ-20||z>-5400?-1:Math.round((x-QX)/60)+Math.round((z-QZ)/60)*16;
+// Ayollar qamoqxonasi alohida: kameralari xaritaning narigi chetida (z 5000 dan) va raqami AYQ dan boshlanadi. Personaji boshqa bo'limga to'g'ri kelmasa, server ham o'z bo'limiga suradi
+const QX=-8940,QZ=-5940,QA=5000;export const AYQ=1000,QJ=k=>{const j=k%AYQ;return[QX+j%16*60,(k<AYQ?QZ:QA)+(j>>4)*60]},kamera=(x,z)=>{if(!(x>=QX-20&&x<=-7980))return-1;const a=z>0,o=z-(a?QA:QZ);return o<-20||o>540?-1:(a?AYQ:0)+Math.round((x-QX)/60)+Math.round(o/60)*16};
 export const YER=-2,maxsus=(sl,x,z,h,rz=0,ps=0,v=0)=>[sl,3,Math.round(x*100)/100,Math.round(z*100)/100,YER,Math.round(Math.atan2(Math.sin(h),Math.cos(h))*100)/100,Math.round(rz*1000)/1000,ps,Math.round(v*100)/100];
 const KOR=MOB?12:24;
 const HOL=['','YPX quvmoqda','YPX to‘xtatdi','Qo‘lga olindi','Militsiya bo‘limida'];
