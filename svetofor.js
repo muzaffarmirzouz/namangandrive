@@ -3,6 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {cv,tex,std} from './util.js';
 import {glowTex} from './car.js';
+import {SVETJ} from './oromjahon.js';
 /* Guruhlar 12 dan boshlanadi. p: fazalarning yashil vaqti, s: [ko'cha, x, y, yo'nalish, faza]. y shimolga musbat.
    Yo'nalish 0: ikki tomonga bitta o'tish joyi (piyodalar svetofori) */
 export const SVET=[
@@ -36,6 +37,7 @@ export const SVET=[
  {p:[24,13],s:[['q8',2910,-2205.9,1,0],['q9',2889,-2183.8,1,0],['q119',2883.5,-2198.8,1,1]]},// Marg'ilon x Fidoiy
  {p:[26,12],s:[['q7',4699.3,-2469.9,1,0],['q6',4665,-2465.7,1,0],['q124',4695.8,-2454.9,-1,1]]},// Boburshoh x G'ofur G'ulom
  {p:[26,12],s:[['q0',-2611,-2728.2,1,0],['q1',-2583.3,-2743.6,1,0],['q104',-2608,-2748.4,-1,1]]}];// Janubiy aylanma x Do'stlik
+SVET.push(...SVETJ);
 export const GR0=12;
 
 /* ---------- Chizish ----------

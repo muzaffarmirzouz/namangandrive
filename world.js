@@ -11,7 +11,7 @@ import {buildAfsona,AFIX} from './afsona.js';
 import {roNope,roTepa,roIkki,ROFIX} from './ropara.js';
 import {buildKirma,kirQattiq} from './kirma.js';
 // st:1 - o'yin davomida bo'lak-bo'lak chiziladigan yangi ko'chalar (shahar.js)
-const ROADS=[...RD1,...ROADS2,...RD3.map(r=>({...r,name:NOM3[r.n]||'',st:1}))],JUNC=[...JN1,...JUNC2,...JN3.map(j=>[...j,1])],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
+const ROADS=[...RD1,...ROADS2,...RD3.map(r=>({...r,name:NOM3[r.n]||'',st:1})),...RJ.map(r=>({...r,st:1}))],JUNC=[...JN1,...JUNC2,...JN3.map(j=>[...j,1]),...JJ.map(j=>[...j,1])],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
 import {lampNur} from './effekt.js';
 import {Buf,Tiles,tile,SF,U,lit,std,cv,tex,rng,lerp,clamp,sm} from './util.js';
 import {glowTex} from './car.js';
@@ -56,6 +56,7 @@ import {buildSardoba,SPOLY,TOW} from './sardoba.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {daraxtlar,buta} from './daraxt.js';
 import {RD3,JN3,NOM3} from './shahar_yol.js';
+import {RJ,JJ,ZEBJ,OROLJ} from './oromjahon.js';
 import {doiralar,nuqtalar} from './katak.js';
 import {servisYer} from './servis.js';
 import {nafas} from './nafas.js';
@@ -158,11 +159,14 @@ export async function buildWorld(scene,lowQ){
   W.orol=(r,m,o)=>{const x=m.x-m.dz*o,z=m.z+m.dx*o,f=q=>[2.5,5,7.5].some(t=>{const n=near(x+m.dx*t*q,z+m.dz*t*q,r.id,1);return n.d<-.3&&n.r.one});return f(1)&&f(-1)};
   /* Yo'lka balandligi: faqat yo'lka chizilgan joyda .17, boshqa hamma joyda 0 (asfalt, o't, bog'lovchi yo'l cheti).
      Sharti quyidagi va shahar.js dagi yo'lka chizish sharti bilan bir xil bo'lishi kerak, aks holda oyoq va g'ildirak botadi yoki muallaq qoladi. */
-  const YO=new Map(),yoBor=(r,s,i)=>{const q=r.st;if(q?r.lk3||r.one&&s<0&&(r.id=='q24'||r.id=='q25'):r.lk)return false;const inner=r.one&&s<0,m=q?{x:(r.pts[i].x+r.pts[i+1].x)/2,z:(r.pts[i].z+r.pts[i+1].z)/2,dx:r.pts[i].dx,dz:r.pts[i].dz}:at(r,r.pts[i].s+r.step/2);if(!q&&s<0&&BRD(r,m.x))return false;
+  const YO=new Map(),yoBor=(r,s,i)=>{const q=r.st;if(q?r.lk3&&!(r.yk&&s>0)||r.one&&s<0&&(r.mb||r.id=='q24'||r.id=='q25'):r.lk)return false;const inner=r.one&&s<0,m=q?{x:(r.pts[i].x+r.pts[i+1].x)/2,z:(r.pts[i].z+r.pts[i+1].z)/2,dx:r.pts[i].dx,dz:r.pts[i].dz}:at(r,r.pts[i].s+r.step/2);if(!q&&s<0&&BRD(r,m.x))return false;
     const h=r.hw,mo=s*(h+(inner?q?2.2:2.5:3.4)/2);if(q&&!inner&&W.orol(r,m,mo))return false;return!((m.e||0)<=2.4&&(near(m.x-m.dz*mo,m.z+m.dx*mo,r.id).d<(inner?.2:.6)||near(m.x-m.dz*s*(h+.3),m.z+m.dx*s*(h+.3),r.id).d<.4)||r.el&&W.lkNear(m,r,s))};
   // yo'lkaning eni: qo'shni yo'l asfaltiga chiqib qoladigan joyda (tor ajratgich, burchak) asfalt chetigacha qisqaradi, aks holda g'ildirak uning ichiga 17 sm botadi
+  // bordyurli o't orolchasi: ichidagi nuqtadan har tomonga asfaltgacha o'lchanadi
+  W.ORL=OROLJ.map(([x,y])=>{const z=-y,N=48,P=[];for(let k=0;k<N;k++){const a=k/N*6.28318,c=Math.cos(a),s=Math.sin(a);let t=.3;while(t<40&&near(x+c*t,z+s*t).d>.15&&!inJ(x+c*t,z+s*t,.1))t+=.15;P.push(t)}return{x,z,P,r:Math.max(...P)}});
+  const orolda=(x,z)=>W.ORL.some(o=>{const X=x-o.x,Z=z-o.z,d=Math.hypot(X,Z);if(d>o.r)return false;const N=o.P.length,u=(Math.atan2(Z,X)/6.28318+1)%1*N,i=Math.floor(u)%N,f=u-Math.floor(u);return d<o.P[i]*(1-f)+o.P[(i+1)%N]*f});
   const EN=new Map();W.yoEn=(r,s,i,w)=>{const p=r.pts[i],k=r.id+(s<0?'-':'+');if((p.e||0)>.05)return w;let t=EN.get(k);if(!t)EN.set(k,t=new Float32Array(r.pts.length));if(t[i])return t[i];const N=r.pts.length,d=e=>{const x=p.x-p.dz*s*(r.hw+e),z=p.z+p.dx*s*(r.hw+e);let m=near(x,z,r.id,1).d;/* borib qaytadigan bitta ko'cha: o'zining qarama-qarshi qismi ham qo'shni */if(r.one&&s<0)for(let j=0,g=Math.ceil(40/r.step);j<N;j++){if(Math.abs(j-i)<g)continue;const q=r.pts[j],X=x-q.x,Z=z-q.z;if(X*X+Z*Z<900&&Math.abs(X*q.dx+Z*q.dz)<=r.step)m=Math.min(m,Math.abs(Z*q.dx-X*q.dz)-r.hw)}return m};let e=w;if(d(w)<0||d(w*.6)<0){let a=.3,b=w;for(let q=0;q<6;q++){const m=(a+b)/2;d(m)<0?b=m:a=m}e=a}return t[i]=e};
-  W.yo=(x,z,n=near(x,z))=>{const r=n.r;if(!r||n.d<.05||n.d>3.5)return 0;const N=r.pts.length-1,p=r.pts[n.i],ax=x-p.x,az=z-p.z,o=az*p.dx-ax*p.dz,s=o<0?-1:1,b=Math.abs(o)-r.hw,i=Math.max(0,Math.min(N-1,n.i+Math.floor((ax*p.dx+az*p.dz)/r.step)));const en=r.one&&s<0?r.st?2.2:2.5:3.4;if(b<.03||b>en+.02)return 0;const u=(ax*p.dx+az*p.dz)/r.step+n.i-i,e0=W.yoEn(r,s,i,en);if(b>e0+(W.yoEn(r,s,i+1,en)-e0)*u+.02)return 0;
+  W.yo=(x,z,n=near(x,z))=>{const r=n.r;if(orolda(x,z))return .15;if(!r||n.d<.05||n.d>3.5)return 0;const N=r.pts.length-1,p=r.pts[n.i],ax=x-p.x,az=z-p.z,o=az*p.dx-ax*p.dz,s=o<0?-1:1,b=Math.abs(o)-r.hw,i=Math.max(0,Math.min(N-1,n.i+Math.floor((ax*p.dx+az*p.dz)/r.step)));const en=r.one&&s<0?r.st?2.2:2.5:3.4;if(b<.03||b>en+.02)return 0;const u=(ax*p.dx+az*p.dz)/r.step+n.i-i,e0=W.yoEn(r,s,i,en);if(b>e0+(W.yoEn(r,s,i+1,en)-e0)*u+.02)return 0;
     const k=r.id+(s<0?'-':'+');let t=YO.get(k);if(!t)YO.set(k,t=new Int8Array(N));return(t[i]||=yoBor(r,s,i)?1:2)==1?.17:0};
   // tepalikdan o'tgan ichki ko'chada chizilgan sirt balandligi: shahar.js dagi tepa() bilan bir xil hisob (kesimi tekis, yerdan 6 sm yuqori)
   W.tp=(x,z)=>{const H=W.hill,h=H(x,z);if(h<.005)return h;const n=near(x,z),r=n.r;if(!r||!r.st||n.d>3.42)return h;const N=r.pts.length-1,p=r.pts[n.i],ax=x-p.x,az=z-p.z,u=(ax*p.dx+az*p.dz)/r.step,o=az*p.dx-ax*p.dz,s=o<0?-1:1,b=Math.abs(o)-r.hw,en=r.one&&s<0?2.2:3.4;if(b>3.42||b>0&&!W.yo(x,z,n))return h;
@@ -181,9 +185,9 @@ export async function buildWorld(scene,lowQ){
   await nafas(.04);
   // zebra va to'xtash chizig'i
   const S=(id,x,y)=>project(R[id],x,-y).s;
-  const zeb=[],kes={},tx=[],pq=(B,a,b,c,d,U)=>B.quad([d.x,.005+d.e,d.z],[c.x,.005+c.e,c.z],[b.x,.005+b.e,b.z],[a.x,.005+a.e,a.z],up,U);const zebra=(id,s,stopDir)=>{const r=R[id],h=r.hw,K=kes[id]??=[];zeb.push([r,s]);K.push([s-2.3,s+2.3]);for(let o=-h+.6;o<h-.3;o+=1.05)pq(mk,at(r,s-2,o),at(r,s+2,o),at(r,s+2,o+.5),at(r,s-2,o+.5),[1,.25,1,.25,-1,.25,-1,.25]);
+  const zeb=[],kes={},tx=[],pq=(B,a,b,c,d,U)=>B.quad([d.x,.005+d.e,d.z],[c.x,.005+c.e,c.z],[b.x,.005+b.e,b.z],[a.x,.005+a.e,a.z],up,U);const zebra=(id,s,stopDir,nz)=>{/* nz: faqat to'xtash chizig'i */const r=R[id],h=r.hw,K=kes[id]??=[];if(!nz){zeb.push([r,s]);K.push([s-2.3,s+2.3])}if(!nz)for(let o=-h+.6;o<h-.3;o+=1.05)pq(mk,at(r,s-2,o),at(r,s+2,o),at(r,s+2,o+.5),at(r,s-2,o+.5),[1,.25,1,.25,-1,.25,-1,.25]);
     for(const dir of[].concat(stopDir)){const q=s-dir*3.1,o0=r.one?-h+.3:dir>0?.3:-h+.3,o1=r.one?h-.3:dir>0?h-.3:-.3;K.push(dir>0?[q,s]:[s,q]);tx.push({r,q,dir});pq(mk,at(r,q-.2,o0),at(r,q+.2,o0),at(r,q+.2,o1),at(r,q-.2,o1),[-1,.2,1,.2,1,.2,-1,.2])}};
-  const sig=(id,x,y,dir,ph,g)=>{const s=S(id,x,y);zebra(id,s,dir);W.signals.push({r:R[id],s:s-dir*3.4,dir,ph,g})};
+  const sig=(id,x,y,dir,ph,g,nz)=>{const s=S(id,x,y);zebra(id,s,dir,nz);W.signals.push({r:R[id],s:s-dir*3.4,dir,ph,g})};
   sig('A',30,-2,1,0,0);sig('B',-52,-19,1,0,0);sig('O',-74,51,-1,1,0);sig('K',2,96,-1,2,0);
   sig('A',-530,-97,1,0,1);sig('B',-586,-118,1,0,1);sig('T',-554,-134,-1,1,1);
   sig('ME',3012,-526,1,0,3);sig('UW',3112,-499,1,0,3);sig('ME',2380,-478,1,0,4);sig('MW',2470,-429,1,0,4);sig('SE',2226,-1633,1,0,5);sig('ND',2285,-1570,1,1,5);sig('QN',2267,-1671,1,2,5);sig('A',-2022,52,1,0,2);sig('B',-2104,-15,1,0,2);sig('G',-2028,-2,1,1,2);sig('GN',-2120,56,-1,2,2);zebra('GN',S('GN',-2432,407),[]);zebra('GN',S('GN',-2585,585),[]);zebra('H',S('H',-2030,-22),[]);zebra('B',S('B',-1200,-76),[]);zebra('A',S('A',-1200,-59),[]);zebra('D',S('D',-985,-535),[]);
@@ -191,8 +195,9 @@ export async function buildWorld(scene,lowQ){
   for(const[x,y,u,v]of[[-2440,-377,-2452,-416],[-2925,-714.5,-2925,-728.5],[-3340,-766,-3335,-783],[-4120,-1265,-4120,-1279],[-4430,-1226,-4430,-1241],[-4660,-1192,-4660,-1206]]){zebra('A',S('A',x,y),[]);zebra('B',S('B',u,v),[])}
   zebra('B',S('B',214,-133),[]);zebra('A',S('A',214,-112),[]);zebra('M',S('M',615,-37),[]);zebra('K',S('K',330,440),[]);zebra('O',S('O',-330,280),[]);zebra('Q',S('Q',552,-1381),[]);zebra('ND',S('ND',2205,-1262),[]);
   /* svetofor.js dagi chorrahalar. Bir tomonlama yo'l yonida qarama-qarshi yo'li bo'lsa, o'tish joyi unda ham davom etadi: odam butun ko'chani kesib o'tadi */
-  SVET.forEach(({s},k)=>{for(const[id,x,y,dir,ph]of s){const r=R[id],q=S(id,x,y),g=GR0+k;if(!dir){zebra(id,q,[1,-1]);for(const d of[1,-1])W.signals.push({r,s:q-d*3.4,dir:d,ph,g});continue}sig(id,x,y,dir,ph,g);if(!r.one||s.length<3)continue;
+  SVET.forEach(({s},k)=>{for(const[id,x,y,dir,ph,nz]of s){const r=R[id],q=S(id,x,y),g=GR0+k;if(!dir){zebra(id,q,[1,-1]);for(const d of[1,-1])W.signals.push({r,s:q-d*3.4,dir:d,ph,g});continue}sig(id,x,y,dir,ph,g,nz);if(nz||!r.one||s.length<3)continue;
     const a=at(r,q,-(r.hw+2));let b=null,m=26;for(const o of HAMMA){if(!o.one||o==r||o.lk)continue;const u=project(o,a.x,a.z),c=at(o,u.s),f=(a.x-c.x)*c.dx+(a.z-c.z)*c.dz;if(u.d<m&&Math.abs(f)<3&&c.dx*a.dx+c.dz*a.dz<-.8){m=u.d;b=[o.id,u.s]}}if(b&&!zeb.some(([o,t])=>o.id==b[0]&&Math.abs(t-b[1])<9))zebra(...b,[])}});
+  for(const[id,x,y]of ZEBJ)zebra(id,S(id,x,y),[]);
   W.kesik=(r,s)=>kes[r.id]?.some(([a,b])=>s>a-2.6&&s<b+2.6);
   // Yo'l chiziqlari: zebra ustidan o'tmaydi; uzuq chiziq 2,5 m bo'yoq va 7,5 m oraliq, to'xtash chizig'i oldida 25 m uzluksiz
   for(const r of roads){await nafas();const h=r.hw,K=kes[r.id]||[],T_=tx.filter(t=>t.r==r);
