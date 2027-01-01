@@ -5,7 +5,7 @@ import {RJ} from './raqamjoy.js';
 const LO=await olib('./cars/z/lo.js');
 export const META=Object.fromEntries(Object.entries(LO).map(([k,v])=>[k,v.meta]));
 export const ALIAS={sedan:'nexia2',lux:'cobalt',hatch:'spark',van:'damas',suv:'equinox'};
-const SIQ=new Set(['gentra','malibu','sparkn','evak','porsh']),HI={},raw=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s).buffer:s=>{const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o.buffer},c1=new T.Color();
+const SIQ=new Set(['gentra','malibu','sparkn','evak','porsh','maluba']),HI={},raw=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s).buffer:s=>{const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o.buffer},c1=new T.Color();
 // siqilgan shakl: baytlari alohida yozilgan farqlardan sonlarni qayta yig'ish
 const yoy=(b,A,w,m)=>{const n=b.length/w,o=new A(n),s=32-8*w;let k=0;for(let j=0;j<3;j++){let p=0;for(let i=j;i<n;i+=3,k++){const z=w>1?b[k]|b[n+k]<<8:b[k];p=(p+((z>>>1)^-(z&1)))<<s>>s;o[i]=p*m}}return o};
 const uchi=(b,n)=>{const w=n<65536?2:4,l=b.length/w,o=w>2?new Uint32Array(l):new Uint16Array(l);let h=0;for(let i=0;i<l;i++){let d=0;for(let k=0;k<w;k++)d|=b[k*l+i]<<(8*k);o[i]=h-d;if(!d)h++}return o};
