@@ -6,7 +6,7 @@ export function makeAylan({near,R:project,at}){
   // kuzovning yarim uzunligi va yarim eni
   const yl=q=>q.bus?5.1:q.gz||q.cr||q.odam?.35:(q.S0?.L||q.ud?.S?.L||q.len||4.5)/2,yw=q=>q.bus?1.25:q.gz||q.cr||q.odam?.35:Math.min(1.9,q.S0?.W||q.ud?.S?.W||1.76)/2;
   // yo'lni to'sib turgan narsami (navbatda yoki svetoforda turgan mashina emas)
-  const turgan=o=>{for(let i=0;o&&i<14;i++){if(o.gz||o.cr)return false;if(o.tt!==undefined)return o.tt>1.6;if(o.so)return Math.abs(o.v||0)<.5;if(o.off)return false;if(o.dtp||o.hit>0||o.bus&&o.bt!==undefined)return true;if(o.v>.6)return false;if(o.wait>45)return true;o=o.bk}return false};
+  const turgan=o=>{for(let i=0;o&&i<14;i++){if(o.gz||o.cr)return false;if(o.T?.s.ro)return o.v<2.5;/* Pahlavon metani ikki qatorli ko'chada: navbat sekin surilsa ham yonidan o'tiladi */if(o.tt!==undefined)return o.tt>1.6;if(o.so)return Math.abs(o.v||0)<.5;if(o.off)return false;if(o.dtp||o.hit>0||o.bus&&o.bt!==undefined)return true;if(o.v>.6)return false;if(o.wait>45)return true;o=o.bk}return false};
   // yo'nalish o'qiga nisbatan atrofdagi narsalar: oldinga f, yonga l, shu o'qdagi yarim o'lchamlari
   function atrof(q,OL,uz){const r=q.r,p=r.at(q.s),b=r.at(Math.min(r.len,q.s+1.6)),a=r.at(Math.max(0,q.s-1.6)),h=Math.atan2(b.z-a.z,b.x-a.x),L=[];for(const o of OL){if(o==q||o.off||o.x===undefined||o.yoq)continue;const X=o.x-p.x,Z=o.z-p.z;if(X>uz||X<-uz||Z>uz||Z<-uz||Math.abs((o.y||0)-(q.y||0))>2)continue;
       // egri ko'chada ham to'g'ri chiqishi uchun yaqin nuqta bo'yicha

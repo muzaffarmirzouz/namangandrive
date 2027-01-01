@@ -6,10 +6,11 @@ import {word} from './joylar.js';
 import {buildMoyka} from './moyka.js';
 import {buildServis} from './servis.js';
 import {buildNafis} from './nafis.js';
+import {buildPahMetan} from './pahmetan.js';
 import {qurYol} from './shoxyol.js';
 import {jarimaBino,YP,YK,YE} from './jarima.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-export function buildServices(W,{rand,bg,scene,asphalt}){
+export function buildServices(W,{rand,bg,scene,asphalt,lowQ}){
   const G=new T.Group();scene.add(G);W.zones=[];
   const col=(x,z,w,d,h,a)=>{const o={x,z,w,d,c:Math.cos(a),s:Math.sin(a),h};W.cols.push(o);const r=Math.hypot(w,d);for(let i=Math.floor((x-r)/30);i<=(x+r)/30;i++)for(let j=Math.floor((z-r)/30);j<=(z+r)/30;j++){const k=i*999+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}};
   const white=std({color:0xf1eee6,roughness:.45}),rose=std({color:0xc3174c,roughness:.4}),dark=std({color:0x23272e,roughness:.6}),grey=std({color:0x9da3a8,roughness:.5,metalness:.4}),blue=std({color:0x123f86,roughness:.4}),am=std({map:asphalt,roughness:.8,color:0xb6b7bc},{wet:1});am.polygonOffset=true;am.polygonOffsetFactor=1;
@@ -20,7 +21,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
     add:(geo,m,x,y,z,sh=1)=>{const o=geo.isMesh?geo:new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},col:(x,z,w,d,h)=>{const p=[s.x+x*c+z*n,s.z-x*n+z*c];col(p[0],p[1],w,d,h,s.a)},floor:(w,d,dz=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),am),u=o.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/8,u.getY(i)*d/8);o.position.set(0,.012,dz);o.receiveShadow=true;g.add(o)}}};
   const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
   const lampAt=(b,x,z,r,c=[1,.93,.8])=>{const p=b.L(x,z);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:5})};
-  for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni',mil:'Ichki ishlar bo‘limi',ev:'Elektr quvvatlash',metan:s.nf?'METAN':s.af?'Afsona: benzin va metan':'Metan shoxobchasi'}[s.t]});
+  for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni',mil:'Ichki ishlar bo‘limi',ev:'Elektr quvvatlash',metan:s.nf||s.ro?'METAN':s.af?'Afsona: benzin va metan':'Metan shoxobchasi'}[s.t]});
     qurYol(s,b,am);
     if(s.t=='fuel'){b.floor(36,28,3);b.add(B(18,.9,11),white,0,5.6,1.5);b.add(B(18.2,.34,11.2),rose,0,5.35,1.5);for(const x of[-6,6])for(const z of[-.95,4.05]){b.add(B(.42,5.2,.42),grey,x,2.6,z);b.col(x,z,.3,.3,5)}
       for(const x of[-5,0,5])for(const z of[-1,3])b.add(B(1.7,.05,.8),lampM,x,5.14,z,0);
@@ -34,6 +35,7 @@ export function buildServices(W,{rand,bg,scene,asphalt}){
       b.add(mergeGeometries(bd),white,0,0,0);b.add(mergeGeometries(dk),dark,0,0,0);b.add(mergeGeometries(cb),dark,0,0,0,0);b.add(mergeGeometries(sc),W.evScr,0,0,0,0);b.add(B(2.4,2,1.4),grey,10.6,1,-6.6);b.col(10.6,-6.6,1.2,.7,2);
       const t=sign('ELEKTR QUVVATLASH','#12734a','#fff',9,.62,60);b.add(t,-2,4.75,-.26,0);t.position.set(-2,4.78,-.26);const p=sign('EV\n1 kVt 800','#12734a','#fff',1.9,2.4,190);b.add(p,0,0,3.2,11.4,0);b.add(B(2.1,2.6,.18),dark,0,3.2,11.3);b.add(B(.24,2,.24),grey,0,1,11.3);lampAt(b,-5,-2,11,[.9,1,.95]);lampAt(b,5,-2,11,[.9,1,.95])}
     else if(s.nf)buildNafis(W,s,b,{lampM,lampAt,sign});
+    else if(s.ro)buildPahMetan(W,s,b,{lampM,lampAt,signs,low:lowQ});
     else if(s.t=='metan'){b.floor(68,34,2);const gm=std({color:s.uz?0x2a2d32:s.af?0x48535c:0x1f7fc4,roughness:.4}),yl=std({color:s.uz?0x2a56b8:s.af?0xc9cfd2:0xf2c21a,roughness:.45}),tm=s.uz?std({color:0x33373d,roughness:.55}):white,is=[],pm=[],sc=[],ho=[];b.add(B(40,.9,24),tm,-3,6,-.2);b.add(B(40.3,.42,24.3),gm,-3,5.7,-.2);b.add(B(40.35,.16,24.35),yl,-3,5.42,-.2,0);
       for(const z of[5.4,-.2,-5.8]){is.push(B(34,.22,1.1).translate(-3,.11,z));for(const x of[-20,-3,14]){b.add(B(.46,5.6,.46),grey,x,2.8,z);b.col(x,z,.3,.3,5)}for(const x of[-9.4,-1.6]){pm.push(B(.75,2.05,.62).translate(x,1.2,z));sc.push(B(.46,.34,.64).translate(x,1.72,z));for(const q of[-1,1]){const c=new T.CatmullRomCurve3([new T.Vector3(x+.3,1.75,z+q*.3),new T.Vector3(x+.62,1.1,z+q*.55),new T.Vector3(x+.45,.5,z+q*.5),new T.Vector3(x+.1,1.05,z+q*.36)]);ho.push(new T.TubeGeometry(c,12,.022,5))}}b.col(-3,z,17,.42,1.6)}
       b.add(mergeGeometries(is),yl,0,0,0);b.add(mergeGeometries(pm),white,0,0,0);b.add(mergeGeometries(sc),W.evScr??=new T.MeshStandardMaterial({color:0x06140d,emissive:0x35ff9a,emissiveIntensity:1.6}),0,0,0,0);b.add(mergeGeometries(ho),dark,0,0,0,0);
