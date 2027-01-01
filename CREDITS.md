@@ -29,7 +29,7 @@ Quyidagi 3D modellar Sketchfab saytidan olingan va CC BY 4.0 litsenziyasi (https
 
 ## Notijorat litsenziyali modellar (CC BY-NC-SA 4.0)
 
-Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida ishlatilgan. Ulardan faqat notijorat maqsadda foydalanish mumkin; o'zgartirilgan nusxalari (cars/tang.js, sealu.js, seal5.js, songplus.js, x6.js, sparkn.js va cars/lo.js dagi yengil nusxalari) ham shu litsenziya bilan tarqatiladi. Soddalashtirildi, zavod belgilari olib tashlandi yoki yopildi. O'yinga reklama yoki pullik xizmat qo'shilsa, bu fayllar olib tashlanishi kerak.
+Quyidagi yettita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida ishlatilgan. Ulardan faqat notijorat maqsadda foydalanish mumkin; o'zgartirilgan nusxalari (cars/tang.js, sealu.js, seal5.js, songplus.js, x6.js, sparkn.js, maluba.js va cars/lo.js dagi yengil nusxalari) ham shu litsenziya bilan tarqatiladi. Soddalashtirildi, zavod belgilari olib tashlandi yoki yopildi. O'yinga reklama yoki pullik xizmat qo'shilsa, bu fayllar olib tashlanishi kerak.
 
 - "2024 BYD Tang", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-tang-0af7ffe7b3b64d7fb9e31d4f1bac10c1
 - "2024 BYD Seal U", Ddiaz Design: https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247
@@ -37,6 +37,7 @@ Quyidagi oltita model https://creativecommons.org/licenses/by-nc-sa/4.0/ asosida
 - "2022 BYD Song Plus EV", Ddiaz Design: https://sketchfab.com/3d-models/2022-byd-song-plus-ev-dbc8a20d557042c5be32dd60bf470ae1
 - "2020 BMW X6 xDrive40i", Ddiaz Design: https://sketchfab.com/3d-models/2020-bmw-x6-xdrive40i-43b22440191d48b888f8f267d105b422
 - "2011 Chevrolet Spark 1.2 LT", Ddiaz Design: https://sketchfab.com/3d-models/2011-chevrolet-spark-12-lt-50773494a52741e5978dd06ae7f6a82e
+- "2019 Chevrolet Malibu Premier", Ddiaz Design: https://sketchfab.com/3d-models/2019-chevrolet-malibu-premier-507a7761496748bb933cf7863f49a991
 
 ## Notijorat litsenziyali model (CC BY-NC 4.0)
 
