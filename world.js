@@ -36,6 +36,7 @@ import {YER,NUR} from './chegara.js';
 import {planNamcity,buildNamcity} from './namcity.js';
 import {buildRadars} from './radar.js';
 import {buildYangiYil} from './yangiyil.js';
+import {buildReklama,reklamaBand} from './reklama.js';
 import {buildNames} from './nomlar.js';
 import {buildShops,neonNur,SW,SD,KIND} from './dokon.js';
 import {PFIX,REST,buildPahlavon} from './pahlavon.js';
@@ -407,7 +408,7 @@ export async function buildWorld(scene,lowQ){
   await nafas(.60);
   /* ---------- Daraxtlar ---------- */
   const {leafT,lM,lE,kinds,tks,tM}=daraxtlar({lowQ,touch:matchMedia('(pointer:coarse)').matches}),tr=[[],[],[]];W.leafM=lM;W.leafT=leafT;
-  W.servisY=servisYer(W);const pt=(x,z,k,s)=>{if(x<-1600&&x>-2520&&z>220&&(band(x,z)||Math.hypot(x+2136,z-408)<9))return;if(W.bare.some(q=>Math.hypot(q.x-x,q.z-z)<q.r)||W.kirYoq(x,z,1.6,1))return;if(W.shops.some(q=>{const c=Math.cos(q.a),n=Math.sin(q.a),X=x-q.x,Z=z-q.z,u=X*c-Z*n,v=X*n+Z*c;return Math.abs(u)<8&&v>-6&&v<17}))return;const bu=rand()*6.3;if(W.hovli(x,z,2.5)||W.ypxOut?.bog(x,z)||W.servisY(x,z)||ochiqKocha(x,z)&&k!=2)return;tr[k].push([x,z,s,bu]);W.trees.push([x,z])};W.trees=[];const freeB=(x,z,m)=>!W.bNear(x,z).some(c=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+m&&Math.abs(dx*c.s+dz*c.c)<c.d+m});
+  W.servisY=servisYer(W);const pt=(x,z,k,s)=>{if(x<-1600&&x>-2520&&z>220&&(band(x,z)||Math.hypot(x+2136,z-408)<9))return;if(W.bare.some(q=>Math.hypot(q.x-x,q.z-z)<q.r)||W.kirYoq(x,z,1.6,1))return;if(W.shops.some(q=>{const c=Math.cos(q.a),n=Math.sin(q.a),X=x-q.x,Z=z-q.z,u=X*c-Z*n,v=X*n+Z*c;return Math.abs(u)<8&&v>-6&&v<17}))return;const bu=rand()*6.3;if(reklamaBand(x,z)||W.hovli(x,z,2.5)||W.ypxOut?.bog(x,z)||W.servisY(x,z)||ochiqKocha(x,z)&&k!=2)return;tr[k].push([x,z,s,bu]);W.trees.push([x,z])};W.trees=[];const freeB=(x,z,m)=>!W.bNear(x,z).some(c=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+m&&Math.abs(dx*c.s+dz*c.c)<c.d+m});
   for(const r of roads)for(let s=6,o_=await nafas();s<r.len;s+=8.5)for(const sd of[-1,1]){if(rand()<.24)continue;const inner=r.one&&sd<0;if(inner)continue;const p=at(r,s+rand()*3,sd*(r.hw+(inner?1.3:4.5+rand()*1.2)));if(p.e>.05||r.lk&&rand()<.5||W.soyD(p.x,p.z)<8||W.show(p)||near(p.x,p.z,r.id).d<(inner?.8:4)||inJ(p.x,p.z,3)||!freeB(p.x,p.z,1.2)||W.nope(p.x,p.z,7)&&!inPoly(LOT,p.x,p.z))continue;if(nearB(p.x,p.z,6)||W.sites.some(s=>Math.hypot(p.x-s.x,p.z-s.z)<21)||Math.hypot(p.x+110,p.z+34)<17||Math.hypot(p.x+2065,p.z-46)<38)continue;const k=r.id=='K'||r.id=='S'?(rand()<.6?2:0):rand()<.5?0:1;if(r.id=='H'&&sd>0&&s>440&&s<712){rand();rand();continue}pt(p.x,p.z,inner?0:k,(inner?.62:.85)+rand()*.4)}
   for(let i=0;i<420;i++){const x=3320+rand()*310,z=180+rand()*280;if(near(x,z).d>5&&W.soyD(x,z)>9&&freeB(x,z,2)&&!W.fix.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+2))pt(x,z,rand()*3|0,.7+rand()*.6)}for(const[x,z,k,s]of W.moreTrees)pt(x,z,k,s);for(const[x,z,k,s]of W.kirDaraxt||[])if(freeB(x,z,.6)){tr[k].push([x,z,s,rand()*6.3]);W.trees.push([x,z])}
   for(const r of W.pways)for(let q=5;q<r.len;q+=9)for(const sd of[-1,1]){if(rand()<.25)continue;const a=at(r,q,sd*(9.5+rand()*3));if(freeB(a.x,a.z,1.6)&&!W.pways.some(o=>o!=r&&o.pts.some(k=>Math.hypot(k.x-a.x,k.z-a.z)<8))&&!W.keep.some(k=>Math.hypot(a.x-k[0],a.z-k[1])<k[2]))pt(a.x,a.z,rand()<.45?2:rand()<.5?0:1,.7+rand()*.4)}
@@ -457,4 +458,4 @@ export async function buildWorld(scene,lowQ){
     vec3 g=yl(p*17.,.76,.055)+yl(p*43.+5.,.80,.085)*.28;vec2 w=vec2(length(v-sun)/.014,0.);float oy=smoothstep(1.03,.95,w.x);c+=g*st*(1.-cl*.9)*(1.-oy)*smoothstep(.05,.32,y);
     if(w.x<1.1)c=mix(c,vec3(1.5,1.42,1.25)*(.62+.38*smoothstep(.30,.62,fb((v.xy-sun.xy)*150.+9.)))*(1.-.35*w.x*w.x),oy*st*(1.-cl*.55));}
    float a=atan(v.x,-v.z),m=.035+.055*fb(vec2(a*5.,1.))+.03*n(vec2(a*17.,4.));m*=smoothstep(2.1,.3,abs(a));c=mix(c,hill,smoothstep(m+.003,m-.003,v.y));c*=1.+(h(gl_FragCoord.xy)-.5)*.05*st;gl_FragColor=vec4(c,1.);}`}));/* eng oxirida, faqat ochiq qolgan joyga chiziladi: bulut hisobi binolar ortida bekor ketmaydi */W.sky.frustumCulled=false;W.sky.renderOrder=900;scene.add(W.sky);
-  W.poleM=poleM;W.free=freeB;buildShops(W,{scene,lowQ});buildRadars(W,{scene,at,near});buildYangiYil(W,{scene,lowQ,near});buildNames(W,{scene});return W}
+  W.poleM=poleM;W.free=freeB;buildShops(W,{scene,lowQ});buildRadars(W,{scene,at,near});buildYangiYil(W,{scene,lowQ,near});buildNames(W,{scene});buildReklama(W,{scene});return W}
