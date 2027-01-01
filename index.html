@@ -343,6 +343,11 @@ addEventListener('error',e=>{if(ochX.o||!document.getElementById('load')||!e.mes
 <script>
 // Eski brauzer o'yin modullarini umuman o'qiy olmaydi: sababi aytiladi, bo'lmasa ekran "yuklanmoqda" holatida qolib ketadi
 (function(){var S=window.HTMLScriptElement;var v=/Chrome\/(\d+)/.exec(navigator.userAgent);if(S&&S.supports?S.supports('importmap'):v&&+v[1]>88)return;window.ESKI=1;var l=document.getElementById('lt');if(l)l.textContent=/Android/.test(navigator.userAgent)?'Brauzeringiz eski. Play Market’dan Chrome’ni yangilab, namangandrive.uz ni Chrome’da oching.':'Brauzeringiz eski. Uni yangilab, sahifani qayta oching.'})();
+// Chrome 89-102: o'yinni o'qiy oladi, lekin shu funksiyalar hali yo'q edi va ochilish oxirida to'xtab qolardi
+(function(){var q=function(o,k,f){if(o&&!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true})},C=window.CanvasRenderingContext2D,at=function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]};
+q(C&&C.prototype,'roundRect',function(x,y,w,h,r){r=Math.max(0,Math.min(+(Array.isArray(r)?r[0]:r)||0,Math.abs(w)/2,Math.abs(h)/2));if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()});
+q(Array.prototype,'at',at);q(Object.getPrototypeOf(Int8Array.prototype),'at',at);q(Object,'hasOwn',function(o,k){return Object.prototype.hasOwnProperty.call(o,k)});
+q(window.AbortSignal,'timeout',function(ms){var c=new AbortController;setTimeout(function(){c.abort()},ms);return c.signal})})();
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
