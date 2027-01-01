@@ -20,6 +20,8 @@ export const MEN={salom:L('men','Vaalaykum assalom. Mana, marhamat.'),uzr:L('men
 /* ---- Quvish: ratsiya ---- */
 export const RAT={
  bosh:[[L('rat1','Barcha ekipajlarga! Haydovchi to‘xtash talabiga bo‘ysunmadi, quvyapman!'),L('rat2','Markaz tushundi. Yaqin ekipajlar, yordamga chiqing!')],[L('rat3','Markaz, markaz! Mashina qochib ketyapti, ortidan ketyapman!'),L('rat2','Qabul qilindi. Uni yo‘qotmang!')]],
+ // quvish boshidagi gaplar ortidan har safar aytiladi, yigit va qizga bitta yozuv
+ press:L('rat1','Press Qahramonga xabar bering!'),
  yana:[L('rat1','Ikkinchi ekipaj ham quvishga qo‘shildi.'),L('rat3','O‘ttiz birinchi yetib keldi, chap tomondan kiraman.'),L('rat1','Yana bir ekipaj keldi. Yo‘lini to‘samiz!')],
  tez:[L('rat3','Juda tez ketyapti, yuzdan oshdi! Ehtiyot bo‘linglar, yo‘lda odam ko‘p!'),L('rat1','Tezligi juda baland! Piyodalarni ogohlantiring!')],
  oddiy:[L('rat3','qochishidan Damaschiga o‘xshayapti','quv','Qochishidan Damaschiga o‘xshayapti!'),L('rat1','Oldimda ketyapti, masofa ellik metr.'),L('rat3','Qatorlar orasidan o‘tyapti, ushlab turibman!'),L('rat2','Markaz so‘rayapti: hozir qayerdasizlar?'),L('rat1','Keyingi chorrahada yo‘lini to‘samiz.'),L('rat3','To‘xtaydigan ko‘rinmaydi. Davom etamiz!')],
@@ -43,6 +45,8 @@ export const IIB={
  davlat:L('terg','manga qarang sag‘zixon, Kim ruxsat berdi bunaqa qilib yurishga davlat bilang ekalashmang xo‘pmi?','rude','Manga qarang, sag‘zixon! Kim ruxsat berdi bunaqa qilib yurishga? Davlat bilang ekalashmang, xo‘pmi?'),
  jav:[[L('men','Qo‘rqib ketdim, aka.'),L('men','Juda shoshayotgan edim.'),L('men','Signalni ko‘rmay qoldim.')],[L('men','Ha, tushundim. Ayb o‘zimda.'),L('men','Hech kimga zarar yetmadi-ku.')],[L('men','Jarimasini to‘layman, aka.'),L('men','Sizlar bilasizlar.')]],
  rad:[L('terg','Bahonangni o‘zingga ol! Hammasi bayonnomaga yoziladi.','rude'),L('terg','Tushungan bo‘lsang, yaxshi. Boshqa takrorlanmasin!','rude'),L('terg','Bugun yetmadi, ertaga yetadi! Miyangga quyib ol buni!','rude'),L('terg','Unda gapni qisqa qilamiz.','rude')],
+ // so'roqning oxirgi gapi, keyin uzr so'rash boshlanadi. Qizga ham aynan shu yozuv, shuning uchun pastdagi YM(IIB) da yo'q
+ press:L('terg','Press Qahramonni chaqiringlar, uzr so‘ratib Namanganliklar kanalida chiqarsin!','tet'),
  uzr:L('terg','Endi kameraga qarab, butun Namangandan uzr so‘raysan! Seni Namanganliklar telegram kanaliga joylaymiz, hamma ko‘rib qo‘ysin!','rude'),kam:L('nav1','Kameralar yoniq, yozuv ketyapti. Boshla!'),
  men:L('men','Assalomu alaykum, aziz namanganliklar! Men qoidani buzib, xodimlardan qochdim va odamlarning hayotini xavf ostiga qo‘ydim. Butun Namangandan chin dildan uzr so‘rayman. Boshqa hech qachon takrorlanmaydi!'),
  menq:L('men','Assalomu alaykum, aziz namanganliklar! Men mashinada odamni urib yubordim va voqea joyidan qochdim. Jabrlanuvchidan va butun Namangandan chin dildan uzr so‘rayman. Boshqa hech qachon takrorlanmaydi!'),
