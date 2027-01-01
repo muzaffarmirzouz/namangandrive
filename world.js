@@ -18,7 +18,7 @@ import {glowTex} from './car.js';
 import {SVET,GR0,svetChiz} from './svetofor.js';
 import {buildPark} from './park.js';
 import {buildStation} from './vokzal.js';
-import {buildKanal} from './kanal.js';
+import {buildKanal,kanalKes} from './kanal.js';
 import {planFav} from './favvora.js';
 import {ichkari} from './jarima.js';
 import {buildServices} from './services.js';
@@ -61,7 +61,7 @@ import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {daraxtlar,buta} from './daraxt.js';
 import {RD3,JN3,NOM3} from './shahar_yol.js';
 import {RJ,JJ,ZEBJ,OROLJ} from './oromjahon.js';
-import {RO,JO,ZEBO,BETO} from './oromgoh.js';
+import {RO,JO,ZEBO,BETO,USTUN} from './oromgoh.js';
 import {doiralar,nuqtalar} from './katak.js';
 import {servisYer} from './servis.js';
 import {nafas} from './nafas.js';
@@ -172,7 +172,7 @@ export async function buildWorld(scene,lowQ){
   W.ORL=OROLJ.map(({n,d,p,y:yer,b})=>{const N=48;let[x,y]=n||d||[0,0];if(p){for(let i=0;i<p.length;i+=2){x+=p[i]*2/p.length;y+=p[i+1]*2/p.length}}const z=-y,P=[];
     for(let k=0;k<N;k++){const a=k/N*6.28318,c=Math.cos(a),s=Math.sin(a);let t=.3;if(d)t=d[2];else if(p){for(let i=0,l=p.length;i<l;i+=2){const ax=p[i]-x,az=-p[i+1]-z,bx=p[(i+2)%l]-x,bz=-p[(i+3)%l]-z,D=c*(bz-az)-s*(bx-ax),u=(ax*(bz-az)-az*(bx-ax))/D,v=(ax*s-az*c)/D;if(u>t&&v>=-1e-6&&v<=1.000001)t=u}}
       else while(t<40&&near(x+c*t,z+s*t).d>.15&&!inJ(x+c*t,z+s*t,.1))t+=.15;P.push(t)}return{x,z,P,r:Math.max(...P),yer,b}});
-  W.BET=BETO;
+  W.BET=BETO;W.ustun=USTUN;
   const orolda=(x,z)=>W.ORL.some(o=>{const X=x-o.x,Z=z-o.z,d=Math.hypot(X,Z);if(d>o.r)return false;const N=o.P.length,u=(Math.atan2(Z,X)/6.28318+1)%1*N,i=Math.floor(u)%N,f=u-Math.floor(u);return d<o.P[i]*(1-f)+o.P[(i+1)%N]*f});
   const EN=new Map();W.yoEn=(r,s,i,w)=>{const p=r.pts[i],k=r.id+(s<0?'-':'+');if((p.e||0)>.05)return w;let t=EN.get(k);if(!t)EN.set(k,t=new Float32Array(r.pts.length));if(t[i])return t[i];const N=r.pts.length,d=e=>{const x=p.x-p.dz*s*(r.hw+e),z=p.z+p.dx*s*(r.hw+e);let m=near(x,z,r.id,1).d;/* borib qaytadigan bitta ko'cha: o'zining qarama-qarshi qismi ham qo'shni */if(r.one&&s<0)for(let j=0,g=Math.ceil(40/r.step);j<N;j++){if(Math.abs(j-i)<g)continue;const q=r.pts[j],X=x-q.x,Z=z-q.z;if(X*X+Z*Z<900&&Math.abs(X*q.dx+Z*q.dz)<=r.step)m=Math.min(m,Math.abs(Z*q.dx-X*q.dz)-r.hw)}return m};let e=w;if(d(w)<0||d(w*.6)<0){let a=.3,b=w;for(let q=0;q<6;q++){const m=(a+b)/2;d(m)<0?b=m:a=m}e=a}return t[i]=e};
   W.yo=(x,z,n=near(x,z))=>{const r=n.r;if(orolda(x,z))return .15;if(!r||n.d<.05||n.d>3.5)return 0;const N=r.pts.length-1,p=r.pts[n.i],ax=x-p.x,az=z-p.z,o=az*p.dx-ax*p.dz,s=o<0?-1:1,b=Math.abs(o)-r.hw,i=Math.max(0,Math.min(N-1,n.i+Math.floor((ax*p.dx+az*p.dz)/r.step)));const en=r.one&&s<0?r.st?2.2:2.5:3.4;if(b<.03||b>en+.02)return 0;const u=(ax*p.dx+az*p.dz)/r.step+n.i-i,e0=W.yoEn(r,s,i,en);if(b>e0+(W.yoEn(r,s,i+1,en)-e0)*u+.02)return 0;
@@ -229,7 +229,7 @@ export async function buildWorld(scene,lowQ){
   }
   const cT=tex(cv(512,512,(g,w,h)=>{const r=rng(12);g.fillStyle='#a3a6a7';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=135+r()*60|0;g.fillStyle=`rgba(${c},${c+2},${c+3},.35)`;g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}for(let i=0;i<26;i++){g.fillStyle=`rgba(${196+r()*30|0},${150+r()*20|0},${60+r()*30|0},${.18+r()*.35})`;const x=r()*w,y=r()*h;for(let k=0;k<14;k++)g.fillRect(x+r()*34-17,y+r()*46-23,3+r()*13,2+r()*9)}g.strokeStyle='rgba(60,60,62,.55)';g.lineWidth=3;for(const y of[2,258]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}));mesh(conc,po(std({map:cT,roughness:.9}),0),0,1);
   W.YM.walk=po(std({map:paverTex(),roughness:.72},{wet:1,sn:.8}),0);W.YM.curb=std({map:curbTex(),roughness:.86});mesh(walk,W.YM.walk);mesh(curb,W.YM.curb);mesh(bb,std({map:tex(cv(512,256,(g,w,h)=>{g.fillStyle='#c9c6be';g.fillRect(0,0,w,h);noise(g,w,h,9000,.07,rng(91));for(let i=0;i<26;i++){g.fillStyle='rgba(70,62,52,.10)';g.fillRect(rand0(i)*w,rand0(i+40)*h,20+rand0(i+9)*70,5+rand0(i+3)*22)}g.fillStyle='rgba(30,28,26,.8)';g.fillRect(0,0,6,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(6,0,5,h)})),roughness:.85,side:2}),0,1);W.YM.med=po(std({map:medTex(),roughness:.88}),0);mesh(med,W.YM.med,0,1);mesh(grass,std({map:grassTex(),roughness:1},{gr:1}));
-  const gT=groundTex();gT.repeat.set(1,1);const grM=po(std({map:gT,roughness:.95},{gr:1}),3);for(const[x0,z0,x1,z1]of YER){const w=x1-x0,h=z1-z0,g=new T.PlaneGeometry(w,h,w/GRID.C,h/GRID.C),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/50+(x0-GRID.OX)/50,u.getY(i)*h/50+(3440-z1)/50);const gr=new T.Mesh(g,grM);gr.rotation.x=-Math.PI/2;gr.position.set((x0+x1)/2,-.03,(z0+z1)/2);gr.receiveShadow=true;scene.add(gr)}
+  const gT=groundTex();gT.repeat.set(1,1);const grM=po(std({map:gT,roughness:.95},{gr:1}),3);for(const[x0,z0,x1,z1]of YER){const w=x1-x0,h=z1-z0,g=new T.PlaneGeometry(w,h,w/GRID.C,h/GRID.C),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/50+(x0-GRID.OX)/50,u.getY(i)*h/50+(3440-z1)/50);kanalKes(g,(x0+x1)/2,(z0+z1)/2);const gr=new T.Mesh(g,grM);gr.rotation.x=-Math.PI/2;gr.position.set((x0+x1)/2,-.03,(z0+z1)/2);gr.receiveShadow=true;scene.add(gr)}
 
   // bozor oldi maydoni
   {const pz=[[-45,-22],[-95,-68],[-126,-94],[-136,-72],[-128,-12],[-128,14],[-50,0]],sh=new T.Shape(pz.map(p=>new T.Vector2(p[0],-p[1]))),g=new T.ShapeGeometry(sh);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/4,u.getY(i)/4);g.rotateX(-Math.PI/2);mesh(g,po(std({map:paverTex(),roughness:.7},{wet:1}),2)).position.y=-.012;
