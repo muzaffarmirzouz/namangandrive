@@ -27,6 +27,7 @@ import {makeYaqin} from './yaqin.js';
 import {YER,makeCar,makeTow,TOW,dent,undent,makeFleet,door,shut,doorAt,SLIDE} from './car.js';
 import {skuter,velosiped,riderLights} from './gildirak.js';
 import {linkRoutes,parkStreets,makeFlow} from './oqim.js';
+import {chekla} from './chegara.js';
 import {makeVisitors} from './shoxobcha.js';
 import {makeNavbat} from './navbat.js';
 import {makeChase,QOCH} from './quvish.js';
@@ -485,7 +486,7 @@ $('c').onpointermove=e=>{if(drag){if(F.on){F.cy-=(e.clientX-drag[0])*.007;drag[0
 if(!touch){const e=$('ms');e.value=save.ms||5;e.oninput=()=>{save.ms=+e.value;store.set(save)}}
 
 await nafas();/* ---------- Mini xarita ---------- */
-const limXZ=o=>{o.x=clamp(o.x,-6900,4900);o.z=clamp(o.z,-1500,3370)};
+const limXZ=chekla;
 const MS=touch?.4:.8,mkMap=(X0,Z0,w,h,mapC=document.createElement('canvas'))=>{mapC.width=w*MS;mapC.height=h*MS;{const g=mapC.getContext('2d');g.scale(MS,MS);g.translate(-X0,-Z0);g.fillStyle='#1d4a3a';g.beginPath();PARK.forEach((v,i)=>i%2||g.lineTo(v,-PARK[i+1]));g.fill();g.strokeStyle='#b9a88c';g.lineWidth=8;for(const r of W.pways){g.beginPath();r.pts.forEach(p=>g.lineTo(p.x,p.z));g.stroke()}g.fillStyle='#596074';g.beginPath();LOT.forEach((v,i)=>i%2||g.lineTo(v,-LOT[i+1]));g.fill();kirXarita(g);g.fillStyle='#1f7a72';g.beginPath();RES.forEach((v,i)=>i%2||g.lineTo(v,-RES[i+1]));g.fill();g.fillStyle='#ff5c8a';g.beginPath();g.arc(374,896,22,0,7);g.fill();g.fillStyle='#2aa3c9';g.beginPath();g.arc(374,896,10,0,7);g.fill();for(const p of POOLS){g.beginPath();p.forEach((v,i)=>i%2||g.lineTo(v,-p[i+1]));g.fill()}g.fillStyle='rgba(255,255,255,.07)';for(const c of W.cols){g.save();g.translate(c.x,c.z);g.rotate(-Math.atan2(c.s,c.c));g.fillRect(-c.w,-c.d,c.w*2,c.d*2);g.restore()}g.lineCap=g.lineJoin='round';for(const[w,c]of[[3,'#0c0f1a'],[0,'#8d93a8']])for(const r of roads){g.lineWidth=r.w+w;g.strokeStyle=c;g.beginPath();r.pts.forEach((p,i)=>i?g.lineTo(p.x,p.z):g.moveTo(p.x,p.z));g.stroke()}}return mapC},mapC=mkMap(-2800,-900,7200,2800),mapW=mkMap(-6000,200,3200,2600);
 await nafas();/* ---------- Hokim korteji ---------- */
 let kvS=0,kvV=0,kvP=0,ambY=0,ambT=0;net.bars=(m,k)=>CH.bars(m,k);

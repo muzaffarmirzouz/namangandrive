@@ -31,6 +31,7 @@ import {planAero,buildAero} from './aeroport.js';
 import {buildYashil,YBARE} from './yashil.js';
 import {planAdir,buildAdir,demF} from './adir.js';
 import {planRelyef,GRID,setDip,dipAt} from './relyef.js';
+import {YER,NUR} from './chegara.js';
 import {planNamcity,buildNamcity} from './namcity.js';
 import {buildRadars} from './radar.js';
 import {buildYangiYil} from './yangiyil.js';
@@ -218,7 +219,7 @@ export async function buildWorld(scene,lowQ){
   }
   const cT=tex(cv(512,512,(g,w,h)=>{const r=rng(12);g.fillStyle='#a3a6a7';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=135+r()*60|0;g.fillStyle=`rgba(${c},${c+2},${c+3},.35)`;g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}for(let i=0;i<26;i++){g.fillStyle=`rgba(${196+r()*30|0},${150+r()*20|0},${60+r()*30|0},${.18+r()*.35})`;const x=r()*w,y=r()*h;for(let k=0;k<14;k++)g.fillRect(x+r()*34-17,y+r()*46-23,3+r()*13,2+r()*9)}g.strokeStyle='rgba(60,60,62,.55)';g.lineWidth=3;for(const y of[2,258]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}));mesh(conc,po(std({map:cT,roughness:.9}),0),0,1);
   W.YM.walk=po(std({map:paverTex(),roughness:.72},{wet:1,sn:.8}),0);W.YM.curb=std({map:curbTex(),roughness:.86});mesh(walk,W.YM.walk);mesh(curb,W.YM.curb);mesh(bb,std({map:tex(cv(512,256,(g,w,h)=>{g.fillStyle='#c9c6be';g.fillRect(0,0,w,h);noise(g,w,h,9000,.07,rng(91));for(let i=0;i<26;i++){g.fillStyle='rgba(70,62,52,.10)';g.fillRect(rand0(i)*w,rand0(i+40)*h,20+rand0(i+9)*70,5+rand0(i+3)*22)}g.fillStyle='rgba(30,28,26,.8)';g.fillRect(0,0,6,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(6,0,5,h)})),roughness:.85,side:2}),0,1);W.YM.med=po(std({map:medTex(),roughness:.88}),0);mesh(med,W.YM.med,0,1);mesh(grass,std({map:grassTex(),roughness:1},{gr:1}));
-  const gT=groundTex();gT.repeat.set(280.8,100);const gr=new T.Mesh(new T.PlaneGeometry((GRID.NX-1)*GRID.C,(GRID.NZ-1)*GRID.C,GRID.NX-1,GRID.NZ-1),po(std({map:gT,roughness:.95},{gr:1}),3));gr.rotation.x=-Math.PI/2;gr.position.set(GRID.OX+(GRID.NX-1)*GRID.C/2,-.03,GRID.OZ+(GRID.NZ-1)*GRID.C/2);gr.receiveShadow=true;scene.add(gr);
+  const gT=groundTex();gT.repeat.set(1,1);const grM=po(std({map:gT,roughness:.95},{gr:1}),3);for(const[x0,z0,x1,z1]of YER){const w=x1-x0,h=z1-z0,g=new T.PlaneGeometry(w,h,w/GRID.C,h/GRID.C),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/50+(x0-GRID.OX)/50,u.getY(i)*h/50+(3440-z1)/50);const gr=new T.Mesh(g,grM);gr.rotation.x=-Math.PI/2;gr.position.set((x0+x1)/2,-.03,(z0+z1)/2);gr.receiveShadow=true;scene.add(gr)}
 
   // bozor oldi maydoni
   {const pz=[[-45,-22],[-95,-68],[-126,-94],[-136,-72],[-128,-12],[-128,14],[-50,0]],sh=new T.Shape(pz.map(p=>new T.Vector2(p[0],-p[1]))),g=new T.ShapeGeometry(sh);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/4,u.getY(i)/4);g.rotateX(-Math.PI/2);mesh(g,po(std({map:paverTex(),roughness:.7},{wet:1}),2)).position.y=-.012;
@@ -381,7 +382,7 @@ export async function buildWorld(scene,lowQ){
   // yangi ko'chalar chiroqlari (ustunlari shahar.js da)
   for(const r of HAMMA)if(r.st&&!r.lk3)for(let i=0;i<r.pts.length-1;i+=4)for(const s of[-1,1]){if((i+(s>0?0:4))%8||r.one&&s<0)continue;const p=r.pts[i],o=s*(r.hw-1),x=p.x-p.dz*o,z=p.z+p.dx*o;if(inJ(x,z,3)||W.kirYoq(x+p.dz*s*2,z-p.dx*s*2,.8))continue;W.lamps.push({x,z,c:[1,.80,.54],r:13,hide:1,y:5})}
   neonNur(W);
-  const LW=matchMedia('(pointer:coarse)').matches||lowQ?4096:6144,lm=cv(LW,Math.round(LW*5000/12800),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';const k=w/12800;for(const l of W.lamps){const x=(l.x+7000)*k,y=(l.z+1560)*k,r=l.r*1.25*k,gr=g.createRadialGradient(x,y,0,x,y,r),c=a=>`rgba(${l.c.map(v=>v*255|0)},${a})`;gr.addColorStop(0,c(.62));gr.addColorStop(.3,c(.40));gr.addColorStop(.62,c(.13));gr.addColorStop(1,c(0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
+  const LW=Math.min(8192,Math.round((matchMedia('(pointer:coarse)').matches||lowQ?4096:6144)*Math.sqrt(5000/12800*NUR.w/NUR.h)/4)*4),lm=cv(LW,Math.round(LW*NUR.h/NUR.w),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';const k=w/NUR.w;for(const l of W.lamps){const x=(l.x-NUR.x)*k,y=(l.z-NUR.z)*k,r=l.r*1.25*k,gr=g.createRadialGradient(x,y,0,x,y,r),c=a=>`rgba(${l.c.map(v=>v*255|0)},${a})`;gr.addColorStop(0,c(.62));gr.addColorStop(.3,c(.40));gr.addColorStop(.62,c(.13));gr.addColorStop(1,c(0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
   const lt=lm.lz?tex(lm,{linear:1,clamp:1}):new T.CanvasTexture(lm);lt.flipY=false;lt.colorSpace=T.NoColorSpace;U.lampMap.value=lt;
 
   await nafas(.60);
