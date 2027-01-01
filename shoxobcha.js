@@ -4,7 +4,7 @@ import {clamp} from './util.js';
 const EV=['dolphin','sealu','songplus','tang','dolphin','songplus','seal5'],GAS=['damas','damas','damas','nexia2','cobalt','gentra','cielo','matiz','nexia2','damas'],BEN=['cobalt','gentra','matiz','sparkn','spark','nexia2','captiva','equinox','onix','cobalt','x6','gentra'],COL=[0xf2f2ee,0xf2f2ee,0xe9e9e4,0xc9ccd0,0x8d9399,0x17181b,0x23415f,0x6d1420,0xd8d3c6];
 const LEN={damas:3.5,matiz:3.5,spark:3.64,sparkn:3.6,dolphin:3.8,tang:4.87,x6:4.94};
 // kt: navbatda bir marta bo'lsa ham to'xtab kutgan mashina, kj: navbatga turgan payti (navbat.js shunga qarab kim oldin kelganini biladi)
-export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds,dost=()=>[]}){const S=[],A=[],V={t:0};
+export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds,dost=()=>[]}){const S=[],A=[],V={t:0,n:0};
   for(const s of W.sites){if(!/^(fuel|ev|metan)$/.test(s.t))continue;const r=R[s.r],d=s.sd,c=Math.cos(s.a),n=Math.sin(s.a),ev=s.t=='ev',yo=s.yo,E=yo.E,Ze=yo.ze,xi=E(yo.ui,3)[0],xo=E(yo.uo,3)[0],s0=yo.s0,o=d*(r.hw-1.15),L=(x,z)=>[s.x+x*c+z*n,s.z-x*n+z*c],K=k=>{const a=at(r,clamp(s0+d*k,3,r.len-3),o);return[a.x,a.z]};
     // ko'chadagi navbat uzunligi (mashina soni) va shunga yetadigan yo'l. Ortdagi svetofor yoki yo'l boshidan nariga o'tmaydi
     let nq=ev?0:s.t=='fuel'?(low?3:touch?4:6):s.nf?(low?9:touch?14:19):s.uz?8:low?8:touch?13:18,lo=Math.max(110,yo.ui+9+nq*5.7+32);const sv=Math.min(1e9,...W.signals.filter(q=>q.r==r).map(q=>(s0-q.s)*d).filter(u=>u>yo.ui+22));lo=Math.min(lo,(d>0?s0:r.len-s0)-5,sv-12);const hi=Math.min(130,(d>0?r.len-s0:s0)-5),ka=yo.ui+9,kb=9-yo.uo;nq=Math.max(0,Math.min(nq,Math.floor((lo-ka)/5.7)));
@@ -25,7 +25,7 @@ export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds,dost=()=>[]}
     // navbat to'xtamaydigan joylar: chorraha va piyodalar o'tish joyi
     {const l=T.lanes[0],Q=[];let b=null;for(let u=0;u<l.gate;u++){const[x,z]=at1(l.p,u),e=(l.gate+ka)-u,y=inJ(x,z,.5)||W.zeb.some(([q,k])=>q==r&&Math.abs((s0-k)*d-e)<3.4);if(y){b??=[u,u];b[1]=u}else if(b){Q.push(b);b=null}}if(b)Q.push(b);T.bo=Q}
     T.max=ev?(low?3:5):T.lanes.reduce((a,l)=>a+l.cap,0)+nq;S.push(T)}
-  const add=(T,l,u,st)=>{const t=T.kind[rand()*T.kind.length|0],[x,z,h]=T.at1(l.p,u);const a={T,l,u,v:0,t,col:COL[rand()*COL.length|0],st,tm:st=='bay'?3+rand()*(T.s.t=='metan'?26:18):0,x,z,h,len:LEN[t]||4.5,y:0,w:0,va:1,brk:0,kt:0,kj:0};A.push(a);return a};
+  const add=(T,l,u,st)=>{const t=T.kind[rand()*T.kind.length|0],[x,z,h]=T.at1(l.p,u);const a={T,l,u,v:0,t,col:COL[rand()*COL.length|0],st,tm:st=='bay'?3+rand()*(T.s.t=='metan'?26:18):0,x,z,h,len:LEN[t]||4.5,y:0,w:0,va:1,brk:0,kt:0,kj:0,rn:V.n++*5%72};A.push(a);return a};
   const seenBy=(x,z)=>{const c=cam(),dx=x-c[0],dz=z-c[1];return dx*c[2]+dz*c[3]>0},cone=(a,o,L0,wd)=>{const c=Math.cos(a.h),s=Math.sin(a.h),dx=o.x-a.x,dz=o.z-a.z,f=dx*c+dz*s,l=-dx*s+dz*c;return f>0&&Math.abs(l)<wd?f-(a.len+(L0||4.5))/2:99};
   function fill(T){const n0=A.length;for(const l of T.lanes){l.bay.forEach((u,i)=>{if(rand()<(T.s.t=='metan'?1:T.s.t=='ev'?.75:.92))add(T,l,u,'bay')});if(l.m)for(let k=0;k<l.cap-2;k++)add(T,l,l.bay[1]-(k+1)*5.4,'in')}
     {const l=T.lanes[0];let u=l.gate-1;for(let k=0;k<T.nq&&u>3;k++,u-=5.7){const b=T.bo.find(b=>u+2.6>b[0]&&u-2.6<b[1]);if(b)u=b[0]-2.7;if(u>3)add(T,l,u,'in')}}for(let i=n0;i<A.length;i++)if(A[i].st=='in'){A[i].kt=1;A[i].kj=V.t-1}}
@@ -47,4 +47,4 @@ export function makeVisitors({W,rand,me,cam,low,touch,cars,P,F,peds,dost=()=>[]}
       if(D<70)for(const o of peds)if(o.on){const m=o.m.position;if(Math.abs(m.x-a.x)<7&&Math.abs(m.z-a.z)<7){const g=cone(a,m,.6,1.15);if(g<gap&&a.w<9)gap=g}}
       const lim=g=>Math.sqrt(Math.max(0,g)*2*1.9);vt=Math.min(vt,lim(gap-1.0),lim(stop));const dv=clamp(vt-a.v,-dt*6,dt*1.6);a.brk=dv<-dt*2||a.v<.2;a.v=Math.max(0,a.v+dv);a.u+=a.v*dt;const pp=a.p2||a.l.p,q=T.at1(pp,a.u);a.x=q[0];a.z=q[1];a.h+=Math.atan2(Math.sin(q[2]-a.h),Math.cos(q[2]-a.h))*Math.min(1,dt*9);
       if(out&&(a.u>pp.len-1||a.u>pp.merge+16&&(D>95||D>26&&!seenBy(a.x,a.z)))||a.w>150){A.splice(i,1)}}}
-  return{A,S,V,step,draw(fleet,NT,hd){const M=me(),D2=(low?150:260)**2;for(const a of A){const d=(a.x-M.x)**2+(a.z-M.z)**2;if(d<D2){const e=near(a.x,a.z).d,yy=e>.1&&e<3.55?.17:.012;a.y+=(yy-a.y)*.22;fleet.add(a.t,a.x,a.y,a.z,a.h,0,0,a.col,NT&&a.va,a.brk)}}}}}
+  return{A,S,V,step,draw(fleet,NT,hd){const M=me(),D2=(low?150:260)**2;for(const a of A){const d=(a.x-M.x)**2+(a.z-M.z)**2;if(d<D2){const e=near(a.x,a.z).d,yy=e>.1&&e<3.55?.17:.012;a.y+=(yy-a.y)*.22;fleet.add(a.t,a.x,a.y,a.z,a.h,0,0,a.col,NT&&a.va,a.brk,a.rn)}}}}}

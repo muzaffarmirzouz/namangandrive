@@ -1,6 +1,6 @@
 // O'zbekiston davlat raqam belgisi: 520x112 mm, oq maydon, qora hoshiya, chapda hudud kodi (Namangan 50), o'ngda bayroq va UZ.
 import * as T from 'three';
-import {cv,tex,MOB} from './util.js';
+import {cv,tex,MOB,std0} from './util.js';
 import {raqamChiz} from './nomer.js';
 export {raqamChiz,rasmga} from './nomer.js';
 const A='ABCDEFHJKLMNOPQRSTVXYZ',rn=k=>{const s=Math.sin(k*91.7+13.3)*43758.5453;return s-Math.floor(s)},H3=k=>A[rn(k)*A.length|0];
@@ -14,12 +14,19 @@ export const plate=t=>yakka[t]??=(()=>{const m=tex(cv(1040,224,(g,w,h)=>raqamChi
 const dostR=new Map;
 export const plateOl=t=>{let p=dostR.get(t);if(!p){const k=MOB?.5:1,c=document.createElement('canvas');c.width=1040*k;c.height=224*k;raqamChiz(c.getContext('2d'),c.width,c.height,t);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;dostR.set(t,p={n:0,m:mat(m)})}p.n++;return p.m};
 export const plateQo=t=>{const p=dostR.get(t);if(p&&--p.n<1){dostR.delete(t);p.m.map.dispose();p.m.dispose()}};
-// oqim va turargoh uchun bitta umumiy rasm: 72 xil raqam
-let AT;export const atlas=()=>AT??=(()=>{const m=tex(cv(1024,1024,(g)=>{for(let i=0;i<N_;i++){g.save();g.translate((i%4)*256,(i/4|0)*56);raqamChiz(g,256,55.14,oddiy(i),16);g.restore()}}),{clamp:1});m.anisotropy=4;return mat(m)})();
+// oqim va turargoh uchun bitta umumiy rasm: 72 xil raqam. Kechasi ko'cha chiroqlari kuzov bilan birga raqamni ham yoritadi
+export const atlasM=(map,o)=>[{map,roughness:.42,metalness:.05,envMapIntensity:.6},o];
+let AT;export const atlas=()=>AT??=(()=>{const m=tex(cv(1024,1024,(g)=>{for(let i=0;i<N_;i++){g.save();g.translate((i%4)*256,(i/4|0)*56);raqamChiz(g,256,55.14,oddiy(i),16);g.restore()}}),{clamp:1});m.anisotropy=4;return std0(...atlasM(m))})();
 const Pw=.52,Ph=.112;
-// i-raqamning old (s=1) va orqa (s=-1) to'rtburchagi; J - [old, orqa] joyi: [balandlik, masofa, qiyalik]
-export function quads(J,i,M){const p=[],n=[],u=[],ix=[],v=new T.Vector3,c=i%4,r=i/4|0,u0=(c*256+.5)/1024,u1=(c*256+255.5)/1024,v1=1-(r*56+.3)/1024,v0=1-(r*56+54.8)/1024;for(const s of[1,-1]){const k=p.length/3,[y0,x0,q]=J[s>0?0:1],cs=Math.cos(q*Math.PI/180),sn=Math.sin(q*Math.PI/180);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(s*(x0+.012*cs+b*Ph/2*sn),y0-.012*sn+b*Ph/2*cs,-s*a*Pw/2);if(M)v.applyMatrix4(M);p.push(v.x,v.y,v.z);v.set(s*cs,-sn,0);if(M)v.transformDirection(M);n.push(v.x,v.y,v.z);u.push(a<0?u0:u1,b<0?v0:v1)}ix.push(k,k+1,k+2,k,k+2,k+3)}
+// i-raqamning umumiy rasmdagi katagi: [eni, bo'yi, chapi, pasti]
+export const katak=i=>{const c=i%4,r=i/4|0;return[255/1024,54.5/1024,(c*256+.5)/1024,1-(r*56+54.8)/1024]};
+// i-raqamning old (s=1) va orqa (s=-1) to'rtburchagi; J - [old, orqa] joyi: [balandlik, masofa, qiyalik].
+// Y - har tomon uchun yuza [surilish, tik qiyaligi, yon qiyaligi] (car.js raqamYuza), G berilsa, faqat uning uchlari yangilanadi
+export function quads(J,i,M,Y,G){const p=[],n=[],u=[],ix=[],v=new T.Vector3,[w,h,u0,v0]=katak(i);for(const s of[1,-1]){const k=p.length/3,[y0,x0,q]=J[s>0?0:1],[t,kv,ku]=Y?.[s>0?0:1]||[0,0,0],cs=Math.cos(q*Math.PI/180),sn=Math.sin(q*Math.PI/180);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const d=.012+t+kv*b*Ph/2+ku*a*Pw/2;v.set(s*(x0+d*cs+b*Ph/2*sn),y0-d*sn+b*Ph/2*cs,-s*a*Pw/2);if(M)v.applyMatrix4(M);p.push(v.x,v.y,v.z);v.set(s*cs,-sn,0);if(M)v.transformDirection(M);n.push(v.x,v.y,v.z);u.push(a<0?u0:u0+w,b<0?v0:v0+h)}ix.push(k,k+1,k+2,k,k+2,k+3)}
+  if(G){for(const[a,l]of[[G.attributes.position,p],[G.attributes.normal,n]]){a.array.set(l);a.needsUpdate=true}return G}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
+// yassi .52 x .112 raqamni mashinadagi o'rniga qo'yadigan matritsa (ko'p nusxali chizish uchun)
+export const raqamOrni=([y0,x0,q],s,[t,kv,ku])=>{const cs=Math.cos(q*Math.PI/180),sn=Math.sin(q*Math.PI/180),d=t+.014,Z=[s*cs,-sn,0];return new T.Matrix4().set(ku*Z[0],s*sn+kv*Z[0],Z[0],s*(x0+d*cs),ku*Z[1],cs+kv*Z[1],Z[1],y0-d*sn,-s,0,0,0,0,0,0,1)};
 
 /* ---------- O'yinchining o'z raqami: 50 N 777 DR. Faqat raqam va harf, so'z yoki gap yozib bo'lmaydi ---------- */
 export const HUDUD=[['50','Namangan'],['01','Toshkent sh.'],['10','Toshkent vil.'],['20','Sirdaryo'],['25','Jizzax'],['30','Samarqand'],['40','Farg‘ona'],['60','Andijon'],['70','Qashqadaryo'],['75','Surxondaryo'],['80','Buxoro'],['85','Navoiy'],['90','Xorazm'],['95','Qoraqalpog‘iston']];
