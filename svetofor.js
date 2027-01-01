@@ -3,6 +3,8 @@ import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {cv,tex,std} from './util.js';
 import {glowTex} from './car.js';
+import {SVETJ} from './oromjahon.js';
+import {SVETO} from './oromgoh.js';
 /* Guruhlar 12 dan boshlanadi. p: fazalarning yashil vaqti, s: [ko'cha, x, y, yo'nalish, faza]. y shimolga musbat.
    Yo'nalish 0: ikki tomonga bitta o'tish joyi (piyodalar svetofori) */
 export const SVET=[
@@ -44,6 +46,7 @@ export const GR0=12;
 
 /* ---------- Chizish ----------
    Ustunlar 1,5 km lik bo'laklarda bitta shakl, butun shahar chiroq va raqamlari yana bitta shakl: chizish buyrug'i juda kam. Chiroq yonganda faqat rangi va rasm o'rni yangilanadi */
+SVET.push(...SVETJ,...SVETO);// Jahon bozori tomondagi svetoforlar
 const KN=8,QT=4,rang=(G,c)=>{const n=G.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);G.setAttribute('color',new T.BufferAttribute(a,3));return G};
 const CH=[[5,.06,.022],[5,2.1,.055],[.09,5,.95]],OCHIQ=CH.map(c=>c.map(v=>v*.006+.004)),RAQ=[[1,.024,.012],[1,.434,.012],[.019,1,.195]];
 export function svetChiz(W,{scene,at,near}){
