@@ -1,7 +1,7 @@
 // Qayta jihozlangan mashina: YPX uni taniydi, qochish yozib boriladi, bo'limda o'sha "video" ko'rsatiladi, ikkinchi marta ushlansa mashina 3 daqiqa nazoratda turadi.
 import {clamp} from './util.js';
 import {TUNG} from './gaplar.js';
-import {nurli,olinadi,yopiq,UZB} from './tuning.js';
+import {nurli,olinadi,yopiq,mayoqli,UZB} from './tuning.js';
 export const NAZ=180000,CHEK=5;
 // qayta jihozlash: faqat migalka, sirena va antenna. Disk va UZB raqami sabab emas, yopilgan raqam esa alohida qoidabuzarlik: avtoraqamsiz harakatlanish.
 // Antenna va yopilgan raqam yaqindan, migalka yoki sirena uzoqdan taniladi
@@ -39,7 +39,7 @@ export function makeQoch(G){
     get video(){return!!ushl},
     korsat(keyin){ushl=0;const s=S;gapir([TUNG.video],{fx:'xona',cb:()=>{if(!G.OF.on||S!=s)return;const ayt=()=>{const ikki=(save.tj|0)+1>=2;save.tj=ikki?0:1;if(ikki){naz=1;save.nz=Date.now()+NAZ}
       /* migalka, sirena yoki antenna bilan ushlanganlar sanaladi: CHEK-marta uchalasi birga olib qo'yiladi va sanoq boshidan boshlanadi */
-      const t=tun(),qol=belgi()<0,son=olinadi(t)?(save.tq|0)+1:0,oxir=qol||son>=CHEK,ovoz=nurli(t);if(son){save.tq=oxir?0:son;const L=[t.m&&'migalka',t.s&&'sirena',t.a&&'antenna'].filter(Boolean),q=L.length>1?L.slice(0,-1).join(', ')+' va '+L.at(-1):L[0];xab=oxir?`${q[0].toUpperCase()+q.slice(1)} olib qo‘yildi. Yangisini o‘rnatmaguningizcha YPX bu sabab bilan to‘xtatmaydi.`:`Migalka, sirena yoki antenna bilan ${son}-marta ushlandingiz, yana ${CHEK-son} martadan keyin hammasi olib qo‘yiladi.`}if(oxir){t.m=t.s=t.a=0;(save.olg??={})[save.car]=1;olin=1}G.stamp();
+      const t=tun(),qol=belgi()<0,son=olinadi(t)?(save.tq|0)+1:0,oxir=qol||son>=CHEK,ovoz=nurli(t);if(son){save.tq=oxir?0:son;const L=[mayoqli(t)&&'migalka',t.s&&'sirena',t.a&&'antenna'].filter(Boolean),q=L.length>1?L.slice(0,-1).join(', ')+' va '+L.at(-1):L[0];xab=oxir?`${q[0].toUpperCase()+q.slice(1)} olib qo‘yildi. Yangisini o‘rnatmaguningizcha YPX bu sabab bilan to‘xtatmaydi.`:`Migalka, sirena yoki antenna bilan ${son}-marta ushlandingiz, yana ${CHEK-son} martadan keyin hammasi olib qo‘yiladi.`}if(oxir){t.m=t.f=t.o=t.s=t.a=0;(save.olg??={})[save.car]=1;olin=1}G.stamp();
       // ovozli gaplar faqat migalka va sirenani aytadi: yolg'iz antenna uchun ular o'qilmaydi
       gapir([TUNG.men,...(ikki?[son>2?TUNG.yana:TUNG.ikki]:oxir&&ovoz?[]:[TUNG.bir]),...(!ovoz?[]:oxir?[TUNG.olindi]:[TUNG.qoldi[CHEK-son]])],{fx:'xona',cb:()=>{X.bosh();if(G.OF.on)keyin()}})};if(!s||s.n<4)return ayt();const k=$('kpc'),g=k.getContext('2d'),d=new Date;let t0=performance.now(),yop=0,sav=0;$('kpt').textContent=`Namanganda qayta jihozlangan mashina YPX ekipajlaridan qochdi. Raqami: ${tun()?.r&&tun().r!=UZB?'yopib qo‘yilgan':G.raqam()}.`;$('kpv').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('kpost').hidden=false;snd.tone(660,0,.10);snd.tone(990,.10,.16);
       const nx=()=>{if(yop++)return;cancelAnimationFrame(anim);if(!G.OF.on)return;$('kpost').hidden=true;$('c').focus();ayt()};
