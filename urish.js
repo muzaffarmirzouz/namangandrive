@@ -12,3 +12,6 @@ export function zarba(a,b,r,e=.12){const[nx,nz,,cx,cz]=r,ax=cx-a.x,az=cz-a.z,bx=
 export function surish(q,dt,band){const k=q.kn,v=Math.hypot(k.vx,k.vz);if(v>.05||Math.abs(k.w)>.02){const f=Math.max(0,1-6.4*dt/Math.max(v,.01)),x=k.x+k.vx*dt,z=k.z+k.vz*dt;if(Math.hypot(x,z)<3.2&&!band(q.x+x,q.z+z)){k.x=x;k.z=z}else k.vx=k.vz=0;k.h=Math.max(-1.1,Math.min(1.1,k.h+k.w*dt));k.vx*=f;k.vz*=f;k.w*=Math.exp(-dt*3.6)}
   else if(!q.dtp&&!(q.hit>0)&&q.v>.2){const l=Math.hypot(k.x,k.z),g=Math.max(0,1-q.v*.24*dt/Math.max(.05,l));k.x*=g;k.z*=g;k.h*=Math.exp(-dt*q.v*.5);if(l<.03&&Math.abs(k.h)<.01){q.kn=null;return}}
   q.x+=k.x;q.z+=k.z}
+// Urilgandagi avariyka: 5 marta yonib, o'zi o'chadi. u - o'tgan davrlar soni (har davrda bir yonib o'chadi), yonmayotganda undefined.
+// Yonib turganda yana urilsa, sanoq boshidan boshlanadi, lekin miltillash bir tekis davom etadi
+export const avBosh=u=>{if(u===undefined)return 0;if(u<0)return u;u%=1;return u<.5?u:u-1},avYur=(u,dt)=>u===undefined||(u+=dt*2.6)>=5?undefined:u,avYon=u=>u>=0&&u%1<.5;
