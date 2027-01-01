@@ -27,7 +27,7 @@ import {makeYaqin} from './yaqin.js';
 import {YER,makeCar,makeTow,TOW,dent,undent,makeFleet,door,shut,doorAt,SLIDE} from './car.js';
 import {skuter,velosiped,riderLights} from './gildirak.js';
 import {linkRoutes,parkStreets,makeFlow} from './oqim.js';
-import {chekla,ichida} from './chegara.js';import {OQJ} from './oromjahon.js';
+import {chekla,ichida} from './chegara.js';import {OQJ as OQ1} from './oromjahon.js';import {OQO} from './oromgoh.js';const OQJ=[...OQ1,...OQO];
 import {makeVisitors} from './shoxobcha.js';
 import {makeNavbat} from './navbat.js';
 import {makeChase,QOCH} from './quvish.js';

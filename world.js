@@ -18,6 +18,7 @@ import {glowTex} from './car.js';
 import {SVET,GR0,svetChiz} from './svetofor.js';
 import {buildPark} from './park.js';
 import {buildStation} from './vokzal.js';
+import {buildKanal} from './kanal.js';
 import {planFav} from './favvora.js';
 import {ichkari} from './jarima.js';
 import {buildServices} from './services.js';
@@ -363,7 +364,7 @@ export async function buildWorld(scene,lowQ){
    G.position.set(-119,0,-34);G.rotation.y=Math.PI/2-.18;scene.add(G);const a=G.rotation.y;for(const s of[-1,1])W.cols.push({x:-119+s*13*Math.cos(a),z:-34-s*13*Math.sin(a),w:6.6,d:1.6,c:Math.cos(a),s:Math.sin(a),h:9});for(const o of W.cols.slice(-2))for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=(Math.floor(o.x/30)+i)*999+Math.floor(o.z/30)+j;(bg.get(k)||bg.set(k,[]).get(k)).push(o)}
    for(const s of[-1,1])W.lamps.push({x:-108+s*3,z:-36+s*11,c:[1,.75,.42],r:20,hide:1,y:5},{x:-135-s*12,z:-40+s*22,c:[1,.8,.5],r:22,hide:1,y:5})}
 
-  buildPark(W,{near,rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});await nafas();buildPark2(W,{scene,paver:paverTex(),near,lowQ,rand});W.qattiq=kirQattiq;await nafas();buildKirma(W,{scene,near,at,R,paver:paverTex(),lowQ,U,touch:matchMedia('(pointer:coarse)').matches});await nafas();buildServices(W,{rand,bg,scene,asphalt:aT,lowQ});await nafas();buildPlaces(W,{rand,bg,scene,near,asphalt:aT,paver:paverTex(),lowQ});await nafas();buildAfsona(W,{scene,at,R,lowQ,mob:matchMedia('(pointer:coarse)').matches});await nafas();buildStation(W,{rand,bg,scene,near,paver:paverTex(),lowQ,asphalt:aT});await nafas();buildJunctions(W,{scene,near,at,R,project,bg,lowQ});await nafas();buildChorsu(W,{scene,near,at,R,roads,bg,lowQ,mk:W.asphalt});
+  buildKanal(W,{scene});buildPark(W,{near,rand,bg,scene,paver:paverTex(),lowQ,asphalt:aT});await nafas();buildPark2(W,{scene,paver:paverTex(),near,lowQ,rand});W.qattiq=kirQattiq;await nafas();buildKirma(W,{scene,near,at,R,paver:paverTex(),lowQ,U,touch:matchMedia('(pointer:coarse)').matches});await nafas();buildServices(W,{rand,bg,scene,asphalt:aT,lowQ});await nafas();buildPlaces(W,{rand,bg,scene,near,asphalt:aT,paver:paverTex(),lowQ});await nafas();buildAfsona(W,{scene,at,R,lowQ,mob:matchMedia('(pointer:coarse)').matches});await nafas();buildStation(W,{rand,bg,scene,near,paver:paverTex(),lowQ,asphalt:aT});await nafas();buildJunctions(W,{scene,near,at,R,project,bg,lowQ});await nafas();buildChorsu(W,{scene,near,at,R,roads,bg,lowQ,mk:W.asphalt});
   /* ---------- Ko'cha chiroqlari ---------- */
   const wm=[1,.64,.32],cw=[1,.86,.68];
   for(const r of roads){const two=r.w>12||r.one;let k=0;for(let s=14;s<r.len-6;s+=two?33:38){for(const sd of r.one?[1]:two?[-1,1]:[k%2?-1:1]){const o=sd*(r.hw+.9);let p=at(r,s+(sd<0?16:0),o);if(W.kirYoq(p.x,p.z,.6))p=at(r,s+(sd<0?16:0)+13,o);if(W.kirYoq(p.x,p.z,.6))continue;if(!(p.e>2.4)&&near(p.x,p.z,r.id).d<.4||inJ(p.x,p.z,-1)||Math.abs(p.x-2216)<14&&Math.abs(p.z-1730)<12||r.lk&&(k++,1))continue;const c=r.one?cw:wm;W.lamps.push({e:p.e||0,x:p.x-p.dz*-sd*2.6,z:p.z+p.dx*-sd*2.6,px:p.x,pz:p.z,a:Math.atan2(-(p.dx*-sd),-p.dz*-sd),c,r:19,y:8.6,ik:(r.id=='G'||r.id=='H')&&roIkki(p.x,p.z),uch:(r.id=='A'||r.id=='B')&&p.x>-190})}k++}}
