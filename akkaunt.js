@@ -20,7 +20,8 @@ AK.chipta='';AK.chiptaKeldi=()=>{};const chip=c=>{if(typeof c=='string'&&c!=AK.c
 // Mashina, kuchaytirish yoki jihoz o'zgarsa, tezroq yuboriladi: boshqalar uni serverdagi holatga qarab ko'radi
 let xarid='';export const store={get:()=>ol(K)||{},set(v){if(muz)return;qoy(K,v);if(A){if(!A.yangi){A.yangi=1;qoy(KA,A)}const x=JSON.stringify([v.own,v.up,v.tun,v.uzb]);if(xarid&&x!=xarid){clearTimeout(tm);tm=setTimeout(yubor,1500)}xarid=x;tm||=setTimeout(yubor,30000)}}};
 class Xato extends Error{constructor(s,kod,j){super(s);this.kod=kod;this.j=j}}
-async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato('Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok){if(j.obuna&&m.token&&A?.token==m.token&&!muz&&y!='/saqla'&&y!='/davom')oxirgi(j.obuna);throw new Xato(j.xato||'Xato bo‘ldi',r.status,j)}if(j.ch)chip(j.ch);return j}
+// Javob bo'lmasa, sababi aniq aytiladi: qurilma tarmoqdan uzilgan, server javobi buzuq yoki serverga yetib bo'lmadi
+async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout(()=>c.abort(),20000);try{r=await fetch(URL_+y,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({...m,qur:qurN}),signal:c.signal,...(o.keepalive?{keepalive:true}:{})});j=await r.json()}catch{throw new Xato(navigator.onLine===false?'Telefon yoki kompyuteringiz internetga ulanmagan.':r&&!r.ok?'Server hozir javob bermayapti, birozdan keyin qayta urinib ko‘ring.':'Serverga ulanib bo‘lmadi. Internetni tekshiring yoki bir daqiqadan keyin qayta urinib ko‘ring.',0)}finally{clearTimeout(v)}if(!r.ok){if(j.obuna&&m.token&&A?.token==m.token&&!muz&&y!='/saqla'&&y!='/davom')oxirgi(j.obuna);throw new Xato(j.xato||'Xato bo‘ldi',r.status,j)}if(j.ch)chip(j.ch);return j}
 // serverdagi holat shu qurilmaga yoziladi, qurilmaning o'z sozlamalari qoladi
 const yozib=s=>{qoy(K,{...ajrat(s,false),...ajrat(ol(K),true),dv:1});yub=JSON.stringify(ajrat(ol(K),false))};
 const uz=()=>{A=null;qoy(KA,null);clearTimeout(tm);tm=0;AK.ui()};
@@ -42,19 +43,27 @@ AK.ochish=async(nom,parol,kod,jins)=>{const s=ajrat(ol(K),false),j=await sora('/
 AK.kir=async(nom,parol)=>{const j=await sora('/kir',{nom,parol});qoy(KM,ajrat(ol(K),false));if(j.save)yozib(j.save);A={token:j.token,nom:j.nom,yangi:0};qoy(KA,A);jn(A,j);muz=1};
 // Personajni almashtirish: necha marta qolganini server hisoblaydi
 AK.jinsAlmash=async g=>{const a=A;try{jn(a,await sora('/jins',{token:a.token,jins:g}))}catch(e){jn(a,e.j);throw e}};
-AK.chiq=async()=>{if(A?.yangi)await yubor({qat:1});const a=A;sora('/chiq',{token:a.token}).catch(()=>{});const m=ol(KM),q=ajrat(ol(K),true);uz();qoy(KM,null);qoy(K,m?.own?{...m,...q}:q);muz=1};
+// Akkauntdan chiqish: avval oxirgi o'zgarishlar yuboriladi, yuborib bo'lmasa, sababi xato bo'lib qaytadi. tashla: o'yinchi ularni yo'qotishga rozi bo'ldi
+AK.chiq=async tashla=>{if(!tashla&&A?.yangi)await yubor({qat:1});const a=A;if(!a)return;sora('/chiq',{token:a.token}).catch(()=>{});const m=ol(KM),q=ajrat(ol(K),true);uz();qoy(KM,null);qoy(K,m?.own?{...m,...q}:q);muz=1};
 // boshqa modullar (tolov.js) uchun: akkaunt kaliti bilan so'rov
 AK.sora=(y,m)=>sora(y,{...m,...(A?{token:A.token}:{})});Object.defineProperty(AK,'muz',{get:()=>!!muz});
 // «Obuna bo'ldim»: akkaunt ochildimi. Oxirgi o'zgarishlar shu qurilmada qolgan bo'lsa, sahifa qayta ochilganda yuboriladi
 AK.obunaTek=()=>sora('/obuna',{token:A?.token||''});AK.qoldimi=()=>!!A?.yangi;
+// Serverda aniq saqlangan oxirgi holat (shu ochilishda ma'lum bo'lsa). Chiqishda nima yo'qolishi shunga qarab aytiladi
+AK.saqlangan=()=>{try{const s=JSON.parse(yub);return s&&Number.isFinite(s.money)&&Array.isArray(s.own)?s:null}catch{return null}};
 AK.tikla=(kalit,nom)=>sora('/tiklash',{kalit,nom});
 AK.ega=kalit=>sora('/ega',{kalit});
 // bot ishlayaptimi: ishlasa, yangi akkauntga botdan olingan kod kerak
 AK.holat=async()=>{const r=await fetch(URL_+'/');return r.json()};
 
 /* ---------- Oyna ---------- */
-export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN}){
-  const D=$('akd'),N=$('akn'),P=$('akp'),B=$('akb');const O=$('akq');let kir=0,band=0,keyin=null,bot='',sov=0;const xato=(t,e)=>{const x=$('akx');x.hidden=!t;x.textContent=t||'';$('akw').hidden=$('akol').hidden=true;e?.focus()},taklif=L=>{const w=$('akw');w.replaceChildren(...L.map(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{N.value=n;xato();P.value&&(kir||!bot||O.value)?yub():(P.value?O:P).focus()};return b}));w.hidden=!L.length};
+export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN,mashNom}){
+  const D=$('akd'),N=$('akn'),P=$('akp'),B=$('akb');const O=$('akq');let kir=0,band=0,keyin=null,bot='',sov=0;const xato=(t,e)=>{const x=$('akx');tashla();x.hidden=!t;x.textContent=t||'';$('akw').hidden=$('akol').hidden=true;e?.focus()},taklif=L=>{const w=$('akw');w.replaceChildren(...L.map(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{N.value=n;xato();P.value&&(kir||!bot||O.value)?yub():(P.value?O:P).focus()};return b}));w.hidden=!L.length};
+  // Saqlanmagan holda chiqilsa nima bo'lishi: hozirgi puli, akkauntda qoladigan pul va qolmaydigan mashinalar
+  const yoqot=()=>{const s=AK.saqlangan();if(!s)return'Saqlamasdan chiqsangiz, oxirgi saqlashdan keyin topgan pulingiz va olgan mashinalaringiz yo‘qoladi.';const M=save.own.filter(i=>!s.own.includes(i)).map(i=>mashNom?.(i)||'mashina');
+    return`Saqlamasdan chiqsangiz, akkauntda oxirgi saqlangan holat qoladi: ${fmt(s.money)} so‘m (hozir ${fmt(save.money)} so‘m).${M.length?` ${M.join(', ')} ham yo‘qoladi.`:''}`};
+  // Saqlab bo'lmaganda chiqadigan ikkinchi tanlov: qayta urinish yoki saqlamasdan chiqish. Yotiq telefonda ham hamma tugma ko'rinishi uchun personaj tanlash bu paytda yashiriladi
+  const tashla=t=>{$('akj').hidden=$('akcm').hidden=!t;$('jnj2').hidden=!!t;$('akj').textContent=t||'';$('akc').textContent=t?'Qayta urinib ko‘rish':'Akkauntdan chiqish';$('aki').hidden=!AK.nom||!!t};
   AK.ui=()=>{B.hidden=AK.yoq;B.classList.toggle('bor',!!AK.nom);$('akbt').textContent=AK.nom?'Akkaunt: '+AK.nom:'Akkaunt ochish: pulingiz saqlanadi'};
   const chiz=()=>{const b=!!AK.nom;$('akf').hidden=$('aks').hidden=b;$('aki').hidden=$('akc').hidden=!b;$('akt').textContent=b?AK.nom:kir?'Akkauntga kirish':'Akkaunt ochish';for(const e of D.querySelectorAll('[data-k]'))e.setAttribute('aria-pressed',+e.dataset.k==kir);
     $('akh').textContent=b?'Pulingiz va mashinalaringiz akkauntda saqlanadi. Boshqa qurilmada shu nom va parol bilan kiring.':kir?'Akkauntingizdagi pul va mashinalar qaytadi.':`Hozirgi ${fmt(save.money)} so‘m va mashinalaringiz akkauntga o‘tadi. Istalgan qurilmadan kirsangiz, qaytadi.`;
@@ -68,7 +77,9 @@ export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN}){
     band=1;$('ako').disabled=true;$('ako').textContent='Kuting…';xato();try{if(kir){await AK.kir(n,p);return qayta()}const s=await AK.ochish(n,p,k,JN.tanlov());if(s)pul(s);toast(s?`Akkaunt ochildi. Sizga ${fmt(s)} so‘m sovg‘a berildi.`:'Akkaunt ochildi. Pulingiz endi saqlanadi.');davom()}catch(e){if(e.j?.bot){bot=e.j.bot;chiz()}xato(e.kod===undefined?'Xato bo‘ldi, qayta urinib ko‘ring.':e.message);if(e.j?.obuna)havola($('akol'),e.j.obuna);if(e.j?.taklif)taklif(e.j.taklif)}finally{band=0;$('ako').disabled=false;chiz()}};
   $('akf').addEventListener('submit',e=>{e.preventDefault();yub()});$('ako').onclick=yub;$('akk').onclick=davom;$('aky').onclick=()=>{const k=P.type=='password';P.type=k?'text':'password';$('aky').textContent=k?'Yashirish':'Ko‘rsatish'};
   for(const e of[N,P,O])e.addEventListener('keydown',v=>{v.stopPropagation();if(v.key=='Enter'){v.preventDefault();e==O&&!N.value?N.focus():e!=P&&!P.value?P.focus():yub()}});
-  $('akc').onclick=async()=>{if(band)return;band=1;xato();try{await AK.chiq();qayta()}catch{xato('Oxirgi o‘zgarishlar hali saqlanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}finally{band=0}};
+  const chiqish=async t=>{if(band)return;band=1;xato();$('akc').disabled=true;$('akc').textContent='Kuting…';let x=null;try{await AK.chiq(t);return qayta()}catch(e){x=e}finally{band=0;$('akc').disabled=false;$('akc').textContent='Akkauntdan chiqish'}
+    const s=x.kod===undefined?'Xato bo‘ldi, qayta urinib ko‘ring.':x.message;if(!AK.nom){chiz();return xato(s)}xato('Oxirgi o‘zgarishlar hali saqlanmadi. '+s);tashla(yoqot());$('akx').scrollIntoView({block:'nearest'})};
+  $('akc').onclick=()=>chiqish();$('akcm').onclick=()=>chiqish(1);
   B.onclick=()=>AK.och();D.addEventListener('close',()=>{keyin=null});D.addEventListener('click',e=>{if(e.target==D)D.close()});
   // akkaunt boshqa qurilmada ochilsa, bu yerdagi o'yin to'xtaydi: aks holda ikkisi bir-birining pulini o'chirib yuborardi
   AK.almashdi=tek=>{const d=$('akz');if(d.open)return;if(tek==2){d.querySelector('h2').textContent='Akkaunt to‘xtatib qo‘yilgan';d.querySelector('p').textContent='O‘yin egasi akkauntingizni to‘xtatib qo‘ydi. Pulingiz va mashinalaringiz o‘chmagan, lekin yangi yutuqlar saqlanmaydi. O‘yin egasiga yozing.'}else if(tek){d.querySelector('h2').textContent='Pulingiz tekshirilmoqda';d.querySelector('p').textContent='Pul yoki mashinangizning bir qismi o‘yin egasi tasdiqlaguncha chetga olib qo‘yildi. Tasdiqlansa, o‘zi qaytadi. Hozir o‘yinni qolgani bilan davom ettiring.'}d.addEventListener('cancel',e=>e.preventDefault());$('akzb').onclick=qayta;d.showModal()};
@@ -77,6 +88,6 @@ export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN}){
   const havola=(a,k)=>{a.href='https://t.me/'+(/^@\w{4,40}$/.test(k)?k.slice(1):'namanganliklar_uz');a.hidden=false};
   AK.obunasiz=k=>{const d=$('obd'),x=$('obx'),t=$('obt'),c=$('obc');if(d.open)return;let b=0,ket=0;const ayt=s=>{x.hidden=!s;x.textContent=s||''};pauza?.();$('obk').textContent=k;havola($('oba'),k);ayt();
     t.onclick=async()=>{if(b)return;b=1;t.disabled=true;t.textContent='Tekshirilmoqda…';ayt();try{const j=await AK.obunaTek();if(j.ochiq)return qayta();ayt(j.xato?'Telegram hozir javob bermayapti. Bir daqiqadan keyin yana bosing.':'Obuna hali ko‘rinmadi. Akkaunt ochgan Telegram’ingizdan kanalga obuna bo‘ling va yana bosing.')}catch(e){if(e.kod==401)return qayta();ayt(e.message)}finally{b=0;t.disabled=false;t.textContent='Obuna bo‘ldim'}};
-    c.onclick=async()=>{if(b)return;if(AK.qoldimi()&&!ket){ket=1;return ayt('Oxirgi yutuqlaringiz hali saqlanmagan, chiqsangiz, ular yo‘qoladi. Baribir chiqish uchun yana bir marta bosing.')}b=1;try{await AK.chiq();qayta()}catch(e){ayt(e.message)}finally{b=0}};
+    c.onclick=async()=>{if(b)return;if(AK.qoldimi()&&!ket){ket=1;return ayt('Oxirgi o‘zgarishlar hali saqlanmagan. '+yoqot()+' Baribir chiqish uchun yana bir marta bosing.')}b=1;try{await AK.chiq(1);qayta()}catch(e){ayt(e.message)}finally{b=0}};
     d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>d.showModal());d.showModal()};
   AK.ui();if(ob)AK.obunasiz(ob);else if(muz)AK.almashdi()}
