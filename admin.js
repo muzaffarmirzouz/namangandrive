@@ -8,8 +8,11 @@ export function makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G
   const ruxsat=(tur,qiymat)=>{if(!AK.yoq)AK.sora('/ruxsat',{kalit:ls(),tur,qiymat,nik:sel?L.find(p=>p[0]==sel)?.[1]||'':''}).catch(()=>{})};
   const son=s=>+String(s).replace(/\D/g,'');
   // ulanganda kalit o'zi yuboriladi
-  A.ulandi=()=>{A.ha=false;const k=ls();if(k)net.yoz({t:'a',k:'kir',c:k});ui()};
-  const ui=()=>{$('adb').hidden=$('adp').hidden=!A.ha;$('adk').hidden=A.ha;$('ada').hidden=!A.ha;$('adh').textContent=net.on?'Admin kalitini kiriting. U faqat shu qurilmada saqlanadi.':'Kalitni kiriting. Panel o‘yin boshlanganda ochiladi.';if(A.ha){pulUI();royx()}};
+  A.ulandi=()=>{A.ha=false;rad='';const k=ls();if(k)net.yoz({t:'a',k:'kir',c:k});ui()};
+  // panel hali ochilmagan bo'lsa, sababi: kalit kiritilmagan, o'yin boshlanmagan, ulanmagan yoki server to'la
+  let rad='';const nega=k=>net.on?k?rad||'Kalit tekshirilmoqda…':'Admin kalitini kiriting. U faqat shu qurilmada saqlanadi.':(k?'Kalit saqlandi. ':'Kalitni kiriting. ')+(!net.want?'Panel o‘yin boshlanganda ochiladi.':net.tola?'Server to‘la. Joy ochilishi bilan panel shu yerda o‘zi ochiladi.':'Serverga ulanmoqda, ulanishi bilan panel shu yerda o‘zi ochiladi.');
+  const ui=()=>{const k=!!ls();$('adb').hidden=!A.ha;$('adp').hidden=!A.ha&&!k;$('adk').hidden=A.ha;$('ada').hidden=!A.ha;if(!A.ha){const t=nega(k);if($('adh').textContent!=t)$('adh').textContent=t}if(A.ha){pulUI();royx()}};
+  A.holat=()=>{if(!A.ha)ui()};net.kalit=()=>ls();
   const pulUI=()=>{$('adm').textContent=fmt(save.money)+' so‘m'};
   // admin kirishi bilan hamma mashina garajida ochiladi
   const hammasi=()=>{save.sovg=GAR.map((g,i)=>i);let n=0;for(const i of save.sovg)if(!save.own.includes(i)){save.own.push(i);n++}store.set(save);return n};
@@ -19,7 +22,7 @@ export function makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G
   A.och=()=>{ui();if(!D.open)D.showModal();if(A.ha)yangila();else $('adq').focus();clearInterval(T);T=setInterval(()=>D.open?A.ha&&yangila():clearInterval(T),2500)};const yangila=()=>net.yoz({t:'a',k:'royxat'});
   $('adc').innerHTML=GAR.map((g,i)=>`<button type="button" data-i="${i}"><b>${g[1]}</b><span>${PRICE[i]?fmt(PRICE[i]):"Bepul"}</span></button>`).join('');
   $('adc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,n=GAR[i][1];if(!sel&&!confirm(`${n} hamma o‘yinchiga sovg‘a qilinsinmi?`))return;ruxsat('mashina',i);yoz({k:'mashina',id:sel,i})};
-  $('adf').addEventListener('submit',e=>{e.preventDefault();const v=$('adq').value.trim();if(v.length<20)return toast2('Kalit to‘liq emas');ls(v);$('adq').value='';if(net.on)net.yoz({t:'a',k:'kir',c:v});else toast2('Kalit saqlandi. O‘yinni boshlang, panel ochiladi.')});
+  $('adf').addEventListener('submit',e=>{e.preventDefault();const v=$('adq').value.trim();if(v.length<20)return toast2('Kalit to‘liq emas');ls(v);$('adq').value='';rad='';if(net.on)net.yoz({t:'a',k:'kir',c:v});else net.qayta();ui()});
   $('adpf').addEventListener('submit',e=>{e.preventDefault();const s=son($('adpi').value);if(!(s>=1000))return toast2('Kamida 1 000 so‘m yozing');ruxsat('pul',Math.min(s,2e9));if(yoz({k:'pul',id:sel,s:Math.min(s,2e9)}))$('adpi').value=''});$('adpi').addEventListener('input',()=>{const s=son($('adpi').value);$('adpi').value=s?fmt(Math.min(s,2e9)):''});
   $('adef').addEventListener('submit',e=>{e.preventDefault();const m=$('adei').value.trim();if(!m)return;if(yoz({k:'elon',m}))$('adei').value=''});
   // parolini unutgan o'yinchiga yangi parol: faqat shu yerda bir marta ko'rinadi, o'yinchiga egasi aytadi
@@ -37,7 +40,7 @@ export function makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G
     else if(d.o=='chiq'){ls('');A.ha=A.tinch=false;ui()}});
   for(const e of D.querySelectorAll('input'))e.addEventListener('keydown',v=>v.stopPropagation());D.querySelector('.yop').onclick=()=>D.close();$('adb').onclick=$('adp').onclick=$('ads').onclick=()=>A.och();
   // serverdan kelgan xabarlar: admin javobi va hammaga tegishli sovg'alar
-  A.xab=m=>{if(m.t=='a'){if(m.k=='ok'){A.ha=true;if(!AK.yoq&&AK.nom)AK.sora('/ruxsat',{kalit:ls(),ozim:1}).catch(()=>{});const n=hammasi();ui();if(D.open){yangila();if(n)toast2('Hamma mashina garajingizda ochildi')}else toast(n?'Admin rejimi yoqildi, hamma mashina ochiq':'Admin rejimi yoqildi')}else if(m.k=='uz'){ls('');A.ha=A.tinch=false;ui();toast('Admin kaliti almashtirilgan')}else if(m.k=='yoq'){if(/kalit/i.test(m.s)&&!A.ha)ls('');D.open?toast2(m.s):toast(m.s)}else if(m.k=='royxat'){L=m.l;royx()}else if(m.k=='yetdi')toast2(m.s?({mashina:'Mashina sovg‘a qilindi',pul:'Pul yuborildi',tamir:'Ta’mirlandi, benzin to‘ldirildi',elon:'E’lon chiqdi',vaqt:'Vaqt hammada o‘zgardi',chaqir:'Yoningizga chaqirildi',chiqar:'O‘yindan chiqarildi'}[m.a]||'Bajarildi')+(m.s>1?`: ${m.s} kishi`:''):'Hech kimga yetmadi');return}
+  A.xab=m=>{if(m.t=='a'){if(m.k=='ok'){A.ha=true;if(!AK.yoq&&AK.nom)AK.sora('/ruxsat',{kalit:ls(),ozim:1}).catch(()=>{});const n=hammasi();ui();if(D.open){yangila();if(n)toast2('Hamma mashina garajingizda ochildi')}else toast(n?'Admin rejimi yoqildi, hamma mashina ochiq':'Admin rejimi yoqildi')}else if(m.k=='uz'){ls('');A.ha=A.tinch=false;ui();toast('Admin kaliti almashtirilgan')}else if(m.k=='yoq'){if(!A.ha){if(/kalit/i.test(m.s))ls('');else rad=m.s;ui()}D.open?toast2(m.s):toast(m.s)}else if(m.k=='royxat'){L=m.l;royx()}else if(m.k=='yetdi')toast2(m.s?({mashina:'Mashina sovg‘a qilindi',pul:'Pul yuborildi',tamir:'Ta’mirlandi, benzin to‘ldirildi',elon:'E’lon chiqdi',vaqt:'Vaqt hammada o‘zgardi',chaqir:'Yoningizga chaqirildi',chiqar:'O‘yindan chiqarildi'}[m.a]||'Bajarildi')+(m.s>1?`: ${m.s} kishi`:''):'Hech kimga yetmadi');return}
     if(m.k=='mashina'&&GAR[m.i]){const bor=save.own.includes(m.i);(save.sovg??=[]).includes(m.i)||save.sovg.push(m.i);if(!bor)save.own.push(m.i);store.set(save);ich.sovga(m.i,m.n,bor)}
     else if(m.k=='pul'&&m.s>0){money(m.s);G.snd.stamp?.();toast(`${m.n} sizga ${fmt(m.s)} so‘m sovg‘a qildi`)}
     else if(m.k=='tamir'){ich.tamir();toast(`${m.n} mashinangizni tuzatib, bakni to‘ldirib berdi`)}
