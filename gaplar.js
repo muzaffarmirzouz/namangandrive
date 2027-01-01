@@ -179,7 +179,7 @@ const opa=s=>s&&s.replace(MURO,(_,p,w)=>{const y=OPA[w.toLowerCase()];return p+(
 for(const o of[...ALL.values()])if(o.r=='men')QIZ.set(o.id,L('mena',o.t.replace('birodar','aka'),o.k,o.s||''));else{const t=opa(o.t);if(t!=o.t)QIZ.set(o.id,L(o.r,t,o.k,opa(o.s||'')))}
 /* Ayol haydovchiga YPX va sud muloyimroq gapiradi: jazo va ma'nosi o'sha, faqat so'zi va ohangi boshqa. Ovoz egalari o'zgarmaydi. Shakli yuqoridagi guruhlarniki bilan bir xil */
 const yum=(o,t,r=o.r)=>{const y=L(r,t,'yum');QIZ.set(o.id,y)},YM=(A,B)=>{for(const k in B)B[k]&&(typeof B[k]=='string'?yum(A[k],B[k]):YM(A[k],B[k]))};
-YM(QOL,{tush:'Motorni o‘chiring, opa. Qo‘llaringizni ko‘tarib, sekin mashinadan tushing.',yot:'Iltimos, yerga yoting. Qo‘rqmang, sizga hech kim tegmaydi.',tur:'Endi sekin turing. Bo‘limga birga boramiz.',tushing:'Opa, mashinadan tushing, iltimos. Biz bilan bo‘limga borasiz.'});
+YM(QOL,{tush:'Motorni o‘chiring, opa. Qo‘llaringizni ko‘tarib, sekin mashinadan tushing.',yot:'Qo‘llaringizni orqangizga qiling, iltimos. Qo‘rqmang.',tur:'Yuring, opa. Bo‘limga birga boramiz.',tushing:'Opa, mashinadan tushing, iltimos. Biz bilan bo‘limga borasiz.'});
 YM(IIB,{yur:['Yuravering, opa. Shoshilmang.','Bu yerda xotirjam gaplashib olamiz.'],foto:['Devor oldiga turing, iltimos. Kameraga qarang.','Endi yoningizga buriling. Rahmat.'],
  ask:['O‘tiring, opa. Ayting-chi, nega to‘xtash talabiga bo‘ysunmadingiz?','Shuncha odamning hayoti xavf ostida qoldi. Buni tushunasiz-a?','Xo‘sh, endi nima qilamiz? O‘zingiz ayting.'],davlat:'Opa, bunaqa yurishga kim ruxsat berdi? Boshqa bunday qilmang, xo‘pmi?',
  rad:['Tushunaman, lekin buni bayonnomaga yozishim kerak.','Tushunganingiz yaxshi. Boshqa takrorlanmasin.','Bugun yetmagan bo‘lsa, ertaga yetishi mumkin. Shuni o‘ylab ko‘ring.','Mayli, unda qisqa qilamiz.'],
@@ -198,5 +198,7 @@ export const KECH=[L('ypx1','Mayli, opa, bu safar kechirdim. Ehtiyot bo‘lib ha
 let ayolmi=false;
 /** Endi aytiladigan gaplar ayol personajga moslansinmi */
 export const gapJins=g=>{ayolmi=g===2};
+/** Gapning ayol uchun varianti */
+export const juft=o=>QIZ.get(o.id)||o;
 /** Gapning shu personajga mos ko'rinishi */
 export const mos=o=>ayolmi&&o&&QIZ.get(o.id)||o;
