@@ -1,17 +1,19 @@
 // Qayta jihozlangan mashina: YPX uni taniydi, qochish yozib boriladi, bo'limda o'sha "video" ko'rsatiladi, ikkinchi marta ushlansa mashina 3 daqiqa nazoratda turadi.
 import {clamp} from './util.js';
 import {TUNG} from './gaplar.js';
-import {borMi,nurli,olinadi,UZB} from './tuning.js';
+import {nurli,olinadi,UZB} from './tuning.js';
 export const NAZ=180000,CHEK=5;
-// oddiy jihoz (disk, antenna, yopilgan raqam) yaqindan, migalka yoki sirena esa uzoqdan taniladi
+// to'xtatishga faqat migalka, sirena va antenna sabab: disk ham, raqam ham (UZB yoki yopilgani) sabab emas. Antenna yaqindan, migalka yoki sirena uzoqdan taniladi
 const KOR=46,KORM=95,HZ=.1,XOT=300;
 export function makeQoch(G){
   const {P,F,Y,D,Q,CH,W,cam,save,$,snd,OV,gapir,pick,posts,near,FINE,EN,comp,ren,hero}=G,Z=[];let zt=0,tin=8,tekshir=0,pt=12,S=null,kut=null,anim=0,naz=0,ushl=0,olin=0,xab='';
-  /* Olib qo'yilgan mashinalar: save.olg[mashina]=1. Disk yoki yopilgan raqam qolgan bo'lsa ham, unga yana migalka, sirena yoki antenna
-     o'rnatilmaguncha YPX jihoz sababli tegmaydi. Ilgari 5-martada antenna mashinada qolardi: shunday qolgani -(antenna turi) bilan belgilanadi
-     va keyingi ushlanishda, sanoqsiz, darrov olinadi */
+  /* Olib qo'yilgan mashinalar: save.olg[mashina]=1, unga yana migalka, sirena yoki antenna o'rnatilmaguncha YPX jihoz sababli tegmaydi.
+     Ilgari 5-martada antenna mashinada qolardi: shunday qolgani -(antenna turi) bilan belgilanadi va keyingi ushlanishda, sanoqsiz, darrov olinadi */
   const tun=()=>save.tun?.[save.car],belgi=()=>{const c=save.car;if(!save.olg||typeof save.olg!='object'){if(save.tq!==0)return 0;save.olg={};for(const k in save.tun||{}){const t=save.tun[k];if(!nurli(t))save.olg[k]=t?.a?-t.a:1}}
-    const t=tun(),o=save.olg[c]|0;if(o&&olinadi(t)&&(nurli(t)||o!=-t.a)){delete save.olg[c];return 0}return o},bor=()=>borMi(tun())&&belgi()<1,qoldi=()=>Math.max(0,Math.min(NAZ,(save.nz||0)-Date.now()));
+    const t=tun(),o=save.olg[c]|0;if(o&&olinadi(t)&&(nurli(t)||o!=-t.a)){delete save.olg[c];return 0}return o},bor=()=>olinadi(tun())&&belgi()<1,qoldi=()=>Math.max(0,Math.min(NAZ,(save.nz||0)-Date.now()));
+  /* Ilgari disk va yopilgan raqam ham sabab edi. Shular uchun yozilgan ogohlantirish va nazorat bir marta o'chiriladi:
+     migalka, sirena yoki antennaniki save.tq bilan birga yurgani uchun undan ajratiladi */
+  if(!save.yj){save.yj=1;save.tj=Math.min(save.tj|0,(save.tq|0)%2);if(save.nz>Date.now()&&!olinadi(tun())&&!save.olg?.[save.car])save.nz=0}
   /* ---------- Yozib borish: soniyasiga 10 marta mashina va ekipajlar o'rni ---------- */
   const yoz=dt=>{if((zt-=dt)>0)return;zt=HZ;const v=Math.hypot(P.vx,P.vz);const o=Z[Z.length-1];if(o&&Math.hypot(o.x-P.x,o.z-P.z)>14)Z.length=0;else if(o&&v<.6&&o.v<.6)return;const a=[];CH.A.forEach((q,i)=>{if(q.on&&Math.hypot(q.x-P.x,q.z-P.z)<120)a.push([i,q.x,q.y||0,q.z,q.h])});Z.push({x:P.x,y:P.y,z:P.z,h:P.h,v,a});if(Z.length>XOT)Z.shift()};
   // eng tomoshabop bo'lak: tez ketgan va ortida ekipaj ko'ringan joyi, hozirgi joydan uzoq bo'lmasin

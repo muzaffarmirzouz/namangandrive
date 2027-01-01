@@ -40,7 +40,7 @@ import {makeRent} from './ijara.js';
 import {makeShoppers} from './dokon.js';
 import {makeWash} from './moyka.js';
 import {makeServis,ulash} from './servis.js';
-import {qoy as tunQoy,chaqna,egil,borMi,yondir,tozala as tunT,UZB,uzbR,nurli,qopqoq} from './tuning.js';
+import {qoy as tunQoy,chaqna,egil,borMi,yondir,tozala as tunT,UZB,uzbR,nurli,olinadi,qopqoq} from './tuning.js';
 import {makeQoch} from './qochish.js';
 import {makeSirena} from './sirena.js';
 import {Radio,NOM as RNOM} from './radio.js';
@@ -263,7 +263,7 @@ const seen=p=>{const x=P.x-p.home.x,z=P.z-p.home.z,f=-(x*p.dx+z*p.dz),l=-x*p.dz+
 // raqami yopilgan yoki UZB raqamli mashinani radar olmaydi: 0 - oddiy raqam, 1 va 2 - yopilgan, 3 - UZB
 const rqT=()=>tunT(tunS()).r;
 // UZB raqamli mashina xodim oldidan sekin va qoida buzmay o'tsa, xodim ba'zan (ikki martadan birida) chest beradi
-function chestKor(q,w,kk){if(q.cb||!w.same||w.f<4||w.f>22||kk>=40||kk<5||P.v<0||Math.abs(P.e||0)>1.5||Y.cool>0||time-(Y.qb??-99)<20||Y.wr>0||Y.wl>0||D.st!='off'||Q.st)return;const t=tunT(tunS());if(borMi(t)&&!(nurli(t)&&!P.lights))return;q.cb=1;if(Math.random()<.5)q.ch=6}
+function chestKor(q,w,kk){if(q.cb||!w.same||w.f<4||w.f>22||kk>=40||kk<5||P.v<0||Math.abs(P.e||0)>1.5||Y.cool>0||time-(Y.qb??-99)<20||Y.wr>0||Y.wl>0||D.st!='off'||Q.st)return;const t=tunT(tunS());if(olinadi(t)&&!(nurli(t)&&!P.lights))return;q.cb=1;if(Math.random()<.5)q.ch=6}
 function chest(q,dt){let h=q.home.h;if(q.ch>0){q.ch-=dt;if(Y.st!='off'||F.on||seen(q).f<-7)q.ch=0;else h=Math.atan2(P.z-q.oz,P.x-q.ox)}if(q.mode=='idle'){const d=Math.atan2(Math.sin(h-q.oh),Math.cos(h-q.oh));if(Math.abs(d)>.002)q.oh+=d*Math.min(1,dt*6)}q.of.userData.pose(q.ch>0?'salute':'idle',0,dt)}
 function violate(v,by){Y.qb=time;if(ADM?.tinch||D.st!='off'||Q.st)return;if(Y.st=='signal'||Y.st=='chase'){if(!Y.viol.some(q=>q[0]==v[0]))Y.viol.push(v);return}if(Y.st!='off'||Y.cool>0)return;let b=by,d=1e9;if(!b)for(const p of posts){if(p.mode!='idle')continue;const e=Math.hypot(p.x-P.x,p.z-P.z);if(e<d){d=e;b=p}}
   if(!b||!by&&d>(v[0]==FINE.red[0]?240:105))return;const w=seen(b);Y.far=!w.same;Y.st='signal';Y.t=0;Y.post=b;Y.viol=[v];Y.trail=[];snd.whistle();Y.vp=YPX[posts.indexOf(b)%2];gapir(Y.vp.toxta,{fx:'kar',w:.9});OV.pre(Y.vp);OV.pre(MEN);banner('YPX: to‘xtang!',Y.far?'Yo‘lning narigi betidagi inspektor to‘xtatmoqda':'Chetga olib, mashinani to‘xtating',1)}
