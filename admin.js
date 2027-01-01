@@ -36,13 +36,13 @@ export function makeAdmin({$,net,save,store,money,fmt,toast,GAR,PRICE,ich,P,me,G
     else if(d.y=='bor'){const p=L.find(p=>p[0]==sel);if(p&&ich.bor(p[3],p[4])){D.close();toast(`${p[1]} yoniga keldingiz`)}else toast2('Hozir ko‘chib bo‘lmaydi')}
     else if(d.y=='chiqar'){if(confirm(`${nomi()} o‘yindan chiqarilsinmi? 10 daqiqa qayta kira olmaydi.`))yoz({k:'chiqar',id:sel})}
     else if(d.o=='tinch'){A.tinch=!A.tinch;b.setAttribute('aria-pressed',A.tinch);toast2(A.tinch?'YPX sizni to‘xtatmaydi':'YPX odatdagidek ishlaydi')}
-    else if(d.p){money(Math.min(+d.p,Math.max(0,9999999999-save.money)));G.snd.cash?.();pulUI();toast2(`Pulingiz: ${fmt(save.money)} so‘m`)}
+    else if(d.p){money(Math.min(+d.p,Math.max(0,9999999999-save.money)),'g');G.snd.cash?.();pulUI();toast2(`Pulingiz: ${fmt(save.money)} so‘m`)}
     else if(d.o=='chiq'){ls('');A.ha=A.tinch=false;ui()}});
   for(const e of D.querySelectorAll('input'))e.addEventListener('keydown',v=>v.stopPropagation());D.querySelector('.yop').onclick=()=>D.close();$('adb').onclick=$('adp').onclick=$('ads').onclick=()=>A.och();
   // serverdan kelgan xabarlar: admin javobi va hammaga tegishli sovg'alar
   A.xab=m=>{if(m.t=='a'){if(m.k=='ok'){A.ha=true;if(!AK.yoq&&AK.nom)AK.sora('/ruxsat',{kalit:ls(),ozim:1}).catch(()=>{});const n=hammasi();ui();if(D.open){yangila();if(n)toast2('Hamma mashina garajingizda ochildi')}else toast(n?'Admin rejimi yoqildi, hamma mashina ochiq':'Admin rejimi yoqildi')}else if(m.k=='uz'){ls('');A.ha=A.tinch=false;ui();toast('Admin kaliti almashtirilgan')}else if(m.k=='yoq'){if(!A.ha){if(/kalit/i.test(m.s))ls('');else rad=m.s;ui()}D.open?toast2(m.s):toast(m.s)}else if(m.k=='royxat'){L=m.l;royx()}else if(m.k=='yetdi')toast2(m.s?({mashina:'Mashina sovg‘a qilindi',pul:'Pul yuborildi',tamir:'Ta’mirlandi, benzin to‘ldirildi',elon:'E’lon chiqdi',vaqt:'Vaqt hammada o‘zgardi',chaqir:'Yoningizga chaqirildi',chiqar:'O‘yindan chiqarildi'}[m.a]||'Bajarildi')+(m.s>1?`: ${m.s} kishi`:''):'Hech kimga yetmadi');return}
     if(m.k=='mashina'&&GAR[m.i]){const bor=save.own.includes(m.i);(save.sovg??=[]).includes(m.i)||save.sovg.push(m.i);if(!bor)save.own.push(m.i);store.set(save);ich.sovga(m.i,m.n,bor)}
-    else if(m.k=='pul'&&m.s>0){money(m.s);G.snd.stamp?.();toast(`${m.n} sizga ${fmt(m.s)} so‘m sovg‘a qildi`)}
+    else if(m.k=='pul'&&m.s>0){money(m.s,'g');G.snd.stamp?.();toast(`${m.n} sizga ${fmt(m.s)} so‘m sovg‘a qildi`)}
     else if(m.k=='tamir'){ich.tamir();toast(`${m.n} mashinangizni tuzatib, bakni to‘ldirib berdi`)}
     else if(m.k=='elon'){const e=$('elon');e.lastElementChild.textContent=m.m;e.hidden=false;clearTimeout(A.et);A.et=setTimeout(()=>e.hidden=true,11000);G.snd.tone?.(660,0,.14,.07);G.snd.tone?.(880,.16,.2,.07)}
     else if(m.k=='vaqt')ich.vaqt(m.v);else if(m.k=='bor'){if(ich.bor(m.x,m.z))toast(`${m.n} sizni yoniga chaqirdi`)}

@@ -10,7 +10,7 @@ export function makeSovga({save,store,money,fmt,toast,snd,GAR,ich,admin,oynayapt
     // sahifa eski bo'lib, mashinani tanimasa, shu yerda to'xtaydi: qolgani sahifa yangilanganda olinadi
     for(const[id,tur,n]of j.l){if(tur=='pul')pul+=n;else if(tur=='mashina'&&GAR[n])X.push([n,save.own.includes(n)]);else break;ox=id}
     if(!ox)return;save.sov=[j.id,ox];save.sovg??=[];for(const[i]of X){if(!save.own.includes(i))save.own.push(i);if(!save.sovg.includes(i))save.sovg.push(i)}
-    pul=Math.min(pul,Math.max(0,9999999999-save.money));if(pul)money(pul);else store.set(save);ui();if(pul)N.push(['pul',pul]);for(const x of X)N.push(['mashina',...x])}
+    pul=Math.min(pul,Math.max(0,9999999999-save.money));if(pul)money(pul,'');else store.set(save);ui();if(pul)N.push(['pul',pul]);for(const x of X)N.push(['mashina',...x])}
   async function sora(){if(ketdi||AK.muz||document.hidden)return;ketdi=1;oxir=Date.now();const nom=AK.nom;try{const j=await AK.sora('/sovga',nom?{sov:save.sov}:{});if(!AK.muz&&AK.nom==nom)qabul(j)}catch{}finally{ketdi=0}}
   // e'lon va sovg'a haqidagi xabar faqat o'yin ekrani ochiqligida ko'rinadi, bir nechtasi navbat bilan chiqadi
   // o'yin boshlangandagi birinchi xabarlar (boshlash joyi) tugaguncha kutiladi
