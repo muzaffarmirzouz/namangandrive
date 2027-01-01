@@ -46,7 +46,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
   const TL=new Map;let ish=null;
   // band joylar: eski binolar, maxsus inshootlar, bog', maydonlar
   const SY=W.sites.map(s=>({x:s.x,z:s.z,c:Math.cos(s.a),n:Math.sin(s.a),w:s.t=='metan'?36:19,d:s.t=='metan'?20:16})),saytda=(x,z,m,o=0)=>{for(const s of SY){const X=x-s.x,Z=z-s.z;if(X>60||X<-60||Z>60||Z<-60)continue;const v=X*s.n+Z*s.c;if(Math.abs(X*s.c-Z*s.n)<s.w+m&&v>-s.d-m&&v<s.d+m+o)return true}return false};
-  const yopiq=(x,z,m)=>W.inPark(x,z)||W.nope(x,z,m)||saytda(x,z,m)||W.fix.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+m*.35);
+  const yopiq=(x,z,m)=>W.inPark(x,z)||W.nope(x,z,m)||saytda(x,z,m)||W.fixN(x,z,m*.35).some(f=>Math.hypot(f.x-x,f.z-z)<f.r+m*.35);
   const bandmi=(x,z,m)=>{for(const c of W.bNear(x,z)){if(c.tl||c.lo)continue;const dx=x-c.x,dz=z-c.z;if(Math.abs(dx*c.c-dz*c.s)<c.w+m&&Math.abs(dx*c.s+dz*c.c)<c.d+m)return true}return false};
   const bqosh=(t,o)=>{o.tl=1;t.col.push(o);const r=Math.hypot(o.w,o.d);for(let i=Math.floor((o.x-r)/30);i<=(o.x+r)/30;i++)for(let j=Math.floor((o.z-r)/30);j<=(o.z+r)/30;j++){const k=i*999+j;let l=W.bg.get(k);if(!l)W.bg.set(k,l=[]);l.push(o);t.cel.push(k,o)}};
   const boshat=t=>{for(let i=0;i<t.cel.length;i+=2){const l=W.bg.get(t.cel[i]);if(l){const k=l.indexOf(t.cel[i+1]);if(k>=0)l.splice(k,1)}}GRP.remove(t.g);t.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});t.bm?.map.dispose();t.bm?.dispose();t.o=1};
@@ -93,7 +93,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
       if(nr.d<Math.max(w,d)/2+4&&nr.r){const eng=()=>{let mn=9;for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1],[0,1],[0,-1],[1,0],[-1,0]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;mn=Math.min(mn,near(X,Z).d)}return mn};let mn=eng(),t=0;if(mn<-2.9)continue;
         // burilishda bir marta surish yetmaydi; uch martada ham sig'masa, bino kichrayadi
         while(mn<3.55&&t++<3){const e=.5,gx=near(x+e,z).d-near(x-e,z).d,gz=near(x,z+e).d-near(x,z-e).d,l=Math.hypot(gx,gz)||1,m=3.6-mn;x+=gx/l*m;z+=gz/l*m;mn=eng()}for(t=0;mn<.3&&t<4;t++){w*=.85;d*=.85;mn=eng()}}
-      uy(x,z,w,d,a,k,lv);bor.push([x,z,k]);if(++n%14==0)yield}
+      uy(x,z,w,d,a,k,lv);bor.push([x,z,k]);if(++n%6==0)yield}
     function uy(x,z,w,d,a,k,lv){const ar=w*d,mn=Math.min(w,d),mx=Math.max(w,d),y=W.hillMin?W.hillMin(x,z,w,d,a)||0:0,c=Math.cos(a),s=Math.sin(a),sd=R()*97,at_=(u,v)=>[x+u*c+v*s,z-u*s+v*c];let h=3;
       if(k==5){qurilish(x,z,w,d,a,y,lv);return}
       if(k==6||ar<30&&k==0){h=2.3+R()*.5;const co=DEV[R()*DEV.length|0];P.box(x,y-.1,z,w,h+.1,d,a,co,0,1);P.box(x,y+h,z,w+.35,.12,d+.35,a,TOM[R()*TOM.length|0])}
@@ -155,7 +155,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     yield;
     /* 5. nomli joylar: peshtoqdagi yozuv */
     for(const[x,y,q,ty_]of JT.get(k0)||[]){const z=-y;let b=null,bd=15;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const c of W.bNear(x+u*14,z+v*14)){if(c.h<2.5||c.lo||c.w<1.6||c.d<1.6||c.k==5||c.k==6)continue;const X=x-c.x,Z=z-c.z,e=Math.hypot(Math.max(0,Math.abs(X*c.c-Z*c.s)-c.w),Math.max(0,Math.abs(X*c.s+Z*c.c)-c.d));if(e<bd){bd=e;b=c}}
-      if(!b||W.fix.some(f=>Math.hypot(f.x-b.x,f.z-b.z)<f.r)||W.shops?.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<12))continue;let be=null,bs=1e9;for(const[nu,nv]of[[0,1],[0,-1],[1,0],[-1,0]]){const e=nu?b.w:b.d,X=b.x+nu*e*b.c+nv*e*b.s,Z=b.z-nu*e*b.s+nv*e*b.c,ox_=nu*b.c+nv*b.s,oz_=-nu*b.s+nv*b.c,a=near(X+ox_*3,Z+oz_*3).d,c=yaqin(X+ox_*3,Z+oz_*3).d,s=Math.min(a<0?9:a,c<0?9:c+2)+(hovli(X+ox_*1.6,Z+oz_*1.6)?30:0)-(nu?b.d:b.w)*.05;if(s<bs){bs=s;be=[X,Z,ox_,oz_,nu?b.d:b.w]}}
+      if(!b||W.fixN(b.x,b.z).some(f=>Math.hypot(f.x-b.x,f.z-b.z)<f.r)||W.shops?.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<12))continue;let be=null,bs=1e9;for(const[nu,nv]of[[0,1],[0,-1],[1,0],[-1,0]]){const e=nu?b.w:b.d,X=b.x+nu*e*b.c+nv*e*b.s,Z=b.z-nu*e*b.s+nv*e*b.c,ox_=nu*b.c+nv*b.s,oz_=-nu*b.s+nv*b.c,a=near(X+ox_*3,Z+oz_*3).d,c=yaqin(X+ox_*3,Z+oz_*3).d,s=Math.min(a<0?9:a,c<0?9:c+2)+(hovli(X+ox_*1.6,Z+oz_*1.6)?30:0)-(nu?b.d:b.w)*.05;if(s<bs){bs=s;be=[X,Z,ox_,oz_,nu?b.d:b.w]}}
       if(!be||b.yz>1)continue;b.yz=(b.yz||0)+1;const w=clamp(q.length*.36+1,2.6,Math.min(9,be[4]*1.8)),hh=clamp(w/(q.length*.62+1.4)*1.25,.55,1.15),col=BEL[ty_]||DKN[(x*7+y*13&1023)%DKN.length],top=(b.h-(b.y0||0))>5?4.1:(b.h-(b.y0||0))-.35;YZ.push({q,b:col[0],f:col[1],at:[be[0]+be[2]*.16,(b.y0||0)+top-hh/2+(b.yz>1?-1.2:0),be[1]+be[3]*.16,Math.atan2(be[2],be[3]),w,hh]})}
     /* 6. hammasini yig'ish */
     const cf={cf:1};add(TU,tup,{...cf,ro:0});if(MA!=TU)add(MA,may,cf);yield;add(A,asf,{...cf,ro:1});yield;add(WK,W.YM.walk,cf);add(CB,W.YM.curb,cf);add(MD,W.YM.med,cf);yield;add(MK,W.YM.mk,{...cf,ro:2});add(MY,W.YM.my,{...cf,ro:2});add(SV,suv,cf);yield;
