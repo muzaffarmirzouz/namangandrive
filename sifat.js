@@ -11,7 +11,8 @@ export function karta(n){let m;if(/SwiftShader|llvmpipe|Software/i.test(n))retur
   if(m=/Adreno[^\d]*(\d{3})/i.exec(n)){const a=+m[1];return a<540?0:a<600?(a==540?1:0):a<700?([610,612,613].includes(a)?0:a>=640&&![642,643,644].includes(a)?2:1):a==702?0:a==710||a==810?1:2}
   if(m=/Mali-G(\d+)/i.exec(n)){const a=+m[1];return a<57||a==310?0:a<76||a==510||a==615?1:a<77?1:2}
   if(/Immortalis|Xclipse 9|Mali-G9/i.test(n))return 2;if(/Mali-T|Mali-4|PowerVR|Adreno|VideoCore|Tegra/i.test(n))return 0;return 1}
-let gN=null;const gpu=()=>{if(gN!==null)return gN;let g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch{}if(!g)return gN='yoq';const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');g.getExtension('WEBGL_lose_context')?.loseContext();return gN=n};
+let gN=null;const gpu=()=>{if(gN!==null)return gN;let g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch{}// 3D vaqtincha yopiq bo'lsa, oldin bilingan videokarta nomi olinadi: aks holda kuchsiz telefonga o'rta sifat tushib qolardi
+  if(!g)return A.g||'yoq';const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');g.getExtension('WEBGL_lose_context')?.loseContext();if(!n)return A.g||'yoq';A.g=n;return gN=n};
 // protsessor tezligi: bir xil hisob necha millisoniya olishi (yangi telefonlarda 3-6, eng sekinlarida 25 dan ko'p)
 export const hisob=()=>{let best=1e9;const A=new Float64Array(4096);for(let r=0;r<4;r++){const t=performance.now();let s=r+1;for(let k=0;k<60;k++)for(let i=0;i<4096;i++){s=s*1103515245+12345&2147483647;A[i]=A[s&4095]*.5+Math.sqrt(s)*(i&3)+Math.hypot(s&255,i&255)}best=Math.min(best,performance.now()-t)}return A[7]<0?0:best};
 export function kuch(n,mem,yad,cpu){let k=karta(n);if(mem&&mem<=2||yad&&yad<=4)k=0;if(cpu>26)k=0;else if(cpu>15)k=Math.min(k,1);return k}
