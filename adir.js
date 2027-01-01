@@ -5,6 +5,7 @@ import {RES} from './data.js';
 import {TH,TB} from './relyef.js';
 import {mahK} from './mahalla.js';
 import {tepa,zinaYer,yonYol,pahDaraxt} from './pahlavon.js';
+import {OCHIQ} from './pahmetan.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 const E=`504 510 514 522 522 524 518 518 522 532 546 546 549 549 549 550 549 547 547 538 532 532 533 547 555 555 555 552
 501 505 508 512 512 514 515 515 526 543 545 545 546 548 548 548 547 547 547 543 530 530 537 547 548 548 547 546
@@ -30,7 +31,7 @@ export function planAdir(W,{roads,skip}){
   const RD=roads.flatMap(r=>r.pts.filter((p,i)=>i%4==0&&p.x>X0-120&&p.x<X1+120&&p.z>Z0-120&&p.z<Z1+120).map(p=>[p.x,p.z,r.hw])),fx=W.fix.filter(f=>!skip.includes(f)&&Math.hypot(f.x-W.fx.hill.x,f.z-W.fx.hill.z)>14&&f.x>X0-60&&f.x<X1+60&&f.z>Z0-60&&f.z<Z1+60),H=new Float32Array(NX*NZ);
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*G,z=Z0+j*G;if(W.inPark(x,z)||inS(RES,x,z))continue;const mk=mahK(x,z);if(mk<=0)continue;
     let d=1e9;for(const[a,b,hw]of RD)d=Math.min(d,Math.hypot(a-x,b-z)-hw);if(d<9)continue;
-    let k=sm(8,33,d)*sm(3,34,segD(RES,x,z))*sm(0,70,Math.min(x-X0,X1-x,z-Z0,Z1-z));for(const f of fx){if(k<=0)break;k*=sm(f.r+1,f.r+26,Math.hypot(f.x-x,f.z-z))}k*=mk;if(k<=0)continue;
+    let k=sm(8,33,d)*sm(3,34,segD(RES,x,z))*sm(0,70,Math.min(x-X0,X1-x,z-Z0,Z1-z));for(const f of fx){if(k<=0)break;k*=sm(f.r+1,f.r+26,Math.hypot(f.x-x,f.z-z))}for(const[a,b,r]of OCHIQ)k*=sm(r,r+24,Math.hypot(a-x,b-z));k*=mk;if(k<=0)continue;
     const rel=Math.max(tepa(x,z),Math.min(21,(dem(x,-z)-TB-TH(x,z))*.8+2.6));if(rel>0)H[j*NX+i]=Math.max(0,(rel+(fb(x/38,z/38)-.45)*Math.min(5,rel*.7))*k)}
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const n=j*NX+i;const x=X0+i*G,z=Z0+j*G;H[n]=zinaYer(x,z,H[n]&&H[n]*yonYol(x,z))}
   const hy=(x,z)=>{const u=(x-X0)/G,v=(z-Z0)/G;if(u<0||v<0||u>=NX-1||v>=NZ-1)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=j*NX+i;return a+b<1?H[n]+(H[n+1]-H[n])*a+(H[n+NX]-H[n])*b:H[n+NX+1]+(H[n+NX]-H[n+NX+1])*(1-a)+(H[n+1]-H[n+NX+1])*(1-b)};
@@ -43,7 +44,7 @@ export function buildAdir(W,{scene,R,at,S,near,ground,lowQ}){
   for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){if(!(hh(i,j)||hh(i+1,j)||hh(i,j+1)||hh(i+1,j+1)))continue;const a=vt(i,j),b=vt(i+1,j),d=vt(i,j+1),e=vt(i+1,j+1);id.push(a,d,b,b,d,e)}
   const g=new T.BufferGeometry();for(const[k,v,s]of[['position',p,3],['normal',n,3],['uv',uv,2],['color',c,3]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));g.setIndex(id);const o=new T.Mesh(g,std({map:ground,roughness:1,vertexColors:true},{gr:1}));o.receiveShadow=true;o.castShadow=true;scene.add(o);W.adirMax=mx;
   // yonbag'irdagi qarag'ay qatorlari va buta
-  const r=rng(303),bosh=(x,z)=>near(x,z).d>8&&!W.bNear(x,z).some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.c-dz*b.s)<b.w+2.5&&Math.abs(dx*b.s+dz*b.c)<b.d+2.5}),free=(x,z)=>bosh(x,z)&&!W.fix.some(f=>(f.x-x)**2+(f.z-z)**2<f.r*f.r*.7),L=[],B=[];
+  const r=rng(303),bosh=(x,z)=>near(x,z).d>8&&!W.bNear(x,z).some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.c-dz*b.s)<b.w+2.5&&Math.abs(dx*b.s+dz*b.c)<b.d+2.5}),free=(x,z)=>bosh(x,z)&&!OCHIQ.some(([a,b,r])=>(a-x)**2+(b-z)**2<r*r)&&!W.fix.some(f=>(f.x-x)**2+(f.z-z)**2<f.r*f.r*.7),L=[],B=[];
   for(const[id,a,b,sd]of[['B',S('B',-2030,30),S('B',-1770,82),1],['A',S('A',-1790,98),S('A',-2010,57),1],['GN',R.GN.pts[0].s+26,S('GN',-2387,330),1],['GN',R.GN.pts[0].s+26,S('GN',-2387,330),-1],['A',S('A',-2100,8),S('A',-2280,-190),1]])for(const q of[13,19.5,26,32.5])for(let s=Math.min(a,b);s<Math.max(a,b);s+=(id=='GN'?11:5.4)*(lowQ?1.7:1)){const k=at(R[id],s+r()*2,sd*(R[id].hw+q+r()*1.6)),h=W.hill(k.x,k.z);if(h>.6&&free(k.x,k.z))L.push([k.x,h-.1,k.z,.6+r()*.65,r()*6])}
   const L2=pahDaraxt(W,bosh,lowQ);L.push(...L2);
   for(let i=0;i<(lowQ?500:1500);i++){const x=X0+r()*(X1-X0),z=Z0+r()*(Z1-Z0),h=W.hill(x,z);if(h>1&&free(x,z))B.push([x,h,z,.35+r()*.8,r()*6])}

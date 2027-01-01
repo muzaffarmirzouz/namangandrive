@@ -28,7 +28,8 @@ export function qurYol(s,b,am){const y=s.yo;if(!y)return;const oq=OQ??=oldin(std
     // yo'nalish o'qi: kirishda ichkariga, chiqishda yo'lga qaraydi
     {const st=[[1.55,.34],[1.55,-.34],[3.2,0]],f=(o,q)=>p(kir>0?.55+o*.9:4.0-o*.9,u0+q*1.25*kir,h+.014),k=oV.length/3;oV.push(...f(1.7,.5),...f(1.7,-.5),...f(3.1,0),...f(0,.13),...f(0,-.13),...f(1.7,-.13),...f(1.7,.13));oI.push(k,k+2,k+1,k+3,k+6,k+5,k+3,k+5,k+4)}
     // belgi ustuni: kirishda ko'k o'q, chiqishda "kirish taqiqlangan"
-    {const q=y.E(u0-w-.9,3.1),t=y.E(u0-w+.1,3.1),a=Math.atan2(t[0]-q[0],t[1]-q[1]);G.push(new T.CylinderGeometry(.035,.045,2.7,6).toNonIndexed().translate(q[0],1.35,q[1]));const m=new T.Mesh(new T.PlaneGeometry(.72,.72),belgi()[kir>0?0:1]);b.add(m,0,q[0],2.45,q[1],0);m.rotation.y=a;m.translateZ(.05);b.col(q[0],q[1],.12,.12,2.8)}}
+    // (Paxlavon metanida kirish belgisi bordyur yonida: orqasidagi narx ustunini to'smasin)
+    {const bu=s.ro&&kir>0?1.5:.9,bo=s.ro&&kir>0?1.1:3.1,q=y.E(u0-w-bu,bo),t=y.E(u0-w-bu+1,bo),a=Math.atan2(t[0]-q[0],t[1]-q[1]);G.push(new T.CylinderGeometry(.035,.045,2.7,6).toNonIndexed().translate(q[0],1.35,q[1]));const m=new T.Mesh(new T.PlaneGeometry(.72,.72),belgi()[kir>0?0:1]);b.add(m,0,q[0],2.45,q[1],0);m.rotation.y=a;m.translateZ(.05);b.col(q[0],q[1],.12,.12,2.8)}}
   // elektr shoxobchasi hovlisi kichik: mashinalar orqaga chiqib buriladigan joy ham asfalt, gulzor emas
   if(s.t=='ev'){const u0=y.uo+y.b,u1=y.ui-y.b,N=6;for(let k=0;k<N;k++){const f=i=>u0+(u1-u0)*i/N,p=(u,o)=>{const q=y.E(u,o);return[q[0],.05,q[1]]};quad(V,I,0,p(f(k),9.4),p(f(k),3.5),p(f(k+1),3.5),p(f(k+1),9.4))}}
   if(s.nf){const p=(u,o)=>{const q=y.E(u,o);return[q[0],.035,q[1]]};quad(V,I,0,p(y.uo+y.b,5),p(y.uo+y.b,-.3),p(y.uo+y.b+6,-.3),p(y.uo+y.b+6,5))}
