@@ -2,7 +2,7 @@
 import {KLB} from './gaplar.js';
 import * as T from 'three';
 import {std0,cv,tex,rng,clamp,lerp,sm,U} from './util.js';
-import {makePerson,makeHero,bodyMat} from './people.js';
+import {makePerson,bodyMat} from './people.js';import {qahramon} from './ayol.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {Demo,Race,Game} from './oyin.js';
 const OZ=5000,H=3,HOUR=16000,TEL='99 691-91-91',VOL=.4;
@@ -180,7 +180,7 @@ export function makeClub(D){
   /* Klubdagi boshqa o'yinchilar: yurishi, o'tirishi va qo'lidagi narsasi ko'rinadi */
   const DS=new Set,JOY=[3,1,4,0,5,6,7,8];let BAND=[SEAT];const joylar=()=>{BAND=[SEAT,...[...DS].map(d=>d.s).filter(s=>s>=0)]};
   X.holat=()=>{const u=hero.userData,i=X.item?.k||0;if(X.st=='play'||X.st=='over')return{x:sx,z:sz,h:sh,v:0,o:'type',i:0};if(X.st=='bye'&&C.w)return{x:C.w[0],z:C.w[1],h:C.w[2],v:/walk/.test(u.ps)?u.pv||0:0,o:u.ps,i:0};return{x:C.x,z:C.z,h:C.h,v:C.v,o:u.ps,i}};
-  X.dost=(p,dt)=>{let d=p.kd;if(!d){const m=makeHero(D.rang(p.id)),it=new T.Mesh(IT.cup[0],std0({color:0xffffff,roughness:.45}));m.userData.giveTel();it.position.copy(hm.position);it.visible=false;m.userData.bones.find(b=>b.name=='RightHand').add(it);K.S.add(m);d=p.kd={m,it,s:-1,b:1,i:0,yo(){DS.delete(d);joylar();m.removeFromParent();it.material.dispose();p.tag.removeFromParent()}};DS.add(d)}
+  X.dost=(p,dt)=>{let d=p.kd;if(!d){const m=qahramon(D.rang(p.id),p.jins),it=new T.Mesh(IT.cup[0],std0({color:0xffffff,roughness:.45}));m.userData.giveTel();it.position.copy(hm.position);it.visible=false;m.userData.bones.find(b=>b.name=='RightHand').add(it);K.S.add(m);d=p.kd={m,it,s:-1,b:1,i:0,yo(){DS.delete(d);joylar();m.removeFromParent();it.material.dispose();p.tag.removeFromParent()}};DS.add(d)}
     let x=p.x-D.eshik[0],z=p.z-D.eshik[1],h=p.h;const o=p.o||'idle',v=Math.abs(p.v||0),i=p.kl[7]|0;
     // kompyuterda o'tirgan do'stga bo'sh joy ajratiladi, u yerdagi mijoz ko'rinmay turadi
     if(o=='type'){if(d.s<0){const s=JOY.find(j=>!BAND.includes(j));d.s=s??-1;joylar();d.b=0}if(d.s>=0)[x,z,h]=K.SE[d.s]}else if(d.s>=0){d.s=-1;joylar();d.b=0}
