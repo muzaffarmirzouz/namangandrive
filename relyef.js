@@ -3,7 +3,8 @@
 import * as T from 'three';
 import {DEM} from './relyef_data.js';
 import {nafas} from './nafas.js';
-const C=40,OX=-7600,OZ=-1560,NX=352,NZ=126,B0=500,H=new Float32Array(NX*NZ);
+import {X0,Z0,X1,Z1} from './chegara.js';
+const C=40,OX=X0,OZ=Z0,NX=(X1-X0)/C+1,NZ=(Z1-Z0)/C+1,B0=500,H=new Float32Array(NX*NZ);
 export const HS={on:{value:0},tx:{value:new T.DataTexture(H,NX,NZ,T.RedFormat,T.FloatType)},hc:{value:0},cm:new T.Matrix4};
 export const GRID={C,OX,OZ,NX,NZ};
 const st=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};

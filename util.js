@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {HS} from './relyef.js';
+import {NUR} from './chegara.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* Telefonda xotira tejash: rasm faqat kerak bo'lganda (videokartaga yuborilayotganda) chiziladi, yarim o'lchamda, so'ng darhol bo'shatiladi */
@@ -47,7 +48,7 @@ export class Tiles{constructor(){this.m=new Map()}at(x){const k=tile(x);let b=th
 
 /* ---- Umumiy yorug'lik: yuzlab ko'cha chiroqlari bitta xaritada ---- */
 export const NL=14;
-export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(-7000,-1560)},ms:{value:new T.Vector2(12800,5000)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc,sr:{value:0}};
+export const U={lampMap:{value:null},lampOn:{value:1},mm:{value:new T.Vector2(NUR.x,NUR.z)},ms:{value:new T.Vector2(NUR.w,NUR.h)},sl:{value:Array.from({length:NL},()=>new T.Vector3(0,-99,0))},sc:{value:Array.from({length:NL},()=>new T.Vector3())},night:{value:1},time:{value:0},fasl:{value:new T.Vector4(0,0,0,0)},hT:HS.tx,hOn:HS.on,hc:HS.hc,sr:{value:0}};
 // Bo'rtma va yaltirash: rasmning och-to'qligidan, devorda esa suvoq donachalaridan yuza egriligi hisoblanadi
 const bort=(f,o)=>f.replace('void main() {',`float bH=0.;vec3 pN_(vec3 p,vec3 N,float H){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(H)*r+dFdy(H)*q);float l=length(g),m=abs(d)*.75;if(l>m)g*=m/max(l,1e-12);vec3 v=abs(d)*N-g;l=length(v);return l>1e-14?v/l:N;}
 void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

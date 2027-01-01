@@ -4,7 +4,8 @@ import * as T from 'three';
 import {std,cv,tex,rng,clamp} from './util.js';
 import {tashlaG} from './siq.js';
 import {conform} from './relyef.js';
-const TS=300,X0=-7200,Y0=-3600,NT=48,PI=Math.PI;
+// bo'lak (i,j): x=X0+i*TS, y=Y0+j*TS. j manfiy ham bo'ladi (-4 gacha: janubda y=-4800), fayllari b_I_-1.js
+const TS=300,X0=-7200,Y0=-3600,NT=48,JM=-4,PI=Math.PI;
 // ixcham yig'uvchi: koordinatalar bo'lak markaziga nisbatan
 class QB{constructor(ox,oz,ex){this.ox=ox;this.oz=oz;this.ex=ex;this.n=0;this.i=[];this.cap=0;this.ni=0;this.grow(1024)}
   grow(c){const k=(o,T,s)=>{const a=new T(c*s);o&&a.set(o);return a};this.P=k(this.P,Float32Array,3);this.N=k(this.N,Int8Array,4);this.U=k(this.U,Float32Array,2);this.C=k(this.C,Uint8Array,4);if(this.ex)this.X=k(this.X,Float32Array,4);this.cap=c}
@@ -19,7 +20,7 @@ const DEV=[[.80,.74,.60],[.84,.80,.72],[.78,.66,.50],[.72,.60,.46],[.70,.74,.70]
 const BEL={ovqat:['#a51f1f','#fff'],dori:['#0f7a4a','#fff'],bank:['#12336e','#fff'],shifo:['#1b6fb3','#fff'],maktab:['#6b4218','#fff'],masjid:['#0b6b57','#f6e7b0'],idora:['#173a6b','#fff'],mehmon:['#5b2a6e','#ffe6a8'],pitak:['#e6b400','#1b1b1b'],bozor:['#c8590c','#fff'],avto:['#22262b','#ffc93a'],dam:['#0f6d78','#fff'],dokon:null},DKN=[['#c21d3f','#fff'],['#1f6f3a','#fff'],['#e0a400','#221a00'],['#1c56a5','#fff'],['#f4f1e8','#a11326'],['#d9480f','#fff'],['#2b2f36','#fff']];
 
 export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
-  const K=await import('./shahar/ichki.js'),NOM=K.NOM,H=(x,z)=>W.hill?W.hill(x,z):0,tkey=(i,j)=>i*NT+j,tx=x=>Math.floor((x-X0)/TS),ty=z=>Math.floor((-z-Y0)/TS);
+  const K=await import('./shahar/ichki.js'),NOM=K.NOM,H=(x,z)=>W.hill?W.hill(x,z):0,tkey=(i,j)=>i*NT+j-JM,tx=x=>Math.floor((x-X0)/TS),ty=z=>Math.floor((-z-Y0)/TS);
   /* ---- katta ko'chalar bo'laklarga ---- */
   const ST=new Map,put=(M,k,v)=>{let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v)};
   for(const r of roads)if(r.st)for(let i=0;i<r.pts.length-1;i++){const p=r.pts[i],q=r.pts[i+1];put(ST,tkey(tx((p.x+q.x)/2),ty((p.z+q.z)/2)),[r,i])}
@@ -165,7 +166,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     if(!bor)return;G.setIndex(null);G.setAttribute('position',new T.BufferAttribute(new Float32Array(o.p),3));G.setAttribute('normal',new T.BufferAttribute(new Int8Array(o.n),4,true));G.setAttribute('uv',new T.BufferAttribute(new Float32Array(o.u),2));G.setAttribute('color',new T.BufferAttribute(new Uint8Array(o.c),4,true));G.computeBoundingSphere();G.computeBoundingBox()}
   const TG=new T.Group;function conformMesh(m,ox,oz){TG.position.set(ox,0,oz);TG.add(m);m.matrixAutoUpdate=true;conform(TG);TG.remove(m);m.matrixAutoUpdate=false;m.updateMatrix()}
   const FAR=low?250:touch?330:560,DF=low?0:touch?190:330;let kt=0,lx=1e9,lz=1e9;
-  function rejala(x,z){const i0=tx(x-FAR),i1=tx(x+FAR),j0=ty(z+FAR),j1=ty(z-FAR);t_navbat.length=0;for(let i=Math.max(0,i0);i<=i1;i++)for(let j=Math.max(0,j0);j<=j1;j++){const cx=X0+(i+.5)*TS,cz=-(Y0+(j+.5)*TS),d=Math.hypot(Math.max(0,Math.abs(x-cx)-TS/2),Math.max(0,Math.abs(z-cz)-TS/2));if(d>FAR)continue;const p=bino(i,j);if(TL.has(tkey(i,j)))continue;if(p&&!p.b){kut=1;continue}t_navbat.push([d,i,j])}t_navbat.sort((a,b)=>a[0]-b[0]);
+  function rejala(x,z){const i0=tx(x-FAR),i1=tx(x+FAR),j0=ty(z+FAR),j1=ty(z-FAR);t_navbat.length=0;for(let i=Math.max(0,i0);i<=i1;i++)for(let j=Math.max(JM,j0);j<=j1;j++){const cx=X0+(i+.5)*TS,cz=-(Y0+(j+.5)*TS),d=Math.hypot(Math.max(0,Math.abs(x-cx)-TS/2),Math.max(0,Math.abs(z-cz)-TS/2));if(d>FAR)continue;const p=bino(i,j);if(TL.has(tkey(i,j)))continue;if(p&&!p.b){kut=1;continue}t_navbat.push([d,i,j])}t_navbat.sort((a,b)=>a[0]-b[0]);
     for(const[k,t]of TL){const d=Math.hypot(Math.max(0,Math.abs(x-t.x)-TS/2),Math.max(0,Math.abs(z-t.z)-TS/2));t.dn.visible=d<DF;if(d>FAR+140){if(ish&&ish.t==t)ish=null;boshat(t);TL.delete(k)}}}
   const t_navbat=[],och=[];let kut=0;
   const X={L,yaqin,GRP,TL,K,S,
