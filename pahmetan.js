@@ -15,7 +15,7 @@ const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),cyl=(a,b,
 // +z yo'l tomon, mashinalar +x dan kirib -x dan chiqadi. Qatorlar: z=8.2, 2.6, -3, -8.6 (shoxobcha.js)
 export function buildPahMetan(W,s,b,{lampM,lampAt,signs,low}){
   W.words??=[];b.floor(68,34,2);const q={},P=(m,...G)=>(q[m]??=[]).push(...G.map(nq));
-  const M={oq:std({color:0xf1f0eb,roughness:.5}),qizil:std({color:0xc4161c,roughness:.38}),kok:std({color:0x1c4bb0,roughness:.42}),kul:std({color:0x9da3a8,roughness:.5,metalness:.4}),qora:std({color:0x1d2025,roughness:.5,metalness:.2}),gisht:std({color:0x9c5a44,roughness:.88}),beton:std({color:0xb8b6ae,roughness:.9}),may:std({color:0x56702f,roughness:1},{sn:1}),archa:std({color:0x45652a,roughness:1,flatShading:true},{sn:1}),nur:lampM,
+  const M={oq:std({color:0xf1f0eb,roughness:.5}),qizil:std({color:0xc4161c,roughness:.38}),kok:std({color:0x1c4bb0,roughness:.42}),qorak:std({color:0x1a3377,roughness:.42}),kul:std({color:0x9da3a8,roughness:.5,metalness:.4}),qora:std({color:0x1d2025,roughness:.5,metalness:.2}),gisht:std({color:0x9c5a44,roughness:.88}),beton:std({color:0xb8b6ae,roughness:.9}),may:std({color:0x56702f,roughness:1},{sn:1}),archa:std({color:0x45652a,roughness:1,flatShading:true},{sn:1}),nur:lampM,
     ekran:W.evScr??=new T.MeshStandardMaterial({color:0x06140d,emissive:0x35ff9a,emissiveIntensity:1.6}),oyna:W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8})};
   /* ---- soyabon: ko'chaga tor tomoni qaragan, x -12.5..1.5, z -11.4..10.8, cheti dumaloq qizil ---- */
   const CX=-5.5,CZ=-.3,hw=6.15,hd=10.3,R=.85,Y=6.05,n=low?8:12;
@@ -49,10 +49,10 @@ export function buildPahMetan(W,s,b,{lampM,lampAt,signs,low}){
     // gulli temir ustunlar
     for(const u0 of[-11.5,14.5]){const[X,Z]=E(u0,6.3);for(let i=-3;i<=3;i++){const a=i*.3,l=2-.12*i*i,x=X+Math.sin(a)*l,y=.2+Math.cos(a)*l;P(i%3?i%2?'qizil':'oq':'kok',new T.CylinderGeometry(.04,.04,l,5).translate(0,l/2,0).rotateZ(-a).translate(X,.2,Z));P('qizil',new T.IcosahedronGeometry(.17,0).translate(x,y,Z));P('archa',new T.IcosahedronGeometry(.2,0).translate(x,y-.16,Z))}}}
   // narx ustuni: kirish oldida, chorraha tomondan kelayotganlarga qaraydi
-  const[NX,NZ]=s.yo.E(20,4.5);P('kok',box(.5,6.4,2.5,NX,0,NZ));b.col(NX,NZ,.3,1.25,6);
+  const[NX,NZ]=s.yo.E(20,4.5);P('qorak',box(.5,6.4,2.5,NX,0,NZ));b.col(NX,NZ,.3,1.25,6);
   for(const k in q){const o=b.add(mergeGeometries(q[k].splice(0)),M[k],0,0,0,!/nur|ekran|oyna|may/.test(k));o.receiveShadow=k!='nur'}
   /* ---- yozuvlar ---- */
   const m=word('METAN',{w:9.2,h:1.56,fg:'#1747ad',bg:'#f4f3ee',em:.55,font:'italic 900 225px "Arial Black",Arial,sans-serif'});W.words.push(m.material);b.add(m,0,CX,Y,ZF+.14,0);
-  const nm=new T.MeshStandardMaterial({map:tex(cv(256,640,(g,w,h)=>{g.fillStyle='#1b46a8';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';const y=(t,Y,f,c='#fff')=>{g.fillStyle=c;g.font=`800 ${f}px Arial,sans-serif`;g.fillText(t,w/2,Y,w*.86)};y('METAN',h*.13,70);for(const[t,k,f]of[['1 m³',.32,56],['5 200',.48,84],['so‘m',.63,50],['24/24',.78,56]]){g.fillStyle='#c4161c';g.fillRect(22,h*(k-.065),w-44,h*.13);y(t,h*k+3,f)}}),{clamp:1}),emissive:0xffffff,emissiveIntensity:1.1,roughness:.4});nm.emissiveMap=nm.map;signs.push(nm);
+  const nm=new T.MeshStandardMaterial({map:tex(cv(256,640,(g,w,h)=>{g.fillStyle='#1a3377';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';const y=(t,Y,f,c='#fff')=>{g.fillStyle=c;g.font=`800 ${f}px Arial,sans-serif`;g.fillText(t,w/2,Y,w*.86)};/* oq tomchi belgisi */g.fillStyle='#fff';g.beginPath();g.moveTo(w/2,14);g.bezierCurveTo(w/2+14,38,w/2+27,50,w/2+27,68);g.arc(w/2,68,27,0,Math.PI);g.bezierCurveTo(w/2-27,50,w/2-14,38,w/2,14);g.fill();y('METAN',h*.205,58);for(const[t,k,f]of[['1 m³',.33,54],['5 200',.48,84],['so‘m',.63,50],['24/24',.78,56]]){g.fillStyle='#c4161c';g.fillRect(22,h*(k-.065),w-44,h*.13);y(t,h*k+3,f)}}),{clamp:1}),emissive:0xffffff,emissiveIntensity:1.1,roughness:.4});nm.emissiveMap=nm.map;signs.push(nm);
   for(const e of[1,-1]){const o=new T.Mesh(new T.PlaneGeometry(2.4,6),nm);b.add(o,0,NX+e*.27,3.3,NZ,0);o.rotation.y=e*Math.PI/2}
   for(const x of[-10,0])lampAt(b,x,0,15,[1,.96,.9]);lampAt(b,10,-10,11,[1,.96,.9]);lampAt(b,24,8,14,[1,.96,.9]);lampAt(b,-25,6,12,[1,.96,.9])}
