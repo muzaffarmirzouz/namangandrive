@@ -200,6 +200,8 @@ YM(SUD,{iib:'Bu uchinchi marta. Endi ishingizni viloyat sudi ko‘radi. Xavotir 
  hukm:['Sud hukmi: eng og‘ir jazo. Katta jarima, mashina jarima maydoniga, haydash huquqi to‘xtatiladi. Afsusdaman, lekin qonun shunday.','Sud hukmi: katta jarima, mashina esa jarima maydoniga olib qo‘yiladi. To‘g‘ri tushunasiz deb umid qilaman.','Sud hukmi: jarima, haydash huquqi vaqtincha to‘xtatiladi. Ehtiyot bo‘ling.','Sud hukmi: jarima. Mashinangiz o‘zingizda qoladi, ehtiyot bo‘lib haydang.','Sud hukmi: yengil jarima va ogohlantirish. Yaxshi boring, boshqa bu yerga tushmang.']});
 /** Ayol uzr so'raganda kechirgan YPX xodimining gapi (ypx1, ypx2): har qanday qoidabuzarlikka mos */
 export const KECH=[L('ypx1','Mayli, opa, bu safar kechirdim. Ehtiyot bo‘lib haydang, oq yo‘l!','yum'),L('ypx2','Bo‘pti, opa, uzringizni qabul qildim. Boshqa qoida buzmang, oq yo‘l!','yum')];
+/* ---- Aeroport: kirishda kutib oladigan styuardessa ---- */
+export const AERO={salom:L('stu','Assalomu alaykum! Hozirda aeroportimizda qurilish ishlari ketmoqda. Bemalol aylanib, samolyotlarimizni ko‘rib chiqsangiz bo‘ladi.','xush')};
 let ayolmi=false;
 /** Endi aytiladigan gaplar ayol personajga moslansinmi */
 export const gapJins=g=>{ayolmi=g===2};

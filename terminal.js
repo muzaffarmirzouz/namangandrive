@@ -14,6 +14,10 @@ const C=Math.cos(TF.a),S=Math.sin(TF.a);
 /** mahalliy joydan dunyoga va aksincha */
 export const TL=(u,v)=>[TF.x+u*C+v*S,TF.z-u*S+v*C],TM=(x,z)=>[(x-TF.x)*C-(z-TF.z)*S,(x-TF.x)*S+(z-TF.z)*C];
 export const LOT_={u:-102,v:67,w:72,d:38};
+/** perronda turgan samolyotlar: [turi, u, v, burilish]. a - yo'lovchi, j - xususiy, v - vertolyot. Burilish -PI/2 bo'lsa burni binoga qaraydi */
+export const PARK_=[['a',-62,-118,-PI/2-.16],['a',-20,-122,-PI/2-.10],['j',12,-104,-PI/2-.35],['v',34,-103,-PI/2+.55],['j',12,-138,-PI/2-.25],['a',14,-205,-PI/2-.1]];
+/** perrondagi baland chiroq ustunlari */
+export const MACH=[[-41,-96],[-2,-150],[26,-88],[60,-92]];
 // silliq egri chiziq: [masofa, balandlik] nuqtalari orasida
 const egri=Q=>x=>{x=abs(x);let i=0;while(i<Q.length-2&&x>Q[i+1][0])i++;const a=Q[i],b=Q[i+1],p=Q[i-1]||[-b[0],b[1]],n=Q[i+2]||[2*b[0]-a[0],2*b[1]-a[1]],t=Math.min(1,Math.max(0,(x-a[0])/(b[0]-a[0]))),L=b[0]-a[0],m0=(b[1]-p[1])/(b[0]-p[0])*L,m1=(n[1]-a[1])/(n[0]-a[0])*L,q=t*t,c=q*t;return(2*c-3*q+1)*a[1]+(c-2*q+t)*m0+(3*q-2*c)*b[1]+(c-q)*m1};
 /** tom usti va oynaning ustki chizig'i */
@@ -47,8 +51,8 @@ const uya=(s,past)=>{const R=.985,p=[],quad=(a,b,c,d)=>p.push(...a,...b,...c,...
     if(n==6){const t=.10;quad(v([cx-.1-t,cy-R*.55],3.2),v([cx-.1+t,cy-R*.55],3.2),v([cx+.28+t,cy+R*.55],3.2),v([cx+.28-t,cy+R*.55],3.2))}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));return g};
 const yoy=(f,g,x0,x1,n,s,d,z)=>{const h=new T.Shape(),X=oraliq(x0,x1,n);X.forEach((x,i)=>h[i?'lineTo':'moveTo'](s*x,Math.max(0,f(x))));for(const x of X.reverse())h.lineTo(s*x,Math.max(0,g(x)));return new T.ExtrudeGeometry(h,{depth:d,bevelEnabled:false}).translate(0,0,z)};
-/** Oyna shakli: pastki chizig'i eshik ustida ko'tariladi */
-export const oynaG=v=>{const o=v<-1?-1:1,f=u=>[[o*u,OYN(u),v],[o*u,abs(u)<ESH-.01?ESHB:.12,v]],g=[oraliq(-EN,-ESH,19),oraliq(-ESH+.001,ESH-.001,4),oraliq(ESH,EN,19)].map(a=>tasma(a,f).toNonIndexed()),m=mergeGeometries(g),p=m.attributes.position,t=m.attributes.uv,n=m.attributes.normal;for(let i=0;i<p.count;i++){t.setXY(i,(p.getX(i)+EN)/126,p.getY(i)/27);n.setXYZ(i,0,0,o)}return m};
+/** Oyna shakli. L: [u0,u1,bo'lak soni,pasti,tepasi] bo'laklari, tepasi tomgacha */
+export const oynaG=(v,L)=>{const o=v<-1?-1:1,g=L.map(([a,b,n,y0,y1])=>tasma(oraliq(a,b,n),u=>[[o*u,Math.min(y1,OYN(u)),v],[o*u,y0,v]]).toNonIndexed()),m=mergeGeometries(g),p=m.attributes.position,t=m.attributes.uv,N=m.attributes.normal;for(let i=0;i<p.count;i++){t.setXY(i,(p.getX(i)+EN)/126,p.getY(i)/27);N.setXYZ(i,0,0,o)}return m};
 /** Oyna panjarasi: har 3 m da tik, har 1.5 m da yotiq ingichka tirgak */
 export const panjara=(v,past)=>{const g=[],o=v<-1?-1:1,z=v+o*.06;for(let u=-EN;u<=EN+.1;u+=3){const b=abs(u)<ESH-.1?ESHB:0;g.push(box(.10,OYN(u)-b,.16,u,b,z))}for(let y=1.5;y<23;y+=past?3:1.5){let a=null;for(let u=-EN;u<=EN+.1;u+=1.5){const ok=OYN(u)>y&&!(y<ESHB&&abs(u)<ESH);if(ok&&a===null)a=u;if((!ok||u>EN-.1)&&a!==null){const e=ok?u:u-1.5;if(e>a)g.push(new T.BoxGeometry(e-a,.07,.1).translate((a+e)/2,y,z));a=null}}}g.push(box(2*ESH+.6,.3,.3,0,ESHB,z));return mergeGeometries(g)};
 // Oyna rasmi: kunduzi osmon aksi, kechasi ichki qavatlar yorug'i
@@ -58,11 +62,11 @@ const oynaR=()=>{const H=(y,h)=>h-y/27*h,map=tex(cv(1024,256,(g,w,h)=>{const q=g
       g.fillStyle='rgba(8,12,18,.85)';for(let i=0;i<=42;i++)g.fillRect(i*w/42-.8,0,1.6,h);for(let j=0;j<18;j++)g.fillRect(0,j*h/18-.5,w,1)}),{clamp:1});return{map,em}};
 
 export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
-  const R_=oynaR();Object.assign(M,{tW:std({color:0xe9eaec,roughness:.42}),tU:std({color:0xe6e5e1,roughness:.5,emissive:new T.Color(1,.62,.26),emissiveIntensity:0}),tB:std({color:0x33261f,emissive:new T.Color(.20,.085,.026),emissiveIntensity:0,roughness:.5,metalness:.35,side:2,map:tex(cv(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#8d8d8d';for(let i=0;i<8;i++)g.fillRect(i*16,0,1.5,128);g.fillRect(0,0,128,1.5)}))}),tR:std({color:0x8a7767,roughness:.62,metalness:.15,map:tex(cv(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#b9b4ae';for(let i=0;i<8;i++)g.fillRect(i*16,0,2.2,128);g.fillRect(0,0,128,2)}))}),
+  const R_=oynaR();Object.assign(M,{tW:std({color:0xe9eaec,roughness:.42}),tU:std({color:0xe6e5e1,roughness:.5,emissive:new T.Color(.42,.235,.085),emissiveIntensity:0}),tB:std({color:0x33261f,emissive:new T.Color(.20,.085,.026),emissiveIntensity:0,roughness:.5,metalness:.35,side:2,map:tex(cv(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#8d8d8d';for(let i=0;i<8;i++)g.fillRect(i*16,0,1.5,128);g.fillRect(0,0,128,1.5)}))}),tR:std({color:0x8a7767,roughness:.62,metalness:.15,map:tex(cv(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#b9b4ae';for(let i=0;i<8;i++)g.fillRect(i*16,0,2.2,128);g.fillRect(0,0,128,2)}))}),
     tG:std({map:R_.map,roughness:.10,metalness:.35,emissive:0xffffff,emissiveMap:R_.em,emissiveIntensity:0}),tS:std({color:0x3c5a26,roughness:1,map:tex(cv(64,64,g=>{const r=rng(3);g.fillStyle='#9a9a9a';g.fillRect(0,0,64,64);for(let i=0;i<420;i++){g.fillStyle=`rgba(${r()<.5?'255,255,210':'20,40,10'},.55)`;g.fillRect(r()*64,r()*64,3,2)}}))}),tP:std({color:0x5d6a78,roughness:.45,metalness:.4}),tK:std({color:0x10161d,roughness:.12,metalness:.5,emissive:0xe8a860,emissiveIntensity:0}),
     gulz:std({map:tex(cv(256,64,(g,w,h)=>{g.fillStyle='#33511f';g.fillRect(0,0,w,h);const r=rng(12);for(let i=0;i<520;i++){g.fillStyle=['#c8402a','#e8842c','#f3efe6','#e9c33b','#5d8a35','#3f6a28'][r()*6|0];g.beginPath();g.arc(r()*w,r()*h,1.6+r()*1.8,0,7);g.fill()}})),roughness:.95}),suvz:new T.MeshStandardMaterial({color:0x0b4a5e,roughness:.06,metalness:.1,emissive:0x1fa8d8,emissiveIntensity:.5})});
   M.tL=new T.MeshStandardMaterial({color:0xb9b2a4,emissive:new T.Color(6,3.9,1.7),emissiveIntensity:0});W.jwin.push(M.tG,M.tK,M.tL,M.tU,M.tB);W.waters?.push(M.suvz);
-  const o=site(TF.x,TF.z,TF.a,1500),X={L:TL,M:TM,g:o.g,uz:[],tav:[]};W.terminal=X;
+  const o=site(TF.x,TF.z,TF.a,1500),X={L:TL,M:TM,g:o.g,uz:[],tav:[]};W.terminal=X;/* perronga mahalla ko'chasi, devor va maysazor chizilmaydi */W.perron=(x,z)=>{const[u,v]=TM(x,z);return u>-98&&u<80&&v<-79&&v>-172||abs(u-10)<62&&v<=-172&&v>-235};
   const UU=oraliq(-66.5,66.5,76),OQ=-82;
   // tom: usti, qalin cheti, ostki jigarrang qoplamasi va undagi ikki yorug' chiziq
   const P=(u,y,v)=>[u,y,v],ost=(u,v)=>{const t=v>0?v/12:v<-CHQ?(-CHQ-v)/(-CHQ-OQ):0;return OYN(u)+(TOM(u)-1.05-OYN(u))*t};
@@ -71,7 +75,7 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
   const ostT=(a,b)=>o.P('tB',tasma(UU,u=>[P(u,ost(u,a),a),P(u,ost(u,b),b)],6,6));ostT(11.98,0);ostT(-CHQ,OQ+.02);for(const s of[-1,1])o.P('tB',tasma([63,64.75,66.5],q=>[P(s*q,OYN(q),0),P(s*q,OYN(q),-CHQ)],6,6));
   for(const v of[2.2,10.6]){const g=tasma(UU,u=>[P(u,ost(u,v)-.06,v),P(u,ost(u,v+.28)-.06,v+.28)]);o.P('tL',g,teskari(g.clone()))}
   // old va orqa oyna, yon devorlar
-  const oG=oynaG(0),oB=oynaG(-CHQ),mG=(g,m,sh)=>{const q=new T.Mesh(g,m);q.castShadow=!!sh;q.receiveShadow=true;o.g.add(q);return q};X.uz.push(mG(oG,M.tG,1),mG(oB,M.tG,1));X.oG=oG;X.oB=oB;
+  const E3=(U0,n,y)=>[[-U0,-ESH,n,.12,y],[-ESH,ESH,4,ESHB,y],[ESH,U0,n,.12,y]],mG=(g,m,sh)=>{const q=new T.Mesh(g,m);q.castShadow=!!sh;q.soya=sh;q.receiveShadow=true;o.g.add(q);return q};X.uz.push(mG(oynaG(0,E3(EN,19,99)),M.tG,1),mG(oynaG(-CHQ,E3(33,9,5.4)),M.tG));mG(oynaG(-CHQ,[[-EN,EN,42,5.4,99],[-EN,-33,10,.12,5.4],[33,EN,10,.12,5.4]]),M.tG,1);
   o.P('tP',panjara(0,lowQ),panjara(-CHQ,1));o.P('tW',box(126,.12,.4,0,0,0),box(126,.12,.4,0,0,-CHQ));
   for(const s of[-1,1]){const y=OYN(63);o.P('tW',box(.4,y,CHQ-12,s*EN,0,-45.3));o.P('tK',box(.44,y,12,s*EN,0,-6));for(const h of[2,7.2,12.8])o.P('tK',box(.5,2.6,CHQ-18,s*EN,h,-46.5));for(let v=0;v>=-12;v-=3)o.P('tP',box(.52,y,.1,s*EN,0,v));for(let h=3;h<y;h+=3)o.P('tP',box(.52,.07,12,s*EN,h,-6));
     // yon tomondagi past qism
@@ -89,7 +93,10 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
   const Y={font:'700 150px Arial,Helvetica,sans-serif'};o.word('NAMANGAN INTERNATIONAL AIRPORT',{w:43.4,h:2.3,fg:'#eef0fb',em:1.9,...Y},.1,13.17,.28);o.word('UZBEKISTAN',{w:8,h:1.25,fg:'#d9d3c6',em:1.5,...Y},.75,17.7,.28);o.word('Airports',{w:10.8,h:2.5,fg:'#e6e7f5',em:1.7,...Y},-.55,16.2,.28);
   {const t=tex(cv(256,256,(g,w)=>{g.clearRect(0,0,w,w);g.translate(128,128);g.strokeStyle=g.fillStyle='#d8b25c';g.lineWidth=9;for(const r of[116,84]){g.beginPath();g.arc(0,0,r,0,7);g.stroke()}for(let i=0;i<20;i++){g.save();g.rotate(i*PI/10);g.beginPath();g.arc(0,-100,8,0,7);g.fill();g.restore()}g.rotate(PI/4);g.beginPath();g.ellipse(0,0,8,58,0,0,7);g.fill();g.beginPath();g.moveTo(0,-20);g.lineTo(58,22);g.lineTo(58,33);g.lineTo(0,14);g.lineTo(-58,33);g.lineTo(-58,22);g.fill();g.beginPath();g.moveTo(0,36);g.lineTo(22,54);g.lineTo(22,61);g.lineTo(0,54);g.lineTo(-22,61);g.lineTo(-22,54);g.fill()}),{clamp:1}),m=new T.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,emissive:0xffffff,emissiveMap:t,emissiveIntensity:1.5,roughness:.4,metalness:.3});m.userData.em=1.6;W.words.push(m);const q=new T.Mesh(new T.PlaneGeometry(3.9,3.9),m);q.position.set(7.6,16.73,.28);o.g.add(q)}
   for(const[u,v,w,d,h]of TOSIQ)o.col(u,v,w,d,h);
-  for(let u=-54;u<=54;u+=12)o.lamp(u,4,15,[1,.80,.52]);for(let u=-54;u<=54;u+=18){o.lamp(u,-10,17,[1,.84,.60]);o.lamp(u,-21,15,[1,.84,.60])}for(const v of[-38,-54,-70])for(const u of[-24,-8,8,24])o.lamp(u,v,14,[1,.86,.64]);
+  for(const[u,v]of MACH){o.col(u,v,.4,.4,8);o.lamp(u,v-6,30,[1,.94,.82])}for(const[u,v]of[[-62,-120],[-20,-124],[14,-205],[12,-138]])o.lamp(u,v,26,[.9,.9,.86]);
+  // samolyot atrofida yuriladi, ostidan o'tilmaydi: gavda, dvigatel va g'ildiraklar to'siq
+  for(const[t,u,v,h]of PARK_){const c=Math.cos(h),n=Math.sin(h),q=(x,z,w,d,y=3)=>{const p=TL(u+x*c+z*n,v-x*n+z*c);W.bAdd({x:p[0],z:p[1],w:w/2,d:d/2,c:Math.cos(TF.a+h),s:Math.sin(TF.a+h),h:y})};if(t=='a'){q(-1,0,33,2.6,6);for(const s of[-1,1]){q(3.6,s*5.75,4.8,2.2);q(-1.3,s*3.4,1.2,1.2)}q(12.65,-4.9,1.8,6.2)}else if(t=='j'){q(-.4,0,17,1.9);for(const s of[-1,1])q(-1.2,s*4.6,2.2,7)}else{q(-1,0,10,2.3);q(-8.5,0,3.4,.6)}}
+  for(let u=-48;u<=48;u+=16)o.lamp(u,5,11,[.72,.56,.36]);for(let u=-54;u<=54;u+=18){o.lamp(u,-10,17,[1,.84,.60]);o.lamp(u,-21,15,[1,.84,.60])}for(const v of[-38,-54,-70])for(const u of[-24,-8,8,24])o.lamp(u,v,14,[1,.86,.64]);
 
   /* ---------- Bino oldi: yo'lka, piyoda o'tish joyi, to'siq ustunchalar ---------- */
   o.floor('pav',140,17,0,8.4,.012,3);o.floor('pav',12,54,69,-20,.011,3);o.floor('pav',12,54,-69,-20,.011,3);for(let v=18;v<24.6;v+=1)o.floor('line',4.2,.5,0,v,.035);for(const u of[-26,26])for(let v=18;v<24.6;v+=1)o.floor('line',3.4,.5,u,v,.035);
@@ -120,3 +127,20 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
    for(const u of[-24,0,24]){o.P('steel',cyl(.08,.13,8,u0+u,0,v0+6.7,8));o.P('lamp',box(1.6,.12,.3,u0+u,8,v0+6.7));o.lamp(u0+u,v0+6.7,24,[1,.92,.78]);o.col(u0+u,v0+6.7,.3,.3,5)}
    o.g.parent.add(parkedCars(L))}
   o.done();return o}
+
+/** O'yin tomoni: eshiklar, ichki zal va samolyotlarni yaqinlashganda yuklash, styuardessaning kutib olishi */
+export function makeTer(G){const X=G.W.terminal,{P,F}=G,J={ich:false,I:null,S:null,odam:()=>J.I&&J.yaqin?J.I.O.filter(a=>a.ps!='sit').map(a=>a.m):[]};if(!X)return{ich:false,tick(){},act(){return null},odam:()=>[]};
+  // ikki bo'lak: [modul, yaqinlashganda yuklanadigan masofa, olib tashlanadigan masofa]. Telefonda kechroq yuklanadi, ertaroq bo'shaydi
+  const low=G.low,Q={I:['./terminal_ich.js',low?95:150,low?170:260],S:['./samolyot.js',low?230:380,low?330:520]},H={},kut={I:0,S:0},nom=G.W.joylar?.find(q=>q.n=='Namangan aeroporti');let t0=0,salom=0;
+  const ol=k=>{if(J[k]||H[k]||kut[k]>0)return;H[k]=1;import(Q[k][0]).then(async m=>{const i=m.ichYasa({scene:G.scene,low,X});try{await G.tayyor?.()}catch{}H[k]=0;J[k]=i;if(k=='I')oyna(1)}).catch(e=>{H[k]=0;kut[k]=8;console.error(e)})};
+  // ichki zal tayyor bo'lsa oynalar shaffof bo'ladi, aks holda osmon aksi va yorug' oynalar surati turadi
+  const oyna=b=>{for(const q of X.uz){q.eski??=q.material;q.material=b?J.I.on:q.eski;q.castShadow=!b&&!!q.soya;q.renderOrder=b?4:0}};
+  J.act=()=>{if(!F.on||!J.I||!J.ich||G.gapda())return null;const m=J.I.mez.position,[u,v]=TM(F.x,F.z);return Math.hypot(u-m.x,v-m.z)<2.6?{t:'Styuardessani tinglash',f:()=>ayt()}:null};
+  const ayt=()=>{const m=J.I.mez.position;G.gapir([G.SALOM],{n:'Styuardessa',at:TL(m.x,m.z)});salom=1;t0=0};
+  J.tick=dt=>{const M=F.on?F:P,d=Math.hypot(M.x-TL(0,-40)[0],M.z-TL(0,-40)[1]),[u,v]=TM(M.x,M.z);for(const k of['I','S']){if(kut[k]>0)kut[k]-=dt;if(d<Q[k][1]+40)ol(k);else if(d>Q[k][2]+40&&J[k]){if(k=='I')oyna(0);J[k].off();J[k]=null}}
+    J.ich=F.on&&abs(u)<EN&&v<-.1&&v>-CHQ+.1;if(nom)nom.yop=J.ich;J.yaqin=F.on&&d<90;if(d<170)X.eshik(dt,F.on?F.x:1e6,F.on?F.z:1e6);t0+=dt;
+    if(J.I){const gap=salom&&t0<1+(G.uz?.(G.SALOM)||7)&&G.gapda();J.I.tick(dt,J.ich,u,v,gap);
+      // har kirgan odamga bir marta: ostonadan o'tganda salomlashadi. Chiqib, 40 metrdan uzoqlashib qaytsa, yana kutib oladi
+      if(salom&&!J.ich&&d>95)salom=0;if(!salom&&J.ich&&v>-9&&abs(u)<9&&!G.gapda()&&!F.ride)ayt()}
+    J.S?.tick?.(dt,u,v)};
+  return J}
