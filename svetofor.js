@@ -38,7 +38,10 @@ export const SVET=[
  {p:[24,13],s:[['q8',2910,-2205.9,1,0],['q9',2889,-2183.8,1,0],['q119',2883.5,-2198.8,1,1]]},// Marg'ilon x Fidoiy
  {p:[26,12],s:[['q7',4699.3,-2469.9,1,0],['q6',4665,-2465.7,1,0],['q124',4695.8,-2454.9,-1,1]]},// Boburshoh x G'ofur G'ulom
  {p:[26,12],s:[['q0',-2611,-2728.2,1,0],['q1',-2583.3,-2743.6,1,0],['q104',-2608,-2748.4,-1,1]]},// Janubiy aylanma x Do'stlik
- {p:[28,12],s:[['q45',1820,-146,1,0],['q44',1847,-103,1,0]]}];// Xamrox x Zarqaynar (Zarqaynar ichki ko'cha: ikkinchi faza piyodalarga)
+ {p:[28,12],s:[['q45',1820,-146,1,0],['q44',1847,-103,1,0]]},// Xamrox x Zarqaynar (Zarqaynar ichki ko'cha: ikkinchi faza piyodalarga)
+ {p:[26,14],s:[['q187',1502,1682,1,0],['q188',1546,1700.5,1,0],['q189',1534,1670.5,-1,1]]},// Shimoliy aylanma x Go'zal
+ {p:[26,12],s:[['q187',1323,1668.5,1,0],['q188',1366,1681.5,1,0],['q190',1324,1707,-1,1]]},// Shimoliy aylanma x Balandarik
+ {p:[28,12],s:[['q52',1722,1416.3,0,0]]}];// shifoxona darvozasi oldidagi o'tish joyi
 export const GR0=12;
 
 /* ---------- Chizish ----------
