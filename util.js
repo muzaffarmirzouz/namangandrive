@@ -55,7 +55,7 @@ void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_frag
     {float kd=1.-smoothstep(${SF>1?'35.,90.':'18.,45.'},vViewPosition.z);vec3 wn=inverseTransformDirection(normal,viewMatrix);float H_=bH,gs_=0.;
 #ifdef USE_MAP
      float lu_=dot(sampledDiffuseColor.rgb,vec3(.3,.59,.11));${o.bp==1?'H_+=lu_*.010;':''}
-     ${o.win?`float gd=(1.-smoothstep(.03,.16,lu_));gs_=gd;gd*=1.-night;roughnessFactor=mix(roughnessFactor,.14,gd);metalnessFactor=mix(metalnessFactor,.75,gd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.32,.38),gd);`:''}
+     ${o.win?`float gd=(1.-smoothstep(.03,.16,lu_));${o.win==2?'/* to\'q, lekin ko\'kimtir bo\'lmagan devor oyna emas */gd*=smoothstep(.004,.014,sampledDiffuseColor.b-sampledDiffuseColor.r);':''}gs_=gd;gd*=1.-night;roughnessFactor=mix(roughnessFactor,.14,gd);metalnessFactor=mix(metalnessFactor,.75,gd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.32,.38),gd);`:''}
 #endif
      ${o.fas?'gs_=bG;':''}
      ${SF>1&&!o.wet&&!o.gr?`vec2 gp=abs(wn.y)>.7?vWP.xz:vec2(vWP.x*wn.z-vWP.z*wn.x,vWP.y);float gf=1.-smoothstep(.012,.05,max(fwidth(gp.x),fwidth(gp.y))),g1=fn_(gp*7.),g2=fn_(gp*26.);H_+=(g1*.0042+g2*.0022)*gf*(1.-gs_);float g3=fn_(gp*.9)*.6+g1*.4;roughnessFactor*=.90+.20*g3;diffuseColor.rgb*=.965+.07*g3;`:''}
