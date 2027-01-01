@@ -33,7 +33,7 @@ export function gitara(low){
   {const l=[];for(let i=0;i<6;i++){const y=(i-2.5)*.0098,r=.0005+(5-i)*.00013;l.push(rang(new T.CylinderGeometry(r,r,.653,4).rotateZ(E).translate(.216,y,.0185),i<3?'#d8dde0':'#c79a5a'));const x=.575+(i%3)*.045,b=(i<3?-1:1)*.021,A=V(.542,y,.0175),B=V(x,b,.004-(x-.55)*.20),d=B.clone().sub(A),t=new T.CylinderGeometry(r,r,d.length(),4);t.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));const m=A.add(B).multiplyScalar(.5);l.push(rang(t.translate(m.x,m.y,m.z),'#cfd3d6'))}G.add(new T.Mesh(mergeGeometries(l),std0({vertexColors:true,roughness:.25,metalness:.55,emissive:0x2a2a26})))}
   return G}
 
-// qo'shiq maromi: bir zarb taxminan yarim soniya
+// qo'shiq maromi: bir zarb taxminan yarim soniya (har qo'shiqniki qamoq.js dan keladi)
 const ZARB=.5085,AKK=[.455,.395,.355,.430];
 export function makeHofiz(low){
   const m=makePerson({mahkum:1,skin:'#b88a66',hair:'#ffffff'}),g=gitara(low);m.add(g);const B={};for(const b of m.userData.bones)B[b.name]=b;
@@ -52,7 +52,7 @@ export function makeHofiz(low){
   const oT=V(.4,.9,.3),oQ=new T.Quaternion,cT=V(.3,1,-.4),cQ=new T.Quaternion,nT=V(),nQ=new T.Quaternion,OP=V(-.45,-.25,1).normalize(),CP=V(-.15,-1,-.45).normalize();
   let t=0,bx=0,by=0,bor=0,ch=.42;
   // holat: 'kut' - gitarani quchoqlab o'tiribdi, 'gap' - gapiryapti, 'chal' - kuylayapti (s - qo'shiqning soniyasi). qara: suhbatdosh tomon (gavdaga nisbatan burchak)
-  m.userData.hofiz=(holat,dt,s=0,qara=0,past=0)=>{t+=dt;const k0=bor?Math.min(1,dt*7):1,z=s/ZARB,ku=holat=='chal';bor=1;m.userData.pose('sit',0,dt);
+  m.userData.hofiz=(holat,dt,s=0,qara=0,past=0,zarb=ZARB)=>{t+=dt;const k0=bor?Math.min(1,dt*7):1,z=s/zarb,ku=holat=='chal';bor=1;m.userData.pose('sit',0,dt);
     const te=ku?Math.sin(z*Math.PI/2):Math.sin(t*.7)*.35,sh=ku?Math.pow(Math.abs(Math.cos(z*Math.PI/2)),3):0;
     bx+=((ku?qara*.35+Math.sin(s*.37)*.28:qara*.8)-bx)*Math.min(1,dt*3);by+=((ku?(Math.sin(s*.23)>.2?.20:.02):holat=='gap'?.14+Math.sin(t*3.3)*.05:past?-.12:.10)-by)*Math.min(1,dt*3);
     B.Spine.rotation.set(te*.030,0,-.09);B.Spine1.rotation.set(te*.030,bx*.12,-.05);B.Spine2.rotation.set(te*.015,bx*.13,-.02);B.Neck.rotation.set(-te*.04,bx*.32,.05+by*.4);B.Head.rotation.set(-te*.05+(ku?.03:0),bx*.43,.06+by*.6-sh*.045);

@@ -19,7 +19,7 @@ export class Radio{
   joy(){const L=this.royx(),p=((this.hozir()-this.sh)%this.U+this.U)%this.U;let i=L.length-1;while(i>0&&this.T[i]>p)i--;return[i,p-this.T[i]]}
   // ovoz yo'li: ikki pleyer navbat bilan + tezkor xabar uchun uchinchisi
   tayyor(){if(this.e||!this.s.a)return!!this.e;const a=this.s.a;this.lp=a.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=18000;this.lp.Q.value=.4;this.g=a.createGain();this.g.gain.value=0;this.lp.connect(this.g);this.g.connect(this.s.mus);this.mg=a.createGain();this.mg.connect(this.lp);
-    this.e=[0,1,2].map(k=>{const el=new Audio();el.preload='auto';el.playsInline=true;const n=a.createMediaElementSource(el),g=a.createGain();n.connect(g);g.connect(k<2?this.mg:this.lp);el.G=g;el.onerror=()=>{if(el.src&&!el.src.startsWith('data:')&&el.nom){el.xato=1}};return el});{const el=new Audio();el.preload='auto';el.playsInline=true;const n=a.createMediaElementSource(el),g=a.createGain();g.gain.value=0;n.connect(g);g.connect(this.s.m);this.qo={el,g,on:0}}this.c=0;return true}
+    this.e=[0,1,2].map(k=>{const el=new Audio();el.preload='auto';el.playsInline=true;const n=a.createMediaElementSource(el),g=a.createGain();n.connect(g);g.connect(k<2?this.mg:this.lp);el.G=g;el.onerror=()=>{if(el.src&&!el.src.startsWith('data:')&&el.nom){el.xato=1}};return el});{const el=new Audio();el.preload='auto';el.playsInline=true;const n=a.createMediaElementSource(el),g=a.createGain();g.gain.value=0;n.connect(g);g.connect(this.s.m);this.qo={el,g,on:0};/* yuklanmay qolsa, 5 soniyadan keyin qayta urinadi */el.onerror=()=>{const n=el.nom;if(n)setTimeout(()=>{if(el.nom==n)el.nom=''},5000)}}this.c=0;return true}
   // telefon brauzerlari pleyerni faqat bosish paytida ochadi
   och(){if(!this.tayyor()||this.ochiq)return;this.ochiq=1;for(const el of this.e){el.src=SIL;el.play()?.catch(e=>{if(e?.name=='NotAllowedError')this.ochiq=0})}{const el=this.qo.el;if(!el.nom){el.src=SIL;el.play()?.catch(()=>{})}}}
   set(i){this.i=i?1:0;if(!this.i){this.toxta();this.navbat=null}else{this.och();this.k=-1}this.onUI()}
@@ -56,7 +56,7 @@ export class Radio{
     const q=this.navbat,h=this.hozir(),z=this.e[2];if(this.zon){if(z.ended||z.xato||h>this.zon){this.zon=0;z.pause();this.duck(0);this.onUI()}}
     else if(q){if(h>q.oxir)this.navbat=null;else if(h>q.vaqt&&v>.9&&!this.band()&&el.nom?.[0]!='y'){this.navbat=null;this.bo[q.n]=h;this.duck(1);this.yukla(z,q.n,S+q.n+'.mp3');this.chal(z);this.zon=h+D.d[q.n]+3;this.onUI()}}}
   /* Qamoqxonadagi hofizning qo'shig'i: radiodan alohida pleyer. t - hozir qo'shiqning qaysi soniyasi (soat bo'yicha, kameradagilarda bir xil), v - balandligi. t<0: to'xtaydi */
-  hofizOl(url){if(!this.tayyor())return;const el=this.qo.el;if(el.nom!=url){el.nom=url;el.src=url;el.load()}}
+  hofizOl(url){if(!this.tayyor())return;const el=this.qo.el;if(el.nom!=url){el.nom=url;el.src=url;el.load();this.qo.s=this.qo.p=0}}
   hofiz(t,v=1){const q=this.qo;if(!q||!this.s.a)return;const now=this.s.a.currentTime,ms=performance.now(),el=q.el;
     if(t<0){if(q.on){q.on=0;q.g.gain.setTargetAtTime(0,now,.22);clearTimeout(q.T);q.T=setTimeout(()=>{if(!q.on)el.pause()},1100)}return}
     if(!q.on){q.on=1;clearTimeout(q.T);q.s=0;q.p=0}

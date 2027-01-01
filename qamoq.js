@@ -13,8 +13,10 @@ export const daq=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return`${Math.floor
 const X0=-2.1,X1=2.1,Z0=-6,DX0=.35,DX1=1.25,DH=2.02,YZ0=.3,YZ1=2.7,YX=8.8;
 // o'tiradigan joylar: [x, z, qaraydigan tomoni, karavotmi]
 const JOY=[[-1.52,-4.3,0,1],[1.52,-4.3,Math.PI,1],[-1.52,-5.15,0,1],[1.52,-5.15,Math.PI,1],[1.12,-2.32,0,0],[1.12,-2.84,0,0]];
-// hofiz deraza oldida, eshikka qarab o'tiradi. DAV - qo'shiqning davomiyligi (soniya)
-const HX=0,HZ=-5.0,DAV=209,QOSH='./qoshiq/onajon.mp3',QNOM='Mahmud Qarshi: Ox onajon';
+// hofiz deraza oldida, eshikka qarab o'tiradi
+const HX=0,HZ=-5.0;
+// qo'shiqlari: f - fayl, n - nomi, d - davomiyligi (soniya), z - maromi (bir zarb, soniya). Yangisi faqat oxiriga qo'shiladi: tartib raqami kameradoshlarga uzatiladi
+const QOSH=[{f:'onajon',n:'Mahmud Qarshi: Ox onajon',d:209,z:.5085},{f:'onajon1990',n:'Majit Qarshi: Ox onajon',d:216.5,z:.4635},{f:'jononajon',n:'Buxarskiy: Jon onajon',d:238.7,z:.5315}],QU=i=>`./qoshiq/${QOSH[i].f}.mp3`;
 // karavotlar: [x, to'shak balandligi]. 0, 1 - pastki, 2, 3 - yuqori
 const KAR=[[-1.67,.50],[1.67,.50],[-1.67,1.50],[1.67,1.50]];
 
@@ -219,17 +221,23 @@ export function makeQamoq(D){
     const band=new Set(oldin.map(p=>p.kl[7]|0));if(band.has(X.joy)){X.joy=[0,1,2,3].find(j=>!band.has(j))??0;if(X.yot)X.yot=null}
     if(X.kt>3&&(X.xar||!net.enabled))X.eski=1}
   /* ---------- Qo'shiq: kameradagilarning hammasida bir vaqtda, soat bo'yicha ketadi. X.q - boshlangan payti ----------
-     Boshlangan vaqt o'yinchi belgisida uzatiladi (360 soniyalik aylanada), server hech narsa bilmaydi */
+     Boshlangan vaqt o'yinchi belgisida uzatiladi (360 soniyalik aylanada), server hech narsa bilmaydi.
+     Qaysi qo'shiqligi belgining burchak o'rnida: 1, 2, 3 - hozir aytilayotgani, -1, -2, -3 - oxirgi eshitgani (eski sahifalar bu o'rinni o'qimaydi).
+     Navbat: har safar keyingisi, ketma-ket bir xili ham, kameradoshlar hozirgina eshitgani ham takrorlanmaydi. Oxirgisi qurilmada saqlanadi */
   const hoz=()=>performance.now()/1000,kuy=()=>X.q&&(X.st=='ich'||X.st=='suh'&&X.k==6),ch=t=>(t%360+360)%360;
-  const boshla=(t0=hoz())=>{X.q=t0;D.hofiz.hofizOl(QOSH);if(hoz()-t0<2)toast(QNOM)},toxta=()=>{X.yoq=X.q;X.q=0;D.hofiz.hofiz(-1)};
+  const N=QOSH.length;X.i=0;try{X.oxi=parseInt(localStorage.getItem('nd_hofiz'))}catch{}if(!(X.oxi>=0&&X.oxi<N))X.oxi=Math.random()*N|0;
+  const qi=p=>{const i=Math.round(p.kl[5]||0)-1;return i>0&&i<N?i:0},keyingi=()=>{const b=new Set(boshqalar().map(p=>-Math.round(p.kl[5]||0)-1));for(let k=1;k<N;k++){const i=(X.oxi+k)%N;if(!b.has(i))return i}return(X.oxi+1)%N};
+  const boshla=(i=keyingi(),t0=hoz())=>{X.q=t0;X.ol=1;X.i=X.oxi=i;try{localStorage.setItem('nd_hofiz',i)}catch{}D.hofiz.hofizOl(QU(i));if(hoz()-t0<2)toast(QOSH[i].n)},toxta=()=>{X.yoq=X.q;X.q=0;D.hofiz.hofiz(-1)};
   function qoshiq(dt){const t=hoz();
-    if(net.on)for(const p of boshqalar()){const v=p.kl[6]||0;if(p.qx===v)continue;p.qx=v;if(v<=0)continue;const el=ch(t+net.off/1000-(v-.1)*100),s=t-el;if(el<DAV-3&&!(X.q&&s<X.q+2)&&!(X.yoq&&Math.abs(s-X.yoq)<2))boshla(s)}
-    if(X.q&&t-X.q>=DAV){X.yoq=X.q;X.q=0;D.hofiz.hofiz(-1)}
+    if(net.on)for(const p of boshqalar()){const v=p.kl[6]||0,i=qi(p),k=v>0?v+i*10:0;if(p.qx===k)continue;p.qx=k;if(!k)continue;const el=ch(t+net.off/1000-(v-.1)*100),s=t-el;/* ikki kishi bir paytda boshqa-boshqa qo'shiq so'rasa, oldin kirganiniki qoladi */if(el<QOSH[i].d-3&&(!X.q||s>=X.q+2||i!=X.i&&s>X.q-2&&p.id<net.id)&&!(X.yoq&&Math.abs(s-X.yoq)<2))boshla(i,s)}
+    // oldindan faqat navbatdagi bitta qo'shiq yuklanadi, kameradoshlarniki ma'lum bo'lgach
+    if(X.q)D.hofiz.hofizOl(QU(X.i));else if(!X.ol&&X.t>2.5){X.ol=1;D.hofiz.hofizOl(QU(keyingi()))}
+    if(X.q&&t-X.q>=QOSH[X.i].d){X.yoq=X.q;X.q=0;D.hofiz.hofiz(-1)}
     // suhbat, nazoratchi yoki kameradosh gapirsa, qo'shiq pasayadi
     if(kuy()){let g=0;for(const p of net.pl.values())if(p.kd&&p.talk&&!net.muted.has(p.id)){g=1;break}X.gt=g?t+.9:X.gt||0;D.hofiz.hofiz(t-X.q,OV.now||gapda()?.22:t<X.gt?.30:1)}else D.hofiz.hofiz(-1);
     // hofizning o'zi: yaqin turgan odamga qaraydi
-    const a=Math.atan2(C.z-HZ,C.x-HX),qr=clamp(Math.atan2(Math.sin(E-a),Math.cos(E-a)),-1.1,1.1);hof.userData.hofiz(X.gp?'gap':kuy()?'chal':'kut',dt,X.q?t-X.q:0,qr,X.otir||X.yot)}
-  X.belgi=m=>maxsus(34,m.x,m.z,0,kuy()?ch(X.q+(net.on?net.off/1000:0))/100+.1:0,X.joy,X.eski?1:0);
+    const a=Math.atan2(C.z-HZ,C.x-HX),qr=clamp(Math.atan2(Math.sin(E-a),Math.cos(E-a)),-1.1,1.1);hof.userData.hofiz(X.gp?'gap':kuy()?'chal':'kut',dt,X.q?t-X.q:0,qr,X.otir||X.yot,QOSH[X.i].z)}
+  X.belgi=m=>{const k=kuy(),e=maxsus(34,m.x,m.z,0,k?ch(X.q+(net.on?net.off/1000:0))/100+.1:0,X.joy,X.eski?1:0);e[5]=k?X.i+1:-X.oxi-1;return e};
   X.holat=()=>{const u=hero.userData;if(X.st=='yol'&&X.t<8.4)return{x:.8,z:1.2,h:-E,v:0,o:'idle',i:0};if(X.yot)return{x:KAR[X.joy][0],z:-4.6,h:E,v:0,o:'yot',i:0};return{x:C.x,z:C.z,h:C.h,v:X.otir?0:C.v,o:X.otir?'sit':u.ps,i:0}};
   X.dost=(p,dt)=>{const l=p.b[p.b.length-1],T_=p.tag;if(!p.kl||kamera(l.x,l.z)!=X.kam){p.kd?.yo();p.kd=null;T_.visible=false;return}
     const x=p.x-X.eshik[0],z=p.z-X.eshik[1],o=p.o||'idle',v=Math.abs(p.v||0),j=clamp(p.kl[7]|0,0,3);if(z>.1){T_.visible=false;if(p.kd)p.kd.m.visible=p.kd.iz.visible=false;return}
@@ -238,7 +246,7 @@ export function makeQamoq(D){
     d.x=x;d.z=z;d.o=o;const bz=o=='yot'?-5.3:z,bx=o=='yot'?KAR[j][0]:x,R=Math.hypot(cam.position.x-bx,cam.position.y-hy,cam.position.z-bz-OZ),s=Math.max(.13,R/17);if(T_.parent!=X.K.S)X.K.S.add(T_);T_.visible=X.st!='yol';T_.material.depthTest=false;T_.position.set(bx,Math.min(2.75,hy+.49*s),bz+OZ);T_.scale.set(2.7*s,1.316*s,1)};
   /* ---------- Kirish va chiqish ---------- */
   // kirib: 1 - suddan, nazoratchi olib keladi; 0 - o'yinga qayta kirdi, muddat davom etyapti
-  X.enter=kirib=>{const K=sahna();X.on=true;X.t=0;X.st=kirib?'yol':'ich';X.sh=0;X.k=0;X.yot=X.otir=null;X.eski=0;X.xar=net.on&&net.far?1:0;X.tuy=0;X.bir=0;X.gp=0;X.q=X.yoq=0;for(const p of net.pl.values())p.qx=undefined;D.hofiz.hofizOl(QOSH);X.cool=3;X.mt=0;X.w0=X.n0=null;X.joy=Math.random()*4|0;joyla(net.on?tanla():0);
+  X.enter=kirib=>{const K=sahna();X.on=true;X.t=0;X.st=kirib?'yol':'ich';X.sh=0;X.k=0;X.yot=X.otir=null;X.eski=0;X.xar=net.on&&net.far?1:0;X.tuy=0;X.bir=0;X.gp=0;X.q=X.yoq=0;for(const p of net.pl.values())p.qx=undefined;X.ol=0;X.cool=3;X.mt=0;X.w0=X.n0=null;X.joy=Math.random()*4|0;joyla(net.on?tanla():0);
     Object.assign(C,kirib?{x:-5.4,z:1.35,h:0,v:0}:{x:.55,z:-2.6,h:E,v:0});F.cy=kirib?-E:-E;F.vy=0;F.lt=0;X.snap=1;K.ES.rotation.y=0;K.ES.userData.tq.rotation.x=0;
     K.S.environment=scene.environment;K.S.environmentIntensity=.10;rpass.scene=K.S;ren.toneMappingExposure=1;K.S.add(hero);hero.visible=true;hero.rotation.set(0,0,0);naz.visible=!!kirib;document.body.classList.add('klub');document.body.classList.toggle('cine',!!kirib);OV.pre(QAM);OV.pre(HOF);
     if(!kirib){C.h=-E;gapir([QAM.qayt],{fx:'xona',w:.9});X.tuy=4.5}X.step(.016)};
@@ -299,7 +307,7 @@ export function makeQamoq(D){
     const mik=net.on&&!net.live&&DS.size?{t:'Mikrofonni yoqish',f:()=>D.mik()}:null;
     if(X.yot){X.act={t:'Turish',f:tur};X.b=mik}
     else if(X.otir){X.act={t:'Turish',f:tur};X.b=X.otir[3]?{t:'Yotish',f:()=>{X.yotJ=X.otir;X.otir=null;X.yot=1;X.snap=1;F.cy=E;F.vy=.1}}:mik}
-    else{const s=JOY.filter(j=>!band(j)).map(j=>[Math.hypot(C.x-j[0]-Math.cos(j[2])*(j[3]?.5:-.45),C.z-j[1]),j]).sort((a,b)=>a[0]-b[0])[0];if(Math.hypot(C.x-.8,C.z+.35)<.75)X.act={t:'Eshikni taqillatish',f:taqil};else if(Math.hypot(C.x-HX,(C.z-HZ-1.0)*.8)<.90)X.act=X.q?{t:'Qo‘shiqni to‘xtatish',f:toxta}:{t:'Qo‘shiq so‘rash',f:()=>{if(gapda())return;X.yoq=0;for(const p of net.pl.values())p.qx=undefined;gapir([HOF.qosh],{fx:'xona',cb:()=>{if(X.on&&X.st=='ich'&&!X.q)boshla()}})}};else if(s&&s[0]<.8)X.act={t:'O‘tirish',f:()=>{X.otir=s[1];X.snap=1;F.cy=s[1][2];F.vy=0;F.lt=3}};X.b=mik}
+    else{const s=JOY.filter(j=>!band(j)).map(j=>[Math.hypot(C.x-j[0]-Math.cos(j[2])*(j[3]?.5:-.45),C.z-j[1]),j]).sort((a,b)=>a[0]-b[0])[0];if(Math.hypot(C.x-.8,C.z+.35)<.75)X.act={t:'Eshikni taqillatish',f:taqil};else if(Math.hypot(C.x-HX,(C.z-HZ-1.0)*.8)<.90)X.act=X.q?{t:'Qo‘shiqni to‘xtatish',f:toxta}:{t:'Qo‘shiq so‘rash',f:()=>{if(gapda())return;X.yoq=0;for(const p of net.pl.values())p.qx=undefined;if(!boshqalar().some(p=>p.kl[6]>0))D.hofiz.hofizOl(QU(keyingi()));gapir([HOF.qosh],{fx:'xona',cb:()=>{if(X.on&&X.st=='ich'&&!X.q)boshla()}})}};else if(s&&s[0]<.8)X.act={t:'O‘tirish',f:()=>{X.otir=s[1];X.snap=1;F.cy=s[1][2];F.vy=0;F.lt=3}};X.b=mik}
     /* kamera */
     if(X.yot){const[x,y]=KAR[X.joy],cv=Math.cos(F.vy||0);cp.set(x-Math.sign(x)*.10,y+.36,-5.25+OZ);ct.set(cp.x+Math.cos(F.cy)*cv,cp.y+Math.sin(F.vy||0),cp.z+Math.sin(F.cy)*cv);hero.visible=false;CP.copy(cp);CT.copy(ct)}
     else{const ca=Math.cos(F.cy),sa=Math.sin(F.cy),yo=X.otir?.62:1,sol=(x,z)=>{for(const c of X.K.cols)if(c[4]>1.7&&x>c[0]-.1&&x<c[1]+.1&&z>c[2]-.1&&z<c[3]+.1)return 1;return 0};let d=.06;for(;d<(X.otir?2.6:1.95);d+=.08)if(sol(C.x-ca*(d+.08)-sa*.18,C.z-sa*(d+.08)+ca*.18))break;const yq=d<.7,vy=F.vy||0,tez=performance.now()-(F.ms??-1e4)<300;if(yq){d=X.otir?-.06:-.04}
