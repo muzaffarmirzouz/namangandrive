@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {std,tex,cv,rng} from './util.js';
 import {PI,HP,GR,box,cyl,beam,joy,tosh,qopla,devorAtlas,yozuvAtlas,dastgoh,blok,uy} from './jihoz.js';
-const MAS=joy(2898.5,-2161,257),OQU=joy(2867,-2181,74),OMB=joy(2842,-2117.5,75),MEG=joy(2617,-1654,58),CHV=joy(2611.5,-1611.5,58),ART=joy(2562,-1534.5,330),ARN=joy(2536.6,-1551,330),ARM=joy(2582.7,-1555.8,57),SSH=joy(2496,-1490.5,149),
+const MAS=joy(2901.8,-2159.7,257),OQU=joy(2864,-2170.4,74),OMB=joy(2842,-2117.5,75),MEG=joy(2617,-1654,58),CHV=joy(2611.5,-1611.5,58),ART=joy(2562,-1534.5,330),ARN=joy(2536.6,-1551,330),ARM=joy(2582.7,-1555.8,57),SSH=joy(2496,-1490.5,149),
   SOL=joy(2511.8,-1453.4,59),QAN=joy(2487,-1412.5,59),UJ=joy(2457,-1362.5,59),KI=joy(2505,-1402,59),DAR=joy(2571,-1410,195),GG=joy(2485,-1290,239),SHA=joy(2399,-1113,255),KI2=joy(2415,-1179,239);
 // bog' ichi: katta binolar (kinoteatr, Yoshlar markazi) o'z joyida qoladi
 const BOG=(()=>{const o=[],r=rng(61),Q=(P,y)=>{for(let i=1;i<P.length;i++)if(y<=P[i][1])return P[i-1][0]+(P[i][0]-P[i-1][0])*(y-P[i-1][1])/(P[i][1]-P[i-1][1]);return P.at(-1)[0]};

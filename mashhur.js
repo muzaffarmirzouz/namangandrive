@@ -49,7 +49,7 @@ export const LM=[
  {k:'bino',x:-4385,y:-1290,w:27,d:38,a:81,sh:1,fl:5,s:'hotel',n:'ISTIQLOL MEHMONXONASI',can:1,tx:1},
  {k:'bino',x:-4660,y:-1259,w:47,d:43,a:81,sh:1,fl:4,s:'hotel',n:'S-NAMANGAN HOTEL',tx:1,own:1},
  {k:'bino',x:-4735,y:-1241,w:66,d:40,a:173,fl:2,s:'glass',n:'AVTOSALON'},
- {k:'bino',x:-4746,y:-1117,w:78,d:62,a:169,fl:2,s:'cream',n:'HILOL BAZMLAR SAROYI',por:8,tx:1}];
+ {k:'bino',x:-4727,y:-1113,w:54,d:54,a:169,fl:2,s:'cream',n:'HILOL BAZMLAR SAROYI',por:8,tx:1}];
 const PI=Math.PI,nq=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!='position'&&k!='normal'&&k!='uv')g.deleteAttribute(k);return g};
 // old tomonini eng yaqin yo'lga qaratadi
 export function planLM(rd){for(const l of LM){const a0=l.a*PI/180;let W=l.w,D=l.d,A=a0;if(l.sh){[W,D]=[D,W];A+=PI/2}const f=a=>rd(l.x+Math.sin(a)*(D/2),-l.y+Math.cos(a)*(D/2));let c=[A,A+PI];if(l.k=='madrasa'||l.k=='masjid')c.push(A+PI/2,A-PI/2);c=c.map(a=>[f(a),a]).sort((p,q)=>p[0]-q[0]);l.W=W;l.D=D;l.A=c[0][1];l.z=-l.y;l.road=c[0][0]}
