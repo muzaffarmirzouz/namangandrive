@@ -2,7 +2,7 @@ import * as T from 'three';
 import {HS} from './relyef.js';
 import {NUR} from './chegara.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+export function rng(s){const f=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};/** ketma-ketlikdagi joy: o'qish, yoki z joydan n qadam narigi joyga o'tish */f.joy=(z,n=0)=>z===undefined?s:(s=z+Math.imul(0x6D2B79F5,n)|0);return f}
 /* Telefonda xotira tejash: rasm faqat kerak bo'lganda (videokartaga yuborilayotganda) chiziladi, yarim o'lchamda, so'ng darhol bo'shatiladi */
 export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').matches;
 // telefonda tiniqlik darajasi: 1 - to'liq, 0 - xotira yetmay qolgan qurilmalar uchun
