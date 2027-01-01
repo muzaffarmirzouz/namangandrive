@@ -31,7 +31,7 @@ function tag(id){const col=rang(id),c=document.createElement('canvas');c.width=3
     g.fillStyle=col;g.beginPath();g.arc(x+26,28,8,0,7);g.fill();g.beginPath();g.arc(x+26,54,14,Math.PI,0);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+48,38,w-62-(talk?38:0));if(talk){const X=x+w-44;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};s.userData.qayta=()=>{k=''};return s}
 
 export class Net{
-  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.muted=new Map();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.tks=0;this.sig=400;this.xona=Q.get('xona')||'';if(/^taksi(-\d+)?$/i.test(this.xona))this.xona=''/* bu nom taksi serveriniki: unga havola bilan emas, Taksi tugmasi orqali kiriladi */}
+  constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.jon=0;this.muted=new Map();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.tks=0;this.sig=400;this.xona=Q.get('xona')||'';if(/^taksi(-\d+)?$/i.test(this.xona))this.xona=''/* bu nom taksi serveriniki: unga havola bilan emas, Taksi tugmasi orqali kiriladi */}
   // Taksi serveri: o'yin serveridagi alohida xona. U yerda boshqa o'yinchilarning mashinasi to'siq emas (game.js), shuning uchun hech kim urib ketolmaydi
   get taksi(){return !!this.tks&&!this.xona}
   // taksi serveri ham sig kishidan oshmaydi (umumiy shahar kabi): oxirgi kelganlar keyingisiga o'tadi (taksi, taksi-2, ...)
@@ -40,19 +40,21 @@ export class Net{
   otish(v){this.tks=v;if(this.on&&this.ws.readyState==1){this.clear();this.hello();this.kut=1/* javob kelguncha eski joydagilar chizilmaydi */}this.ui()}
   join(name){if(!this.enabled)return;this.name=name;this.want=true;if(!this.ws)this.open();else if(this.on)this.hello()}
   leave(){this.want=false;this.mic(false);this.ws?.close();this.clear()}
-  hello(){this.kt=performance.now();this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||(this.tks>1?'taksi-'+this.tks:this.tks?'taksi':''),q:this.raqam||'',b:2,c:this.chipta?.()||''}));this.nom=new Map();this.sah=new Map()}
+  hello(){this.kt=performance.now();this.oxS='';this.far=null;this.ws.send(JSON.stringify({t:'in',n:this.name,r:this.xona||(this.tks>1?'taksi-'+this.tks:this.tks?'taksi':''),q:this.raqam||'',b:2,c:this.chipta?.()||'',...(this.tola&&this.kalit?.()?{k:this.kalit()}:{})/* server to'la bo'lsa, o'yin egasiga alohida joy bor */}));this.nom=new Map();this.sah=new Map()}
   // serverda hozir nechta odam o'ynayapti (o'yinga kirmasdan)
   async soni(){if(!URL_)return 0;const r=await fetch(URL_.replace(/^ws/,'http'));const j=await r.json();return this.jami=j.online|0}
   open(){let ws;try{ws=new WebSocket(URL_)}catch{return this.fail()}this.ws=ws;ws.binaryType='arraybuffer';ws.onopen=()=>this.hello();ws.onerror=()=>{};
-    ws.onclose=e=>{if(this.ws!=ws)return;const was=this.on,t0=this.tola;this.tola=e.code==1013;this.ws=null;this.on=false;this.clear();this.ui();if(this.tola&&!t0&&this.want)this.toast('Onlayn joylar to‘la. Joy bo‘shashi bilan o‘zi ulanadi.');if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
+    ws.onclose=e=>{if(this.ws!=ws)return;const was=this.on,t0=this.tola;this.jon=0;this.tola=e.code==1013;this.ws=null;this.on=false;this.clear();this.ui();if(this.tola&&!t0)setTimeout(()=>this.tola&&this.want&&!this.kalit?.()&&this.toast('Server to‘la, hozircha yakka o‘ynayapsiz. Joy bo‘shashi bilan o‘zi ulanadi.'),6200)/* o'yin boshidagi xabarlar tugagach, aks holda ular ustidan yozib yuboradi */;if(was&&this.want)this.toast('Onlayn aloqa uzildi, qayta ulanmoqda');if(this.want)this.fail()};
     ws.onmessage=e=>{if(typeof e.data!='string'){const u=new Uint8Array(e.data);return u[0]==255&&u[1]==255?this.kut||this.kadr(new DataView(e.data)):this.voice(u)}let m;try{m=JSON.parse(e.data)}catch{return}
-      if(m.t=='hi'){this.kut=0;this.id=m.id;this.now0=m.now;this.on=true;this.tola=false;this.retry=0;this.off=m.now-performance.now();for(const id of this.muted.keys())ws.send(JSON.stringify({t:'m',id,on:1}));this.ui()}else if(m.t=='w')this.world(m);else if(m.t=='n')for(const[id,n,r]of m.l)this.nom.set(id,[n,r]);else if(m.t=='e')for(const[id,s]of m.l)s?this.sah.set(id,s):this.sah.delete(id);else if(m.t=='a'||m.t=='sov'||m.t=='x')this.xab?.(m)}}
+      if(m.t=='hi'){this.kut=0;this.id=m.id;this.now0=m.now;this.on=true;if(this.tola&&!this.kalit?.())this.toast('Joy bo‘shadi, onlaynga ulandingiz');this.tola=false;this.retry=0;this.off=m.now-performance.now();for(const id of this.muted.keys())ws.send(JSON.stringify({t:'m',id,on:1}));this.ui()}else if(m.t=='j'){this.jon=m.n|0;this.ui()}/* hamma shaharlardagi jami odam */else if(m.t=='w')this.world(m);else if(m.t=='n')for(const[id,n,r]of m.l)this.nom.set(id,[n,r]);else if(m.t=='e')for(const[id,s]of m.l)s?this.sah.set(id,s):this.sah.delete(id);else if(m.t=='a'||m.t=='sov'||m.t=='x')this.xab?.(m)}}
   // o'yinchilar haqidagi xabar: militsiya sahnasi va so'roq paytida ekranga chiqmaydi
   xabar(s){if(!this.jim?.())this.toast(s)}
   yoz(o){if(this.on&&this.ws.readyState==1){this.ws.send(JSON.stringify(o));return true}return false}
   // mening mashinamdagi yo'lovchilar
   yolovlar(){return[...this.pl.values()].filter(p=>p.yl&&p.yl.d==this.id)}
-  fail(){clearTimeout(this.rt);this.rt=setTimeout(()=>this.want&&!this.ws&&this.open(),Math.min(this.tola?10000:30000,2000*2**this.retry++)*(.8+Math.random()*.4))}
+  fail(){clearTimeout(this.rt);this.rt=setTimeout(()=>this.want&&!this.ws&&this.open(),Math.min(this.tola?this.kalit?.()?3000:10000:30000,2000*2**this.retry++)*(.8+Math.random()*.4))}
+  // navbatni kutmasdan hozir ulanib ko'rish (admin kaliti kiritilganda)
+  qayta(){if(!this.want||this.on)return;clearTimeout(this.rt);this.retry=0;if(!this.ws)this.open()}
   clock(){return this.on?(performance.now()+this.off)/1000:null}
   hamma(){const o=new Map(this.far||[]);for(const p of this.pl.values()){const b=p.b[p.b.length-1],k=performance.now()-(this.ut||0)<400&&p.x!==undefined?p:b;if(b)o.set(p.id,{id:p.id,n:p.n,x:k.x,z:k.z,h:k.h,q:p.q||0})}return this.on?[...o.values()]:[]}
   clear(){this.far=null;for(const p of this.pl.values())this.drop(p);this.pl.clear();this.online=0}
@@ -116,7 +118,7 @@ export class Net{
      Quloqchinda (AirPods va boshqa Bluetooth) aks-sado yo'q, lekin Safari mikrofon chastotasi o'yinnikidan farq qilsa buzuq yoki jim tovush beradi:
      shuning uchun u mikrofon chastotasida ochilgan alohida ovoz tizimida o'qiladi. */
   async mic(on){if(!on){this.micN=(this.micN||0)+1;this.uz();this.live=false;this.ui();return}
-    if(!this.on){this.toast('Avval onlayn aloqa ulanishi kerak');return}if(!navigator.mediaDevices?.getUserMedia){this.toast('Mikrofon faqat https manzilda ishlaydi');return}
+    if(!this.on){this.toast(this.tola?'Server to‘la. Mikrofon onlaynga ulanganingizda ishlaydi.':'Avval onlayn aloqa ulanishi kerak');return}if(!navigator.mediaDevices?.getUserMedia){this.toast('Mikrofon faqat https manzilda ishlaydi');return}
     const n=this.micN=(this.micN||0)+1;
     try{const r=await this.ula(n,true);if(!r)return;this.live=true;this.toast(r=='q'?'Mikrofon yoqildi. Yaqiningizdagilar ovozingizni eshitadi.':'Mikrofon yoqildi. Yaqiningizdagilar faqat ovozingizni eshitadi, o‘yin tovushi sizda pasayib turadi.')}
     catch(e){if(n!=this.micN)return;this.uz();this.live=false;this.toast(e.name=='NotAllowedError'?'Mikrofonga ruxsat berilmadi':'Mikrofonni yoqib bo‘lmadi')}this.ui()}
