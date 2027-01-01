@@ -39,7 +39,7 @@ import {makeRent} from './ijara.js';
 import {makeShoppers} from './dokon.js';
 import {makeWash} from './moyka.js';
 import {makeServis,ulash} from './servis.js';
-import {qoy as tunQoy,chaqna,egil,borMi,yondir,tozala as tunT,UZB,uzbR} from './tuning.js';
+import {qoy as tunQoy,chaqna,egil,borMi,yondir,tozala as tunT,UZB,uzbR,nurli} from './tuning.js';
 import {makeQoch} from './qochish.js';
 import {makeSirena} from './sirena.js';
 import {Radio,NOM as RNOM} from './radio.js';
@@ -255,14 +255,19 @@ const Y={st:'off',t:0,post:null,viol:[],cool:0,trail:[],warn:0};
 const FINE={speed:[['Tezlikni oshirish',100000],['Tezlikni keskin oshirish',200000]],red:['Qizil chiroqda o‘tish',150000],wrong:['Qarama-qarshi yo‘nalishda yurish',250000],flee:['To‘xtash talabiga bo‘ysunmaslik',300000],tun:['Mashinani noqonuniy qayta jihozlash',300000]};
 // inspektorga nisbatan holat: f oldinda qancha masofa bor, same o'z tomonimi
 const seen=p=>{const x=P.x-p.home.x,z=P.z-p.home.z,f=-(x*p.dx+z*p.dz),l=-x*p.dz+z*p.dx,k=Math.cos(P.h)*p.dx+Math.sin(P.h)*p.dz;return{f,l,k,same:k*Math.sign(P.v||1)>.35&&l>-15&&l<6}};
-function violate(v,by){if(ADM?.tinch||D.st!='off'||Q.st)return;if(Y.st=='signal'||Y.st=='chase'){if(!Y.viol.some(q=>q[0]==v[0]))Y.viol.push(v);return}if(Y.st!='off'||Y.cool>0)return;let b=by,d=1e9;if(!b)for(const p of posts){if(p.mode!='idle')continue;const e=Math.hypot(p.x-P.x,p.z-P.z);if(e<d){d=e;b=p}}
+// raqami yopilgan yoki UZB raqamli mashinani radar olmaydi: 0 - oddiy raqam, 1 va 2 - yopilgan, 3 - UZB
+const rqT=()=>tunT(tunS()).r;
+// UZB raqamli mashina xodim oldidan sekin va qoida buzmay o'tsa, xodim ba'zan (ikki martadan birida) chest beradi
+function chestKor(q,w,kk){if(q.cb||!w.same||w.f<4||w.f>22||kk>=40||kk<5||P.v<0||Math.abs(P.e||0)>1.5||Y.cool>0||time-(Y.qb??-99)<20||Y.wr>0||Y.wl>0||D.st!='off'||Q.st)return;const t=tunT(tunS());if(borMi(t)&&!(nurli(t)&&!P.lights))return;q.cb=1;if(Math.random()<.5)q.ch=6}
+function chest(q,dt){let h=q.home.h;if(q.ch>0){q.ch-=dt;if(Y.st!='off'||F.on||seen(q).f<-7)q.ch=0;else h=Math.atan2(P.z-q.oz,P.x-q.ox)}if(q.mode=='idle'){const d=Math.atan2(Math.sin(h-q.oh),Math.cos(h-q.oh));if(Math.abs(d)>.002)q.oh+=d*Math.min(1,dt*6)}q.of.userData.pose(q.ch>0?'salute':'idle',0,dt)}
+function violate(v,by){Y.qb=time;if(ADM?.tinch||D.st!='off'||Q.st)return;if(Y.st=='signal'||Y.st=='chase'){if(!Y.viol.some(q=>q[0]==v[0]))Y.viol.push(v);return}if(Y.st!='off'||Y.cool>0)return;let b=by,d=1e9;if(!b)for(const p of posts){if(p.mode!='idle')continue;const e=Math.hypot(p.x-P.x,p.z-P.z);if(e<d){d=e;b=p}}
   if(!b||!by&&d>(v[0]==FINE.red[0]?240:105))return;const w=seen(b);Y.far=!w.same;Y.st='signal';Y.t=0;Y.post=b;Y.viol=[v];Y.trail=[];snd.whistle();Y.vp=YPX[posts.indexOf(b)%2];gapir(Y.vp.toxta,{fx:'kar',w:.9});OV.pre(Y.vp);OV.pre(MEN);banner('YPX: to‘xtang!',Y.far?'Yo‘lning narigi betidagi inspektor to‘xtatmoqda':'Chetga olib, mashinani to‘xtating',1)}
 const ACC=new T.Vector3;
 let ketN=0;function ypx(dt){Y.cool-=dt;const p=Y.post;
   for(const q of posts){if(q.rd)q.rd.visible=Math.hypot(q.home.x-P.x,q.home.z-P.z)<230;const act=q==p&&Y.st!='off',fl=act||q.mode!='idle';const k=performance.now()/1000*2.6%1;q.pc.userData.bar.forEach((m,i)=>m.emissiveIntensity=fl?((k<.5)==(i==0)&&(k*8%1)<.6?14:.2):((k*.5%1<.25)==(i==0)?2.2:.1));
     const seen=Math.hypot(q.x-P.x,q.z-P.z)<230;q.pc.visible=q.of.visible=seen&&q.mode!='chase';if(!seen||q.mode=='chase')continue;setObj(q.pc,q.x,q.mode=='stop'?YV(q.x,q.z):q.py||YB(q.x,q.z),q.z,q.h);q.pc.userData.lights(U.night.value>0,false,0,0);setObj(q.of,q.ox,q.mode=='stop'?YB(q.ox,q.oz):q.oy??YB(q.ox,q.oz),q.oz,q.oh);
     if(q.rd){q.fl=Math.max(0,(q.fl||0)-dt*3.2);q.rd.userData.fl.material.opacity=q.fl;q.rd.userData.led.emissiveIntensity=q.sc&&time-q.sc<4||time%1<.12?5:.3}
-    if(!act){q.of.userData.pose('idle',0,dt)}}
+    if(!act)chest(q,dt)}
   ketN=CH.tarqal(dt);if(Y.st=='off')return;Y.t+=dt;if(Y.st=='chase')return chaseTick(dt);const O=p.of.userData,slow=Math.abs(P.v)<.7;
   if(Y.st=='signal'){O.pose('stop',0,dt);p.oh=Math.atan2(P.z-p.oz,P.x-p.ox);Y.trail.push([P.x,P.z]);if((P.e||0)>.2){Y.t=Math.min(Y.t,4);Y.sl=0}if(slow){Y.sl=(Y.sl||0)+dt;if(Y.sl>1)startStop()}else Y.sl=0;
     if(Y.t>15||Y.t>3.2&&Math.hypot(P.x-p.x,P.z-p.z)>75&&Math.abs(P.v)>5)chaseGo(p)}
@@ -994,9 +999,9 @@ function drive(dt){const lock=WS.on||Y.st=='walk'||Y.st=='salute'||Y.st=='talk'|
   if(D.carry){const q=D.carry;car.position.set(q[0],q[1],q[2]);car.rotation.set(0,-q[3],q[4]*-1)}else{car.rotation.order='YXZ';car.rotation.x=P.rl||0;car.rotation.z=P.sl||0}if(smoke.visible){smoke.material.uniforms.o.value.set(car.position.x+Math.cos(P.h)*cu.S.L*.36,car.position.y+.85,car.position.z+Math.sin(P.h)*cu.S.L*.36);smoke.material.uniforms.w.value.set(-P.vx*.35,0,-P.vz*.35);smoke.material.uniforms.a.value=(save.dmg-35)/65*.42;smoke.material.uniforms.c.value=U.night.value?.30:.62;smoke.material.uniforms.pr.value=pr}if(F.on)cu.tm.emissiveIntensity=P.lights?1.2:.05;
   spot.intensity=P.lights&&U.night.value>0?165:0;spot.shadow.autoUpdate=spot.intensity>0;spot.position.set(P.x+nc*(cu.S.L/2-.3),P.y+.74,P.z+ns*(cu.S.L/2-.3));spot.target.position.set(P.x+nc*26,-.6,P.z+ns*26);
   snd.engine(ev?700+sp*150:P.rpm,g||rg,sp,P.sk>.05?P.sk:0,ev,M0<1000?1.08:M0>1700?.80:1);
-  if(mode=='play'&&!lock)camTick(sp,vf);else{NV.wrong(0);hd('kam',1)}if(mode=='play'&&!lock){const k=sp*3.6;Y.max=k;if(Y.st=='off')for(const q of posts){if(q.mode!='idle'||Math.abs(P.x-q.home.x)>75||Math.abs(P.z-q.home.z)>75)continue;const w=seen(q),kk=Math.round(k);
+  if(mode=='play'&&!lock)camTick(sp,vf);else{NV.wrong(0);hd('kam',1)}if(mode=='play'&&!lock){const k=sp*3.6;Y.max=k;if(Y.st=='off')for(const q of posts){if(q.mode!='idle'||Math.abs(P.x-q.home.x)>75||Math.abs(P.z-q.home.z)>75){q.cb=0;continue}const w=seen(q),kk=Math.round(k),rq=rqT();if(rq==UZB)chestKor(q,w,kk);
       // o'z tomoni: radar 66 dan, radarsiz ko'z bilan 80 dan. Narigi bet: faqat qo'pol qoidabuzarlik
-      if(w.same&&w.f>5&&w.f<48&&kk>15){if(q.rd){if(!q.sc||time-q.sc>9){q.sc=time;q.mx=kk;radarShow(kk,q,kk>66);if(kk>66)Y.over=kk,Y.rad=1,violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}else if(kk>66){Y.over=kk;Y.rad=1;radarShow(kk,q,1);violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}}else if(kk>80){Y.over=kk;Y.rad=0;violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}}
+      if(w.same&&w.f>5&&w.f<48&&kk>15){if(q.rd&&rq);else if(q.rd){if(!q.sc||time-q.sc>9){q.sc=time;q.mx=kk;radarShow(kk,q,kk>66);if(kk>66)Y.over=kk,Y.rad=1,violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}else if(kk>66){Y.over=kk;Y.rad=1;radarShow(kk,q,1);violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}}else if(kk>80){Y.over=kk;Y.rad=0;violate(kk>90?FINE.speed[1]:FINE.speed[0],q)}}
       else if(!w.same&&w.k<-.35&&Math.abs(w.f)<42&&Math.abs(w.l)<38&&kk>95){Y.over=kk;Y.rad=0;violate(FINE.speed[1],q)}if(Y.st!='off')break}
     {const n=near(P.x,P.z),r=n.r;if(r&&r.one&&n.d<-1&&k>12&&!inJ(P.x,P.z,8)){const i=project(r,P.x,P.z),a=at(r,i.s),c=(P.vx*a.dx+P.vz*a.dz)/Math.max(sp,.1);Y.wr=c<-.6?(Y.wr||0)+dt:0;if(Y.wr>4.2){Y.wr=-6;violate(FINE.wrong);if(Y.st=='off')camFine('Qarama-qarshi yo‘nalishda yurdingiz',FINE.wrong[1])}}else if(Y.wr>0)Y.wr=0;
      // ikki tomonlama yo'lda chap (qarama-qarshi) polosada uzoq yurish
@@ -1004,8 +1009,8 @@ function drive(dt){const lock=WS.on||Y.st=='walk'||Y.st=='salute'||Y.st=='talk'|
      NV.wrong(Y.st!='off'?0:Y.wr>.45?1:Y.wl>1.5?2:0,fmt(FINE.wrong[1]))}
     for(const g of W.signals){const a=at(g.r,g.s),f=((P.x-a.x)*a.dx+(P.z-a.z)*a.dz)*g.dir,o=(-(P.x-a.x)*a.dz+(P.z-a.z)*a.dx)*g.dir;if(g.pf!==undefined&&g.pf<1.2&&f>=1.2&&f<6&&(g.r.one?Math.abs(o)<g.r.hw:o>0&&o<g.r.hw)&&g.state==0&&vf>1.5){violate(FINE.red);if(Y.st=='off')camFine('Qizil chiroqda o‘tdingiz',60000)}g.pf=f}}}
 await nafas();/* ---------- Svetofordagi kameralar ---------- */
-function camFine(t,s,K){const p=Math.min(save.money,s);money(-p);save.fines++;flash();if(K)radarSurat(K,fmt(s)+' so‘m');else toast(`Kamera qayd etdi: ${t}. Jarima ${fmt(s)} so‘m`)}
-function camTick(sp,vf){let m=1e9;for(const q of W.radars){const dx=P.x-q.x,dz=P.z-q.z;if(Math.abs(dx)>170||Math.abs(dz)>170){q.pf=undefined;continue}const a=at(q.r,q.s),f=((P.x-a.x)*a.dx+(P.z-a.z)*a.dz)*q.dir,o=(-(P.x-a.x)*a.dz+(P.z-a.z)*a.dx)*q.dir,k=(Math.cos(P.h)*a.dx+Math.sin(P.h)*a.dz)*q.dir>.6,ln=q.r.one?Math.abs(o)<q.r.hw+.5:o>-.4&&o<q.r.hw+.5;if(k&&f<0&&f>-150&&Math.abs(o)<q.r.hw+12)m=Math.min(m,-f);if(q.pf!==undefined&&q.pf<-4&&f>=-4&&f<4&&ln&&k&&vf>0){const K=Math.round(sp*3.6);if(K>66&&Y.st!='chase')camFine('',K>90?80000:30000,K)}q.pf=f}
+function camFine(t,s,K){Y.qb=time;const p=Math.min(save.money,s);money(-p);save.fines++;flash();if(K)radarSurat(K,fmt(s)+' so‘m');else toast(`Kamera qayd etdi: ${t}. Jarima ${fmt(s)} so‘m`)}
+function camTick(sp,vf){let m=1e9;for(const q of W.radars){const dx=P.x-q.x,dz=P.z-q.z;if(Math.abs(dx)>170||Math.abs(dz)>170){q.pf=undefined;continue}const a=at(q.r,q.s),f=((P.x-a.x)*a.dx+(P.z-a.z)*a.dz)*q.dir,o=(-(P.x-a.x)*a.dz+(P.z-a.z)*a.dx)*q.dir,k=(Math.cos(P.h)*a.dx+Math.sin(P.h)*a.dz)*q.dir>.6,ln=q.r.one?Math.abs(o)<q.r.hw+.5:o>-.4&&o<q.r.hw+.5;if(k&&f<0&&f>-150&&Math.abs(o)<q.r.hw+12)m=Math.min(m,-f);if(q.pf!==undefined&&q.pf<-4&&f>=-4&&f<4&&ln&&k&&vf>0){const K=Math.round(sp*3.6);if(K>66&&Y.st!='chase'&&!rqT())camFine('',K>90?80000:30000,K)}q.pf=f}
   const e=$('kam');if(m<150){if(m>45&&Math.abs(P.v)>16.8&&!F.on&&time-(OV.kt||-99)>18){OV.kt=time;OV.nav(NAV.kam)}e.hidden=false;const t=`Kamera ${Math.round(m)} m`;if(e.textContent!=t)e.textContent=t}else if(!e.hidden)e.hidden=true}
 await nafas();/* ---------- Shina izlari va yonidan o'tgan mashina ovozi ---------- */
 const SKN=lowQ?160:420,skM=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(SKN*12),3));g.setAttribute('al',new T.BufferAttribute(new Float32Array(SKN*4),1));const ix=[];for(let i=0;i<SKN;i++){const k=i*4;ix.push(k,k+1,k+2,k,k+2,k+3)}g.setIndex(ix);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5,side:2,vertexShader:HW+'attribute float al;varying float a;void main(){a=al;gl_Position=projectionMatrix*hW(modelMatrix*vec4(position,1.));}',fragmentShader:'varying float a;void main(){gl_FragColor=vec4(vec3(.012),a);}'}));m.frustumCulled=false;m.renderOrder=3;scene.add(m);return m})();let skI=0;const skL=[null,null];
