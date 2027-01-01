@@ -161,7 +161,7 @@ export async function buildWorld(scene,lowQ){
   W.orol=(r,m,o)=>{const x=m.x-m.dz*o,z=m.z+m.dx*o,f=q=>[2.5,5,7.5].some(t=>{const n=near(x+m.dx*t*q,z+m.dz*t*q,r.id,1);return n.d<-.3&&n.r.one});return f(1)&&f(-1)};
   /* Yo'lka balandligi: faqat yo'lka chizilgan joyda .17, boshqa hamma joyda 0 (asfalt, o't, bog'lovchi yo'l cheti).
      Sharti quyidagi va shahar.js dagi yo'lka chizish sharti bilan bir xil bo'lishi kerak, aks holda oyoq va g'ildirak botadi yoki muallaq qoladi. */
-  W.ichsiz=id=>id=='q24'||id=='q25'||id=='q44'||id=='q45';// o'rtasida beton to'siq: ichki yo'lakcha yo'q
+  W.ichsiz=id=>id=='q24'||id=='q25'||id=='q44'||id=='q45'||id=='q187'||id=='q188';// o'rtasida beton to'siq: ichki yo'lakcha yo'q
   const YO=new Map(),yoBor=(r,s,i)=>{const q=r.st;if(q?r.lk3||r.one&&s<0&&W.ichsiz(r.id):r.lk)return false;const inner=r.one&&s<0,m=q?{x:(r.pts[i].x+r.pts[i+1].x)/2,z:(r.pts[i].z+r.pts[i+1].z)/2,dx:r.pts[i].dx,dz:r.pts[i].dz}:at(r,r.pts[i].s+r.step/2);if(!q&&s<0&&BRD(r,m.x))return false;
     const h=r.hw,mo=s*(h+(inner?q?2.2:2.5:3.4)/2);if(q&&!inner&&W.orol(r,m,mo))return false;return!((m.e||0)<=2.4&&(near(m.x-m.dz*mo,m.z+m.dx*mo,r.id).d<(inner?.2:.6)||near(m.x-m.dz*s*(h+.3),m.z+m.dx*s*(h+.3),r.id).d<.4)||r.el&&W.lkNear(m,r,s))};
   // yo'lkaning eni: qo'shni yo'l asfaltiga chiqib qoladigan joyda (tor ajratgich, burchak) asfalt chetigacha qisqaradi, aks holda g'ildirak uning ichiga 17 sm botadi
