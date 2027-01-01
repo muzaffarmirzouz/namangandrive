@@ -1,6 +1,8 @@
 // Dvigatel, shamol va yo'l tovushi brauzerning o'zida hosil qilinadi. Qadam, eshik, sirena, signal kabi maxsus tovushlar - tovush/tovush.mp3 dagi yozuvlar;
 // ular hali yuklanmagan yoki ochilmagan bo'lsa, o'rniga hosil qilingani eshitiladi
 import J from './tovush/royxat.js';
+import {sirena} from './sirtovush.js';
+const SIRB=.62;// sotib olingan sirenaning balandligi
 // mashina eshigi tovushlari (tovush/eshik.mp3, yasa/eshik_tovush.py yozadi): ochilish, yengil va og'ir eshik yopilishi, damas eshigining surilishi
 const ESH={eoch:[.12,.46],eyop:[.71,.52],eyop2:[1.36,.52],esur:[2.01,1.12],esuy:[3.26,1.12]};
 export class Sound{
@@ -63,10 +65,12 @@ export class Sound{
   // uzun va qisqa ohang navbat bilan almashadi
   srn(sp,off){const a=this.a,p=this.pan(),g=this.G(0,p),y=this.hal('sirena',this.G(2,g),off/11);if(y){p.connect(this.m);y.playbackRate.value=off?.95:1;return{g,p,k(){g.gain.setTargetAtTime(0,a.currentTime,.08);y.stop(a.currentTime+.4);y.onended=()=>p.disconnect()}}}const f=a.createBiquadFilter(),t=a.currentTime;p.connect(this.m);f.type='bandpass';f.frequency.value=1250;f.Q.value=.6;f.connect(g);const o=this.O('sawtooth',900,f),o2=this.O('square',903,this.G(.35,f));let T=t+.02;const go=()=>{while(T<a.currentTime+3){const w=((T-t+off)%11)<7;const P=w?2.6:.34;for(const q of[o,o2]){q.frequency.setValueAtTime(w?620:700,T);q.frequency.linearRampToValueAtTime(w?1380:1420,T+P*.45);q.frequency.linearRampToValueAtTime(w?620:700,T+P)}T+=P}};go();const iv=setInterval(go,900);return{g,p,k(){clearInterval(iv);g.gain.setTargetAtTime(0,a.currentTime,.08);o.stop(a.currentTime+.4);o2.stop(a.currentTime+.4)}}}
   sirenVol(v,p=0){if(this.s){const t=this.a.currentTime;this.sgn.gain.setTargetAtTime(.13*v,t,.1);this.s[0].p.pan?.setTargetAtTime(p,t,.1)}}
-  // o'yinchilar mashinasidagi sirena: k - 'men' yoki 'dost', tur - 1 uzun, 2 qisqa, 3 ikki ohangli (0 - jim), vol 0..1, p - chap/o'ng
-  sirk(k,tur,vol=1,p=0){if(!this.a)return;const Z=this.sk_??={},a=this.a,t=a.currentTime;let o=Z[k];if(o&&o.tur!=tur){const q=o;q.g.gain.setTargetAtTime(0,t,.05);for(const n of q.n)n.stop(t+.3);q.n[0].onended=()=>q.p.disconnect();o=Z[k]=null}if(!tur)return;
-    if(!o){const pn=this.pan(),g=this.G(0,pn),f=a.createBiquadFilter(),f2=a.createBiquadFilter();pn.connect(this.m);f.type='bandpass';f.frequency.value=1300;f.Q.value=.55;f2.type='lowpass';f2.frequency.value=4200;f.connect(f2);f2.connect(g);const o1=this.O('sawtooth',tur==3?760:1000,f),o2=this.O('square',tur==3?763:1004,this.G(.32,f)),l=a.createOscillator(),d=a.createGain();l.type=tur==3?'square':tur==2?'triangle':'sine';l.frequency.value=tur==3?.95:tur==2?3.1:.36;d.gain.value=tur==3?165:tur==2?390:400;l.connect(d);d.connect(o1.frequency);d.connect(o2.frequency);l.start();o=Z[k]={tur,g,p:pn,n:[o1,o2,l]}}
-    o.g.gain.setTargetAtTime(.15*vol,t,.05);o.p.pan?.setTargetAtTime(p,t,.1)}
+  // o'yinchilar mashinasidagi sirena: k - 'men' yoki 'dost', tur - sirtovush.js dagi tartib raqami (0 - jim), vol 0..1, p - chap/o'ng
+  sirk(k,tur,vol=1,p=0){if(!this.a)return;const Z=this.sk_??={},a=this.a,t=a.currentTime;let o=Z[k];if(o&&o.tur!=tur){const q=o;q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(0,t,.06);for(const n of q.n)n.stop(t+.4);q.n[0].onended=()=>{q.p.disconnect();q.uz()};o=Z[k]=null}if(!tur)return;
+    if(!o){const s=sirena(a,tur,this.nb);if(!s)return;const pn=this.pan(),g=this.G(0,pn);if(!this.sb)(this.sb=a.createGain()).connect(this.m);this.sb.gain.value=this.sgap?.4:1;pn.connect(this.sb);s.chiq.connect(g);o=Z[k]={tur,g,p:pn,...s}}
+    o.g.gain.setTargetAtTime(SIRB*vol,t,.05);o.p.pan?.setTargetAtTime(p,t,.1)}
+  // kimdir gapirayotganda sotib olingan sirena pasayib turadi, gap eshitilsin
+  sirGap(v){this.sgap=v;if(this.sb)this.sb.gain.setTargetAtTime(v?.4:1,this.a.currentTime,v?.08:.3)}
   siren2(v){if(!this.s)return;if(!this.s[1]&&v>0)this.s[1]=this.srn(.5,4.3);if(this.s[1])this.s[1].g.gain.setTargetAtTime(.08*v,this.a.currentTime,.12)}
 }
 // bitta aylanish oralig'i uchun uzluksiz halqa

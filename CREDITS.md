@@ -66,6 +66,7 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
   - "Mercedes-AMG W463 G63 G Class x Fi EXHAUST Ultra Edition", FiExhaust, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G_63_AMG_(W463)_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_mb8DYaIiRr4).opus
   - "Mercedes-Benz E 63 AMG (W212) x PP-Performance x Fi Exhaust", FiExhaust, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E_63_AMG_(W212)_with_Fi_Exhaust_system_-_engine_and_exhaust_sound_(YouTube_pk3EPrMkGRQ).opus
 - Bu yozuvlarning kesilgan nusxalari ochiq GitHub loyihalaridan olindi: Jxstrr0/350Chev, fggngnd-dot/Redline, berkdemir18/kukreme, titichot1345-cell/Diao-Motorsport.
+- Avto servisdagi sirenalar (`sirtovush.js`): shu loyiha uchun kodda hosil qilingan, yozuv ishlatilmagan. Ohangi, tezligi va tembri «Элина» hamda Federal Signal Interceptor sirenalarining yozuvlaridan o'lchab olingan.
 - Mashina eshiklari tovushi (`tovush/eshik.mp3`): shu loyiha uchun dasturda hosil qilingan (`yasa/eshik_tovush.py`), begona yozuv ishlatilmagan.
 - Yomg'ir va momaqaldiroq (`yomgir/`): Mirelo SFX 2.0 sun'iy ovoz modeli (Higgsfield orqali).
 - Maktab, shifoxona, bog', bozor va suv havzalari chizmasi: (c) OpenStreetMap ishtirokchilari, ODbL.
