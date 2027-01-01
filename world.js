@@ -114,7 +114,9 @@ const noise=(g,w,h,n,a,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;g.fillStyle=`
 function asphaltTex(){const r=rng(4),N=1024;const c=cv(N,N,(g,w,h)=>{g.fillStyle='#66635e';g.fillRect(0,0,w,h);const wrap=(x,y,R,f)=>{for(const a of[0,-w,w])for(const b of[0,-h,h])if(x+a+R>0&&x+a-R<w&&y+b+R>0&&y+b-R<h)f(x+a,y+b)};
   for(let i=0;i<60;i++){const x=r()*w,y=r()*h,R=70+r()*190,d=r()<.5;wrap(x,y,R,(x,y)=>{const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,d?'rgba(34,32,30,.11)':'rgba(158,150,138,.09)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)})}
   // mayda tosh donalari
-  const im=g.getImageData(0,0,w,h),D=im.data;for(let i=0;i<D.length;i+=4){const n=(r()-.5)*34;D[i]+=n;D[i+1]+=n;D[i+2]+=n}g.putImageData(im,0,0);
+  let im=null;try{im=g.getImageData(0,0,w,h)}catch{/* ba'zi iPhone'larda tuvalni o'qib bo'lmaydi: dona alohida rasmda tayyorlanib, ustiga qo'yiladi */}
+  if(im){const D=im.data;for(let i=0;i<D.length;i+=4){const n=(r()-.5)*34;D[i]+=n;D[i+1]+=n;D[i+2]+=n}g.putImageData(im,0,0)}
+  else try{const t=document.createElement('canvas');t.width=w;t.height=h;const q=t.getContext('2d'),m=q.createImageData(w,h),D=m.data;for(let i=0;i<D.length;i+=4){const n=(r()-.5)*34;if(n>0){D[i]=D[i+1]=D[i+2]=255;D[i+3]=n*1.67}else D[i+3]=-n*2.5}q.putImageData(m,0,0);g.drawImage(t,0,0)}catch{}
   for(let i=0;i<30000;i++){const k=r(),v=k<.5?26+r()*34:120+r()*78,s=.7+r()*r()*2.1;g.fillStyle=`rgba(${v+4|0},${v|0},${v-8|0},${.30+r()*.38})`;g.beginPath();g.ellipse(r()*w,r()*h,s,s*(.6+r()*.4),r()*3,0,7);g.fill()}
   g.lineCap='round';for(let i=0;i<5;i++){let x=r()*w,y=r()*h;const a0=r()*6.3;let a=a0;for(let k=0;k<26;k++){const nx=x+Math.cos(a)*(8+r()*14),ny=y+Math.sin(a)*(8+r()*14);g.strokeStyle=`rgba(24,22,20,${.16+r()*.22})`;g.lineWidth=.7+r()*1.3;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();x=nx;y=ny;a+=(r()-.5)*1.1+(a0-a)*.12}}
   for(let i=0;i<7;i++){const x=r()*w,y=r()*h,R=8+r()*30,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(20,18,17,.26)');gr.addColorStop(.6,'rgba(20,18,17,.14)');gr.addColorStop(1,'rgba(20,18,17,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}});
