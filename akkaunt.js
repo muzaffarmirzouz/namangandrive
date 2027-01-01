@@ -26,7 +26,7 @@ async function sora(y,m,o={}){let r,j;const c=new AbortController,v=setTimeout((
 const yozib=s=>{qoy(K,{...ajrat(s,false),...ajrat(ol(K),true),dv:1});yub=JSON.stringify(ajrat(ol(K),false))};
 const uz=()=>{A=null;qoy(KA,null);clearTimeout(tm);tm=0;AK.ui()};
 function yubor(o={}){clearTimeout(tm);tm=0;if(!A||muz)return Promise.resolve();if(ketdi&&!o.keepalive)return ketdi.then(()=>yubor(o));const s=ajrat(ol(K),false),j=JSON.stringify(s);if(j==yub){A.yangi=0;qoy(KA,A);return Promise.resolve()}
-  const a=A,p=sora('/saqla',{token:a.token,save:s,t:tartib()},o).then(()=>{yub=j;if(A==a){a.yangi=JSON.stringify(ajrat(ol(K),false))==j?0:1;qoy(KA,a);if(a.yangi)tm||=setTimeout(yubor,30000)}},e=>{if(A!=a)return;if(e.j?.obuna){if(e.j.saqlandi)yub=j;toxtat(e.j.obuna)}else if(e.kod==409){muz=1;AK.almashdi(e.j?.muz?2:e.j?.tekshir)}else if(e.kod==401){uz();AK.chiqarildi()}else tm||=setTimeout(yubor,60000);if(o.qat)throw e});const k=ketdi=p.catch(()=>{}).then(()=>{if(ketdi==k)ketdi=null});return p}
+  const a=A,p=sora('/saqla',{token:a.token,save:s,mv:1,t:tartib()},o).then(()=>{yub=j;if(A==a){a.yangi=JSON.stringify(ajrat(ol(K),false))==j?0:1;qoy(KA,a);if(a.yangi)tm||=setTimeout(yubor,30000)}},e=>{if(A!=a)return;if(e.j?.obuna){if(e.j.saqlandi)yub=j;toxtat(e.j.obuna)}else if(e.kod==409){muz=1;AK.almashdi(e.j?.muz?2:e.j?.tekshir)}else if(e.kod==401){uz();AK.chiqarildi()}else tm||=setTimeout(yubor,60000);if(o.qat)throw e});const k=ketdi=p.catch(()=>{}).then(()=>{if(ketdi==k)ketdi=null});return p}
 // obuna yo'qligi boshqa so'rovdan bilindi: to'xtashdan oldin oxirgi o'zgarishlar yuboriladi
 const oxirgi=k=>{yubor().then(()=>toxtat(k),()=>toxtat(k))};
 const tez=()=>{if(A?.yangi)yubor({keepalive:true}).catch(()=>{})};
@@ -35,7 +35,7 @@ addEventListener('pagehide',tez);document.addEventListener('visibilitychange',()
 // Bitta qurilmada ham faqat oxirgi ochilgan oyna saqlaydi: eski oynadagi eskirgan pul yangisini bosib ketmasin
 const toxta=()=>{if(muz)return;muz=1;clearTimeout(tm);AK.almashdi()};if(A)qoy(KO,Date.now()+'-'+Math.random());
 addEventListener('storage',e=>{if(e.key==KO&&A)toxta();else if(e.key==KA&&(ol(KA)?.token||'')!=(A?.token||''))toxta()});
-let kech=0;AK.tayyor=(async()=>{if(!A)return;const a=A,p=sora('/davom',{token:a.token,t:tartib(),...(a.yangi?{save:ajrat(ol(K),false)}:{})}).then(j=>{if(A!=a)return;a.nom=j.nom;jn(a,j);if(kech){if(j.almash){muz=1;AK.almashdi()}}else{if(j.save)yozib(j.save);a.yangi=0}qoy(KA,a)},e=>{if(A!=a)return;if(e.j?.obuna){if(e.j.saqlandi||!a.yangi)yub=JSON.stringify(ajrat(ol(K),false));toxtat(e.j.obuna)}else if(e.kod==401){uz();AK.chiqarildi()}});
+let kech=0;AK.tayyor=(async()=>{if(!A)return;const a=A,p=sora('/davom',{token:a.token,mv:1,t:tartib(),...(a.yangi?{save:ajrat(ol(K),false)}:{})}).then(j=>{if(A!=a)return;a.nom=j.nom;jn(a,j);if(kech){if(j.almash){muz=1;AK.almashdi()}}else{if(j.save)yozib(j.save);a.yangi=0}qoy(KA,a)},e=>{if(A!=a)return;if(e.j?.obuna){if(e.j.saqlandi||!a.yangi)yub=JSON.stringify(ajrat(ol(K),false));toxtat(e.j.obuna)}else if(e.kod==401){uz();AK.chiqarildi()}});
   await Promise.race([p,new Promise(r=>setTimeout(r,4000))]);kech=1;if(A?.yangi)tm=setTimeout(yubor,30000)})();
 // Yangi akkaunt: shu qurilmada yig'ilgan pul va mashinalar unga o'tadi
 AK.ochish=async(nom,parol,kod,jins)=>{const s=ajrat(ol(K),false),j=await sora('/ochish',{nom,parol,kod,save:s,t:1,...(jins?{jins}:{})});A={token:j.token,nom:j.nom,yangi:1,n:1};qoy(KA,A);jn(A,j);yub=JSON.stringify(s);tm||=setTimeout(yubor,5000);AK.ui();return j.sovga||0};

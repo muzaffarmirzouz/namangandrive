@@ -37,7 +37,7 @@ export function makePulTop(G){
     if(!SAH()&&!gapda()){const g=GAP[jins(w.i)];gapir([g[S.ayt++%g.length]])}}
   // tushadigan odam: mashina yo'l chetida turgan bo'lsa
   const chetda=()=>{const n=near(P.x,P.z);return !inJ(P.x,P.z,6)&&(!n.r||n.d>-4.2)};
-  function tushir(){const k=S.L.findIndex(q=>q.tush),q=S.L[k],o=ol(q.i);if(!o&&(S.sig+=.1)<3)return;S.sig=0;S.L.splice(k,1);save.rides++;money(q.haq);snd.cash();toast(`Yo‘lovchi tushdi: +${fmt(q.haq)} so‘m`+(S.L.length?`. Mashinada yana ${S.L.length} kishi bor`:''));
+  function tushir(){const k=S.L.findIndex(q=>q.tush),q=S.L[k],o=ol(q.i);if(!o&&(S.sig+=.1)<3)return;S.sig=0;S.L.splice(k,1);save.rides++;money(q.haq,'p');snd.cash();toast(`Yo‘lovchi tushdi: +${fmt(q.haq)} so‘m`+(S.L.length?`. Mashinada yana ${S.L.length} kishi bor`:''));
     if(!SAH()&&!gapda()){const g={yigit:YOLOV.tash[0],amaki:YOLOV.tash[1]}[jins(q.i)];if(g)gapir([g])}if(!o)return;
     // yo'lakka chiqib, yo'l bo'ylab orqaga ketadi
     const n=near(P.x,P.z),R=[];if(n.r&&n.d<0){const i=project(n.r,P.x,P.z),sd=i.o<0?-1:1,z=at(n.r,i.s,sd*(n.r.hw+1.3)),c=(z.dx*Math.cos(P.h)+z.dz*Math.sin(P.h))>0?-1:1;if(yon(z.x,z.z)<0)R.push(old(1.1),old(-1.1));R.push([z.x,z.z]);for(const m of[9,18,30]){const a=at(n.r,i.s+c*m,sd*(n.r.hw+1.5));if(!free(a.x,a.z,.4))break;R.push([a.x,a.z])}}else R.push(Lp(-1,3.4));
