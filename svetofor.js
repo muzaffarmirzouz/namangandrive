@@ -37,11 +37,11 @@ export const SVET=[
  {p:[24,13],s:[['q8',2910,-2205.9,1,0],['q9',2889,-2183.8,1,0],['q119',2883.5,-2198.8,1,1]]},// Marg'ilon x Fidoiy
  {p:[26,12],s:[['q7',4699.3,-2469.9,1,0],['q6',4665,-2465.7,1,0],['q124',4695.8,-2454.9,-1,1]]},// Boburshoh x G'ofur G'ulom
  {p:[26,12],s:[['q0',-2611,-2728.2,1,0],['q1',-2583.3,-2743.6,1,0],['q104',-2608,-2748.4,-1,1]]}];// Janubiy aylanma x Do'stlik
-SVET.push(...SVETJ);
 export const GR0=12;
 
 /* ---------- Chizish ----------
    Ustunlar 1,5 km lik bo'laklarda bitta shakl, butun shahar chiroq va raqamlari yana bitta shakl: chizish buyrug'i juda kam. Chiroq yonganda faqat rangi va rasm o'rni yangilanadi */
+SVET.push(...SVETJ);// Jahon bozori tomondagi svetoforlar
 const KN=8,QT=4,rang=(G,c)=>{const n=G.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);G.setAttribute('color',new T.BufferAttribute(a,3));return G};
 const CH=[[5,.06,.022],[5,2.1,.055],[.09,5,.95]],OCHIQ=CH.map(c=>c.map(v=>v*.006+.004)),RAQ=[[1,.024,.012],[1,.434,.012],[.019,1,.195]];
 export function svetChiz(W,{scene,at,near}){
