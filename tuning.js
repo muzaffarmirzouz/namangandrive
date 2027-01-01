@@ -118,12 +118,14 @@ const OQ=new Map,oq=(d,S)=>{const k=d+'/'+S.r+'/'+S.wz;if(OQ.has(k))return OQ.ge
 export function egil(car,v,t,dt){const E=car.userData.ant?.userData.egil;if(!E?.length)return;const u=car.userData;u.av=(u.av||0)+(v-(u.av||0))*Math.min(1,dt*3);const a=Math.max(-.35,Math.min(.35,(v-u.av)*.05));for(const[i,o]of E.entries())o.rotation.z=.16+Math.min(.34,Math.abs(v)*.011)+a+Math.sin(t*(8.5+i)+i)*Math.min(.045,Math.abs(v)*.003+.004)}
 // migalka mashina chirog'iga ulangan: chiroq o'chsa, u ham o'chadi
 export function yondir(car,on){const g=car.userData.mig;if(!g||g.userData.yo===on)return;g.userData.yo=on;uygot(g);const D=mat();g.traverse(o=>{if(o.isSprite)o.visible=on;else if(o.userData.nk){const[k,j]=o.userData.nk;o.material=on?D.nur[k][j]:D.och[k]}})}
-// YPX taqiqlangan deb biladigan jihozlar: UZB raqami ular qatoriga kirmaydi
+// mashinada biror jihoz bormi (UZB raqami bundan mustasno)
 export const borMi=t=>!!(t&&(t.d||t.m||t.a||t.r&&t.r!=UZB||t.s));
 // uzoqdan ko'rinadigan, mashina chirog'iga ulangan jihozlar
 export const nurli=t=>!!(t&&(t.m||t.s));
-// YPX sanaydigan va beshinchi marta hammasini birga olib qo'yadigan jihozlar
+// YPX to'xtatadigan, sanaydigan va beshinchi marta birga olib qo'yadigan jihozlar: disk va raqam bular qatoriga kirmaydi
 export const olinadi=t=>!!(t&&(t.m||t.s||t.a));
+// raqam plyonka yoki ramka bilan yopilganmi: bu alohida qoidabuzarlik, avtoraqamsiz harakatlanish
+export const yopiq=t=>!!(t&&t.r&&t.r!=UZB);
 export const jami=t=>BOLIM.reduce((s,[k,,L])=>s+(t[k]?L[t[k]][1]:0),0);
 // eng arzon jihoz: hisobida shuncha puli yo'q mashina servisga kiritilmaydi
 export const ENGARZON=Math.min(...BOLIM.flatMap(([,,L])=>L.filter(Boolean).map(q=>q[1])));
