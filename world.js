@@ -11,7 +11,7 @@ import {buildAfsona,AFIX} from './afsona.js';
 import {roNope,roTepa,roIkki,ROFIX} from './ropara.js';
 import {buildKirma,kirQattiq} from './kirma.js';
 // st:1 - o'yin davomida bo'lak-bo'lak chiziladigan yangi ko'chalar (shahar.js)
-const ROADS=[...RD1,...ROADS2,...RD3.map(r=>({...r,name:NOM3[r.n]||'',st:1})),...RJ.map(r=>({...r,st:1}))],JUNC=[...JN1,...JUNC2,...JN3.map(j=>[...j,1]),...JJ.map(j=>[...j,1])],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
+const ROADS=[...RD1,...ROADS2,...RD3.map(r=>({...r,name:NOM3[r.n]||'',st:1})),...RJ.map(r=>({...r,st:1})),...RO.map(r=>({...r,st:1}))],JUNC=[...JN1,...JUNC2,...JN3.map(j=>[...j,1]),...JJ.map(j=>[...j,1]),...JO.map(j=>[...j,1])],BLD=[...BD1,...BLD2.map(b=>[b[0],b[1],b[2],b[3],b[4]*180/Math.PI])];
 import {lampNur} from './effekt.js';
 import {Buf,Tiles,tile,SF,U,lit,std,cv,tex,rng,lerp,clamp,sm} from './util.js';
 import {glowTex} from './car.js';
@@ -60,6 +60,7 @@ import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {daraxtlar,buta} from './daraxt.js';
 import {RD3,JN3,NOM3} from './shahar_yol.js';
 import {RJ,JJ,ZEBJ,OROLJ} from './oromjahon.js';
+import {RO,JO,ZEBO,BETO} from './oromgoh.js';
 import {doiralar,nuqtalar} from './katak.js';
 import {servisYer} from './servis.js';
 import {nafas} from './nafas.js';
@@ -170,6 +171,7 @@ export async function buildWorld(scene,lowQ){
   W.ORL=OROLJ.map(({n,d,p,y:yer,b})=>{const N=48;let[x,y]=n||d||[0,0];if(p){for(let i=0;i<p.length;i+=2){x+=p[i]*2/p.length;y+=p[i+1]*2/p.length}}const z=-y,P=[];
     for(let k=0;k<N;k++){const a=k/N*6.28318,c=Math.cos(a),s=Math.sin(a);let t=.3;if(d)t=d[2];else if(p){for(let i=0,l=p.length;i<l;i+=2){const ax=p[i]-x,az=-p[i+1]-z,bx=p[(i+2)%l]-x,bz=-p[(i+3)%l]-z,D=c*(bz-az)-s*(bx-ax),u=(ax*(bz-az)-az*(bx-ax))/D,v=(ax*s-az*c)/D;if(u>t&&v>=-1e-6&&v<=1.000001)t=u}}
       else while(t<40&&near(x+c*t,z+s*t).d>.15&&!inJ(x+c*t,z+s*t,.1))t+=.15;P.push(t)}return{x,z,P,r:Math.max(...P),yer,b}});
+  W.BET=BETO;
   const orolda=(x,z)=>W.ORL.some(o=>{const X=x-o.x,Z=z-o.z,d=Math.hypot(X,Z);if(d>o.r)return false;const N=o.P.length,u=(Math.atan2(Z,X)/6.28318+1)%1*N,i=Math.floor(u)%N,f=u-Math.floor(u);return d<o.P[i]*(1-f)+o.P[(i+1)%N]*f});
   const EN=new Map();W.yoEn=(r,s,i,w)=>{const p=r.pts[i],k=r.id+(s<0?'-':'+');if((p.e||0)>.05)return w;let t=EN.get(k);if(!t)EN.set(k,t=new Float32Array(r.pts.length));if(t[i])return t[i];const N=r.pts.length,d=e=>{const x=p.x-p.dz*s*(r.hw+e),z=p.z+p.dx*s*(r.hw+e);let m=near(x,z,r.id,1).d;/* borib qaytadigan bitta ko'cha: o'zining qarama-qarshi qismi ham qo'shni */if(r.one&&s<0)for(let j=0,g=Math.ceil(40/r.step);j<N;j++){if(Math.abs(j-i)<g)continue;const q=r.pts[j],X=x-q.x,Z=z-q.z;if(X*X+Z*Z<900&&Math.abs(X*q.dx+Z*q.dz)<=r.step)m=Math.min(m,Math.abs(Z*q.dx-X*q.dz)-r.hw)}return m};let e=w;if(d(w)<0||d(w*.6)<0){let a=.3,b=w;for(let q=0;q<6;q++){const m=(a+b)/2;d(m)<0?b=m:a=m}e=a}return t[i]=e};
   W.yo=(x,z,n=near(x,z))=>{const r=n.r;if(orolda(x,z))return .15;if(!r||n.d<.05||n.d>3.5)return 0;const N=r.pts.length-1,p=r.pts[n.i],ax=x-p.x,az=z-p.z,o=az*p.dx-ax*p.dz,s=o<0?-1:1,b=Math.abs(o)-r.hw,i=Math.max(0,Math.min(N-1,n.i+Math.floor((ax*p.dx+az*p.dz)/r.step)));const en=r.one&&s<0?r.st?2.2:2.5:3.4;if(b<.03||b>en+.02)return 0;const u=(ax*p.dx+az*p.dz)/r.step+n.i-i,e0=W.yoEn(r,s,i,en);if(b>e0+(W.yoEn(r,s,i+1,en)-e0)*u+.02)return 0;
@@ -204,7 +206,7 @@ export async function buildWorld(scene,lowQ){
   /* svetofor.js dagi chorrahalar. Bir tomonlama yo'l yonida qarama-qarshi yo'li bo'lsa, o'tish joyi unda ham davom etadi: odam butun ko'chani kesib o'tadi */
   SVET.forEach(({s},k)=>{for(const[id,x,y,dir,ph,nz]of s){const r=R[id],q=S(id,x,y),g=GR0+k;if(!dir){zebra(id,q,[1,-1]);for(const d of[1,-1])W.signals.push({r,s:q-d*3.4,dir:d,ph,g});continue}sig(id,x,y,dir,ph,g,nz);if(nz||!r.one||s.length<3)continue;
     const a=at(r,q,-(r.hw+2));let b=null,m=26;for(const o of HAMMA){if(!o.one||o==r||o.lk)continue;const u=project(o,a.x,a.z),c=at(o,u.s),f=(a.x-c.x)*c.dx+(a.z-c.z)*c.dz;if(u.d<m&&Math.abs(f)<3&&c.dx*a.dx+c.dz*a.dz<-.8){m=u.d;b=[o.id,u.s]}}if(b&&!zeb.some(([o,t])=>o.id==b[0]&&Math.abs(t-b[1])<9))zebra(...b,[])}});
-  for(const[id,x,y]of ZEBJ)zebra(id,S(id,x,y),[]);
+  for(const[id,x,y]of[...ZEBJ,...ZEBO])zebra(id,S(id,x,y),[]);
   W.kesik=(r,s)=>kes[r.id]?.some(([a,b])=>s>a-2.6&&s<b+2.6);
   // Yo'l chiziqlari: zebra ustidan o'tmaydi; uzuq chiziq 2,5 m bo'yoq va 7,5 m oraliq, to'xtash chizig'i oldida 25 m uzluksiz
   for(const r of roads){await nafas();const h=r.hw,K=kes[r.id]||[],T_=tx.filter(t=>t.r==r);
@@ -387,7 +389,7 @@ export async function buildWorld(scene,lowQ){
    tiled(Bn,[[slats,wd,1],[legs,ir,1],[bin,ir,1]],(o,[x,z,a],j)=>{M4.compose(V.set(x,.165,z),Q.setFromEuler(E.set(0,a,0)),V2.set(1,1,1));o.setMatrixAt(j,M4)});W.bench=Bn}
   await nafas(.58);
   // yangi ko'chalar chiroqlari (ustunlari shahar.js da)
-  for(const r of HAMMA)if(r.st&&!r.lk3)for(let i=0;i<r.pts.length-1;i+=4)for(const s of[-1,1]){if((i+(s>0?0:4))%8||r.one&&s<0)continue;const p=r.pts[i],o=s*(r.hw-1),x=p.x-p.dz*o,z=p.z+p.dx*o;if(inJ(x,z,3)||W.kirYoq(x+p.dz*s*2,z-p.dx*s*2,.8))continue;W.lamps.push({x,z,c:[1,.80,.54],r:13,hide:1,y:5})}
+  for(const r of HAMMA)if(r.st&&!r.lk3)for(let i=0;i<r.pts.length-1;i+=4)for(const s of[-1,1]){if((i+(s>0?0:4))%8||r.one&&s<0)continue;const p=r.pts[i],o=s*(r.hw-1)*(r.mo?-1:1),x=p.x-p.dz*o,z=p.z+p.dx*o;if(inJ(x,z,3)||W.kirYoq(x+p.dz*s*2,z-p.dx*s*2,.8))continue;W.lamps.push({x,z,c:[1,.80,.54],r:13,hide:1,y:5})}
   neonNur(W);
   const LW=Math.min(8192,Math.round((matchMedia('(pointer:coarse)').matches||lowQ?4096:6144)*Math.sqrt(5000/12800*NUR.w/NUR.h)/4)*4),lm=cv(LW,Math.round(LW*NUR.h/NUR.w),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';const k=w/NUR.w;for(const l of W.lamps){const x=(l.x-NUR.x)*k,y=(l.z-NUR.z)*k,r=l.r*1.25*k,gr=g.createRadialGradient(x,y,0,x,y,r),c=a=>`rgba(${l.c.map(v=>v*255|0)},${a})`;gr.addColorStop(0,c(.62));gr.addColorStop(.3,c(.40));gr.addColorStop(.62,c(.13));gr.addColorStop(1,c(0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}});
   const lt=lm.lz?tex(lm,{linear:1,clamp:1}):new T.CanvasTexture(lm);lt.flipY=false;lt.colorSpace=T.NoColorSpace;U.lampMap.value=lt;
