@@ -45,11 +45,11 @@ export function buildKanal(W,{scene}){
     const o=new T.Mesh(B.geo(),std({vertexColors:true,roughness:.8}));o.castShadow=o.receiveShadow=true;gr.add(o)}
   // yuqori kuchlanish ustuni: qizil-oq, panjarasimon, oq poydevor ichida
   {const B=G(),qi=[.42,.05,.05],oq=[.62,.62,.62],ku=[.34,.36,.38],rang=y=>y>18?(y/4.5|0)%2?oq:qi:ku,HH=31;
-    for(const[x,y,e0]of USTUN){const z=-y,en=v=>v<20?e0-(e0-.75)*v/20:.75-.45*(v-20)/(HH-20),f=(v,i)=>[x+[-1,1,1,-1][i]*en(v),v,z+[-1,-1,1,1][i]*en(v)];
+    for(const[x,y,e0,chet]of USTUN){const z=-y,en=v=>v<20?e0-(e0-.75)*v/20:.75-.45*(v-20)/(HH-20),f=(v,i)=>[x+[-1,1,1,-1][i]*en(v),v,z+[-1,-1,1,1][i]*en(v)];
       for(let v=0,d;v<HH-.1;v+=d){d=v<20?Math.max(2,4.4-v*.12):2.2;const w=Math.min(HH,v+d),c=rang((v+w)/2);for(let i=0;i<4;i++){const j=(i+1)%4;B.tir(f(v,i),f(w,i),.07,c);B.tir(f(v,i),f(w,j),.035,c);B.tir(f(w,i),f(w,j),.035,c)}}
       for(const[v,w]of[[21,4.2],[24.6,5.4],[28.2,4.2]])for(const s of[-1,1]){const c=rang(v);B.tir([x,v,z-.4],[x+s*w,v+.25,z],.05,c);B.tir([x,v,z+.4],[x+s*w,v+.25,z],.05,c);B.tir([x,v+1.1,z],[x+s*w,v+.25,z],.04,c);B.tir([x+s*w,v+.25,z],[x+s*w,v-1.1,z],.05,[.5,.5,.5])}
-      const u=e0+.5;for(const[a,b,w,d]of[[0,-u-1,u*2,.25],[0,u+1,u*2,.25],[-u,0,.25,u*2+2],[u,0,.25,u*2+2]])B.box(x+a,.1,z+b,w,.5,d,1,0,[.66,.66,.64]);W.bAdd({x,z,w:u+.1,d:u+1.1,c:1,s:0,h:3})}
+      const u=e0+.5;if(!chet)for(const[a,b,w,d]of[[0,-u-1,u*2,.25],[0,u+1,u*2,.25],[-u,0,.25,u*2+2],[u,0,.25,u*2+2]])B.box(x+a,.1,z+b,w,.5,d,1,0,[.66,.66,.64]);W.bAdd({x,z,w:u+.1,d:u+1.1,c:1,s:0,h:3})}
     // ikki ustun orasidagi simlar
-    const[a,b]=USTUN;for(const[v,w]of[[21,4.2],[24.6,5.4],[28.2,4.2]])for(const s of[-1,1]){let p;for(let k=0;k<=12;k++){const t=k/12,q=[a[0]+(b[0]-a[0])*t+s*w,v-.9-4*4*t*(1-t),-(a[1]+(b[1]-a[1])*t)];p&&B.tir(p,q,.02,[.12,.12,.13]);p=q}}
+    for(let i=1;i<USTUN.length;i++){const a=USTUN[i-1],b=USTUN[i];for(const[v,w]of[[21,4.2],[24.6,5.4],[28.2,4.2]])for(const s of[-1,1]){let p;for(let k=0;k<=12;k++){const t=k/12,q=[a[0]+(b[0]-a[0])*t+s*w,v-.9-4*4*t*(1-t),-(a[1]+(b[1]-a[1])*t)];p&&B.tir(p,q,.02,[.12,.12,.13]);p=q}}}
     const o=new T.Mesh(B.geo(),std({vertexColors:true,roughness:.7}));o.castShadow=true;gr.add(o)}
   scene.add(gr)}
