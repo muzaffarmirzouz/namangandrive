@@ -335,10 +335,9 @@ window.ochX=e=>{const $=i=>document.getElementById(i),l=$('lt'),m=String(e&&e.me
 let n=9;try{const o=JSON.parse(sessionStorage.getItem(K))||{};n=Date.now()-o.t<6e5?o.n|0:0}catch{}
 ochXabar('ochilmadi',RASM.joyi+'foiz',n+'urinish',...ochSabab(e));
 if(window.GPU&&!tel&&(GPU.yoq||gl)){GPU.yoq=1;ochVk()}
-if(tel&&gl&&n>1){$('lh').hidden=false;l.textContent='Bu brauzerda 3D grafika ochilmadi. Chrome’ni yangilab, o‘yinni Chrome’da oching.';return}
-const uz=navigator.onLine===false||/module script|dynamically imported|failed to fetch|load failed|networkerror/i.test(m),q=()=>{try{sessionStorage.setItem(K,JSON.stringify({n:n+1,t:Date.now()}))}catch{}location.reload()};
+const uz=navigator.onLine===false||/module script|dynamically imported|failed to fetch|load failed|networkerror/i.test(m),q=()=>{if(window.UZILDI)return;try{sessionStorage.setItem(K,JSON.stringify({n:n+1,t:Date.now()}))}catch{}location.reload()};
 if(n<2&&navigator.onLine!==false&&!window.GPU?.yoq){l.textContent='Ochilish to‘xtab qoldi, qayta ochilmoqda…';setTimeout(q,n?4000:1200);return}
-l.textContent=uz?'O‘yin ochilmadi. Internetni tekshirib, qayta oching.':'O‘yin ochilmadi, lekin sabab internetda emas. Boshqa ilova va sahifalarni yopib, qayta oching.';const b=$('lq');b.hidden=false;b.onclick=q;if(navigator.onLine===false)addEventListener('online',q,{once:true})};
+l.textContent=uz?'O‘yin ochilmadi. Internetni tekshirib, qayta oching.':tel&&gl?'Telefon xotirasi yetmay, 3D tasvir ochilmadi. Boshqa ilova va sahifalarni yopib, qayta oching.':'O‘yin ochilmadi, lekin sabab internetda emas. Boshqa ilova va sahifalarni yopib, qayta oching.';const b=$('lq');b.hidden=false;b.onclick=q;if(navigator.onLine===false)addEventListener('online',q,{once:true})};
 addEventListener('error',e=>{if(ochX.o||!document.getElementById('load')||!e.message)return;ochX.o=1;ochXabar('ogoh',RASM.joyi+'foiz',...ochSabab(e.error||e.message))});
 </script>
 <script>
@@ -352,7 +351,7 @@ if(window.ESKI)await new Promise(()=>{});if(window.vkKut)await vkKut;
 // Fayl faqat butun yuklanish ham to'xtaganda (yoki o'zi 45 soniya jim tursa) qayta so'raladi: sekin internetda navbat kutayotgani uzilmaydi.
 // Ro'yxat import qatorlaridan o'zi topiladi; BOSH - o'yin ochilishida import() bilan so'raladiganlari
 // Navbatdan oldin import() bilan olinadigan fayllar ham serverdan tekshiriladi: eskisi yangi game.js ga to'g'ri kelmay qolmasin
-await Promise.race([Promise.all(['nusxa','sifat','yurak','sozlama','akkaunt'].map(f=>fetch('./'+f+'.js',{cache:'no-cache',credentials:'same-origin'}).then(r=>r.text()).catch(()=>{}))),new Promise(r=>setTimeout(r,5000))]);
+await Promise.race([Promise.all(['nusxa','sifat','yurak','sozlama','akkaunt','tasvir'].map(f=>fetch('./'+f+'.js',{cache:'no-cache',credentials:'same-origin'}).then(r=>r.text()).catch(()=>{}))),new Promise(r=>setTimeout(r,5000))]);
 const NQ=await import('./nusxa.js').catch(()=>null);if(NQ)NQ.yangilanyapti.then(v=>{if(v)document.getElementById('lt').textContent='O‘yin yangilanmoqda…'});
 const SF=await import('./sifat.js').catch(()=>null),YENGIL=!!SF?.oldin();
 const BOSH=['./game.js','./cars/z/sparkn.js',...(YENGIL?[]:['./cars/z/gentra.js','./cars/z/malibu.js']),'./cars/z/evak.js','./cars/z/lo.js','./cars/z/places.js','./cars/ypx.js','./shahar/ichki.js'],JAMI=YENGIL?10.62e6:11.85e6,lt=document.getElementById('lt');
@@ -371,7 +370,8 @@ const ol=async()=>{const bor=new Set,Q=[],kech=[];let bayt=0,ish=0,xato=0,eng=0,
   for(const u of BOSH)qosh(new URL(u,location.href).href);const h=setInterval(yoz,250);yur();await tayyor;clearInterval(h);window.YUK={bayt,son:bor.size,xato,mb:tezlik(t0)};RASM.yuk(1);lt.textContent='Ko‘chalar yig‘ilmoqda…'};
 const akk=import('./akkaunt.js').then(m=>m.AK.tayyor).catch(()=>{}); // akkauntdagi pul o'yin fayllari bilan bir vaqtda olinadi
 if(!location.protocol.startsWith('file'))await ol().catch(()=>{});
-await akk;try{window.DAR=SF?.tanla(window.YUK?.mb||0)}catch(e){console.warn(e)}import('./game.js').catch(e=>{console.error(e);ochX(e)});
+await akk;const TSV=await import('./tasvir.js').catch(()=>null);
+(async()=>{await TSV?.tasvirKut();try{window.DAR=SF?.tanla(window.YUK?.mb||0)}catch(e){console.warn(e)}await import('./game.js')})().catch(e=>{console.error(e);ochX(e)});
 </script>
 </body>
 </html>
