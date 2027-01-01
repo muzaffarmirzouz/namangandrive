@@ -3,7 +3,7 @@
 // Kameradagi boshqa mahkumlar haqiqiy o'yinchilar: bir kamerada ko'pi bilan to'rt kishi, ular bir-birini ko'radi va eshitadi.
 import * as T from 'three';
 import {cv,tex,rng,clamp,lerp,sm,std0} from './util.js';
-import {makePerson,makeHero} from './people.js';
+import {makePerson} from './people.js';import {qahramon} from './ayol.js';
 import {QJ,kamera,maxsus} from './net.js';
 import {QAM,HOF} from './gaplar.js';
 import {makeHofiz} from './gitara.js';
@@ -241,7 +241,7 @@ export function makeQamoq(D){
   X.holat=()=>{const u=hero.userData;if(X.st=='yol'&&X.t<8.4)return{x:.8,z:1.2,h:-E,v:0,o:'idle',i:0};if(X.yot)return{x:KAR[X.joy][0],z:-4.6,h:E,v:0,o:'yot',i:0};return{x:C.x,z:C.z,h:C.h,v:X.otir?0:C.v,o:X.otir?'sit':u.ps,i:0}};
   X.dost=(p,dt)=>{const l=p.b[p.b.length-1],T_=p.tag;if(!p.kl||kamera(l.x,l.z)!=X.kam){p.kd?.yo();p.kd=null;T_.visible=false;return}
     const x=p.x-X.eshik[0],z=p.z-X.eshik[1],o=p.o||'idle',v=Math.abs(p.v||0),j=clamp(p.kl[7]|0,0,3);if(z>.1){T_.visible=false;if(p.kd)p.kd.m.visible=p.kd.iz.visible=false;return}
-    let d=p.kd;if(!d){const m=makeHero(D.rang(p.id)),iz=X.K.iz();m.userData.giveTel();X.K.S.add(m);d=p.kd={m,iz,yo(){DS.delete(p.id);m.removeFromParent();m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});iz.removeFromParent();p.tag.removeFromParent();if(X.on&&X.st=='ich'&&d.k&&net.on)toast(`${p.n} kameradan chiqdi`)}};DS.set(p.id,d);if(X.st=='ich'&&X.t>3){d.k=1;temir(.7);toast(`${p.n} kamerangizga keldi`);if(!gapda()&&X.t>12)gapir([QAM.yangi],{fx:'xona',w:.5})}else setTimeout(()=>d.k=1,1500)}
+    let d=p.kd;if(!d){const m=qahramon(D.rang(p.id),p.jins),iz=X.K.iz();m.userData.giveTel();X.K.S.add(m);d=p.kd={m,iz,yo(){DS.delete(p.id);m.removeFromParent();m.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});iz.removeFromParent();p.tag.removeFromParent();if(X.on&&X.st=='ich'&&d.k&&net.on)toast(`${p.n} kameradan chiqdi`)}};DS.set(p.id,d);if(X.st=='ich'&&X.t>3){d.k=1;temir(.7);toast(`${p.n} kamerangizga keldi`);if(!gapda()&&X.t>12)gapir([QAM.yangi],{fx:'xona',w:.5})}else setTimeout(()=>d.k=1,1500)}
     d.m.visible=true;let hy=1.93;if(o=='yot'){yotqiz(d.m,j,dt);d.iz.visible=false;hy=KAR[j][1]+.55}else{set(d.m,x,z,p.h);d.m.userData.pose(o=='jump'||o=='sit'||o=='beg'||o=='wave'||o=='text'||o=='phone'?o:v>.25?'walk':'idle',v,dt);d.iz.visible=true;d.iz.position.set(x,.007,z);if(o=='sit')hy=1.5}
     d.x=x;d.z=z;d.o=o;const bz=o=='yot'?-5.3:z,bx=o=='yot'?KAR[j][0]:x,R=Math.hypot(cam.position.x-bx,cam.position.y-hy,cam.position.z-bz-OZ),s=Math.max(.13,R/17);if(T_.parent!=X.K.S)X.K.S.add(T_);T_.visible=X.st!='yol';T_.material.depthTest=false;T_.position.set(bx,Math.min(2.75,hy+.49*s),bz+OZ);T_.scale.set(2.7*s,1.316*s,1)};
   /* ---------- Kirish va chiqish ---------- */

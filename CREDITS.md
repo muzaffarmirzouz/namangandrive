@@ -75,6 +75,10 @@ Loyiha hech bir avtomobil ishlab chiqaruvchisi yoki film studiyasi bilan bog'liq
 
 Loyiha egasi bergan rasm bo'yicha yasalgan: gavda shakli Hunyuan3D (Tencent) yordamida Higgsfield orqali olindi, bo'yog'i asl rasmdan ko'chirildi, suyak va harakatlari o'yinning o'ziniki (`cars/yigit.js`, `rasm/yigit.webp`, `rasm/yigit_k.webp`).
 
+## Ayol qahramon
+
+Loyiha egasi bergan rasm (to'rt tomondan ko'rinish) bo'yicha yasalgan: gavda shakli va bo'yog'i Tripo H3.1 yordamida Higgsfield orqali olindi, yengillashtirish, suyak va harakatlari shu o'yin uchun qilingan (`cars/ayol.bin`, `rasm/ayol.webp`, `rasm/ayol_k.webp`). Bosh menyudagi ayol (`rasm/menyu_a*`) shu rasm asosida Higgsfield orqali chizilgan, tanlash oynasidagi ikki rasm (`rasm/p1.webp`, `rasm/p2.webp`) o'yindagi modellarning o'zidan olingan.
+
 ## YPX va MOON xodimlari
 
 Loyiha egasi bergan rasmlar bo'yicha yasalgan: gavda shakli va bo'yog'i Tripo H3.1 yordamida Higgsfield orqali olindi, yengillashtirish, suyak va harakatlari shu o'yin uchun qilingan (`cars/ypx.js`, `cars/moon.bin`, `rasm/ypx.webp`, `rasm/ypx_k.webp`, `rasm/moon.webp`, `rasm/moon_k.webp`).
