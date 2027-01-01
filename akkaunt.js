@@ -62,8 +62,8 @@ export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN,mashNom}){
   // Saqlanmagan holda chiqilsa nima bo'lishi: hozirgi puli, akkauntda qoladigan pul va qolmaydigan mashinalar
   const yoqot=()=>{const s=AK.saqlangan();if(!s)return'Saqlamasdan chiqsangiz, oxirgi saqlashdan keyin topgan pulingiz va olgan mashinalaringiz yo‘qoladi.';const M=save.own.filter(i=>!s.own.includes(i)).map(i=>mashNom?.(i)||'mashina');
     return`Saqlamasdan chiqsangiz, akkauntda oxirgi saqlangan holat qoladi: ${fmt(s.money)} so‘m (hozir ${fmt(save.money)} so‘m).${M.length?` ${M.join(', ')} ham yo‘qoladi.`:''}`};
-  // Saqlab bo'lmaganda chiqadigan ikkinchi tanlov: qayta urinish yoki saqlamasdan chiqish
-  const tashla=t=>{$('akj').hidden=$('akcm').hidden=!t;$('akj').textContent=t||'';$('akc').textContent=t?'Qayta urinib ko‘rish':'Akkauntdan chiqish';$('aki').hidden=!AK.nom||!!t};
+  // Saqlab bo'lmaganda chiqadigan ikkinchi tanlov: qayta urinish yoki saqlamasdan chiqish. Yotiq telefonda ham hamma tugma ko'rinishi uchun personaj tanlash bu paytda yashiriladi
+  const tashla=t=>{$('akj').hidden=$('akcm').hidden=!t;$('jnj2').hidden=!!t;$('akj').textContent=t||'';$('akc').textContent=t?'Qayta urinib ko‘rish':'Akkauntdan chiqish';$('aki').hidden=!AK.nom||!!t};
   AK.ui=()=>{B.hidden=AK.yoq;B.classList.toggle('bor',!!AK.nom);$('akbt').textContent=AK.nom?'Akkaunt: '+AK.nom:'Akkaunt ochish: pulingiz saqlanadi'};
   const chiz=()=>{const b=!!AK.nom;$('akf').hidden=$('aks').hidden=b;$('aki').hidden=$('akc').hidden=!b;$('akt').textContent=b?AK.nom:kir?'Akkauntga kirish':'Akkaunt ochish';for(const e of D.querySelectorAll('[data-k]'))e.setAttribute('aria-pressed',+e.dataset.k==kir);
     $('akh').textContent=b?'Pulingiz va mashinalaringiz akkauntda saqlanadi. Boshqa qurilmada shu nom va parol bilan kiring.':kir?'Akkauntingizdagi pul va mashinalar qaytadi.':`Hozirgi ${fmt(save.money)} so‘m va mashinalaringiz akkauntga o‘tadi. Istalgan qurilmadan kirsangiz, qaytadi.`;
