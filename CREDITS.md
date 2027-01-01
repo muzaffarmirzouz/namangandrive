@@ -100,3 +100,7 @@ Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, 
 - Boshlovchilar: ElevenLabs (Eleven v4) sun'iy ovozlari. Jingllar va fon musiqasi dasturda hosil qilingan.
 - Yangiliklar (y1-y4): sanasiz, shu o'yin uchun hazil aralash yozilgan. "Navbahor" haqidagi ma'lumotlar (1996-yil chempionligi, uchta kubok, Markaziy stadion) Vikipediya va UzA xabarlari bilan solishtirilgan. "O'yin ko'chalaridan xabar" deb boshlanadigan e'lonlar o'yin ichidagi voqealar, haqiqiy xabarlar emas.
 - O'yinchi qo'shgan qo'shiqlar faqat uning qurilmasida saqlanadi, serverga yuborilmaydi.
+
+## Dastur kodi
+
+- Rulning qo'lga qarshiligi (`lib/webhid-wheels.min.js`): webhid-wheels 0.1.0, https://github.com/librecorsa/webhid-wheels. Wheel support by LibreCorsa (https://librecorsa.org). Litsenziya: `lib/webhid-wheels-LICENSE.txt` (MIT va mualliflarni ko'rsatish sharti). Faqat o'yinchi qarshilikni yoqqanda yuklanadi.
