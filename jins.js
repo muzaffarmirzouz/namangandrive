@@ -17,7 +17,7 @@ export function makeJins({$,AK,save,ozgardi}){
   let xato=null;
   return{joriy,
     /** Oynachani shu joyga qo'yadi. j: 'ism' - ism oynasi, 'akk' - akkaunt (kirgan), 'yangi' - yangi akkaunt ochish, '' - ko'rinmaydi. x - tanlangach xabarni o'chirish */
-    qoy(e,j,x){if(joy!=j||B.parentNode!=e){sor=0;xb='';if(j=='yangi'&&joy!=j)sel=M?.s?M.j:0;else if(j=='ism'&&!M)sel=0}joy=j;xato=x;if(!j){B.hidden=true;return}if(!bor){bor=1;for(const i of B.querySelectorAll('img'))i.src=i.dataset.src}if(B.parentNode!=e)e.append(B);chiz()},
+    qoy(e,j,x){if(joy!=j||B.parentNode!=e){sor=0;xb='';if(j=='yangi'&&joy!=j)sel=M?.s?M.j:sel;else if(j=='ism'&&!M)sel=0}joy=j;xato=x;if(!j){B.hidden=true;return}if(!bor){bor=1;for(const i of B.querySelectorAll('img'))i.src=i.dataset.src}if(B.parentNode!=e)e.append(B);chiz()},
     /** Tanlash shart, lekin hali tanlanmagan */
     kerak:()=>holat()=='tanlov'&&!sel,tanlov:()=>sel,fokus:()=>T[0].focus(),
     /** Akkauntsiz o'yinchi birinchi marta tanladi */
