@@ -172,3 +172,13 @@ export const KLB={band:[L('adm','Assalomu alaykum! Telefonda band qilgandingiz-a
 /* ---- Zapravkada navbatsiz kirgan mashinaga: kutib turgan haydovchilar ---- */
 export const NAVB=[L('odr','Ey, navbatga tur! Biz navbat turib chirib ketdik!','angry'),L('tx2','Oka, navbatsiz kirmang!','angry'),L('amaki','Hoy, ko‘zingiz qayoqda? Hamma navbatda turibdi, orqaga o‘ting!','angry'),L('yigit2','Ertalabdan beri kutyapmiz! Navbat hammaga bir, aka!','angry')];
 export const YOQ={ben:L('shox','Bak to‘ldi. Oq yo‘l!'),met:L('shox','Ballon to‘ldi, haydayvering. Oq yo‘l!'),kam:L('shox','Pulingizga yetganicha quydim.'),usta:L('usta','Mashinangiz tayyor. Yangidek yuradi, ehtiyot qiling!')};
+/* ---- Ayol personaj: o'yinchining o'z gaplari ayol ovozida (mena), unga «aka», «o'g'lim» deydigan gaplar esa o'sha odamning o'zi aytadigan «opa», «qizim» bilan.
+   Ro'yxat yuqoridagilardan o'zi tuziladi: yangi gap qo'shilsa, ayol uchun ham ovozi yaratiladi. Boshqa odam haqidagi gapda (o'yinchiga emas) bu so'zlar bo'lmasin ---- */
+const QIZ=new Map(),OPA={aka:'opa',oka:'opa',birodar:'opa','o‘g‘lim':'qizim'},MURO=/(^|[^\p{L}‘’])(aka|oka|birodar|o‘g‘lim)(?![\p{L}‘’])/giu;
+const opa=s=>s&&s.replace(MURO,(_,p,w)=>{const y=OPA[w.toLowerCase()];return p+(w[0]==w[0].toUpperCase()?y[0].toUpperCase()+y.slice(1):y)});
+for(const o of[...ALL.values()])if(o.r=='men')QIZ.set(o.id,L('mena',o.t.replace('birodar','aka'),o.k,o.s||''));else{const t=opa(o.t);if(t!=o.t)QIZ.set(o.id,L(o.r,t,o.k,opa(o.s||'')))}
+let ayolmi=false;
+/** Endi aytiladigan gaplar ayol personajga moslansinmi */
+export const gapJins=g=>{ayolmi=g===2};
+/** Gapning shu personajga mos ko'rinishi */
+export const mos=o=>ayolmi&&o&&QIZ.get(o.id)||o;
