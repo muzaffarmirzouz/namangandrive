@@ -68,7 +68,9 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     const bl=(bino(i,j)?.b?.get(k0))||[],bor=[],qk=[];n=0;
     for(const u of bl){let[x,z,w,d,a,k,lv]=u;const c=Math.cos(a),s=Math.sin(a),md=Math.min(w,d)/2,nr=near(x,z);if(nr.d<md*.4||yopiq(x,z,8)||bandmi(x,z,.5))continue;
       // yo'lak ustiga chiqqan devorni ko'chadan suramiz
-      if(nr.d<Math.max(w,d)/2+4&&nr.r){let mn=9;for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1],[0,1],[0,-1],[1,0],[-1,0]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;mn=Math.min(mn,near(X,Z).d)}if(mn<3.55){const e=.5,gx=near(x+e,z).d-near(x-e,z).d,gz=near(x,z+e).d-near(x,z-e).d,l=Math.hypot(gx,gz)||1,m=3.6-mn;if(m>6.5)continue;x+=gx/l*m;z+=gz/l*m}}
+      if(nr.d<Math.max(w,d)/2+4&&nr.r){const eng=()=>{let mn=9;for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1],[0,1],[0,-1],[1,0],[-1,0]]){const X=x+p*w/2*c+q*d/2*s,Z=z-p*w/2*s+q*d/2*c;mn=Math.min(mn,near(X,Z).d)}return mn};let mn=eng(),t=0;if(mn<-2.9)continue;
+        // burilishda bir marta surish yetmaydi; uch martada ham sig'masa, bino kichrayadi
+        while(mn<3.55&&t++<3){const e=.5,gx=near(x+e,z).d-near(x-e,z).d,gz=near(x,z+e).d-near(x,z-e).d,l=Math.hypot(gx,gz)||1,m=3.6-mn;x+=gx/l*m;z+=gz/l*m;mn=eng()}for(t=0;mn<.3&&t<4;t++){w*=.85;d*=.85;mn=eng()}}
       uy(x,z,w,d,a,k,lv);bor.push([x,z,k]);if(++n%14==0)yield}
     function uy(x,z,w,d,a,k,lv){const ar=w*d,mn=Math.min(w,d),mx=Math.max(w,d),y=W.hillMin?W.hillMin(x,z,w,d,a)||0:0,c=Math.cos(a),s=Math.sin(a),sd=R()*97,at_=(u,v)=>[x+u*c+v*s,z-u*s+v*c];let h=3;
       if(k==5){qurilish(x,z,w,d,a,y,lv);return}
