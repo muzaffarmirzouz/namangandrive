@@ -30,7 +30,7 @@ function tag(id){const col=rang(id),c=document.createElement('canvas');c.width=3
   s.userData.set=(n,talk,q9=0,m='')=>{const q=n+talk+'|'+q9+m;if(q==k)return;k=q;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,320,156);if(q9||m){const y=q9?HOL[q9]:m;g.font='800 25px Archivo,Arial,sans-serif';const w=Math.min(316,g.measureText(y).width+30),x=(320-w)/2;g.fillStyle=q9?'rgba(200,24,40,.94)':'rgba(12,16,30,.80)';g.beginPath();g.roundRect(x,8,w,40,12);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(y,x+15,29,w-30)}
     g.translate(0,48);g.font='800 34px Archivo,Arial,sans-serif';const w=Math.min(312,g.measureText(n).width+72+(talk?38:0)),x=(320-w)/2;g.fillStyle=col;g.beginPath();g.roundRect(x-3,7,w+6,58,18);g.fill();g.beginPath();g.moveTo(140,64);g.lineTo(180,64);g.lineTo(160,92);g.fill();g.fillStyle=talk?'rgba(10,96,58,.96)':'rgba(16,20,36,.94)';g.beginPath();g.roundRect(x+2,12,w-4,48,14);g.fill();
     // odam belgisi: bu mashinani haqiqiy odam boshqaryapti
-    g.fillStyle=col;g.beginPath();g.arc(x+26,28,8,0,7);g.fill();g.beginPath();g.arc(x+26,54,14,Math.PI,0);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+48,38,w-62-(talk?38:0));if(talk){const X=x+w-44;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};s.userData.qayta=()=>{k=''};return s}
+    g.fillStyle=col;g.beginPath();g.arc(x+26,28,8,0,7);g.fill();g.beginPath();g.arc(x+26,54,14,Math.PI,0);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(n,x+48,38,w-62-(talk?38:0));if(talk){const X=x+w-44;g.beginPath();g.moveTo(X,30);g.lineTo(X+8,30);g.lineTo(X+16,22);g.lineTo(X+16,52);g.lineTo(X+8,44);g.lineTo(X,44);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X+17,37,10,-.8,.8);g.stroke()}t.needsUpdate=true};s.userData.qayta=()=>{k='';s.userData.yana=1};return s}
 
 export class Net{
   constructor({scene,setObj,types,colors,snd,ui,toast,cam}){Object.assign(this,{scene,setObj,types,colors,snd,ui,toast,cam});this.pl=new Map();this.on=false;this.online=0;this.jon=0;this.muted=new Map();this.retry=0;this.seq=0;this.talkT=0;this.enabled=!!URL_;this.tks=0;this.sig=400;this.xona=Q.get('xona')||'';if(/^taksi(-\d+)?$/i.test(this.xona))this.xona=''/* bu nom taksi serveriniki: unga havola bilan emas, Taksi tugmasi orqali kiriladi */}
@@ -79,7 +79,7 @@ export class Net{
   send(s,e){const now=performance.now();if(!this.on||now-this.seq<95||this.ws.readyState!=1||this.ws.bufferedAmount>40000)return;this.seq=now;s.push(now-this.talkT<350?1:0);const o=JSON.stringify({t:'s',s:s.map(v=>Math.round(v*1000)/1000),...(e?{e}:{})});
     // hech narsa o'zgarmagan bo'lsa (mashina turibdi), yarim soniyada bir marta yetadi
     if(o==this.oxS&&now-this.oxT<480)return;this.oxS=o;this.oxT=now;this.ws.send(o)}
-  update(dt,me,night,blink,kl=null){this.ich=!!kl;const jm=!!this.sokin?.();let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;
+  update(dt,me,night,blink,kl=null){this.ich=!!kl;const jm=!!this.sokin?.();let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;this.tgT=(this.tgT||0)-1;
     for(const p of this.pl.values()){const b=p.b[p.b.length-1],q_=p.yo.ol(t,dt,p.jy??={}),y=q_.y;p.x=q_.x;p.z=q_.z;p.h=q_.h;p.v=q_.v;const d=Math.hypot(p.x-me.x,p.z-me.z);
       // birdaniga ko'p odam kelsa, bir kadrda ko'pi bilan ikkitasining mashinasi yasaladi: o'yin bir lahza to'xtab qolmaydi
       if(jm&&p.g)p.g.gain.value=0;if(this.yangi>1&&!p.car&&!p.man&&!p.kl&&!kl){p.d=d;p.tag.visible=false;continue}
@@ -93,11 +93,13 @@ export class Net{
         const c=this.cam,D=c?Math.hypot(c.position.x-tx,c.position.z-tz):d,s=D<48?Math.max(.2,D/(D<17?17:14+3*(1-(D-17)/31))):3.43+(D-48)/21;if(p.kl)ty+=1.05*s*qt++;// yo'lovchi: yorlig'i haydovchi mashinasining tepasida, bir-birining ustida turadi
         if(p.yl){const E=p.yl.d==this.id?this.egam?.():this.pl.get(p.yl.d);if(E&&E.x!==undefined){tx=E.x;tz=E.z;ty=(E.y||0)+2+(p.yl.d==this.id?0:1.05*s)+(p.yl.o-1)*.9*s}}
         T_.position.set(tx,ty+.49*s,tz);T_.scale.set(2.7*s,1.316*s,1)}
-        T_.userData.set(p.n,p.talk&&!this.muted.has(p.id)?1:0,kl?0:p.q||0,kl?'':p.kl?p.kl[0]==34?'Qamoqxonada':'Klub ichida':d>70?Math.round(d/10)*10+' m':'')}this.sahna(p,p.e,dt,night,me);if(p.q==1||p.q==3&&p.e)this.sir=Math.max(this.sir,1-d/190);p.d=d;
+        // yorliq rasmi har yangilanganda videokartaga qaytadan o'tadi: chizilmaydigani yangilanmaydi, masofasi esa navbat bilan (uch kadrda bittasi)
+        if(!(p.i>=KOR)||kl||p.yl){const ta=p.talk&&!this.muted.has(p.id)?1:0,mt=kl?'':p.kl?p.kl[0]==34?'Qamoqxonada':'Klub ichida':'',ms=!kl&&!p.kl&&d>70?Math.round(d/10)*10+' m':'',as=p.n+'|'+ta+'|'+(kl?0:p.q||0)+'|'+mt+'|'+(ms?1:0);
+          if(p.tg!==as||T_.userData.yana||ms!==p.tm&&this.tgT<1){T_.userData.yana=0;T_.userData.set(p.n,ta,kl?0:p.q||0,mt||ms);p.tg=as;p.tm=ms;this.tgT=3}}}this.sahna(p,p.e,dt,night,me);if(p.q==1||p.q==3&&p.e)this.sir=Math.max(this.sir,1-d/190);p.d=d;
       if(p.g){const f=Math.max(0,1-Math.max(0,d-5)/38);p.g.gain.value=jm||this.muted.has(p.id)?0:f*f*(!!p.kl==!!kl?1.7:.12)}}
     this.olomon(kl)}
   // olomonda telefon qotmasin: faqat eng yaqin KOR kishi chiziladi, 45 metrdan uzoq mashinaning mayda qismlari (raqam, xrom, chiroq) chizilmaydi
-  olomon(kl){const L=[...this.pl.values()].sort((a,b)=>a.d-b.d);L.forEach((p,i)=>{const c=p.car;if(c&&c.visible){const uz=p.d>45;if(c.userData.uz!==uz){c.userData.uz=uz;c.userData.mayda?.forEach(m=>m.visible=!uz)}}if(i>=KOR&&!kl&&!p.yl){if(c)c.visible=false;if(p.man)p.man.visible=false;p.tag.visible=false}})}
+  olomon(kl){const L=[...this.pl.values()].sort((a,b)=>a.d-b.d);L.forEach((p,i)=>{p.i=i;const c=p.car;if(c&&c.visible){const uz=p.d>45;if(c.userData.uz!==uz){c.userData.uz=uz;c.userData.mayda?.forEach(m=>m.visible=!uz)}}if(i>=KOR&&!kl&&!p.yl){if(c)c.visible=false;if(p.man)p.man.visible=false;p.tag.visible=false}})}
   // do'stning mashinasi: turi yoki rangi o'zgarsa yangilanadi
   mash(p,ty,co,y){this.mash_(p,ty,co,y);const t=p.tun,k=t?[t.d,t.m,t.a,t.f,t.o,t.r,t.s,t.n].join():0;if(p.tk!==k||p.tc!==p.car){if(k||p.tc===p.car)tunQoy(p.car,t);p.tk=k;p.tc=p.car}if(t)yondir(p.car,!t.och)}
   mash_(p,ty,co,y){const key=ty+'/'+co+'/'+(p.rq||'');if(p.key==key)return;this.mashYo(p);this.yangi++;p.key=key;p.car=makeCar(this.types[ty]||'cobalt',this.colors[co]??0xffffff,{route:this.types[ty]=='damas'?'4':'',name:p.rq||'',dost:p.rq?1:0});p.car.position.set(p.x,y,p.z);this.scene.add(p.car)}
