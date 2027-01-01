@@ -120,8 +120,10 @@ export function egil(car,v,t,dt){const E=car.userData.ant?.userData.egil;if(!E?.
 export function yondir(car,on){const g=car.userData.mig;if(!g||g.userData.yo===on)return;g.userData.yo=on;uygot(g);const D=mat();g.traverse(o=>{if(o.isSprite)o.visible=on;else if(o.userData.nk){const[k,j]=o.userData.nk;o.material=on?D.nur[k][j]:D.och[k]}})}
 // YPX taqiqlangan deb biladigan jihozlar: UZB raqami ular qatoriga kirmaydi
 export const borMi=t=>!!(t&&(t.d||t.m||t.a||t.r&&t.r!=UZB||t.s));
-// YPX sanaydigan va beshinchi marta olib qo'yadigan jihozlar
+// uzoqdan ko'rinadigan, mashina chirog'iga ulangan jihozlar
 export const nurli=t=>!!(t&&(t.m||t.s));
+// YPX sanaydigan va beshinchi marta hammasini birga olib qo'yadigan jihozlar
+export const olinadi=t=>!!(t&&(t.m||t.s||t.a));
 export const jami=t=>BOLIM.reduce((s,[k,,L])=>s+(t[k]?L[t[k]][1]:0),0);
 // eng arzon jihoz: hisobida shuncha puli yo'q mashina servisga kiritilmaydi
 export const ENGARZON=Math.min(...BOLIM.flatMap(([,,L])=>L.filter(Boolean).map(q=>q[1])));
