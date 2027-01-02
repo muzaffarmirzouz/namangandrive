@@ -4,6 +4,7 @@ import * as T from 'three';
 import {U,std,cv,tex,rng} from './util.js';
 import {word} from './joylar.js';
 import {parkedCars} from './car.js';
+import {buildTerminal,TF,TL,CHQ,EN,LOT_} from './terminal.js';
 import {makePerson} from './people.js';
 import {fountain} from './park.js';
 import {KAM,YAS,YFIX,YBARE,XIY} from './yashil.js';
@@ -26,11 +27,12 @@ export function planAero({R,at,S}){
   for(let x=-3840;x<-3650;x+=20)for(let y=-1080;y<-855;y+=20)if(inP(KBOG,x,y))fc(x,-y,9);
   for(const u of[-24,0,24])for(const v of[-24,0,24])fc(BAZ.x+u*Math.cos(BAZ.a)+v*Math.sin(BAZ.a),BAZ.z-u*Math.sin(BAZ.a)+v*Math.cos(BAZ.a),16);
   for(let u=-95;u<=95;u+=24)for(const v of[-46,-20,6,32,52]){const c=Math.cos(STA.a),s=Math.sin(STA.a);fc(STA.x+u*c+v*s,STA.z-u*s+v*c,17)}
-  for(const[x,z,r]of[[-5568,2631,55],[-5530,2560,45],[-5610,2560,42],[-5470,2560,34]])fc(x,z,r);bare.push({x:-5530,z:2562,r:34});
+  // terminal, uning oldidagi maydon va avtoturargoh: uy ham, daraxt ham tushmaydi
+  {const q=(u,v,r,b)=>{const[x,z]=TL(u,v);fc(x,z,r);if(b)bare.push({x,z,r})};for(const u of[-42,0,42])for(const v of[-58,-18])q(u,v,36,1);for(const u of[-60,-20,20,60])q(u,8,22,1);q(0,38,42,1);q(0,66,22,1);for(const u of[-26,0,26])for(const v of[-9,9])q(LOT_.u+u,LOT_.v+v,20,1);q(-62,46,14,1);for(const u of[-75,75])q(u,-20,16,1);/* orqadagi perron: eski bino, yo'lkalar va maysazor ham chizilmaydi */for(const u of[-64,-32,0,32,64])for(const v of[-98,-128])q(u,v,24,1);fc(-5614,2635,14)}
   const nbu={x:-4681,z:1153,a:Math.atan2(-.156,.988)};for(const u of[-13,0,13])for(const v of[-6,8,20]){fc(nbu.x+u*Math.cos(nbu.a)+v*Math.sin(nbu.a),nbu.z-u*Math.sin(nbu.a)+v*Math.cos(nbu.a),9)}bare.push({x:nbu.x+Math.sin(nbu.a)*24,z:nbu.z+Math.cos(nbu.a)*24,r:15});
   const nb=(x,z)=>inP(KBOG,x,-z)||Math.hypot(x-STA.x,z-STA.z)<125||x<-5300&&z>2480;
   PL={pah,br,kam,yas,nbu};
-  return{fix:f,bare,nb,...PL,names:[['NBU bank',nbu.x,nbu.z,43,1],['Uch pahlavon',pah.x,pah.z,10,1],['Kamolot bog‘i',kam.x,kam.z,14,1],['Yashil bozor',yas.x,yas.z,15,1],['Navbahor stadioni',STA.x,STA.z,24,0],['Namangan aeroporti',-5552,2600,19,1]]}}
+  return{fix:f,bare,nb,...PL,names:[['NBU bank',nbu.x,nbu.z,43,1],['Uch pahlavon',pah.x,pah.z,10,1],['Kamolot bog‘i',kam.x,kam.z,14,1],['Yashil bozor',yas.x,yas.z,15,1],['Navbahor stadioni',STA.x,STA.z,24,0],['Namangan aeroporti',...TL(0,0),33,1]]}}
 
 export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
   const root=new T.Group();scene.add(root);const S=[],anim=[],M={},lam=(c,r=.7,m=0,o={})=>std({color:c,roughness:r,metalness:m,...o});
@@ -41,7 +43,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
   const site=(x,z,a,far)=>{const g=new T.Group(),c=Math.cos(a),s=Math.sin(a),q={};g.position.set(x,0,z);g.rotation.y=a;root.add(g);S.push({g,x,z,far:lowQ?far*.6:far});const L=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
     return{g,L,P:(m,...G)=>{(q[m]??=[]).push(...G)},col:(u,v,w,d,h)=>{const p=L(u,v);W.bAdd({x:p[0],z:p[1],w:w/2,d:d/2,c,s,h})},lamp:(u,v,r=14,col=[1,.8,.54])=>{const p=L(u,v);W.lamps.push({x:p[0],z:p[1],c:col,r,hide:1,y:4})},
       word:(t,o,u,y,v,ry=0)=>{const m=word(t,o);m.position.set(u,y,v);m.rotation.y=ry;m.castShadow=false;g.add(m);W.words.push(m.material);return m},floor:(m,w,d,u,v,y=.012,k=6)=>(q[m]??=[]).push(uvS(new T.PlaneGeometry(w,d).rotateX(-PI/2).translate(u,y,v),k)),
-      done:(sh=1)=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].splice(0).map(nq)),M[k]);o.castShadow=!!sh&&!/asp|pav|lawn|run|line|pitch/.test(k);o.receiveShadow=true;g.add(o)}}}};
+      done:(sh=1)=>{for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].splice(0).map(nq)),M[k]);o.castShadow=!!sh&&!/asp|pav|lawn|run|line|pitch/.test(k)&&!(sh.test&&sh.test(k));o.receiveShadow=true;g.add(o)}}}};
   const flagT=std({map:tex(cv(96,56,g=>{g.fillStyle='#0b93c9';g.fillRect(0,0,96,18);g.fillStyle='#fff';g.fillRect(0,18,96,20);g.fillStyle='#12a05a';g.fillRect(0,38,96,18);g.fillStyle='#d3151b';g.fillRect(0,18,96,2);g.fillRect(0,36,96,2);g.fillStyle='#fff';g.beginPath();g.arc(12,9,6,0,7);g.fill();g.fillStyle='#0b93c9';g.beginPath();g.arc(15,9,5,0,7);g.fill()}),{clamp:1}),side:2,roughness:.8});
   const flag=(o,u,v,h)=>{o.P('steel',cyl(.05,.09,h,u,0,v,8));const f=new T.Mesh(new T.PlaneGeometry(2.7,1.6),flagT);f.position.set(u+1.4,h-.95,v);o.g.add(f)};
 
@@ -151,35 +153,15 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
    o.done()}
 
   /* ---------- Aeroport ---------- */
-  {const a=Math.atan2(Math.cos(67*PI/180),-Math.sin(67*PI/180)),o=site(TER.x,TER.z,a+PI*0,1500);// old tomoni yo'lga (67° shimoli-sharq)
-   const w=62,d=40,z0=d/2,zc=2;o.P('white',box(w,1,d,0,0,zc));
-   M.tf=std({map:tex(cv(1024,256,(g,W0,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#5fa3cf');q.addColorStop(.6,'#2d6791');q.addColorStop(1,'#173a55');g.fillStyle=q;g.fillRect(0,0,W0,H);g.fillStyle='rgba(255,255,255,.10)';for(let i=0;i<9;i++){g.beginPath();g.moveTo(i*130,H);g.lineTo(i*130+90,0);g.lineTo(i*130+130,0);g.lineTo(i*130+40,H);g.fill()}g.fillStyle='#dfe5e8';for(let i=0;i<=16;i++)g.fillRect(i*64-3,0,6,H);for(const y of[0,84,170])g.fillRect(0,y,W0,6)}),{clamp:1}),roughness:.12,metalness:.25,emissive:0xffe2b4,emissiveMap:tex(cv(1024,256,(g,W0,H)=>{g.fillStyle='#000';g.fillRect(0,0,W0,H);const r=rng(3);for(let i=0;i<16;i++)for(let j=0;j<3;j++){const v=r();g.fillStyle=v<.8?`rgba(255,226,180,${.35+v*.5})`:'#111';g.fillRect(i*64+5,j*85+8,54,74)}}),{clamp:1}),emissiveIntensity:0});W.jwin.push(M.tf);
-   o.P('white',box(w,11,d-1,0,1,zc-.5));{const g=new T.PlaneGeometry(w-6,9.4).translate(0,5.9,zc+z0+.06);o.P('tf',g)}for(const x of[-w/2+1.4,w/2-1.4])o.P('blue',box(2.8,13.4,d+1,x,0,zc));
-   {const s=new T.Shape();s.moveTo(-w/2-3,11.6);s.quadraticCurveTo(0,18.5,w/2+3,11.6);s.lineTo(w/2+3,12.5);s.quadraticCurveTo(0,19.7,-w/2-3,12.5);o.P('steel',new T.ExtrudeGeometry(s,{depth:d+9,bevelEnabled:false,curveSegments:24}).translate(0,0,zc-z0-1))}
-   {const s=new T.Shape();s.moveTo(-w/2+3,12);s.quadraticCurveTo(0,17.6,w/2-3,12);s.lineTo(-w/2+3,12);o.P('glass',new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:24}).translate(0,-.35,zc+z0-.3))}
-   o.P('white',box(w*.8,.5,6,0,4.6,zc+z0+3));for(let x=-24;x<=24;x+=8)o.P('steel',cyl(.2,.2,4.6,x,0,zc+z0+5.4,10));for(const x of[-14,0,14])o.P('dark',box(4.6,3.2,.3,x,.3,zc+z0+.2));
-   o.word('NAMANGAN XALQARO AEROPORTI',{w:38,h:2.3,fg:'#ffffff',em:2.2},0,6.75,zc+z0+6.1);o.word('NAMANGAN',{w:22,h:3.4,fg:'#ffffff',em:2},0,13.6,zc+z0+.3);o.col(0,zc,w,d,13);for(const x of[-20,-7,7,20])o.lamp(x,zc+z0+6,17,[1,.93,.8]);
-   o.floor('pav',w+26,13,0,zc+z0+6.6,.03,4);for(const x of[-34,-31,-28])flag(o,x,zc+z0+9,11);
+  buildTerminal(W,{site,M,lowQ,uvS,near});S.at(-1).x=-5540;S.at(-1).z=2560;
+  {const o=site(TER.x,TER.z,0,1500),x=-5614-TER.x,z=2635-TER.z;
    // boshqaruv minorasi
-   {const q=[-5614-TER.x,2635-TER.z],ca=Math.cos(a),sa=Math.sin(a),u=q[0]*ca-q[1]*sa,v=q[0]*sa+q[1]*ca;o.P('white',cyl(3,3.6,23,u,0,v,20));o.P('blue',cyl(4.6,3.2,2.2,u,22.6,v,20));o.P('glass',cyl(5.6,4.7,3.4,u,24.8,v,20));o.P('white',cyl(6,6,.6,u,28.2,v,20));o.P('steel',cyl(.08,.12,6,u,28.8,v,8));o.col(u,v,6,6,20);const b=new T.Mesh(new T.SphereGeometry(.3,10,8),new T.MeshBasicMaterial({color:0xff2a1a}));b.position.set(u,35,v);o.g.add(b);anim.push({s:S.at(-1),f:t=>{b.visible=t%1.6<.8}})}
-   // perron, uchish yo'lagi va samolyotlar
-   {const c=Math.cos(ADIR),s=Math.sin(ADIR),fl=(m,x,z,L,w0,y)=>{const e=new T.PlaneGeometry(L,w0).rotateX(-PI/2).rotateY(ADIR).translate(x-TER.x,y,z-TER.z).rotateY(-a);o.P(m,uvS(e,8))};fl('run',-5855,2660,862,138,.0);fl('run',-6100,2820,2300,45,.01);for(let k=-1100;k<1100;k+=60)fl('line',-6100+c*k,2820-s*k,30,.9,.03);for(const e of[-21,21])fl('line',-6100+s*e,2820+c*e,2300,.5,.03);for(let k=0;k<8;k++)fl('line',-6100-c*1120+s*(k*5-17.5),2820+s*1120+c*(k*5-17.5),24,2,.03);fl('yel',-5855,2648,840,.3,.03)}
-   // to'siq: aeroport hududi
+   o.P('white',cyl(3,3.6,23,x,0,z,20));o.P('blue',cyl(4.6,3.2,2.2,x,22.6,z,20));o.P('glass',cyl(5.6,4.7,3.4,x,24.8,z,20));o.P('white',cyl(6,6,.6,x,28.2,z,20));o.P('steel',cyl(.08,.12,6,x,28.8,z,8));o.col(x,z,6,6,20);const b=new T.Mesh(new T.SphereGeometry(.3,10,8),new T.MeshBasicMaterial({color:0xff2a1a}));b.position.set(x,35,z);o.g.add(b);anim.push({s:S.at(-1),f:t=>{b.visible=t%1.6<.8}});
+   // perron va uchish yo'lagi
+   {const c=Math.cos(ADIR),s=Math.sin(ADIR),fl=(m,x,z,L,w0,y,a=ADIR)=>{const e=new T.PlaneGeometry(L,w0).rotateX(-PI/2).rotateY(a).translate(x-TER.x,y,z-TER.z);o.P(m,uvS(e,8))};fl('run',-5855,2660,862,138,.0);{const p=TL(0,-112);fl('run',p[0],p[1],150,67,.004,TF.a)}fl('run',-6100,2820,2300,45,.01);for(let k=-1100;k<1100;k+=60)fl('line',-6100+c*k,2820-s*k,30,.9,.03);for(const e of[-21,21])fl('line',-6100+s*e,2820+c*e,2300,.5,.03);for(let k=0;k<8;k++)fl('line',-6100-c*1120+s*(k*5-17.5),2820+s*1120+c*(k*5-17.5),24,2,.03);fl('yel',-5855,2648,840,.3,.03)}
    o.done();
-   const f=site(0,0,0,1e9);S.at(-1).x=-5560;S.at(-1).z=2560;S.at(-1).far=900;const FN=[[-5300,-2660],[-5470,-2608],[-5528,-2611],[0],[-5606,-2640],[-5700,-2598],[-5960,-2506]];for(let i=0;i+1<FN.length;i++){const A=FN[i],B=FN[i+1];if(A.length<2||B.length<2)continue;const L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(L/3),an=Math.atan2(B[1]-A[1],B[0]-A[0]);for(let k=0;k<n;k++){const x=A[0]+(B[0]-A[0])*(k+.5)/n,z=-(A[1]+(B[1]-A[1])*(k+.5)/n);f.P('steel',new T.BoxGeometry(.09,2.4,.09).translate(0,1.2,0).translate(x,0,z));for(const y of[.4,1.2,2.2])f.P('steel',new T.BoxGeometry(L/n,.04,.04).rotateY(an).translate(x,y,z));for(let u=-1.2;u<1.3;u+=.4)f.P('steel',new T.BoxGeometry(.025,1.8,.025).translate(x+Math.cos(an)*u,1.3,z-Math.sin(an)*u))}W.bAdd({x:(A[0]+B[0])/2,z:-(A[1]+B[1])/2,w:L/2,d:.3,c:Math.cos(an),s:Math.sin(an),h:2.4})}
-   // avtoturargoh
-   {const L=[],r=rng(5),ty=['cobalt','gentra','spark','nexia2','captiva','damas'],X0=-5606,Z0=2552;f.P('asp',uvS(new T.PlaneGeometry(74,38).rotateX(-PI/2).rotateY(ADIR).translate(X0,.0,Z0),8));for(const v of[-12,-3,12])for(let u=-33;u<=33;u+=3){const x=X0+Math.cos(ADIR)*u+Math.sin(ADIR)*v,z=Z0-Math.sin(ADIR)*u+Math.cos(ADIR)*v;if(near(x,z).d<4)continue;for(const e of[-1.5])f.P('line',new T.PlaneGeometry(.12,4.8).rotateX(-PI/2).rotateY(ADIR).translate(x+Math.cos(ADIR)*e,.03,z-Math.sin(ADIR)*e));if(r()<.62){L.push({t:ty[r()*6|0],x,z,h:-ADIR+PI/2,c:r()});W.bAdd({x,z,w:.9,d:2.2,c:Math.cos(ADIR),s:Math.sin(ADIR),h:1.5})}}f.g.add(parkedCars(L));for(const u of[-24,0,24]){const x=X0+Math.cos(ADIR)*u+Math.sin(ADIR)*4.6,z=Z0-Math.sin(ADIR)*u+Math.cos(ADIR)*4.6;f.P('steel',cyl(.08,.13,8,x,0,z,8));f.P('lamp',box(1.6,.12,.3,x,8,z));W.lamps.push({x,z,c:[1,.92,.78],r:24,hide:1,y:7})}}
-   f.done();
-   // samolyot
-   const plane=(tail)=>{const g=new T.Group(),wh=[],bl=[],dk=[],st=[];wh.push(new T.CylinderGeometry(1.95,1.95,26,24).rotateZ(PI/2),new T.SphereGeometry(1.95,24,14).scale(2.1,1,1).translate(13,0,0),new T.ConeGeometry(1.95,8,24).rotateZ(PI/2).scale(1,1,1).translate(-17,.0,0).applyMatrix4(new T.Matrix4().makeShear(.0,0,0,0,0,0)));
-     const wing=(x0,sp,ch,tip,sw,y,z0,t)=>{for(const s of[-1,1]){const h=new T.Shape();h.moveTo(x0+ch/2,z0);h.lineTo(x0-sw+tip/2,sp);h.lineTo(x0-sw-tip/2,sp);h.lineTo(x0-ch/2,z0);h.closePath();const e=new T.ExtrudeGeometry(h,{depth:t,bevelEnabled:false}).rotateX(s>0?PI/2:-PI/2);if(s<0)e.translate(0,-t,0);st.push(e.translate(0,y,0))}};wing(1,17,6.4,1.7,7,-.9,1,.45);wing(-17.5,6.6,3.4,1.4,2.6,.7,.4,.25);
-     {const h=new T.Shape();h.moveTo(-14,1.2);h.lineTo(-18.4,7.8);h.lineTo(-20.6,7.8);h.lineTo(-19.6,.8);bl.push(new T.ExtrudeGeometry(h,{depth:.4,bevelEnabled:false}).translate(0,0,-.2))}
-     for(const s of[-1,1]){bl.push(new T.CylinderGeometry(1.05,.9,4,18).rotateZ(-PI/2).translate(2.4,-2.1,s*5.6));dk.push(new T.CylinderGeometry(.86,.86,.1,18).rotateZ(PI/2).translate(4.42,-2.1,s*5.6));for(let x=-12;x<=11.5;x+=.95)dk.push(new T.BoxGeometry(.34,.44,.06).translate(x,.55,s*1.88));bl.push(new T.BoxGeometry(24,.28,.05).translate(-.4,-.12,s*1.95));dk.push(cyl(.55,.55,.4,0,0,0,14).rotateX(PI/2).translate(-1,-3.05,s*2.6-.2));st.push(box(.2,1.9,.2,-1,-3,s*2.6))}
-     dk.push(cyl(.42,.42,.35,0,0,0,14).rotateX(PI/2).translate(11,-3.2,-.17),new T.BoxGeometry(1.1,.6,2.2).translate(14.7,.75,0));st.push(box(.16,1.6,.16,11,-3,0));
-     for(const[l,m]of[[wh,M.white],[bl,M.blue],[dk,M.dark],[st,M.steel]]){const q=new T.Mesh(mergeGeometries(l.map(nq)),m);q.castShadow=true;q.receiveShadow=true;g.add(q)}for(const s of[1,-1]){const t=word('NAMANGAN AIR',{w:9,h:.95,fg:'#1450a8',em:.1});t.position.set(3,1.25,s*1.62);t.rotation.set(s>0?-.62:.62,s>0?0:PI,0);t.rotation.order='YXZ';g.add(t)}return g};
-   const air=new T.Group();root.add(air);S.push({g:air,x:-5560,z:2600,far:lowQ?1100:1900});for(const[k,h]of[[40,-.6],[-30,-.5],[-110,-.75]]){const p=plane();p.position.set(-5700+Math.cos(ADIR)*-k,3.62,2705+Math.sin(ADIR)*k);p.rotation.y=ADIR+PI/2+h;air.add(p)}
-   // vaqti-vaqti bilan uchib ketadigan samolyot
-   const fly=plane();air.add(fly);const lb=new T.Mesh(new T.SphereGeometry(.4,8,6),new T.MeshBasicMaterial({color:0xff3a2a}));lb.position.set(0,2.3,0);fly.add(lb);const lw=new T.Mesh(new T.SphereGeometry(.5,8,6),new T.MeshBasicMaterial({color:new T.Color(4,4,3.6)}));lw.position.set(14.5,-1.3,0);fly.add(lw);
-   anim.push({s:S.at(-1),f:t=>{const q=t%95,c=Math.cos(ADIR),s=Math.sin(ADIR);fly.visible=q<58;if(!fly.visible)return;const v=q<6?0:q-6,L=-900+Math.min(1.15*v*v,1e9)*(v<30?1:0)+(v<30?0:1035+69*(v-30)),k=Math.max(0,v-24),y=3.62+k*k*.33;fly.position.set(-6100+c*L,y,2820-s*L);fly.rotation.set(0,ADIR,Math.min(.2,k*.03));lb.visible=t%1.1<.12}})}
+   // to'siq: aeroport hududi, binoning orqa burchaklariga tutashadi
+   const f=site(0,0,0,1e9);S.at(-1).x=-5560;S.at(-1).z=2560;S.at(-1).far=900;const q=TL(-EN,-CHQ),w=TL(EN,-CHQ),FN=[[-5300,-2660],[-5470,-2608],[q[0],-q[1]],[0],[w[0],-w[1]],[-5700,-2598],[-5960,-2506]];for(let i=0;i+1<FN.length;i++){const A=FN[i],B=FN[i+1];if(A.length<2||B.length<2)continue;const L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(L/3),an=Math.atan2(B[1]-A[1],B[0]-A[0]);for(let k=0;k<n;k++){const x=A[0]+(B[0]-A[0])*(k+.5)/n,z=-(A[1]+(B[1]-A[1])*(k+.5)/n);f.P('steel',new T.BoxGeometry(.09,2.4,.09).translate(0,1.2,0).translate(x,0,z));for(const y of[.4,1.2,2.2])f.P('steel',new T.BoxGeometry(L/n,.04,.04).rotateY(an).translate(x,y,z));for(let u=-1.2;u<1.3;u+=.4)f.P('steel',new T.BoxGeometry(.025,1.8,.025).translate(x+Math.cos(an)*u,1.3,z-Math.sin(an)*u))}W.bAdd({x:(A[0]+B[0])/2,z:-(A[1]+B[1])/2,w:L/2,d:.3,c:Math.cos(an),s:Math.sin(an),h:2.4})}
+   f.done()}
 
   W.aeroTick=(t,x,z)=>{for(const s of S)s.g.visible=(s.x-x)**2+(s.z-z)**2<s.far*s.far;for(const q of anim)if(q.s.g.visible)q.f(t)};W.aeroTick(0,0,0);}

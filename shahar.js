@@ -46,7 +46,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
   const TL=new Map;let ish=null;
   // band joylar: eski binolar, maxsus inshootlar, bog', maydonlar
   const SY=W.sites.map(s=>({x:s.x,z:s.z,c:Math.cos(s.a),n:Math.sin(s.a),w:s.t=='metan'?36:19,d:s.t=='metan'?20:16})),saytda=(x,z,m,o=0)=>{for(const s of SY){const X=x-s.x,Z=z-s.z;if(X>60||X<-60||Z>60||Z<-60)continue;const v=X*s.n+Z*s.c;if(Math.abs(X*s.c-Z*s.n)<s.w+m&&v>-s.d-m&&v<s.d+m+o)return true}return false};
-  const yopiq=(x,z,m)=>W.inPark(x,z)||W.nope(x,z,m)||saytda(x,z,m)||W.fixN(x,z,m*.35).some(f=>Math.hypot(f.x-x,f.z-z)<f.r+m*.35);
+  const yopiq=(x,z,m)=>W.inPark(x,z)||W.nope(x,z,m)||m<8&&W.perron?.(x,z)||saytda(x,z,m)||W.fixN(x,z,m*.35).some(f=>Math.hypot(f.x-x,f.z-z)<f.r+m*.35);
   const bandmi=(x,z,m)=>{for(const c of W.bNear(x,z)){if(c.tl||c.lo)continue;const dx=x-c.x,dz=z-c.z;if(Math.abs(dx*c.c-dz*c.s)<c.w+m&&Math.abs(dx*c.s+dz*c.c)<c.d+m)return true}return false};
   const bqosh=(t,o)=>{o.tl=1;t.col.push(o);const r=Math.hypot(o.w,o.d);for(let i=Math.floor((o.x-r)/30);i<=(o.x+r)/30;i++)for(let j=Math.floor((o.z-r)/30);j<=(o.z+r)/30;j++){const k=i*999+j;let l=W.bg.get(k);if(!l)W.bg.set(k,l=[]);l.push(o);t.cel.push(k,o)}};
   const boshat=t=>{for(let i=0;i<t.cel.length;i+=2){const l=W.bg.get(t.cel[i]);if(l){const k=l.indexOf(t.cel[i+1]);if(k>=0)l.splice(k,1)}}GRP.remove(t.g);t.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});t.bm?.map.dispose();t.bm?.dispose();t.o=1};

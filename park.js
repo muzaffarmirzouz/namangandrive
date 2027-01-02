@@ -8,7 +8,7 @@ import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 
 const jets=`${HW}attribute vec4 v;attribute vec2 k;uniform float time,pr;varying float a;varying float hh;
 void main(){float t=fract(time*k.x+k.y);float L=2.*v.y/9.8;float s=t*L;vec3 p=position+v.xyz*s;p.y-=4.9*s*s;p.x+=sin(time*.7)*s*s*.06;a=(1.-t*.55)*v.w;hh=t;vec4 m=hW(modelMatrix*vec4(p,1.));gl_Position=projectionMatrix*m;gl_PointSize=min(40.,pr*(90.+120.*t)/-m.z);}`;
-function jetMat(){return new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:U.time,night:U.night,pr:{value:Math.min(2,devicePixelRatio||1)}},vertexShader:jets,fragmentShader:`uniform float time,night;varying float a,hh;void main(){vec2 q=gl_PointCoord-.5;float d=smoothstep(.5,.05,length(q));vec3 c1=mix(vec3(1.,.25,.5),vec3(.2,.7,1.),.5+.5*sin(time*.5));vec3 c=mix(vec3(.93,.97,1.),c1*1.7+.25,night*.75);gl_FragColor=vec4(c,d*a*.34);}`})}
+export function jetMat(){return new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:U.time,night:U.night,pr:{value:Math.min(2,devicePixelRatio||1)}},vertexShader:jets,fragmentShader:`uniform float time,night;varying float a,hh;void main(){vec2 q=gl_PointCoord-.5;float d=smoothstep(.5,.05,length(q));vec3 c1=mix(vec3(1.,.25,.5),vec3(.2,.7,1.),.5+.5*sin(time*.5));vec3 c=mix(vec3(.93,.97,1.),c1*1.7+.25,night*.75);gl_FragColor=vec4(c,d*a*.34);}`})}
 // Uch favvora: markazdan otiluvchi ustun va halqa bo'ylab yoy shaklidagi oqimlar
 export function fountain(R,H,low,{core=1,ring=22,bowl=0}={}){
   const G=new T.Group(),st=std({color:0xd9d2c4,roughness:.5}),pr=[];const lathe=p=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),48);
