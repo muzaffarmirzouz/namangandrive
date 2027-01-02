@@ -1,0 +1,25 @@
+name: Dastur uchun fayllar ro'yxati
+# Kompyuter dasturi (kompyuter/) yangilikni shu ro'yxatdan biladi: har chiqarishdan keyin fayllar nomi, xeshi va hajmi "nusxa" shoxiga yoziladi.
+# Bu shoxda bitta fayl bor (royxat.json), sayt undan foydalanmaydi.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nusxa
+  cancel-in-progress: true
+jobs:
+  royxat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/n && node kompyuter/royxat.mjs . /tmp/n/royxat.json
+          cd /tmp/n && git init -q -b nusxa && git add royxat.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Ro'yxat: ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" nusxa
+        env:
+          TOKEN: ${{ github.token }}

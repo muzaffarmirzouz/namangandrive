@@ -104,3 +104,5 @@ Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, 
 ## Dastur kodi
 
 - Rulning qo'lga qarshiligi (`lib/webhid-wheels.min.js`): webhid-wheels 0.1.0, https://github.com/librecorsa/webhid-wheels. Wheel support by LibreCorsa (https://librecorsa.org). Litsenziya: `lib/webhid-wheels-LICENSE.txt` (MIT va mualliflarni ko'rsatish sharti). Faqat o'yinchi qarshilikni yoqqanda yuklanadi.
+- Kompyuter dasturi (`kompyuter/`): Electron, MIT litsenziyasi, OpenJS Foundation va Electron mualliflari; Chromium va boshqa qismlar litsenziyasi dastur papkasidagi `LICENSES.chromium.html` da.
+- Kompyuter dasturidagi shrift (`kompyuter/shrift/`): Archivo, SIL Open Font License 1.1, The Archivo Project Authors: https://github.com/Omnibus-Type/Archivo
