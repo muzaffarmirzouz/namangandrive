@@ -24,7 +24,7 @@ import {planFav} from './favvora.js';
 import {ichkari} from './jarima.js';
 import {buildServices} from './services.js';
 import {KOSQ} from './kosq.js';
-import {KOSFIX,MTS,EVK,buildKosonsoy} from './kosonsoy.js';
+import {KOSFIX,MTS,EVK,kosOldi,buildKosonsoy} from './kosonsoy.js';
 import {buildPlaces} from './joylar.js';
 import {buildJunctions,JFIX} from './chorraha.js';
 import {planLM,buildLM} from './mashhur.js';
@@ -206,7 +206,7 @@ export async function buildWorld(scene,lowQ){
         const n=[p.dz*s,0,-p.dx*s];{const u0=p.s/2,u1=q.s/2;s>0?curb.quad(f(q,o,0),f(p,o,0),f(p,o,top),f(q,o,top),n,[.1,u1,.1,u0,.4,u0,.4,u1]):curb.quad(f(p,o,0),f(q,o,0),f(q,o,top),f(p,o,top),n,[.1,u0,.1,u1,.4,u1,.4,u0])}
         const wa=h+W.yoEn(r,s,i,w),wb=h+W.yoEn(r,s,i+1,w);if(wa+wb>2*h+.7){const B=inner?med:walk,a0=h+.3,y=top-.005,u0=p.s/4,u1=q.s/4;s>0?B.quad(f(p,wa,y),f(q,wb,y),f(q,a0,y),f(p,a0,y),up,[wa/4,u0,wb/4,u1,a0/4,u1,a0/4,u0]):B.quad(f(p,a0,y),f(q,a0,y),f(q,wb,y),f(p,wa,y),up,[-a0/4,u0,-a0/4,u1,-wb/4,u1,-wa/4,u0])}
         if(!inner){const n2=[-p.dz*s,0,p.dx*s];s>0?curb.quad(f(p,wa,-.05),f(q,wb,-.05),f(q,wb,top),f(p,wa,top),n2):curb.quad(f(q,wb,-.05),f(p,wa,-.05),f(p,wa,top),f(q,wb,top),n2)}}
-      if(!r.lk&&!(m.e>.05))for(const s of r.one?[1]:[-1,1]){const o=h+6.1,x=m.x-m.dz*s*o,z=m.z+m.dx*s*o;if(near(x,z,r.id).d>4.5&&near(x,z).d>3.4&&!ostda(x,z,3))strip(grass,r,...(s>0?[h+3.4,h+8.8]:[-h-8.8,-h-3.4]),.03,i,4)}}}
+      if(!r.lk&&!(m.e>.05))for(const s of r.one?[1]:[-1,1]){const o=h+6.1,x=m.x-m.dz*s*o,z=m.z+m.dx*s*o;if(near(x,z,r.id).d>4.5&&near(x,z).d>3.4&&!ostda(x,z,3)&&!kosOldi(r.id,r.pts[i].s,s))strip(grass,r,...(s>0?[h+3.4,h+8.8]:[-h-8.8,-h-3.4]),.03,i,4)}}}
   for(const j of J){const n=j.st?22:40;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,f=t=>[j.x+Math.cos(t)*j.r,-.004,j.z+Math.sin(t)*j.r];const c=[j.x,-.004,j.z],A=f(a),B=f(b);(asp.l??=[]).push(0,0,0,0,0,0,0,0);asp.quad(B,A,c,c,up,[B[0]/8,B[2]/8,A[0]/8,A[2]/8,c[0]/8,c[2]/8,c[0]/8,c[2]/8])}}
   await nafas(.04);
   // zebra va to'xtash chizig'i

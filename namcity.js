@@ -40,7 +40,7 @@ export function buildNamcity(W,{scene,R,at,lowQ}){
     for(const x of[-25+.5,-19.6,-11.6,2.6,13.6,18.7,24.5])P('stone',B(1.1,4.6,1.0,x,3.1,Z-1.5));
     // peshtoq karnizi
     P('trim',B(52,.35,4.0,0,7.5,Z-.2),B(52.4,.45,4.4,0,9.05,Z-.2));P('stone',B(51.6,1.3,3.7,0,7.8,Z-.2));P('conc',B(50,.4,17,0,9.1,-1));for(const x of[-19.6,-11.6,2.6,13.6])P('trim',B(1.2,.7,2.2,x,6.9,Z+.4));for(let i=0;i<64;i++)P('trim',B(.22,.16,.1,-25.5+i*.81,8.86,Z+1.72));
-    o.sign('sinsay',{w:5.6,h:1.75,fg:'#f6f6f4',em:.9,font:'800 190px "Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif'},-15.2,8.5,Z+1.78);
+    o.sign('sinsay',{w:5.6,h:1.75,fg:'#f6f6f4',em:.9,font:'800 190px "Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif'},-9.4,8.5,Z+1.78);
     // zina
     for(let i=0;i<9;i++)P('step',B(6.4,.35*(9-i),.42,-14.6,0,Z+2.4+i*.42));for(const x of[-17.9,-11.3]){P('steel',rod([x,4.1,Z+2.2],[x,1.0,Z+6.1],.03),rod([x,3.7,Z+2.2],[x,.6,Z+6.1],.02));for(let i=0;i<4;i++)P('iron',B(.06,1.05,.06,x,3.05-i*.98,Z+2.3+i*1.25))}o.col(-14.6,Z+4,6.6,4,3);
     // burchakdagi yarim doira ayvon: qora supa, ikki tomonga aylanib tushadigan zina, krem balyustra
