@@ -28,16 +28,21 @@ function Bos($w,$id=1){$b=[W]::B($w.h)|?{$_.id -eq $id}|select -First 1;if(!$b){
 function Rasm($w,$n){[W]::S($w.h,(Join-Path $rasm "$n.png"));Write-Host "--- $n : $(Yozuv $w)"}
 function Jim($f,$a){$p=Start-Process $f -ArgumentList $a -PassThru;$p.WaitForExit();$p.ExitCode}
 function Kutyoq($f){for($i=0;$i -lt 150 -and (Test-Path -LiteralPath $f);$i++){Start-Sleep -Milliseconds 200};!(Test-Path -LiteralPath $f)}
+function Ekran($n){$b=New-Object Drawing.Bitmap ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width),([Windows.Forms.Screen]::PrimaryScreen.Bounds.Height);$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save((Join-Path $rasm "$n.png"))}
+function Yiqildi($e){Tek "$($e.Exception.Message) (qator $($e.InvocationInfo.ScriptLineNumber))" $false;try{Ekran "xato-$xato"}catch{};Get-Process 'NamanganDrive*',$nom,'Un_*','Un.exe' -ea 0|Stop-Process -Force;Start-Sleep 1}
 $stol=[Environment]::GetFolderPath('Desktop')+"\$nom.lnk";$pusk=[Environment]::GetFolderPath('Programs')+"\$nom.lnk";$joy="$env:APPDATA\$nom"
 Write-Host "Windows: $([Environment]::OSVersion.VersionString), foydalanuvchi: $([Environment]::UserName)"
 
 # 1. Zip Windows'ning o'zida ochiladi, ichidagi nom .exe
+try{
 if($zip){$d=Join-Path $env:TEMP 'nd zip';ri $d -Recurse -Force -ea 0;[void](mkdir $d);$sh=New-Object -ComObject Shell.Application;$sh.NameSpace($d).CopyHere($sh.NameSpace((Resolve-Path $zip).Path).Items(),0x614)
   for($i=0;$i -lt 300;$i++){if((Test-Path "$d\NamanganDrive-ornatish.exe") -and (Test-Path "$d\OQING.txt") -and (gi "$d\NamanganDrive-ornatish.exe").Length -eq (gi $exe).Length){break};Start-Sleep -Milliseconds 200}
   Start-Sleep 1;Tek "zip Explorer orqali ochildi va fayl butun" ((Get-FileHash "$d\NamanganDrive-ornatish.exe").Hash -eq (Get-FileHash $exe).Hash);$exe="$d\NamanganDrive-ornatish.exe"}
 $vi=(gi $exe).VersionInfo;Write-Host "fayl haqida: $($vi.ProductName) | $($vi.CompanyName) | $($vi.FileDescription) | $($vi.FileVersion)";Tek "versiya ma'lumoti to'liq" ($vi.CompanyName -and $vi.FileDescription -and $vi.ProductName)
+}catch{Yiqildi $_}
 
 # 2. Sahifalar: ichida boshqa fayl bor kirillcha papka tanlanadi
+try{
 $p0="$env:SystemDrive\nd sinov\Ўйинлар папкаси";[void](mkdir $p0 -Force);'menga tegma'|sc "$p0\begona.txt" -Encoding UTF8;$p1="$p0\$nom"
 $P=Start-Process $exe -PassThru;$w=Oyna "*$nom*";Kut $w 'xush kelibsiz';Rasm $w '1-salom';Bos $w
 Kut $w 'Qayerga';$e=[W]::B($w.h)|?{$_.id -eq 1019};Write-Host "standart papka: $($e.t)";[void][W]::SendMessage($e.h,12,[IntPtr]::Zero,$p0);Start-Sleep 1;Rasm $w '2-papka';Bos $w
@@ -46,39 +51,53 @@ Kut $w 'yozilmoqda' 20;Start-Sleep 4;Rasm $w '4-ornatilmoqda';Kut $w 'kompyuteri
 $och=[W]::B($w.h)|?{$_.c -eq 'Button' -and $_.t -like '*och*'}|select -First 1;if($oyinsiz){[void][W]::SendMessage($och.h,0xF1,[IntPtr]::Zero,'')};Bos $w;[void]$P.WaitForExit(20000)
 Tek 'dastur tanlangan papkada' (Test-Path -LiteralPath "$p1\$nom.exe");Tek 'ish stolida yorliq' (Test-Path $stol);Tek 'Pusk menyusida yorliq' (Test-Path $pusk)
 $r=gp "HKCU:\$reg";Write-Host ($r|select DisplayName,DisplayVersion,Publisher,InstallLocation,EstimatedSize,UninstallString|fl|Out-String);Tek "Windows ro'yxatida bor" ($r.InstallLocation -eq $p1 -and $r.EstimatedSize -gt 300000)
+}catch{Yiqildi $_}
 
 # 3. O'yin ochiladi va xotirasi AppData'da
+try{
 if(!$oyinsiz){$ok=$false;for($i=0;$i -lt 240;$i++){if((Test-Path "$joy\jurnal.txt") -and (gc "$joy\jurnal.txt" -Raw) -match 'yin ochildi'){$ok=$true;break};Start-Sleep 1}
-  Start-Sleep 8;$b=New-Object Drawing.Bitmap ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width),([Windows.Forms.Screen]::PrimaryScreen.Bounds.Height);$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save((Join-Path $rasm '6-oyin.png'))
+  Start-Sleep 8;Ekran '6-oyin'
   Write-Host (gc "$joy\jurnal.txt" -Raw -Encoding UTF8 -ea 0);Tek "o'yin tayyor sahifadan ochildi ($i s)" $ok
   # ochiq turganda o'rnatib bo'lmaydi
   Tek "o'yin ochiq bo'lsa o'rnatish to'xtaydi (3)" ((Jim $exe "/S /D=$p1") -eq 3);Tek "o'yin fayllari joyida qoldi" (Test-Path -LiteralPath "$p1\$nom.exe")
   Get-Process $nom -ea 0|Stop-Process -Force;Start-Sleep 2}
 [void](mkdir "$joy\nusxa" -Force);'x'|sc "$joy\nusxa\eski.txt";'yutuq'|sc "$joy\sinov-yutuq.txt"
+}catch{Yiqildi $_}
 
 # 4. Ustidan qayta o'rnatish va boshqa papkaga ko'chirish
+try{
 ri -LiteralPath "$p1\OQING.txt";Tek "ustidan qayta o'rnatish" ((Jim $exe "/S /D=$p1") -eq 0 -and (Test-Path -LiteralPath "$p1\OQING.txt"))
 $p2="$env:SystemDrive\nd sinov\Boshqa joy\$nom";Tek "boshqa papkaga ko'chirish" ((Jim $exe "/S /D=$p2") -eq 0 -and (Test-Path "$p2\$nom.exe") -and !(Test-Path -LiteralPath $p1));Tek 'begona fayl joyida' (Test-Path -LiteralPath "$p0\begona.txt")
 Tek "ro'yxatda yangi papka" ((gp "HKCU:\$reg").InstallLocation -eq $p2);'begona'|sc "$p2\ozimniki.txt"
+}catch{Yiqildi $_}
 
 # 5. Olib tashlash oynasi: yutuqlar qoladi
+try{
 Start-Process "$p2\Olib tashlash.exe";$w=Oyna '*olib tashlash*';Kut $w 'yutuq va sozlamalar';Rasm $w '7-olib-tashlash';Bos $w;Kut $w 'kompyuteringizdan olib tashlandi';Rasm $w '8-olib-tashlandi';Bos $w;Start-Sleep 2
 Tek 'dastur olib tashlandi' (Kutyoq "$p2\$nom.exe");Tek 'yorliqlar olindi' (!(Test-Path $stol) -and !(Test-Path $pusk));Tek "ro'yxatdan olindi" (!(Test-Path "HKCU:\$reg"));Tek 'yutuqlar qoldi' (Test-Path "$joy\sinov-yutuq.txt");Tek 'yuklangan yangiliklar tozalandi' (!(Test-Path "$joy\nusxa"));Tek "papkadagi o'zganing fayli joyida" (Test-Path "$p2\ozimniki.txt")
 Write-Host "papkada qolgani: $((gci "$p2" -Recurse -ea 0).FullName -join ', ')"
+}catch{Yiqildi $_}
 
 # 6. Yutuqlar bilan birga olib tashlash
+try{
 [void](Jim $exe "/S /D=$p2");Start-Process "$p2\Olib tashlash.exe";$w=Oyna '*olib tashlash*';Kut $w 'yutuq va sozlamalar';$c=[W]::B($w.h)|?{$_.t -like '*yutuq va sozlamalar*'}|select -First 1;[void][W]::PostMessage($c.h,0xF5,[IntPtr]::Zero,[IntPtr]::Zero);Start-Sleep 1;Bos $w;Kut $w 'kompyuteringizdan olib tashlandi';Bos $w
 Tek "belgilansa yutuqlar ham o'chadi" (Kutyoq $joy)
+}catch{Yiqildi $_}
 
 # 7. Hamma foydalanuvchiga, Program Files (administrator huquqi bilan qayta ochilgandagi yo'l)
+try{
 $p3="$env:ProgramFiles\$nom";Tek "Program Files'ga o'rnatish" ((Jim $exe "/admin /S /D=$p3") -eq 0 -and (Test-Path "$p3\$nom.exe") -and (Test-Path "HKLM:\$reg") -and (Test-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')+"\$nom.lnk")))
 # oddiy foydalanuvchi: yozib bo'lmaydigan papkada administrator so'raladi, o'z papkasiga esa so'ralmaydi
 $u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,16)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
 try{$q=Start-Process $ex2 -ArgumentList "/S /D=$env:ProgramFiles\Boshqa" -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$q.WaitForExit();Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ($q.ExitCode -eq 2)
 }catch{Write-Host "oddiy foydalanuvchi bilan sinab bo'lmadi: $_"}finally{net user $u /delete|Out-Null}
 [void](Jim "$p3\Olib tashlash.exe" '/S');Tek 'Program Files dan olib tashlandi' ((Kutyoq "$p3\$nom.exe") -and !(Test-Path "HKLM:\$reg"))
+}catch{Yiqildi $_}
 
 # 8. Defender bilan shu kompyuterning o'zida tekshirish. Fayl hech qayerga yuborilmasa bajariladi
+try{
 try{$m=Get-MpPreference;$s=Get-MpComputerStatus;Write-Host "Defender: yoqiq=$($s.AntivirusEnabled) baza=$($s.AntivirusSignatureVersion) $($s.AntivirusSignatureLastUpdated) MAPS=$($m.MAPSReporting) namuna=$($m.SubmitSamplesConsent)"
   if($m.MAPSReporting -eq 0 -or $m.SubmitSamplesConsent -eq 2){$k="$env:ProgramFiles\Windows Defender\MpCmdRun.exe";foreach($f in $ex2,$(if($zip){(Resolve-Path $zip).Path})|?{$_}){$o=& $k -Scan -ScanType 3 -File $f -DisableRemediation;$kod=$LASTEXITCODE;Write-Host "$f : $kod $($o -join ' ')";if($kod -eq 2 -and ($o -join ' ') -match 'Threat'){Tek "Defender tekshiruvi: $f" $false}elseif($kod -eq 0){Tek "Defender tekshiruvi toza: $(Split-Path $f -Leaf)" $true}}}else{Write-Host 'Defender tekshiruvi o''tkazib yuborildi: namuna yuborish yoqiq'}}catch{Write-Host "Defender: $_"}
-Write-Host "jami xato: $xato";exit $xato
+}catch{Yiqildi $_}
+
+Write-Host "jami xato: $xato";exit [Math]::Min($xato,1)

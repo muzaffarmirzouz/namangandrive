@@ -26,7 +26,7 @@ jobs:
       - run: npm run sinov
       - run: node yig.mjs
       - name: O'rnatish, ochish, ko'chirish, olib tashlash
-        shell: pwsh
+        shell: powershell
         run: |
           $v=(gc package.json|ConvertFrom-Json).version
           ./sinov/ornatgich.ps1 -exe "$PWD/chiqish/NamanganDrive-$v-ornatish.exe" -zip "$PWD/chiqish/NamanganDrive-$v-ornatish.zip" -rasm "$PWD/rasm"
