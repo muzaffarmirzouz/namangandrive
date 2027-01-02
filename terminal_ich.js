@@ -84,5 +84,5 @@ export function ichYasa({scene,low}){
         if(!a.sp){m.userData.pose(a.ps,0,dt);continue}
         // yo'lovchi: yo'lagi bo'ylab borib keladi, oldida odam bo'lsa to'xtab turadi
         const p=m.position,ox=u-p.x,oz=v-p.z,old_=ox*Math.cos(m.rotation.y)-oz*Math.sin(m.rotation.y),tur=Math.hypot(ox,oz)<1.5&&old_>0;if(!tur){p.x+=Math.cos(m.rotation.y)*a.sp*dt;p.z-=Math.sin(m.rotation.y)*a.sp*dt;if(Math.hypot(p.x-a.u0,p.z-a.v0)>a.yo&&(a.q=(a.q||0)-dt)<0){a.q=3;a.bur=PI}}if(a.bur>0){const d=Math.min(a.bur,dt*2.6);a.bur-=d;m.rotation.y+=d}m.userData.pose(tur?'idle':'walk',tur?0:a.sp,dt)}},
-    off(){scene.remove(g);g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.geometry.dispose()});for(const k in M){for(const t of['map','emissiveMap'])M[k][t]?.dispose();M[k].dispose()}on.dispose()}};
+    off(){scene.remove(g);g.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();else if(o.isMesh){o.geometry.dispose();for(const t of['map','emissiveMap'])o.material[t]?.dispose()}});for(const k in M){for(const t of['map','emissiveMap'])M[k][t]?.dispose();M[k].dispose()}on.dispose()}};
   scene.add(g);I.tick(.016,false,0,40,0);return I}

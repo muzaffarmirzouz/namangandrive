@@ -19,7 +19,7 @@ const seg=(P,x,y)=>{let m=1e9;for(let i=0;i<P.length;i+=2){const k=(i+2)%P.lengt
 export const mahK=(x,z)=>{let k=1;for(const m of M.slice(0,4)){if(inP(m.p,x,-z))return 0;const d=seg(m.p,x,-z);if(d<45)k=Math.min(k,Math.max(0,(d-6)/39))}return k};
 export function mahalla({add,near,hit,rand,low}){let n=0;const dep=low?95:210;
   for(const m of M){const a=m.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<m.p.length;i+=2){const U=m.p[i]*c+m.p[i+1]*s,V=-m.p[i]*s+m.p[i+1]*c;x0=Math.min(x0,U);x1=Math.max(x1,U);y0=Math.min(y0,V);y1=Math.max(y1,V)}
-    let r=0;for(let v=y0+9;v<y1;v+=m.v+(r++%2?6.5:0)){let q=0;for(let u=x0+9;u<x1;u+=m.u+(++q%7==0?6:0)){const x=u*c-v*s,y=u*s+v*c,z=-y;if(!inP(m.p,x,y)||rand()<.05)continue;const nd=near(x,z);if(nd.d<13||nd.d>dep&&nd.d<1e8&&low)continue;
+    let r=0;for(let v=y0+9;v<y1;v+=m.v+(r++%2?6.5:0)){let q=0;for(let u=x0+9;u<x1;u+=m.u+(++q%7==0?6:0)){const x=u*c-v*s,y=u*s+v*c,z=-y;if(!inP(m.p,x,y)||rand()<.05)continue;const nd=near(x,z);if(nd.d<13||nd.d>dep&&nd.d<1e8&&low||low&&Math.hypot(x+5066.2,y+1549.45)<.1/* chegaradagi uy: aeroport ko'chasi o'zgarganda qo'shilib, keyingilarini surib yuborardi */)continue;
         const two=m.k==2,w=two?12+rand()*2.5:13+rand()*4,d=two?11+rand()*2:8+rand()*2.5;if(hit(x,z,w+1,d+1,a))continue;add(x,z,w,d,a,nd.d>45,two?11:1,two?2:1);n++;
         if(!two&&rand()<.55&&!low){const e=rand()<.5?-1:1,X=x+(w/2-2.6)*e*c+s*0-(d/2+2.6)*s*1,Y=y+(w/2-2.6)*e*s+(d/2+2.6)*c;if(near(X,-Y).d>12&&!hit(X,-Y,5,5,a))add(X,-Y,5.4,6,a,true,1,1)}}}}
   for(const[x,y,w,d]of HL)if(!hit(x,-y,w,d,.27))add(x,-y,w,d,-.30,true,5,2);for(const[x,y,w,d]of NEST)if(!hit(x,-y,w,d,-.17)&&near(x,-y).d>14)add(x,-y,w,d,-.17,false,2,5);return n}
