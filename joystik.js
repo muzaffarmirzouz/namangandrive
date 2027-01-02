@@ -24,7 +24,7 @@ export function makeJoystik({$,toast,holat,rulmi,burch,yur,zarba}){
     for(const e of L)if(e!=a){const q=e.getBoundingClientRect(),ex=clamp(x,q.left,q.right),ey=clamp(y,q.top,q.bottom),cx=q.left+q.width/2-x,cy=q.top+q.height/2-y,f=cx*dx+cy*dy;if(f<4||dx&&Math.abs(cy)>Math.abs(cx)*2.2)continue;const d=dx?Math.abs(ex-x)+Math.abs(ey-y)*3:Math.abs(ey-y)+Math.abs(ex-x)*1.3;if(d<bd){bd=d;b=e}}
     if(b){b.focus();b.scrollIntoView?.({block:'nearest'})}};
   const orqaga=E=>{if(E.tagName=='DIALOG'){const y=[...E.querySelectorAll('button')].filter(kor).find(b=>/^(Yopish|Tayyor|Bekor qilish|Hozir emas|Akkauntsiz o‘ynash)$/.test(b.textContent.trim()));if(y)return y.click();if(E.dispatchEvent(new Event('cancel',{cancelable:true})))E.close();return}
-    if(E.id=='pause')return $('res').click();if(E.id=='xar')dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));else if(E.id=='tun')E.querySelector('.yop,[data-y]')?.click()};
+    if(E.id=='pause')return $('res').click();if(E.id=='xar')$('xx').click();else if(E.id=='tun')E.querySelector('.yop,[data-y]')?.click()};
   J.tick=(t,dt)=>{const p=document.hasFocus()?ol():null;if(!p){if(J.on){J.on=false;qoy();if(document.hasFocus())toast('Joystik uzildi')}return}
     if(!J.on){J.on=true;nom=/054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id)?'PlayStation joystigi':'Joystik'}
     const b=p.buttons.map(x=>x.pressed||x.value>.5),bosildi=i=>b[i]&&!bos[i],[lx,ly]=stik(p.axes[0],p.axes[1]),[rx,ry]=stik(p.axes[2],p.axes[3]),h=holat(),E=soha();
