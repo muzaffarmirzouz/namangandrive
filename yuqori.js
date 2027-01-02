@@ -37,7 +37,7 @@ export function uzoqSoya(scene,R=250){const l=new T.DirectionalLight(0x000000,0)
 export function makeAks3({ren,scene,pm,GR}){const rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:false}),cc=new T.CubeCamera(.7,280,rt);cc.coordinateSystem=ren.coordinateSystem;cc.updateCoordinateSystem();
   let n=0,i=0,env=null,eski=null,M=[],ochiq=true;const hid=[];
   const yech=()=>{for(const[m,k]of M){m.envMap=null;m.envMapIntensity=k}M=[];eski=null};
-  const kiy=car=>{yech();eski=car;const S=new Set;car.traverse(o=>{if(o.isMesh)for(const m of[o.material].flat())if(m.isMeshStandardMaterial&&!m.transparent&&(m.roughness<.5||m.metalness>.3)&&m.envMap===null)S.add(m)});for(const m of S){M.push([m,m.envMapIntensity]);m.envMap=env.texture}};
+  const kiy=car=>{yech();eski=car;const S=new Set;car.traverse(o=>{if(o.isMesh)for(const m of[o.material].flat())if(m.isMeshStandardMaterial&&!m.transparent&&!m.map&&(m.roughness<.5||m.metalness>.3)&&m.envMap===null)S.add(m)});for(const m of S){M.push([m,m.envMapIntensity]);m.envMap=env.texture}};
   return{yech,ochir(){ochiq=false;yech();rt.dispose();env?.dispose();env=null},
     tick(car,bor,kuch){if(!ochiq)return;if(!bor){if(M.length)yech();return}
       if(env&&eski!==car)kiy(car);for(const[m]of M)m.envMapIntensity=kuch;if(n++%3)return;
