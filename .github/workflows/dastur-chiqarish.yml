@@ -1,0 +1,46 @@
+name: Kompyuter dasturini chiqarish
+# "dastur-v1.0.0" kabi belgi (tag) qo'yilganda ishlaydi: o'rnatgich shu belgidagi fayllardan yig'iladi, Windows'da sinaladi va aynan o'sha sinalgan fayl Releases'ga qo'yiladi.
+# Saytdagi yuklab olish manzili: releases/latest/download/NamanganDrive-ornatish.exe
+on:
+  push:
+    tags: ['dastur-v*']
+permissions:
+  contents: read
+jobs:
+  chiqarish:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: kompyuter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Belgi va versiya bir xilmi
+        shell: powershell
+        run: if($env:GITHUB_REF_NAME -ne "dastur-v$((gc package.json -Raw|ConvertFrom-Json).version)"){throw "belgi: $env:GITHUB_REF_NAME, versiya boshqa"}
+      - run: npm ci
+      - run: npm run sinov
+      - run: node yig.mjs
+      - name: O'rnatish, ochish, ko'chirish, olib tashlash
+        shell: powershell
+        run: |
+          $v=(gc package.json -Raw|ConvertFrom-Json).version
+          ./sinov/ornatgich.ps1 -exe "$PWD/chiqish/NamanganDrive-$v-ornatish.exe" -zip "$PWD/chiqish/NamanganDrive-$v-ornatish.zip" -rasm "$PWD/rasm"
+      - name: Releases'ga qo'yish
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v=(gc package.json -Raw|ConvertFrom-Json).version
+          copy "chiqish/NamanganDrive-$v-ornatish.exe" chiqish/NamanganDrive-ornatish.exe
+          $h=(Get-FileHash chiqish/NamanganDrive-ornatish.exe -Algorithm SHA256).Hash.ToLower();Write-Host "SHA-256 $h, $((gi chiqish/NamanganDrive-ornatish.exe).Length) bayt"
+          $m=(gc ornatgich/CHIQARISH.md -Raw -Encoding UTF8).Replace('{XESH}',$h);[IO.File]::WriteAllText("$PWD\chiqish\izoh.md",$m)
+          gh release create $env:GITHUB_REF_NAME chiqish/NamanganDrive-ornatish.exe --repo $env:GITHUB_REPOSITORY --title "Namangan Drive $v, Windows dasturi" --notes-file chiqish/izoh.md --latest
+          if($LASTEXITCODE){exit $LASTEXITCODE}

@@ -38,6 +38,10 @@ O'rnatgich haqiqiy Windows'da `.github/workflows/ornatgich.yml` orqali sinaladi 
 - Olib tashlaganda faqat o'zimiz qo'ygan fayllar o'chadi, yutuqlar so'ralsagina o'chadi.
 - Imzo yo'q. Antivirus adashmasligi uchun: siqib yashiruvchi (packer) ishlatilmaydi, versiya ma'lumoti to'liq, internetdan qo'shimcha dastur yuklanmaydi.
 
+## Hammaga chiqarish
+
+`package.json` dagi versiyani oshirib, main'ga qo'shing va `dastur-v<versiya>` belgisini qo'ying. `.github/workflows/dastur-chiqarish.yml` o'rnatgichni yig'adi, Windows'da sinaydi va sinalgan faylni Releases'ga `NamanganDrive-ornatish.exe` nomi bilan qo'yadi. Saytdagi tugma doim oxirgisini beradi.
+
 ## Qoidalar
 
 - Dastur bepul tarqatiladi: o'yindagi ba'zi modellar faqat notijorat foydalanishga ruxsat etilgan (`CREDITS.md`). `CREDITS.md` dastur papkasiga ham qo'yiladi.
