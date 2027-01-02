@@ -16,7 +16,7 @@ namangandrive.uz
 # ^SetupCaption
 $(^Name) o‘rnatgichi
 # ^UninstallCaption
-$(^Name)ni olib tashlash
+$(^Name)’ni olib tashlash
 # ^LicenseSubCaption
 : litsenziya
 # ^ComponentsSubCaption

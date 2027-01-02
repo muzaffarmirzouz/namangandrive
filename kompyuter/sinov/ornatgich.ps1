@@ -24,7 +24,7 @@ function Tek($n,$ok){if($ok){Write-Host "ok   $n"}else{$script:xato++;Write-Host
 function Oyna($sarlavha,$s=40){for($i=0;$i -lt $s*5;$i++){$w=[W]::T()|?{$_.c -eq '#32770' -and $_.t -like $sarlavha}|select -First 1;if($w){return $w};Start-Sleep -Milliseconds 200};throw "oyna chiqmadi: $sarlavha"}
 function Yozuv($w){([W]::B($w.h)|%{$_.t}|?{$_}) -join ' | '}
 function Kut($w,$matn,$s=300){for($i=0;$i -lt $s*5;$i++){if((Yozuv $w) -like "*$matn*"){Start-Sleep -Milliseconds 400;return};Start-Sleep -Milliseconds 200};throw "sahifa chiqmadi: $matn. Bor: $(Yozuv $w)"}
-function Bos($w,$id=1){$b=[W]::B($w.h)|?{$_.id -eq $id}|select -First 1;if(!$b){throw "tugma yo'q: $id"};[void][W]::PostMessage($b.h,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)}
+function Bos($w,$id=1){$b=[W]::B($w.h)|?{$_.id -eq $id}|select -First 1;if(!$b){throw "tugma yo'q: $id"};for($i=0;$i -lt 50 -and ![W]::IsWindowEnabled($b.h);$i++){Start-Sleep -Milliseconds 200};[void][W]::PostMessage($w.h,0x111,[IntPtr]$id,$b.h)}
 function Rasm($w,$n){[W]::S($w.h,(Join-Path $rasm "$n.png"));Write-Host "--- $n : $(Yozuv $w)"}
 function Jim($f,$a){$p=Start-Process $f -ArgumentList $a -PassThru;$p.WaitForExit();$p.ExitCode}
 function Kutyoq($f){for($i=0;$i -lt 150 -and (Test-Path -LiteralPath $f);$i++){Start-Sleep -Milliseconds 200};!(Test-Path -LiteralPath $f)}
@@ -80,7 +80,7 @@ Write-Host "papkada qolgani: $((gci "$p2" -Recurse -ea 0).FullName -join ', ')"
 
 # 6. Yutuqlar bilan birga olib tashlash
 try{
-[void](Jim $exe "/S /D=$p2");Start-Process "$p2\Olib tashlash.exe";$w=Oyna '*olib tashlash*';Kut $w 'yutuq va sozlamalar';$c=[W]::B($w.h)|?{$_.t -like '*yutuq va sozlamalar*'}|select -First 1;[void][W]::PostMessage($c.h,0xF5,[IntPtr]::Zero,[IntPtr]::Zero);Start-Sleep 1;Bos $w;Kut $w 'kompyuteringizdan olib tashlandi';Bos $w
+ri "$p2\ozimniki.txt" -ea 0;[void](Jim $exe "/S /D=$p2");Start-Process "$p2\Olib tashlash.exe";$w=Oyna '*olib tashlash*';Kut $w 'yutuq va sozlamalar';$c=[W]::B($w.h)|?{$_.t -like '*yutuq va sozlamalar*'}|select -First 1;[void][W]::PostMessage($c.h,0xF5,[IntPtr]::Zero,[IntPtr]::Zero);Start-Sleep 1;Bos $w;Kut $w 'kompyuteringizdan olib tashlandi';Bos $w
 Tek "belgilansa yutuqlar ham o'chadi" (Kutyoq $joy)
 }catch{Yiqildi $_}
 
@@ -88,7 +88,7 @@ Tek "belgilansa yutuqlar ham o'chadi" (Kutyoq $joy)
 try{
 $p3="$env:ProgramFiles\$nom";Tek "Program Files'ga o'rnatish" ((Jim $exe "/admin /S /D=$p3") -eq 0 -and (Test-Path "$p3\$nom.exe") -and (Test-Path "HKLM:\$reg") -and (Test-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')+"\$nom.lnk")))
 # oddiy foydalanuvchi: yozib bo'lmaydigan papkada administrator so'raladi, o'z papkasiga esa so'ralmaydi
-$u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,16)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
+$u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,8)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
 try{$q=Start-Process $ex2 -ArgumentList "/S /D=$env:ProgramFiles\Boshqa" -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$q.WaitForExit();Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ($q.ExitCode -eq 2)
 }catch{Write-Host "oddiy foydalanuvchi bilan sinab bo'lmadi: $_"}finally{net user $u /delete|Out-Null}
 [void](Jim "$p3\Olib tashlash.exe" '/S');Tek 'Program Files dan olib tashlandi' ((Kutyoq "$p3\$nom.exe") -and !(Test-Path "HKLM:\$reg"))
@@ -100,4 +100,7 @@ try{$m=Get-MpPreference;$s=Get-MpComputerStatus;Write-Host "Defender: yoqiq=$($s
   if($m.MAPSReporting -eq 0 -or $m.SubmitSamplesConsent -eq 2){$k="$env:ProgramFiles\Windows Defender\MpCmdRun.exe";foreach($f in $ex2,$(if($zip){(Resolve-Path $zip).Path})|?{$_}){$o=& $k -Scan -ScanType 3 -File $f -DisableRemediation;$kod=$LASTEXITCODE;Write-Host "$f : $kod $($o -join ' ')";if($kod -eq 2 -and ($o -join ' ') -match 'Threat'){Tek "Defender tekshiruvi: $f" $false}elseif($kod -eq 0){Tek "Defender tekshiruvi toza: $(Split-Path $f -Leaf)" $true}}}else{Write-Host 'Defender tekshiruvi o''tkazib yuborildi: namuna yuborish yoqiq'}}catch{Write-Host "Defender: $_"}
 }catch{Yiqildi $_}
 
+# 9. Rasmlar jurnalga yoziladi (jpg, base64), alohida yuklab olmasdan ko'rish uchun
+$jc=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|?{$_.MimeType -eq 'image/jpeg'};$jp=New-Object Drawing.Imaging.EncoderParameters 1;$jp.Param[0]=New-Object Drawing.Imaging.EncoderParameter([Drawing.Imaging.Encoder]::Quality,[long]85)
+if($env:CI){foreach($f in gci $rasm *.png){$b=[Drawing.Image]::FromFile($f.FullName);$o=New-Object IO.MemoryStream;$b.Save($o,$jc,$jp);$b.Dispose();$t=[Convert]::ToBase64String($o.ToArray());for($i=0;$i -lt $t.Length;$i+=4000){Write-Host "RASM $($f.BaseName) $($t.Substring($i,[Math]::Min(4000,$t.Length-$i)))"}}}
 Write-Host "jami xato: $xato";exit [Math]::Min($xato,1)

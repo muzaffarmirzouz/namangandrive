@@ -1,6 +1,6 @@
 ﻿; Namangan Drive o'rnatgichining o'zbekcha matnlari. NSIS bilan keladigan o'zbekcha tarjimada xato ko'p, shuning uchun o'zimizniki
 !insertmacro LANGFILE "Uzbek" = "O‘zbek" "O'zbek"
-${LangFileString} MUI_TEXT_WELCOME_INFO_TITLE "$(^NameDA)ga xush kelibsiz!"
+${LangFileString} MUI_TEXT_WELCOME_INFO_TITLE "$(^NameDA) o‘yiniga xush kelibsiz!"
 ${LangFileString} MUI_TEXT_WELCOME_INFO_TEXT "Hozir o‘yinni kompyuteringizga o‘rnatamiz. Bu bir-ikki daqiqa oladi.$\r$\n$\r$\nO‘yin internetsiz ham ochiladi. Internet bo‘lsa, onlaynga qo‘shiladi va yangiliklarni o‘zi yuklab oladi.$\r$\n$\r$\nO‘yin oldin o‘rnatilgan bo‘lsa, u yangilanadi, yutuqlaringiz saqlanadi.$\r$\n$\r$\n$_CLICK"
 ${LangFileString} MUI_TEXT_DIRECTORY_TITLE "Qayerga o‘rnatamiz?"
 ${LangFileString} MUI_TEXT_DIRECTORY_SUBTITLE "$(^NameDA) o‘rnatiladigan papkani tanlang."

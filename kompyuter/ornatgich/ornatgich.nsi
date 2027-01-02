@@ -205,6 +205,7 @@ FunctionEnd
 
 Function PapkaTekshir
   Call PapkaTogirla
+  ${NSD_SetText} $mui.DirectoryPage.Directory $INSTDIR ; sahifa yopilishida NSIS yo'lni shu maydondan qayta o'qiydi
   Call Huquq
   ${If} $0 == 1
     Return
@@ -324,7 +325,7 @@ Function un.onInit
 FunctionEnd
 
 Function un.SavolOch
-  !insertmacro MUI_HEADER_TEXT "${NOM}ni olib tashlash" "O‘yin shu kompyuterdan olib tashlanadi."
+  !insertmacro MUI_HEADER_TEXT "${NOM}’ni olib tashlash" "O‘yin shu kompyuterdan olib tashlanadi."
   nsDialogs::Create 1018
   Pop $0
   ${NSD_CreateLabel} 0 0 100% 12u "${NOM} shu papkadan olib tashlanadi:"
