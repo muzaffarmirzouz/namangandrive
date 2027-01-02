@@ -1,0 +1,12 @@
+﻿NAMANGAN DRIVE, o'rnatish
+
+1. Shu zip faylni sichqonchaning o'ng tugmasi bilan bosing, "Извлечь все" (Extract all) ni tanlang.
+2. Ochilgan papkadagi "NamanganDrive-ornatish.exe" ni ikki marta bosing.
+3. "Система Windows защитила ваш компьютер" chiqsa: "Подробнее", keyin "Выполнить в любом случае".
+   Dastur pullik imzolanmagani uchun chiqadi, bir marta so'raladi.
+4. Papkani tanlang va "O'rnatish" ni bosing.
+
+Antivirus to'xtatsa, uni o'chirib qo'ymang: qaysi antivirus va nima deb yozganini bizga yuboring.
+
+Olib tashlash: Windows sozlamalari, "Приложения", Namangan Drive, "Удалить".
+Dastur bepul. Sayt: namangandrive.uz

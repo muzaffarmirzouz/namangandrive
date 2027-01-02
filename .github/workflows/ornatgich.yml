@@ -1,0 +1,34 @@
+name: O'rnatgichni Windows'da sinash
+# Kompyuter dasturi (kompyuter/) o'zgarganda o'rnatgich haqiqiy Windows'da yig'iladi va sinaladi.
+# Tayyor dastur bu yerdan tarqatilmaydi: faqat sinov rasmlari jurnalga yoziladi.
+on:
+  pull_request:
+    paths: ['kompyuter/**', '.github/workflows/ornatgich.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ornatgich-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sinov:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kompyuter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run sinov
+      - run: node yig.mjs $env:SHOX
+        env:
+          SHOX: ${{ github.head_ref }}
+      - name: O'rnatish, ochish, ko'chirish, olib tashlash
+        shell: powershell
+        run: |
+          $v=(gc package.json|ConvertFrom-Json).version
+          ./sinov/ornatgich.ps1 -exe "$PWD/chiqish/NamanganDrive-$v-ornatish.exe" -zip "$PWD/chiqish/NamanganDrive-$v-ornatish.zip" -rasm "$PWD/rasm"
