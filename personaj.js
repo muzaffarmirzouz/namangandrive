@@ -18,9 +18,9 @@ function kiy(o,m){if(o.userData.ich)return;const i=makePerson({tana:m}),J=i.user
     J.pose=(mode,v,dt)=>{p(mode,v,dt);const bor=u.bog!==0,tik=TIK.has(mode),er=ERDA.has(mode);t.visible=bor&&(tik||er);if(!t.visible)return;
       if(er){t.position.set(.16,.305,.40);t.rotation.set(0,.5,0);return}
       // yuk ko'targan qo'l kam tebranadi va gavdadan biroz chetroq turadi
-      A.rotation.set((90-21)*Math.PI/180,0,A.rotation.z*.4);F.quaternion.slerp(q1.identity(),.75);
+      A.rotation.set((90-27)*Math.PI/180,0,A.rotation.z*.4);F.quaternion.slerp(q1.identity(),.75);
       i.updateWorldMatrix(true,false);for(const x of Z)x.updateWorldMatrix(false,false);
-      t.position.set(...m.tut).applyMatrix4(Q.matrixWorld);i.worldToLocal(t.position);t.position.y+=.012;t.rotation.set(0,0,A.rotation.z*.3)}}
+      t.position.set(...m.tut).applyMatrix4(Q.matrixWorld);i.worldToLocal(t.position);t.position.y+=.012;t.position.z+=.03;t.position.x+=.02;t.rotation.set(0,0,A.rotation.z*.3)}}
   J.pose(u.ps||'idle',u.pv||0,1)}
 /** Personaj yasash, old tomoni +x. Ichi yuklanguncha bo'sh turadi. userData: pose(harakat,tezlik,dt), tugun(0|1), uzoq(0|1), tash() */
 export function makePersonaj(nom){const o=new T.Group,u=o.userData;u.nom=nom;u.ps='idle';u.pv=0;u.pose=(m,v,dt)=>{u.ps=m;u.pv=v;u.ich?.userData.pose(m,v,dt)};u.tugun=v=>{u.bog=v?1:0};u.uzoq=()=>{};
