@@ -39,7 +39,9 @@ async function shrift(u){let f='';if(u.hostname=='fonts.googleapis.com'&&/^\?fam
 let N=null,OYNA=null,ochiqmi=false,yopilmoqda=false;
 /* ---------- Sahifaga fayl berish ---------- */
 async function ber(so){const u=new URL(so.url);
-  if(!XOST.includes(u.hostname)){if(!RUXSAT.includes(u.hostname))return new Response('',{status:403});const sh=await shrift(u);if(sh)return sh;return net.fetch(so,{bypassCustomProtocolHandlers:true}).catch(()=>Response.error())}
+  if(!XOST.includes(u.hostname)){if(!RUXSAT.includes(u.hostname))return new Response('',{status:403});const sh=await shrift(u);if(sh)return sh;
+    // so'rov shu yerdan o'tganda Origin yo'qoladi, server esa o'yin sahifasidan kelganini shundan biladi. Sahifaning haqiqiy manzili qo'yiladi
+    const h=new Headers(so.headers);h.set('origin',SAYT);return net.fetch(so.url,{method:so.method,headers:h,...(['GET','HEAD'].includes(so.method)?{}:{body:await so.arrayBuffer()}),signal:so.signal,bypassCustomProtocolHandlers:true}).catch(()=>Response.error())}
   let p;try{p=decodeURIComponent(u.pathname).slice(1)||'index.html'}catch{return new Response('',{status:400})}
   const q=N.fayl(p);if(!q||!['GET','HEAD'].includes(so.method))return new Response('',{status:404,headers:{'content-type':'text/plain'}});
   const h={'content-type':TUR[p.split('.').pop().toLowerCase()]||'application/octet-stream','cache-control':'no-cache','accept-ranges':'bytes','x-content-type-options':'nosniff'};
