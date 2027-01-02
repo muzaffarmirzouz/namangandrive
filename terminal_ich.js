@@ -13,7 +13,7 @@ const uvQ=(g,k)=>{g=nq(g);const p=g.attributes.position,n=g.attributes.normal,u=
 export const G0=5.4,GV=-27,MEZ=[0,-5.2];// galereya osti balandligi, devori, styuardessa turgan joy
 const SL=.29,gal=t=>[G0+t*Math.cos(SL),GV-t*Math.sin(SL)];
 
-export function ichYasa({scene,low}){
+export function ichYasa({scene,low,X}){
   const g=new T.Group();g.position.set(TF.x,0,TF.z);g.rotation.y=TF.a;g.name='terminal ichi';
   // xona ichi: kunduzi ham soyada qoladi, shuning uchun har sirtning o'z yorug'i bor. kun/tun - shu yorug'likning kuchi
   const YR=[],mt=(o,kun=.3,tun=.3,em=null)=>{const m=std({roughness:.6,...o,emissive:em||o.color||0xffffff,emissiveMap:o.em||o.map||null,em:undefined},{ns:1});YR.push([m,kun,tun]);return m};
@@ -68,7 +68,9 @@ export function ichYasa({scene,low}){
    P('oq',box(68,.25,CHQ-44,0,H+.02,-61));for(let v=-31;v>-77;v-=5)P('cha',box(60,.05,.2,0,H-.04,v));P('oq',box(56,G0-H+.3,.4,0,H-.1,-CHQ+.5))}
   for(const k in q){const o=new T.Mesh(mergeGeometries(q[k].map(nq)),M[k]);o.receiveShadow=k=='pol';o.name='ich '+k;if(k=='oyn')o.renderOrder=3;g.add(o);q[k]=null}
   /* ---------- Shaffof oyna: ichkaridan tashqari, tashqaridan zal ko'rinadi ---------- */
-  const on=std({color:0x2f4d80,roughness:.06,metalness:.25,transparent:true,opacity:.6,depthWrite:false,side:2},{ns:1});
+  // uzoqdan oyna tashqi suratdagidek ko'k, yaqinlashgan sari tiniqlashadi
+  const on=std({map:X.oyS,roughness:.08,metalness:.35,transparent:true,opacity:.9,depthWrite:false,side:2},{ns:1});
+  const onE=std({color:0x2f4d80,roughness:.06,metalness:.25,transparent:true,opacity:.6,depthWrite:false,side:2},{ns:1});
   /* ---------- Odamlar ---------- */
   const O=[],odam=(o,u,v,h,ps,sp=0,yo=0)=>{const m=makePerson(o);m.userData.tirik=1;m.position.set(u,ps=='sit'?-.02:.03,v);m.rotation.y=h;g.add(m);const a={m,u,v,h,ps,sp,yo,t:0};if(sp){const s=new T.Mesh(mergeGeometries([nq(box(.24,.55,.38,-.42,.06,.3)),nq(box(.03,.5,.2,-.42,.6,.3))]),M.chm);m.add(s);a.u0=u;a.v0=v}O.push(a);return a};
   const sit=-PI/2;/* old tomoni +x: rotation.y=-PI/2 bo'lsa v tomonga qaraydi */
@@ -76,13 +78,13 @@ export function ichYasa({scene,low}){
   if(!low){odam({dress:'#274b6e'},-16,-24,PI*.1,'walk',1.15,20);odam({top:'#5d6b4a'},33,-6.1,sit,'sit');odam({top:'#2c2f36'},-5.6,-19.5,0,'gap');odam({top:'#c9ccd1',pants:'#2b3038'},-4.6,-19.5,PI,'tingla');odam({top:'#465a78'},13.3,-35.7,sit,'sit');odam({top:'#8a5a3a'},-12,-46.4,PI/2,'sit');odam({top:'#39424f'},20,-58,PI/2,'walk',1.2,14)}
   for(const a of O)a.m.userData.pose(a.sp?'walk':a.ps,a.sp,.4);
   const mez=styuardessa();mez.position.set(MEZ[0],.03,MEZ[1]);mez.rotation.y=sit;g.add(mez);O.push({m:mez,ps:'idle',mez:1});
-  let op=.6;
-  const I={g,on,O,mez,
+  let op=.94;
+  const I={g,on,onE,O,mez,
     /** ichk: o'yinchi bino ichida, u v: o'yinchining mahalliy joyi, gap: styuardessa gapiryapti */
-    tick(dt,ichk,u,v,gap){const n=U.night.value;for(const[m,a,b]of YR)m.emissiveIntensity=a+(b-a)*n;const w=ichk?.13:.66-.44*n;op+=(w-op)*Math.min(1,dt*3);on.opacity=op;
+    tick(dt,ichk,u,v,gap){const n=U.night.value;for(const[m,a,b]of YR)m.emissiveIntensity=a+(b-a)*n;const uz=Math.hypot(Math.max(0,Math.abs(u)-EN),Math.max(0,v,-CHQ-v)),w=ichk?.13:(.56+.38*Math.min(1,Math.max(0,(uz-6)/34)))*(1-n)+.22*n;op+=(w-op)*Math.min(1,dt*3);on.opacity=op;onE.opacity=Math.min(op,.6);
       for(const a of O){const m=a.m;if(a.mez){const d=Math.hypot(u-m.position.x,v-m.position.z),h=d<14?Math.atan2(-(v-m.position.z),u-m.position.x):sit;let e=h-m.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));m.rotation.y+=e*Math.min(1,dt*3.5);m.userData.pose(gap?'gap':'idle',0,dt);continue}
         if(!a.sp){m.userData.pose(a.ps,0,dt);continue}
         // yo'lovchi: yo'lagi bo'ylab borib keladi, oldida odam bo'lsa to'xtab turadi
         const p=m.position,ox=u-p.x,oz=v-p.z,old_=ox*Math.cos(m.rotation.y)-oz*Math.sin(m.rotation.y),tur=Math.hypot(ox,oz)<1.5&&old_>0;if(!tur){p.x+=Math.cos(m.rotation.y)*a.sp*dt;p.z-=Math.sin(m.rotation.y)*a.sp*dt;if(Math.hypot(p.x-a.u0,p.z-a.v0)>a.yo&&(a.q=(a.q||0)-dt)<0){a.q=3;a.bur=PI}}if(a.bur>0){const d=Math.min(a.bur,dt*2.6);a.bur-=d;m.rotation.y+=d}m.userData.pose(tur?'idle':'walk',tur?0:a.sp,dt)}},
-    off(){scene.remove(g);g.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();else if(o.isMesh){o.geometry.dispose();for(const t of['map','emissiveMap'])o.material[t]?.dispose()}});for(const k in M){for(const t of['map','emissiveMap'])M[k][t]?.dispose();M[k].dispose()}on.dispose()}};
+    off(){scene.remove(g);g.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();else if(o.isMesh){o.geometry.dispose();for(const t of['map','emissiveMap'])o.material[t]?.dispose()}});for(const k in M){for(const t of['map','emissiveMap'])M[k][t]?.dispose();M[k].dispose()}on.dispose();onE.dispose()}};
   scene.add(g);I.tick(.016,false,0,40,0);return I}

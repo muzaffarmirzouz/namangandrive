@@ -62,7 +62,7 @@ void main(){vec3 B=vec3(26.,13.,26.);float al=0.;vec4 a;bool h=k.w<.24;
     // har kadr, pauzada ham; piyoda - ko'chada, aks holda mashina ichida
     ovoz(on,piyoda,gap){jim=!on;if(r<=0||!snd.a){if(S&&r<=0)yop();return}och();if(!S)return;const v=on?r*(gap?.55:1):0;kuch('kocha',v*(piyoda?.62:.20));kuch('tom',v*(piyoda?0:.50))},
     // xona ichida yer ho'l bo'lib ko'rinmasin
-    ichkari(){U.fasl.value.w=0}};
+    ichkari(){U.fasl.value.w=0},tomda(){M.visible=false}};
   addEventListener('visibilitychange',()=>{if(document.hidden&&S)for(const k in S.g){S.g[k].gain.cancelScheduledValues(0);S.g[k].gain.value=0}});
   havoOl();setInterval(havoOl,3e5);addEventListener('visibilitychange',()=>{if(!document.hidden&&soat()-hT>300)havoOl()});
   return Y}

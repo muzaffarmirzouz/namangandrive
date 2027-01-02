@@ -66,7 +66,7 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
     tG:std({map:R_.map,roughness:.10,metalness:.35,emissive:0xffffff,emissiveMap:R_.em,emissiveIntensity:0}),tS:std({color:0x3c5a26,roughness:1,map:tex(cv(64,64,g=>{const r=rng(3);g.fillStyle='#9a9a9a';g.fillRect(0,0,64,64);for(let i=0;i<420;i++){g.fillStyle=`rgba(${r()<.5?'255,255,210':'20,40,10'},.55)`;g.fillRect(r()*64,r()*64,3,2)}}))}),tP:std({color:0x5d6a78,roughness:.45,metalness:.4}),tK:std({color:0x10161d,roughness:.12,metalness:.5,emissive:0xe8a860,emissiveIntensity:0}),
     gulz:std({map:tex(cv(256,64,(g,w,h)=>{g.fillStyle='#33511f';g.fillRect(0,0,w,h);const r=rng(12);for(let i=0;i<520;i++){g.fillStyle=['#c8402a','#e8842c','#f3efe6','#e9c33b','#5d8a35','#3f6a28'][r()*6|0];g.beginPath();g.arc(r()*w,r()*h,1.6+r()*1.8,0,7);g.fill()}})),roughness:.95}),suvz:new T.MeshStandardMaterial({color:0x0b4a5e,roughness:.06,metalness:.1,emissive:0x1fa8d8,emissiveIntensity:.5})});
   M.tL=new T.MeshStandardMaterial({color:0xb9b2a4,emissive:new T.Color(6,3.9,1.7),emissiveIntensity:0});W.jwin.push(M.tG,M.tK,M.tL,M.tU,M.tB);W.waters?.push(M.suvz);
-  const o=site(TF.x,TF.z,TF.a,1500),X={L:TL,M:TM,g:o.g,uz:[],tav:[]};W.terminal=X;/* perronga mahalla ko'chasi, devor va maysazor chizilmaydi */W.perron=(x,z)=>{const[u,v]=TM(x,z);return u>-98&&u<80&&v<-79&&v>-172||abs(u-10)<62&&v<=-172&&v>-235};
+  const o=site(TF.x,TF.z,TF.a,1500),X={L:TL,M:TM,g:o.g,uz:[],tav:[]};X.oyS=M.tG.map;W.terminal=X;/* perronga mahalla ko'chasi, devor va maysazor chizilmaydi */W.perron=(x,z)=>{const[u,v]=TM(x,z);return u>-98&&u<80&&v<-79&&v>-172||abs(u-10)<62&&v<=-172&&v>-235};
   const UU=oraliq(-66.5,66.5,76),OQ=-82;
   // tom: usti, qalin cheti, ostki jigarrang qoplamasi va undagi ikki yorug' chiziq
   const P=(u,y,v)=>[u,y,v],ost=(u,v)=>{const t=v>0?v/12:v<-CHQ?(-CHQ-v)/(-CHQ-OQ):0;return OYN(u)+(TOM(u)-1.05-OYN(u))*t};
@@ -86,7 +86,7 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
   {const A=x=>6.3*(1-Math.pow(abs(x)/16.6,2.1)),B=x=>5.75*(1-Math.pow(abs(x)/15.7,2.1)),h=new T.Shape(),X0=oraliq(-16.6,16.6,40);X0.forEach((x,i)=>h[i?'lineTo':'moveTo'](x,Math.max(0,A(x))));for(const x of oraliq(-15.7,15.7,40).reverse())h.lineTo(x,Math.max(0,B(x)));o.P('tW',new T.ExtrudeGeometry(h,{depth:5.2,bevelEnabled:false}));const g=tasma(oraliq(-14.5,14.5,24),u=>[P(u,B(u)-.05,4.3),P(u,B(u)-.05,4.5)]);o.P('tL',g,teskari(g.clone()))}
   // eshik romi va tavaqalari. Tavaqa shakli bitta, joyi har kadrda X.eshik bilan suriladi
   for(const v of[0,-CHQ])for(const s of[-1,0,1])o.P('dark',box(.24,ESHB,.3,s*ESH,0,v));const tv=mergeGeometries([new T.BoxGeometry(1.42,2.96,.05).translate(0,1.58,0)]),tr=mergeGeometries([box(1.46,.09,.09,0,.02,0),box(1.46,.09,.09,0,3.02,0),box(.07,3.0,.09,-.7,.05,0),box(.07,3.0,.09,.7,.05,0)]);
-  for(const[v,q]of[[0,-.16],[-CHQ,.16]])for(const c of[-3,3]){for(const s of[-1,1]){const e=new T.Group();e.position.set(c+s*.72,0,v+q);e.add(new T.Mesh(tv,M.tK),new T.Mesh(tr,M.dark));o.g.add(e);X.tav.push({e,x:c+s*.72,s,v,k:0});X.uz.push(e.children[0]);const f=new T.Mesh(tv,M.tK);f.position.set(c+s*2.12,0,v);o.g.add(f);X.uz.push(f);o.P('dark',box(.07,ESHB,.14,c+s*1.43,0,v))}}
+  for(const[v,q]of[[0,-.16],[-CHQ,.16]])for(const c of[-3,3]){for(const s of[-1,1]){const e=new T.Group();e.position.set(c+s*.72,0,v+q);e.add(new T.Mesh(tv,M.tK),new T.Mesh(tr,M.dark));o.g.add(e);X.tav.push({e,x:c+s*.72,s,v,k:0});e.children[0].esh=1;X.uz.push(e.children[0]);const f=new T.Mesh(tv,M.tK);f.position.set(c+s*2.12,0,v);o.g.add(f);X.uz.push(f);o.P('dark',box(.07,ESHB,.14,c+s*1.43,0,v))}}
   // odam yaqinlashsa eshik o'zi ochiladi
   X.eshik=(dt,x,z)=>{const[u,w]=TM(x,z);for(const q of X.tav){const och=abs(u)<8&&abs(w-q.v)<6.5?1:0;if(q.k==och)continue;q.k=Math.max(0,Math.min(1,q.k+(och?dt:-dt)*1.9));const e=q.k*q.k*(3-2*q.k);q.e.position.x=q.x+q.s*1.38*e}};
   // yozuvlar: suratdagi joyida va o'lchamida
@@ -134,7 +134,7 @@ export function makeTer(G){const X=G.W.terminal,{P,F}=G,J={ich:false,I:null,S:nu
   const low=G.low,Q={I:['./terminal_ich.js',low?95:150,low?170:260],S:['./samolyot.js',low?230:380,low?330:520]},H={},kut={I:0,S:0},nom=G.W.joylar?.find(q=>q.n=='Namangan aeroporti');let t0=0,salom=0;
   const ol=k=>{if(J[k]||H[k]||kut[k]>0)return;H[k]=1;import(Q[k][0]).then(async m=>{const i=m.ichYasa({scene:G.scene,low,X});try{await G.tayyor?.()}catch{}H[k]=0;J[k]=i;if(k=='I')oyna(1)}).catch(e=>{H[k]=0;kut[k]=8;console.error(e)})};
   // ichki zal tayyor bo'lsa oynalar shaffof bo'ladi, aks holda osmon aksi va yorug' oynalar surati turadi
-  const oyna=b=>{for(const q of X.uz){q.eski??=q.material;q.material=b?J.I.on:q.eski;q.castShadow=!b&&!!q.soya;q.renderOrder=b?4:0}};
+  const oyna=b=>{for(const q of X.uz){q.eski??=q.material;q.material=b?q.esh?J.I.onE:J.I.on:q.eski;q.castShadow=!b&&!!q.soya;q.renderOrder=b?4:0}};
   J.act=()=>{if(!F.on||!J.I||!J.ich||G.gapda())return null;const m=J.I.mez.position,[u,v]=TM(F.x,F.z);return Math.hypot(u-m.x,v-m.z)<2.6?{t:'Styuardessani tinglash',f:()=>ayt()}:null};
   const ayt=()=>{const m=J.I.mez.position;G.gapir([G.SALOM],{n:'Styuardessa',at:TL(m.x,m.z)});salom=1;t0=0};
   J.tick=dt=>{const M=F.on?F:P,d=Math.hypot(M.x-TL(0,-40)[0],M.z-TL(0,-40)[1]),[u,v]=TM(M.x,M.z);for(const k of['I','S']){if(kut[k]>0)kut[k]-=dt;if(d<Q[k][1]+40)ol(k);else if(d>Q[k][2]+40&&J[k]){if(k=='I')oyna(0);J[k].off();J[k]=null}}

@@ -38,7 +38,7 @@ const ula=(a,s)=>{HAM.add(a);st.oldin+=a.array.byteLength;st.hozir+=s.b.length;a
     set(v){olib(a);Object.defineProperty(a,'array',{value:v,writable:true,configurable:true,enumerable:true});a._siq=a._och=null}})};
 const hisob=a=>!a._siq&&!a._yoq&&a.array&&a.array.byteLength>=1500&&!a.isInterleavedBufferAttribute,hamma=G=>G.index?[...Object.values(G.attributes),G.index]:Object.values(G.attributes);
 export const tashla=(a,nom)=>{a.onUpload(otdi);if(SIQ)NAV.push([a,nom])};
-export const tashlaG=G=>{for(const k in G.attributes)tashla(G.attributes[k],k);if(G.index)tashla(G.index,'index');if(SIQ)G.addEventListener('dispose',()=>{for(const a of hamma(G)){olib(a);a._yoq=1}})};
+export const tashlaG=G=>{for(const k in G.attributes)tashla(G.attributes[k],k);if(G.index)tashla(G.index,'index');if(SIQ)G.addEventListener('dispose',()=>{if(!G._vaq)for(const a of hamma(G)){olib(a);a._yoq=1}})};
 // o'zgarmaydigan, lekin keyin ham kerak bo'ladigan shakl (odamlar): faqat siqiladi
 export const saqlaG=G=>{if(!SIQ||G._sq)return;G._sq=1;for(const k in G.attributes)if(k!='skinIndex'&&G.attributes[k].usage==35044)NAV.push([G.attributes[k],k]);if(G.index)NAV.push([G.index,'index'])};
 // ko'p nusxali buyum (daraxt, ustun): nusxalar o'rni va rangi. Keyin kimdir o'rnini o'zgartirsa, massiv avval oddiy holatiga qaytadi
@@ -56,3 +56,6 @@ export const ochil=(G,t0,ms)=>{for(const a of hamma(G))if(a._siq&&!a._tut&&a._k!
 // tasvir yo'qolgan: hammasi qaytadan videokartaga o'tadi
 export const qaytaYukla=()=>{for(const a of HAM)a._k=1};
 export const siqHol=()=>{let k=0;for(const a of HAM)if(a._k===0)k++;return{n:HAM.size,otgan:k,oldin:+(st.oldin/1048576).toFixed(1),hozir:+(st.hozir/1048576).toFixed(1),navbat:IS||NAV.length?1:0,sora:st.sora,tayyor:st.tayyor}};
+
+// uzoqda qolgan shakl videokartadan bo'shatiladi, siqilgan nusxasi qoladi: o'yinchi qaytib borsa, o'sha nusxadan qayta o'tadi
+export const vaqtincha=G=>{G._vaq=1;G.dispose();G._vaq=0;for(const a of hamma(G)){a._k=1;a._tut=0;if(a._siq)a._och=null}};

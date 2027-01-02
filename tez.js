@@ -59,3 +59,22 @@ export function pana(cam,sun){let on=false,fx=1,fz=0,sA=0,cA=1,cx=0,cz=0,tx=0,ty
    almashganda qaytadan yozadi, shuning uchun nusxa bitta bo'lsa yetadi. Chiroqlar sahnaga bog'liq (bir marta yoziladi), ular avvalgidek har materialning o'zida. */
 if(SIQ){const k0=T.UniformsUtils.clone,ORT=new Map,L=T.UniformsLib.lights;for(const n of['physical','standard','basic'])ORT.set(T.ShaderLib[n].uniforms,null);
   T.UniformsUtils.clone=u=>{if(!ORT.has(u))return k0(u);let c=ORT.get(u);if(!c)ORT.set(u,c=k0(u));const o={},l={};for(const k in u)if(k in L)l[k]=u[k];else o[k]=c[k];return Object.assign(o,k0(l))}}
+
+/* ---- 5. Videokarta dasturini kamroq almashtirish ----
+   three bitta materialni turli shakllarda (ko'p nusxali, suyakli, ikki yoqlama, rangi 3 yoki 4 bo'lakli) ishlatganda har chizishda uning dasturini qaytadan
+   qidiradi. Soya materiali shu sabab har kadrda 40-60 marta qayta hisoblanardi. Endi har turning o'z nusxasi bor, rangi 4 bo'lakli shakl ham alohida hisobda.
+   Shaffof bo'lmagan narsalar dasturi bo'yicha terib chiziladi. Tasvir o'zgarmaydi: chizilish tartibi chuqurlik tekshiruviga ta'sir qilmaydi. */
+const bor=Object.prototype.hasOwnProperty,S4=new WeakMap;
+export function tezChiz(ren){const r0=ren.renderBufferDirect,SM_=[],oddiy=new WeakMap;
+  const soya=(m,o)=>{let y=oddiy.get(m);if(y===undefined)oddiy.set(m,y=m.isMeshDepthMaterial===true&&!m.map&&!m.alphaMap&&!m.alphaTest&&!m.displacementMap&&!m.alphaToCoverage);if(!y)return m;
+    const k=(o.isInstancedMesh?1:0)|(o.isSkinnedMesh?2:0)|(o.instanceColor?4:0)|m.side<<3;let s=SM_[k];if(!s){s=SM_[k]=m.clone();oddiy.set(s,false)}s.wireframe=m.wireframe;return s};
+  ren.renderBufferDirect=function(cam,sc,geo,m,o,gr){if(sc===null)m=soya(m,o);else if(m.vertexColors===true&&m.transparent===false){const c=geo.attributes.color;if(c&&c.itemSize===4){let k=S4.get(m);if(!k)S4.set(m,k=Object.create(m));m=k}}
+    r0.call(ren,cam,sc,geo,m,o,gr)};
+  // dastur raqami: material birinchi chizilgach ma'lum bo'ladi
+  const pk=m=>{if(bor.call(m,'_pk'))return m._pk;const p=ren.properties.get(m).currentProgram;return p?m._pk=p.id:0};
+  ren.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||pk(a.material)-pk(b.material)||a.material.id-b.material.id||a.z-b.z||a.id-b.id)
+  /* soya chizilganda butun sahna aylanib chiqilardi (har chiroq uchun 3000 tugun), vaholanki soya tashlaydigani uning uchdan biri. Soyasizlari o'tkazib
+     yuboriladi; ro'yxat navbat bilan yangilanib turadi, yangi qo'shilgan narsa darhol tekshiriladi */
+  const sm=ren.shadowMap,s0=sm.render,KS=[];let fr=0;const borS=o=>{if(o.castShadow)return true;const C=o.children;for(let i=0;i<C.length;i++)if(borS(C[i]))return true;return false};
+  sm.render=function(L,sc,cam){const C=sc.children;if(!L.length||C.length<64)return s0.call(sm,L,sc,cam);fr++;KS.length=0;for(let i=0,n=C.length;i<n;i++){const c=C[i];if(!c.visible)continue;if(c._sy===undefined||(fr+c.id&15)===0)c._sy=borS(c);if(c._sy)KS.push(c)}
+    sc.children=KS;try{s0.call(sm,L,sc,cam)}finally{sc.children=C}}}
