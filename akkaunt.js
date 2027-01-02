@@ -2,7 +2,8 @@
 // Akkauntsiz ham o'yin shu qurilmada saqlanadi. Server javob bermasa, o'yin qurilmadagi nusxa bilan davom etadi va keyin yuboriladi.
 import {AKKAUNT} from './sozlama.js';
 const Q=new URLSearchParams(location.search),LOK=location.hostname=='localhost',URL_=(LOK&&Q.get('akk'))||(LOK||location.hash.includes('test')?'':AKKAUNT);
-const K='namangandrive',KA='nd_akk',KM='nd_mehmon',KQ='nd_qurilma',KO='nd_oyna',KY='nd_ochildi',KR='nd_promo',KU='nd_ulash',KB='nd_bogk'; // KB: bog'lash oynasida «Hozir emas» yoki «Bu men» bosilgan.
+const K='namangandrive',KA='nd_akk',KM='nd_mehmon',KQ='nd_qurilma',KO='nd_oyna',KY='nd_ochildi',KR='nd_promo',KU='nd_ulash',KB='nd_bogk',KP='nd_promosiz'; // KB: bog'lash oynasida «Hozir emas» yoki «Bu men» bosilgan.
+// KP: akkaunt xato promokodsiz ochildi, ochilgani aytilganda kodni keyin yozsa bo'lishi ham aytiladi.
 // KY: akkaunt hozir ochildi, sahifa qayta ochilgach aytiladi: sovg'a puli yoki [sovg'a puli, taklif qilgan do'sti]. KR: do'sti yuborgan havoladagi promokod. KU: boshlangan ro'yxatdan o'tish (pastda)
 // bular har qurilmaning o'ziniki: tasvir sifati, vaqt, sezgirlik. Akkauntga yozilmaydi
 const BEPUL=[15,13,3,6]; // game.js dagi FREE
@@ -102,7 +103,7 @@ export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN,mashNom}){
   const D=$('akd'),N=$('akn'),P=$('akp'),B=$('akb');const O=$('akq'),R=$('akr');let kir=0,band=0,keyin=null,bot='',sov=0,promo=0;
   // Yangi akkaunt ikki qadam: avval Telegram (holat), keyin nom va parol. holat: 'yuk' server so'ralyapti, '' boshlanmagan, 'kut' botga o'tildi, 'obuna', 'bor' (bu Telegram'da akkaunt bor), 'kod' qo'lda yozish, 'tay' tayyor
   const TGO=!!AK.tg;let ulash=0,holat='yuk',kod='',usul=0,borNom='',yomon='',qolda=0,kanal='';
-  const xato=(t,...E)=>{const x=$('akx');tashla();x.hidden=!t;x.textContent=t||'';$('akol').hidden=true;for(const i of[N,P,O,R])if(i)E.includes(i)?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');E[0]?.focus({preventScroll:true});if(t)x.scrollIntoView({block:'nearest'})};
+  const xato=(t,...E)=>{const x=$('akx');tashla();x.hidden=!t;x.textContent=t||'';$('akol').hidden=true;if($('akpb'))$('akpb').hidden=true;for(const i of[N,P,O,R])if(i)E.includes(i)?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');E[0]?.focus({preventScroll:true});if(t)x.scrollIntoView({block:'nearest'})};
   const tanlov=(w,t,L,f)=>{w.querySelector('p').textContent=t;w.querySelector('.tan').replaceChildren(...L.map(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{w.hidden=true;f(n)};return b}));w.hidden=!L.length};
   // Nom bo'shmi: yozib to'xtagach so'raladi, band bo'lsa bo'sh nomlar darrov ko'rinadi. Javob bo'lmasa, jim qoladi: server baribir ochishda tekshiradi
   let nomB='',nomV=0,nomS='';const nomBand=(n,L)=>{nomB=harf(n);tanlov($('akw'),`«${n}» band. Bo‘shlaridan birini tanlang yoki boshqasini yozing:`,L||[],x=>{N.value=x;nomB='';nomS=harf(x);ulYoz({nom:x});xato();if(!P.value)P.focus()})};
@@ -152,18 +153,20 @@ export function akkOyna({$,save,fmt,toast,qayta,pul,pauza,JN,mashNom}){
   AK.och=f=>{keyin=f||null;kir=0;const u=AK.nom?null:ulOl();xato();nomS=nomB='';yomon='';$('akw').hidden=$('akpw').hidden=true;if(u?.yop)ulYoz({yop:0});if(u?.nom)N.value=u.nom;else if(!N.value)N.value=save.nick||'';P.value='';P.type='password';$('aky').textContent='Ko‘rsatish';O.value='';if(R&&!R.value&&!AK.nom){const p=ol(KR);if(typeof p=='string')R.value=p}if(!kod)holat='yuk';chiz();if(!D.open)D.showModal();if(!AK.nom)AK.holat().then(server).catch(()=>{if(holat=='yuk'){if(TGO)return tgHol();holat='';chiz()}})};
   addEventListener('hashchange',()=>{const k=havKod();if(!k)return;kod='';holat='yuk';D.open?AK.holat().then(server).catch(()=>{}):AK.och()});
   for(const e of D.querySelectorAll('[data-k]'))e.onclick=()=>{kir=+e.dataset.k;if(!kir&&holat=='savol'){yoq0=1;tgHol()}xato();chiz();if(!kir){nomS='';if(holat=='tay')nomTek();kuz()}};
-  const ochT=(s,d)=>(s?`Akkaunt ochildi. Sizga ${fmt(s)} so‘m sovg‘a berildi.`:'Akkaunt ochildi. Pulingiz endi saqlanadi.')+(d?` Sizni ${d} taklif qildi.`:'');
+  let promosiz=0;const ochT=(s,d)=>{const q=ol(KP);qoy(KP,null);return ochT0(s,d)+(q&&!d?' Do‘stingizning promokodini 24 soat ichida «Do‘st taklif qilish» oynasida yozsangiz ham bo‘ladi.':'')};
+  const ochT0=(s,d)=>(s?`Akkaunt ochildi. Sizga ${fmt(s)} so‘m sovg‘a berildi.`:'Akkaunt ochildi. Pulingiz endi saqlanadi.')+(d?` Sizni ${d} taklif qildi.`:'');
   const davom=()=>{const f=keyin;keyin=null;D.close();f?.()};
   const yub=async()=>{if(AK.nom)return D.close();if(band)return;if(!kir&&holat=='savol'){yoq0=1;tgHol();return N.focus()}
     if(!kir&&bot&&holat!='tay'){const k=O.value.replace(/\D/g,'');return k.length==6?kodTek(k):xato('Bot yuborgan 6 ta raqamni yozing.',O)}
     // hamma kamchilik birdan aytiladi: birini tuzatib, keyingisiga urilib yurmasin
     const n=N.value.trim(),p=P.value,X=[],E=[];if([...harf(n)].length<3){X.push('Nom kamida 3 ta harf yoki raqam bo‘lsin.');E.push(N)}else if(!kir&&nomB&&harf(n)==nomB){X.push('Bu nom band, boshqasini tanlang.');E.push(N)}
     const ps=kir?p.length<6?'Parol kamida 6 ta belgi bo‘lsin.':'':TGO?'':p?parolTek():'Parol o‘ylab toping: kamida 6 ta belgi.';if(ps){X.push(ps);E.push(P)}if(!kir&&JN.kerak())X.push('Personajingizni tanlang: erkak yoki ayol.');if(X.length)return xato(X.join('\n'),...E);
-    band=1;$('ako').disabled=true;$('ako').textContent='Kuting…';xato();try{if(kir){await AK.kir(n,p);qoy(KU,null);return qayta()}const s=await AK.ochish(n,p,kod,JN.tanlov(),promo&&R?R.value.trim():'',usul);kod='';if(AK.muz)return qayta();if(R)R.value='';if(s)pul(s);toast(ochT(s,AK.taklifchi));davom()}catch(e){
+    band=1;$('ako').disabled=true;$('ako').textContent='Kuting…';xato();try{if(kir){await AK.kir(n,p);qoy(KU,null);return qayta()}const s=await AK.ochish(n,p,kod,JN.tanlov(),promo&&R&&!promosiz?R.value.trim():'',usul);if(promosiz)qoy(KP,1);kod='';if(AK.muz)return qayta();if(R)R.value='';if(s)pul(s);toast(ochT(s,AK.taklifchi));davom()}catch(e){
       // kod o'tmadi yoki server kod so'radi: Telegram qadamiga qaytiladi, yozilgan nom va parol turadi
       if(e.j?.bot)bot=e.j.bot;if(e.j?.ilova){AK.tg.h='xato';AK.tg.x=e.message;holat='tg'}if(e.j?.bot||e.j?.kodx){yomon=kod;kod='';holat='kod';ulYoz({kod:''});chiz()}
-      xato(e.kod===undefined?'Xato bo‘ldi, qayta urinib ko‘ring.':e.message,...(e.j?.promo?[R]:e.j?.taklif?[N]:[]));if(e.j?.obuna)havola($('akol'),e.j.obuna);if(e.j?.taklif)nomBand(n,e.j.taklif)}finally{band=0;$('ako').disabled=false;chiz();kuz()}};
-  $('akf').addEventListener('submit',e=>{e.preventDefault();yub()});$('ako').onclick=yub;$('akk').onclick=davom;$('aky').onclick=()=>{const k=P.type=='password';P.type=k?'text':'password';$('aky').textContent=k?'Yashirish':'Ko‘rsatish'};
+      xato(e.kod===undefined?'Xato bo‘ldi, qayta urinib ko‘ring.':e.message,...(e.j?.promo?[R]:e.j?.taklif?[N]:[]));if(e.j?.promo&&$('akpb')){const b=$('akpb'),k=()=>{if(!b.hidden)b.scrollIntoView({block:'nearest'})};b.hidden=false;R.blur();k();setTimeout(k,400)}if(e.j?.obuna)havola($('akol'),e.j.obuna);if(e.j?.taklif)nomBand(n,e.j.taklif)}finally{band=0;$('ako').disabled=false;chiz();kuz()}};
+  $('akf').addEventListener('submit',e=>{e.preventDefault();yub()});$('ako').onclick=yub;if($('akpb'))$('akpb').onclick=async()=>{if(band)return;promosiz=1;try{await yub()}finally{promosiz=0}}; // kod xato chiqdi: o'yinchi o'zi bossagina kodsiz ochiladi. Biror joyni tuzatsa, xato() tugmani yashiradi: tuzatilgan kod adashib tashlab yuborilmaydi
+  $('akk').onclick=davom;$('aky').onclick=()=>{const k=P.type=='password';P.type=k?'text':'password';$('aky').textContent=k?'Yashirish':'Ko‘rsatish'};
   for(const e of[N,P,O,R])e?.addEventListener('keydown',v=>{v.stopPropagation();if(v.key=='Enter'){v.preventDefault();e!=O&&e!=P&&!P.value?P.focus():yub()}});
   const chiqish=async t=>{if(band)return;band=1;xato();$('akc').disabled=true;$('akc').textContent='Kuting…';let x=null;try{await AK.chiq(t);return qayta()}catch(e){x=e}finally{band=0;$('akc').disabled=false;$('akc').textContent='Akkauntdan chiqish'}
     const s=x.kod===undefined?'Xato bo‘ldi, qayta urinib ko‘ring.':x.message;if(!AK.nom){chiz();return xato(s)}xato('Oxirgi o‘zgarishlar hali saqlanmadi. '+s);tashla(yoqot());$('akx').scrollIntoView({block:'nearest'})};
