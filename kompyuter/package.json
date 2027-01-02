@@ -10,8 +10,7 @@
   "main": "main.js",
   "scripts": {
     "sinov": "node --test --test-force-exit sinov/nusxa.test.mjs sinov/tarmoq.test.mjs",
-    "asos": "node asos.mjs .. asos",
-    "yig": "electron-builder --win nsis --x64 --publish never && node kochma.mjs"
+    "yig": "node yig.mjs"
   },
   "devDependencies": {
     "electron": "45.8.3",
@@ -20,14 +19,50 @@
   "build": {
     "appId": "uz.namangandrive.oyin",
     "electronVersion": "45.8.3",
-    "directories": {"output": "chiqish"},
-    "files": ["*.js", "*.cjs", "kutish.html", "icon.png", "shrift/**", "package.json"],
-    "extraResources": [{"from": "asos", "to": "asos"}],
-    "extraFiles": [{"from": "../CREDITS.md", "to": "CREDITS.md"}, {"from": "OQING.txt", "to": "OQING.txt"}],
-    "electronLanguages": ["en-US", "ru"],
-    "electronFuses": {"runAsNode": false, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "onlyLoadAppFromAsar": true},
-    "win": {"icon": "icon.png", "legalTrademarks": "", "artifactName": "NamanganDrive-${version}-ornatish.${ext}"},
-    "nsis": {"oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "runAfterFinish": true, "deleteAppDataOnUninstall": false, "differentialPackage": false},
-    "linux": {"target": "dir", "category": "Game"}
+    "directories": {
+      "output": "chiqish"
+    },
+    "files": [
+      "*.js",
+      "*.cjs",
+      "kutish.html",
+      "icon.png",
+      "shrift/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "asos",
+        "to": "asos"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "../CREDITS.md",
+        "to": "CREDITS.md"
+      },
+      {
+        "from": "OQING.txt",
+        "to": "OQING.txt"
+      }
+    ],
+    "electronLanguages": [
+      "en-US",
+      "ru"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "icon": "icon.png",
+      "target": "dir"
+    },
+    "linux": {
+      "target": "dir",
+      "category": "Game"
+    }
   }
 }
