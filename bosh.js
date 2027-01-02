@@ -1,5 +1,5 @@
 // Kompyuterdagi bosh sahifa (index.html boshidagi BSH uni ochadi). Telefon, Telegram va kompyuter dasturida bu fayl yuklanmaydi.
-// O'zgartirilsa, index.html dagi bosh.js?2 raqami oshiriladi.
+// O'zgartirilsa, index.html dagi bosh.js?3 raqami oshiriladi.
 // Windows dasturini yuklab olish. YOQISH: ochiq:1 qilinadi (avval GitHub'da reliz chiqarilib, url ochilishi tekshiriladi). Yopiq turganda sahifada dastur haqida hech narsa ko'rinmaydi.
 // url doim eng oxirgi relizdagi shu nomli faylni beradi, shuning uchun yangi versiyada faqat ver va hajm o'zgaradi. imzo:1 - dastur rasmiy imzolangan, Windows ogohlantirishi haqidagi gap olinadi
 const DASTUR={ochiq:1,ver:'1.0.0',hajm:'175 MB',imzo:0,url:'https://github.com/muzaffarmirzouz/namangandrive/releases/latest/download/NamanganDrive-ornatish.exe'};
@@ -46,11 +46,85 @@ const M=[[13,'KOTTA BOLLA','Qulay sedan'],[14,'Toshbuloq','Kichkina shahar mashi
   [5,'Kobalit','Shahar sedani'],[1,'Onexo','Yangi sedan'],[4,'Kaptilo','Yo‘ltanlamas'],[7,'Pover bank','Yangi xetchbek'],[8,'Ekonks','Katta krossover'],[6,'Nekki','Eski sedan'],[2,'Sparto Tuning','Tyuning xetchbek']];
 $('.b-yol').innerHTML=M.map(m=>`<figure><img src="rasm/bosh/m${m[0]}.webp" loading="lazy" width="640" height="380" alt="${m[1]}"><figcaption>${m[1]}<small>${m[2]}</small></figcaption></figure>`).join('')+'<p>Yana 7 ta mashina o‘yin garajida</p>';
 
+/* ---------- Ko'p ko'rilgan videolar ---------- */
+// Ro'yxat qo'lda yangilanadi: [surat rasm/bosh/v_*.webp, nomi, ko'rishlar, muallif, video kodi, o'ynatish belgisining joyi]. Tartib: ko'p ko'rilganidan kamiga, oxirgisi YouTube'dan.
+// Sonlar videolarning o'z sahifasidan, 2027-yil 2-yanvar. Instagram sonni bepul bermaydi, shuning uchun o'zi yangilanmaydi: yangilaganda sarlavhadagi jami va pastdagi sana ham o'zgaradi
+const VID=[['gai','GAI ushladi','1,2 mln','@namangandrive.uz','DhkFYyHoFd4','--x:50.7%;--y:44.5%'],
+  ['namcity','O‘yindagi Namcity Games','562 ming','@namcitygames','DhhjXNIy5K3','--x:50.7%;--y:55%'],
+  ['kotta','Katta ekranda Namangan Drive','292 ming','@muzaffarmirzo_uzb','DhkjQ6ts-oY','--x:50.7%;--y:55%'],
+  ['sud','Ish viloyat sudida','151 ming','@namangandrive.uz','Dhk7P5GIOF9','--x:50.7%;--y:50.8%'],
+  ['uzr','Butun Namangandan uzr so‘radi','135 ming','@namangandrive.uz','DhkGrwxI55z','--x:50.7%;--y:44.5%'],
+  ['migalka','Migalkaga to‘xtatdi','118 ming','@namangandrive.uz','Dhpg2krsa-o','--x:50.7%;--y:57%'],
+  ['odam','Odam urib qochgan haydovchi','107 ming','@byjamshidbek','DhhiiwdIpzm','--x:50.7%;--y:54.6%'],
+  ['favvora','Namanganda chiqarmikin?','80 ming','@muzaffarmirzo_uzb','DhgLMkFoe-w','--x:25%;--y:53%'],
+  ['benzin','Shu yerda ham benzinga navbat','73 ming','@namangandrive.uz','DhmrhseIJAj','--x:50.7%;--y:59%'],
+  ['navbat','O‘yinda ham navbat','65 ming','@namangandrive.uz','DhqkT3KsqXV','--x:50.7%;--y:43.7%'],
+  ['kamera','O‘yinda qamaldik','63 ming','@namangandrive.uz','Dhm9L52sdqb','--x:50.7%;--y:46%'],
+  ['raqam','UZB raqam taqamiz','57 ming','@namangandrive.uz','Dhpf_h6sAhZ','--x:50%;--y:42%'],
+  ['rul','Rul va pedal bilan','39 ming','@namcitygames','Dhlv1wySVy4','--x:50.7%;--y:62.6%'],
+  ['ypx','Uzr so‘rash marosimi','34 ming','@namangandrive.uz','DhkF66GIC5l','--x:50.7%;--y:28.2%'],
+  ['ayol','Ayollar qamoqxonasi','28 ming','@namangandrive.uz','DhsBnDjML54','--x:50.7%;--y:46.8%'],
+  ['yt','Namangan GTA 6','9,2 ming','Namangandrive','lBW576DsOn0','--x:50%;--y:42%']];
+// Instagram va YouTube'dan hech narsa oldindan yuklanmaydi, rasmiy pleyer faqat bosilganda ochiladi
+const MOZ=$('.b-moz'),yt=v=>v[3][0]!='@',manzil=v=>yt(v)?'https://www.youtube.com/watch?v='+v[4]:`https://www.instagram.com/reel/${v[4]}/`;
+MOZ.innerHTML=VID.map((v,i)=>`<a href="${manzil(v)}" target="_blank" rel="noopener" data-i="${i}"><img src="rasm/bosh/v_${v[0]}.webp" loading="lazy" decoding="async" alt=""><i class="b-play" style="${v[5]}"></i><span><b>${v[1]}</b><i class="b-raq">${v[2]}</i><small>${yt(v)?'YouTube, ':''}${v[3]}</small></span></a>`).join('');
+const KN=document.createElement('dialog');KN.className='b-kino';KN.innerHTML='<div class="b-ekr"></div><div class="b-tag"><p><b></b><small></small></p><a target="_blank" rel="noopener"></a><button type="button" data-q="-1">Oldingisi</button><button type="button" data-q="1" autofocus>Keyingisi</button><button type="button" data-q="0">Yopish</button></div>';S.append(KN);let kn=0;
+function kino(i){kn=(i+VID.length)%VID.length;const v=VID[kn],f=document.createElement('iframe'),a=KN.querySelector('a');
+  f.src=yt(v)?`https://www.youtube-nocookie.com/embed/${v[4]}?autoplay=1&rel=0`:`https://www.instagram.com/reel/${v[4]}/embed/`;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.title=v[1];
+  KN.classList.toggle('b-keng',yt(v));KN.querySelector('.b-ekr').replaceChildren(f);KN.querySelector('p b').textContent=v[1];KN.querySelector('p small').textContent=`${v[2]} ko‘rish, ${v[3]}`;a.href=manzil(v);a.textContent=yt(v)?'YouTube’da ochish':'Instagram’da ochish';if(!KN.open)KN.showModal()}
+MOZ.onclick=e=>{const a=e.target.closest('a');if(a&&KN.showModal&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();kino(+a.dataset.i)}};
+KN.onclick=e=>{const b=e.target.closest('[data-q]');if(b)+b.dataset.q?kino(kn+ +b.dataset.q):KN.close();else if(e.target==KN)KN.close()};
+KN.onkeydown=e=>{if(e.key=='ArrowRight')kino(kn+1);else if(e.key=='ArrowLeft')kino(kn-1)};KN.onclose=()=>KN.querySelector('.b-ekr').replaceChildren();
+
+/* ---------- Namangan tepadan ---------- */
+// rasm/bosh/tepa.* ni yasa/bosh_tepa.py o'yin xaritasidan chizadi. Dunyo nuqtasini suratga o'tkazish formulasi o'sha yerdagi bilan bir xil bo'lishi shart
+const PX=(x,z)=>[1200+1776*(x+250)/(11000-z),70+1776*3400/(11000-z),11000-z];
+const TJ=[['Yangi bozor',-191,47],['Favvora maydoni',514,789],['Afsonalar vodiysi',-2216,134],['Uch pahlavon',-2313,197],['Qosimxon masjidi',-1489,618],['Chorsu',3161,476],['Sardoba bozori',2247,1677],['Xamrox ko‘chasi',2790,-370],['Go‘zal dahasi',1251,-1570],['Oromgoh dahasi',-405,-1928],['Aeroport',-5524,2523]];
+// eng uzun ko'chalar: nomi, o'yindagi uzunligi, suratdagi chizig'i
+const TK=[['Islom Karimov ko‘chasi','6,9 km','M282,680 480,691 505,691 527,689 549,686 572,682 616,669 644,663 673,660 753,657 782,654 803,649 899,620 918,617 942,615 960,615 1055,623 1099,625 1152,625 1238,620 1250,620 1264,622 1304,634 1325,646M1325,645 1336,652 1339,655 1337,657 1328,662'],
+  ['Kosonsoy ko‘chasi','5,9 km','M1239,552 1245,555 1272,562 1435,605 1447,609 1478,625M697,586 590,604 519,613 479,619 469,623 436,638 412,654M1232,617 1324,587M375,685 411,655M1479,626 1509,638M1326,586 1341,581'],
+  ['To‘raqo‘rg‘on ko‘chasi','5,7 km','M794,726 809,733 828,736 943,737 1048,751 1073,753 1125,749 1158,745M1374,713 1398,707 1430,696 1456,690 1470,687 1515,683 1555,683 1580,680 1613,680 1625,682 1640,683M1159,744 1258,735 1357,718 1369,717M609,743 623,738 638,734 663,729 795,725'],
+  ['G‘irvonsoy ko‘chasi','4,9 km','M1182,742 1138,698 1089,682 1018,665M904,617 877,611 854,595 823,586 817,581 816,578M997,657 982,646 968,638 908,617M742,552 723,570 716,579M816,577 819,574 819,568 814,561M814,561 808,552'],
+  ['Shimoliy aylanma yo‘l','4,9 km','M817,568 1239,552M1503,536 1471,543 1450,546 1366,547 1229,552'],
+  ['Boburshoh ko‘chasi','4,8 km','M1745,691 2947,909'],
+  ['Alisher Navoiy ko‘chasi','3,9 km','M1376,717 1673,715M1675,714 1694,712 1725,705 1743,697 1756,676 1774,660 1773,656 1764,647M1313,670 1368,713M2657,907 2718,928'],
+  ['Janubiy aylanma yo‘li','3,2 km','M571,709 581,721 602,739 702,805 745,865M2660,857 2655,896 2661,929']];
+const KE=$('.b-kecha'),SU=$('.b-sur'),NUR=$('.b-nur'),CHIZ=KE.querySelector('path'),CHIP=$('.b-chip'),TAB=$$('.b-tab button'),CV=KE.querySelector('canvas'),sekin=matchMedia('(prefers-reduced-motion:reduce)').matches;let bol=0,tan=-1,qol=0,kor=0;
+// surat oynaga sig'masa, tanlangan joy ko'rinadigan qilib yon tomonga suriladi
+let olch=1;const joyla=()=>{const w=KE.clientWidth,k=olch=Math.max(w/2400,KE.clientHeight/880),x=bol?1200:PX(TJ[tan][1],TJ[tan][2])[0];SU.style.width=2400*k+'px';SU.style.height=880*k+'px';SU.style.transform=`translateX(${Math.round(Math.min(0,Math.max(w-2400*k,w/2-x*k)))}px)`};
+function tanla(i){tan=i;for(const[n,b]of[...CHIP.children].entries())b.setAttribute('aria-pressed',n==i);NUR.hidden=true;CHIZ.removeAttribute('d');joyla();
+  if(bol){CHIZ.setAttribute('d',TK[i][2]);if(!sekin&&CHIZ.animate){const L=CHIZ.getTotalLength();CHIZ.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:900,easing:'ease-out'})}}
+  else{const p=PX(TJ[i][1],TJ[i][2]);NUR.style.left=p[0]/24+'%';NUR.style.top=p[1]/8.8+'%';NUR.classList.toggle('b-chet',p[0]<200);NUR.firstChild.textContent=TJ[i][0];void NUR.offsetWidth;NUR.hidden=false}}
+function royxat(b){bol=b;TAB.forEach((t,i)=>t.setAttribute('aria-pressed',i==b));CHIP.innerHTML=(b?TK:TJ).map(t=>`<button type="button">${t[0]}${b?`<small>${t[1]}</small>`:''}</button>`).join('');tanla(0)}
+TAB.forEach((t,i)=>t.onclick=()=>{qol=1;royxat(i)});CHIP.onclick=e=>{const b=e.target.closest('button');if(b){qol=1;tanla([...CHIP.children].indexOf(b))}};royxat(0);
+// odam tegmaguncha joylarni o'zi birma-bir ko'rsatadi
+if(!sekin)setInterval(()=>{if(kor&&!qol&&!B.ket&&!document.hidden)tanla((tan+1)%TJ.length)},3200);
+// yurgan chiroqlar: har biri - hozir o'ynayotgan bitta odam. Yo'llar tepadagi kichik xaritadan olinadi
+const YO=[];let YJ=0;for(const p of X.querySelectorAll('svg path'))for(const s of p.getAttribute('d').slice(1).split('M')){const P=s.trim().split(' ').map(q=>{const[a,b]=q.split(',');return[a*10-7000,b*10-2500]}),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const u=L[L.length-1];if(u>300){YJ+=u*(p.classList.contains('n')?2:1);YO.push({P,L,u,j:YJ})}}
+let CH=[],soni=0,kadr=0,oxir=0;const nuqta=r=>{const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d'),q=g.createRadialGradient(12,12,0,12,12,12);q.addColorStop(0,'#fff');q.addColorStop(.22,`rgba(${r},.95)`);q.addColorStop(1,`rgba(${r},0)`);g.fillStyle=q;g.fillRect(0,0,24,24);return c},OQ=nuqta('255,246,222'),QZ=nuqta('255,74,58');
+function yurgiz(t){kadr=0;if(B.ket)return;if(t-oxir<30)return sur();const dt=Math.min(.1,(t-oxir)/1e3);oxir=t;const k=olch*Math.min(2,devicePixelRatio||1),c=CV.getContext('2d'),w=Math.round(2400*k);if(CV.width!=w){CV.width=w;CV.height=Math.round(880*k)}
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,CV.width,CV.height);c.setTransform(k,0,0,k,0,0);c.globalCompositeOperation='lighter';
+  while(CH.length>soni)CH.pop();while(CH.length<soni){const q=Math.random()*YJ,y=YO.find(o=>o.j>=q);CH.push({y,s:Math.random()*y.u,v:(Math.random()<.5?-1:1)*(90+Math.random()*80),i:1})}
+  for(const a of CH){a.s+=a.v*dt;if(a.s<0||a.s>a.y.u){const q=Math.random()*YJ;a.y=YO.find(o=>o.j>=q);a.s=Math.random()*a.y.u;a.i=1}const{P,L}=a.y;while(a.i<L.length-1&&L[a.i]<a.s)a.i++;while(a.i>1&&L[a.i-1]>a.s)a.i--;
+    const p=P[a.i-1],q=P[a.i],u=(a.s-L[a.i-1])/(L[a.i]-L[a.i-1]||1),n=a.v>0?1:-1,dx=(q[0]-p[0])*n,dz=(q[1]-p[1])*n,m=Math.hypot(dx,dz)||1,o=PX(p[0]+(q[0]-p[0])*u-dz/m*9,p[1]+(q[1]-p[1])*u+dx/m*9),r=95e3/o[2]+2,f=(880-o[1])/90;if(f<=.05)continue;c.globalAlpha=Math.min(1,f);c.drawImage(dz>=0?OQ:QZ,o[0]-r/2,o[1]-r/2,r,r)}
+  sur()}
+const sur=()=>{if(kor&&soni&&!kadr&&!sekin&&!document.hidden)kadr=requestAnimationFrame(yurgiz)};document.addEventListener('visibilitychange',sur);
+new IntersectionObserver(e=>{kor=e[e.length-1].isIntersecting;sur()},{rootMargin:'80px'}).observe(KE);addEventListener('resize',()=>{if(!B.ket)joyla()});
+
+/* ---------- Jonli: o'ynayotganlar, Namangan vaqti va ob-havosi ---------- */
+// quyosh balandligi game.js dagi quyosh() bilan bir xil hisob: o'yinda ham shu payt kun yoki tun bo'ladi
+function payt(d=Date.now()){const R=Math.PI/180,n=d/864e5-10957.5,g=(357.528+.9856003*n)*R,l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,s=Math.asin(Math.sin(e)*Math.sin(l)),H=(280.46062+360.98564737*n+71.673)*R-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),f=40.998*R,a=Math.asin(Math.sin(f)*Math.sin(s)+Math.cos(f)*Math.cos(s)*Math.cos(H))/R;return a<-4.5?'tun':a<7.5?Math.sin(H)<0?'tong':'shom':'kun'}
+let hv=null;function soat(){const d=new Date(Date.now()+18e6),n=v=>String(v).padStart(2,'0'),E=$('.b-soat');E.querySelector('b').textContent=n(d.getUTCHours())+':'+n(d.getUTCMinutes());const o=hv?', '+(hv[0]==2?'qor yog‘yapti':hv[0]==1?'yomg‘ir':hv[2]>.6?'bulutli':'havo ochiq'):'';E.querySelector('span').textContent=payt()+o+'. O‘yinda ham shunday'}
+soat();setInterval(()=>{if(!B.ket)soat()},5000);
+function jonli(n,h){const o=$('[data-onl]');o.hidden=n<10;o.querySelector('dd').textContent=String(n).replace(/\B(?=(\d{3})+$)/g,' ');hv=Array.isArray(h)&&h.length==4?h:null;soat();soni=n<10?0:Math.min(2500,n);$('[data-nur]').hidden=!soni||sekin;sur()}
+// sinov: localhost da ?bosh&son=1342&havo=0,0,.8,0
+if(LOK){const q=new URLSearchParams(location.search);if(q.has('son'))jonli(+q.get('son'),(q.get('havo')||'').split(',').map(Number))}
+
 /* ---------- Bo'limlar, mualliflar, onlayn soni ---------- */
 const tinch=matchMedia('(prefers-reduced-motion:reduce)').matches;
 for(const b of $$('[data-kor]'))b.onclick=()=>$('.b-'+b.dataset.kor).scrollIntoView({behavior:tinch?'auto':'smooth'});
 $('[data-crd]').onclick=()=>document.getElementById('crd').showModal();
-if(SERVER&&!LOK){const o=$('.b-onl'),son=async()=>{if(B.ket||document.hidden)return;try{const n=(await(await fetch(SERVER.replace(/^ws/,'http'))).json()).online|0;o.hidden=n<10;o.textContent=n+' kishi o‘ynayapti'}catch{}};
+if(SERVER&&!LOK){const o=$('.b-onl'),son=async()=>{if(B.ket||document.hidden)return;try{const d=await(await fetch(SERVER.replace(/^ws/,'http'))).json(),n=d.online|0;o.hidden=n<10;o.textContent=n+' kishi o‘ynayapti';jonli(n,d.h)}catch{}};
   keyin(son);const t=setInterval(()=>B.ket?clearInterval(t):son(),30000)}
 
 /* ---------- Windows dasturi ---------- */
