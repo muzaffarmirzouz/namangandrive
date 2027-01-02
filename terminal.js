@@ -86,7 +86,8 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
   {const A=x=>6.3*(1-Math.pow(abs(x)/16.6,2.1)),B=x=>5.75*(1-Math.pow(abs(x)/15.7,2.1)),h=new T.Shape(),X0=oraliq(-16.6,16.6,40);X0.forEach((x,i)=>h[i?'lineTo':'moveTo'](x,Math.max(0,A(x))));for(const x of oraliq(-15.7,15.7,40).reverse())h.lineTo(x,Math.max(0,B(x)));o.P('tW',new T.ExtrudeGeometry(h,{depth:5.2,bevelEnabled:false}));const g=tasma(oraliq(-14.5,14.5,24),u=>[P(u,B(u)-.05,4.3),P(u,B(u)-.05,4.5)]);o.P('tL',g,teskari(g.clone()))}
   // eshik romi va tavaqalari. Tavaqa shakli bitta, joyi har kadrda X.eshik bilan suriladi
   for(const v of[0,-CHQ])for(const s of[-1,0,1])o.P('dark',box(.24,ESHB,.3,s*ESH,0,v));const tv=mergeGeometries([new T.BoxGeometry(1.42,2.96,.05).translate(0,1.58,0)]),tr=mergeGeometries([box(1.46,.09,.09,0,.02,0),box(1.46,.09,.09,0,3.02,0),box(.07,3.0,.09,-.7,.05,0),box(.07,3.0,.09,.7,.05,0)]);
-  for(const[v,q]of[[0,-.16],[-CHQ,.16]])for(const c of[-3,3]){for(const s of[-1,1]){const e=new T.Group();e.position.set(c+s*.72,0,v+q);e.add(new T.Mesh(tv,M.tK),new T.Mesh(tr,M.dark));o.g.add(e);X.tav.push({e,x:c+s*.72,s,v,k:0});e.children[0].esh=1;X.uz.push(e.children[0]);const f=new T.Mesh(tv,M.tK);f.position.set(c+s*2.12,0,v);o.g.add(f);X.uz.push(f);o.P('dark',box(.07,ESHB,.14,c+s*1.43,0,v))}}
+  {const juft=(g,x,z=0)=>mergeGeometries([-3,3].map(c=>g.clone().translate(c+x,0,z))),turg=[];for(const[v,q]of[[0,-.16],[-CHQ,.16]])for(const s of[-1,1]){/* ikki juftning bir tomonga suriladigan tavaqalari birga yuradi */const e=new T.Group();e.position.set(s*.72,0,v+q);e.add(new T.Mesh(juft(tv,0),M.tK),new T.Mesh(juft(tr,0),M.dark));o.g.add(e);X.tav.push({e,x:s*.72,s,v,k:0});e.children[0].esh=1;X.uz.push(e.children[0]);turg.push(juft(tv,s*2.12,v));for(const c of[-3,3])o.P('dark',box(.07,ESHB,.14,c+s*1.43,0,v))}
+   const f=new T.Mesh(mergeGeometries(turg),M.tK);f.esh=1;o.g.add(f);X.uz.push(f)}
   // odam yaqinlashsa eshik o'zi ochiladi
   X.eshik=(dt,x,z)=>{const[u,w]=TM(x,z);for(const q of X.tav){const och=abs(u)<8&&abs(w-q.v)<6.5?1:0;if(q.k==och)continue;q.k=Math.max(0,Math.min(1,q.k+(och?dt:-dt)*1.9));const e=q.k*q.k*(3-2*q.k);q.e.position.x=q.x+q.s*1.38*e}};
   // yozuvlar: suratdagi joyida va o'lchamida
@@ -126,7 +127,7 @@ export function buildTerminal(W,{site,M,lowQ,uvS,near,T0}){
    for(const s of[-1,1])o.P('conc',box(w,.16,.2,u0,0,v0+s*d/2));o.P('conc',box(.2,.16,d,u0-w/2,0,v0));
    for(const u of[-24,0,24]){o.P('steel',cyl(.08,.13,8,u0+u,0,v0+6.7,8));o.P('lamp',box(1.6,.12,.3,u0+u,8,v0+6.7));o.lamp(u0+u,v0+6.7,24,[1,.92,.78]);o.col(u0+u,v0+6.7,.3,.3,5)}
    o.g.parent.add(parkedCars(L))}
-  o.done();return o}
+  o.done(/^(tL|tS|tU|tB|tK|suvz|granit|lamp|wood)$/);return o}/* bular tom ostida yoki yerga yopishgan: soyasi ko'rinmaydi */
 
 /** O'yin tomoni: eshiklar, ichki zal va samolyotlarni yaqinlashganda yuklash, styuardessaning kutib olishi */
 export function makeTer(G){const X=G.W.terminal,{P,F}=G,J={ich:false,I:null,S:null,odam:()=>J.I&&J.yaqin?J.I.O.filter(a=>a.ps!='sit').map(a=>a.m):[]};if(!X)return{ich:false,tick(){},act(){return null},odam:()=>[]};
@@ -142,5 +143,7 @@ export function makeTer(G){const X=G.W.terminal,{P,F}=G,J={ich:false,I:null,S:nu
     if(J.I){const gap=salom&&t0<1+(G.uz?.(G.SALOM)||7)&&G.gapda();J.I.tick(dt,J.ich,u,v,gap);
       // har kirgan odamga bir marta: ostonadan o'tganda salomlashadi. Chiqib, 40 metrdan uzoqlashib qaytsa, yana kutib oladi
       if(salom&&!J.ich&&d>95)salom=0;if(!salom&&J.ich&&v>-9&&abs(u)<9&&!G.gapda()&&!F.ride)ayt()}
-    J.S?.tick?.(dt,u,v)};
+    if(J.S){J.S.tick(dt);
+      // yo'l tomondan qaralganda samolyotlar bino ortida to'liq yashirinadi: ular chizilmaydi
+      const C=G.kam.position,[p,w]=TM(C.x,C.z),b=J.S.q;let yop=w>12&&C.y<9;if(yop)for(const e of[b.min.x,b.max.x])for(const z of[b.min.z,b.max.z])if(abs(p+(e-p)*w/(w-z))>EN-1)yop=false;J.S.g.visible=!yop}};
   return J}
