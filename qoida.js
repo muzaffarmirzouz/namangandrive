@@ -1,7 +1,7 @@
 // Yo'l qoidalari: piyoda faqat yo'lka va o'tish joyidan yuradi, hamma o'z chirog'ida o'tadi
 /* O'tish joylari (world.js dagi W.zeb). Bir tomonlama yo'lda odam ikki bosqichda o'tadi: avval o'z tomoni, keyin ajratgich bo'ylab
    narigi yo'lning o'tish joyigacha va undan. Shunda u zebradan chetga chiqib, yo'lni qiyalab kesib o'tmaydi. */
-export function otishJoylari(W,{at,near,yoladi}){const sv=(r,s)=>W.signals.find(q=>q.r==r&&Math.abs(q.s-s)<7),ochiq=(r,s,o)=>{const a=at(r,s,o);return near(a.x,a.z).d>.5};
+export function otishJoylari(W,{at,near,yoladi}){const sv=(r,s)=>W.signals.find(q=>q.r==r&&Math.abs(q.s-s)<7)||W.signals.find(q=>q.r==r&&q.nz&&(s-q.s)*q.dir>0&&(s-q.s)*q.dir<62)/* to'xtash chizig'i chorrahaning narigi tomonida */,ochiq=(r,s,o)=>{const a=at(r,s,o);return near(a.x,a.z).d>.5};
   // en: o'tish joyining qaysi qismidan yursa bo'ladi (ikkala uchi ham boshqa ko'cha asfaltiga tushmasin, narigi uchida yo'lka bo'lsin)
   const EN=[-1.3,-.65,0,.65,1.3],mos=(z,o)=>EN.filter(e=>ochiq(z.r,z.s+e,o*(z.r.hw+1.1))&&otishTugashi(z,o,e,{at,near,yoladi}));
   return W.zeb.map(([r,s])=>{const g=sv(r,s);if(at(r,s,0).e>=.05)return null;let z;

@@ -89,7 +89,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
    o.done()}
 
   /* ---------- Lola naqshli chiroq ustunlari (o'rta bordyurda) ---------- */
-  {const P=[],r=R.A;for(let s=0;s<r.len;s+=34){const p=at(r,s,0);if(p.x>-2215||p.x<-3080||Math.hypot(p.x-PL.br.x,p.z-PL.br.z)<32)continue;const q=R.B;let b=1e9,m=null;for(const k of q.pts){const d=(k.x-p.x)**2+(k.z-p.z)**2;if(d<b){b=d;m=k}}P.push({x:(p.x+m.x)/2,z:(p.z+m.z)/2,a:Math.atan2(-p.dz,p.dx)})}
+  {const P=[],r=R.A;for(let s=0;s<r.len;s+=34){const p=at(r,s,0);if(p.x>-2215||p.x<-3080||!W.brdAt(r,p.x)||Math.abs(p.x+2719)<5/* chorraha va o'tish joyi */||Math.hypot(p.x-PL.br.x,p.z-PL.br.z)<32)continue;const q=R.B;let b=1e9,m=null;for(const k of q.pts){const d=(k.x-p.x)**2+(k.z-p.z)**2;if(d<b){b=d;m=k}}P.push({x:(p.x+m.x)/2,z:(p.z+m.z)/2,a:Math.atan2(-p.dz,p.dx)})}
    const pole=mergeGeometries([cyl(.09,.16,8.6,0,.3,0,10),...[-1,1].map(s=>beam([0,8.6,0],[0,9.2,s*2.1],.05)),cyl(.22,.3,.8,0,.2,0,10)].map(nq)),head=mergeGeometries([-1,1].map(s=>nq(box(.24,.09,.75,0,9.12,s*2.2)))),pet=[];for(const[y,k]of[[4.2,1],[5.9,.8]])for(let i=0;i<4;i++){const a=i*PI/2+.4,q=(u,v)=>new T.Vector3(Math.cos(a)*u*k,y+v*k,Math.sin(a)*u*k);pet.push(nq(new T.TubeGeometry(new T.CatmullRomCurve3([q(.08,0),q(.72,.45),q(.6,1.25),q(.92,1.9),q(.28,1.25),q(.08,1.75)]),14,.032,4)))}
    const M4=new T.Matrix4,ins=(g,m,sh)=>{const i=new T.InstancedMesh(g,m,P.length);P.forEach((p,k)=>i.setMatrixAt(k,M4.makeRotationY(p.a).setPosition(p.x,0,p.z)));i.castShadow=!!sh;i.computeBoundingSphere();root.add(i)};if(P.length){ins(pole,M.steel,1);ins(head,W.headMat??M.lamp);ins(mergeGeometries(pet),W.tulM??M.lamp)}for(const p of P)W.lamps.push({x:p.x,z:p.z,c:[1,.86,.68],r:21,hide:1,y:8.6})}
 
@@ -125,7 +125,7 @@ export function buildAero(W,{scene,R,at,near,lowQ,asphalt,paver}){
 
   /* ---------- Shoh ko'cha va aeroport yo'li bo'yidagi daraxtzor (sun'iy yo'ldosh suratiga qarab) ---------- */
   {const r=rng(77),free=(x,z)=>near(x,z).d>5.5&&!W.fix.some(f=>(f.x-x)**2+(f.z-z)**2<(f.r+2)**2)&&!W.bare.some(f=>(f.x-x)**2+(f.z-z)**2<f.r*f.r)&&!W.sites.some(q=>(q.x-x)**2+(q.z-z)**2<27*27)&&!W.bstops.some(q=>(q.x-x)**2+(q.z-z)**2<130)&&!W.nope(x,z,4)&&!W.bNear(x,z).some(c=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.c-dz*c.s)<c.w+3&&Math.abs(dx*c.s+dz*c.c)<c.d+3});
-   for(const[id,rows,st]of[['A',[10],15],['B',[10],15],['AR',[9,17,26],14]])for(const o of rows)for(let s=20+o;s<R[id].len-20;s+=st*(lowQ?1.6:1)){const p=at(R[id],s+r()*3,R[id].hw+o+r()*1.5);if(id!='AR'&&(p.x>-620||p.x<-1740&&p.x>-2540))continue;if(free(p.x,p.z))W.moreTrees.push([p.x,p.z,id=='AR'?0:r()<.25?1:0,.7+r()*.45])}}
+   for(const[id,rows,st]of[['A',[10],15],['B',[10],15],['AR',[9,17,26],14]]){const q={B:[-136373323,-2106728627],AR:[-1032464787,-1813997045]}[id];if(q)r.joy(q[+!!lowQ],0);/* 2027 yil chorrahalari daraxtlarni surib yubormasin */for(const o of rows)for(let s=20+o;s<R[id].len-20;s+=st*(lowQ?1.6:1)){const p=at(R[id],s+r()*3,R[id].hw+o+r()*1.5);if(id!='AR'&&(p.x>-620||p.x<-1740&&p.x>-2540))continue;if(free(p.x,p.z))W.moreTrees.push([p.x,p.z,id=='AR'?0:r()<.25?1:0,.7+r()*.45])}}}
 
   /* ---------- Kamolot bog'i ---------- */
   {const sh=[];for(let i=0;i<KBOG.length;i+=2)sh.push(new T.Vector2(KBOG[i],KBOG[i+1]));const o=site(0,0,0,1e9);S.at(-1).x=-3755;S.at(-1).z=965;S.at(-1).far=620;const g=new T.ShapeGeometry(new T.Shape(sh)).rotateX(-PI/2).translate(0,-.006,0);o.P('lawn',g);

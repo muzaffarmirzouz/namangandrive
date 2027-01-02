@@ -2,6 +2,7 @@
 // Shu yo'laklarda daraxt, buta, chiroq va o'rindiq turmaydi; mashinalar faqat shu yerdan kirib-chiqadi (shoxobcha.js).
 import * as T from 'three';
 import {std,cv,tex} from './util.js';
+import {ostda} from './ostyol.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 // markaz o'qidan kirishgacha masofa; hovlining yarim eni, orqa va old chegarasi
 const TUR={metan:{k:28.8,w:32.5,o:-11.5,b:4.5},fuel:{k:14.4,w:17.5,o:-5.6,b:4.2},ev:{k:12.4,w:15.5,o:-6,b:4}};
@@ -12,7 +13,7 @@ export function shoxYol(W,{R,at,project,near}){W.kir=[];
     const y=s.yo={s0,E,ui:top(t.k),uo:top(-t.k),b:t.b,w:t.w,o:t.o,ze:E(0,0)[1]};
     for(const u of[y.ui,y.uo]){const a=D(u,0),b=D(u,1),g=D(u,1.7);W.kir.push({s,x:a.x,z:a.z,tx:a.dx,tz:a.dz,nx:b.x-a.x,nz:b.z-a.z,w:t.b+1.1,yolak:near(g.x,g.z,r.id).d>=.6})}y.ki=W.kir.at(-2);y.ko=W.kir.at(-1)}
   // m - zaxira; h berilsa, hovlining o'zi ham band hisoblanadi
-  W.kirYoq=(x,z,m=0,h)=>{for(const k of W.kir){const X=x-k.x,Z=z-k.z;if(X>60||X<-60||Z>60||Z<-60)continue;const v=X*k.nx+Z*k.nz;if(Math.abs(X*k.tx+Z*k.tz)<k.w+m&&v>-1-m&&v<10+m)return true;if(h){const s=k.s,c=Math.cos(s.a),n=Math.sin(s.a),a=x-s.x,b=z-s.z,q=a*n+b*c;if(Math.abs(a*c-b*n)<s.yo.w&&q>s.yo.o&&q<s.yo.ze-4)return true}}return false}}
+  W.kirYoq=(x,z,m=0,h)=>{if(ostda(x,z,m))return true;for(const k of W.kir){const X=x-k.x,Z=z-k.z;if(X>60||X<-60||Z>60||Z<-60)continue;const v=X*k.nx+Z*k.nz;if(Math.abs(X*k.tx+Z*k.tz)<k.w+m&&v>-1-m&&v<10+m)return true;if(h){const s=k.s,c=Math.cos(s.a),n=Math.sin(s.a),a=x-s.x,b=z-s.z,q=a*n+b*c;if(Math.abs(a*c-b*n)<s.yo.w&&q>s.yo.o&&q<s.yo.ze-4)return true}}return false}}
 
 let BM=null;const belgi=()=>BM??=[(g,w)=>{g.fillStyle='#1555b0';g.beginPath();g.arc(w/2,w/2,w*.49,0,7);g.fill();g.fillStyle='#fff';g.beginPath();for(const[x,y]of[[.5,.14],[.76,.44],[.59,.44],[.59,.84],[.41,.84],[.41,.44],[.24,.44]])g.lineTo(x*w,y*w);g.fill()},(g,w)=>{g.fillStyle='#fff';g.beginPath();g.arc(w/2,w/2,w*.49,0,7);g.fill();g.fillStyle='#d01a1f';g.beginPath();g.arc(w/2,w/2,w*.46,0,7);g.fill();g.fillStyle='#fff';g.fillRect(w*.18,w*.40,w*.64,w*.20)}].map(f=>std({map:tex(cv(128,128,(g,w)=>{g.clearRect(0,0,w,w);f(g,w)}),{clamp:1}),alphaTest:.5,roughness:.45,side:2}));
 let OQ=null,KU=null,AS=null;
