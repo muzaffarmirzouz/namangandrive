@@ -10,7 +10,7 @@ import * as TN from './tuning.js';
 // eski sahifada (tuning.js avvalgisi) yangi migalkalar bo'lmaydi, servis esa ishlayveradi
 if(TN.ber)TN.ber(await import('./mayoq.js'));
 const Y0=.036,ZA=-3.6,BAND=.95,TEKS=1.62;
-const CSS=`#tun{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:4;color:#fff;font:700 14px Archivo,Arial,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:1080px;margin:0 auto}
+const CSS=`#tun{position:fixed;left:max(10px,var(--el,env(safe-area-inset-left)));right:max(10px,var(--er,env(safe-area-inset-right)));bottom:max(8px,var(--eb,env(safe-area-inset-bottom)));z-index:4;color:#fff;font:700 14px Archivo,Arial,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:1080px;margin:0 auto}
 #tun[hidden]{display:none}#tun button{color:inherit;font:inherit;cursor:pointer;border:0}
 #tun .us{display:flex;gap:8px;align-items:center;justify-content:space-between}#tun .bl{display:flex;gap:6px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:rgba(12,14,20,.82);border-radius:14px;padding:5px}
 #tun .bl::-webkit-scrollbar{display:none}#tun .bl button{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:0 15px;border-radius:10px;background:transparent;color:#c6ccd6}#tun .bl button[aria-selected=true]{background:#d3262a;color:#fff}#tun .bl button i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffc93a;margin-left:7px;vertical-align:middle}
