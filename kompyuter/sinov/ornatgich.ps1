@@ -89,12 +89,21 @@ Tek "belgilansa yutuqlar ham o'chadi" (Kutyoq $joy)
 # 7. Hamma foydalanuvchiga, Program Files (administrator huquqi bilan qayta ochilgandagi yo'l)
 try{
 $p3="$env:ProgramFiles\$nom";Tek "Program Files'ga o'rnatish" ((Jim $exe "/admin /S /D=$p3") -eq 0 -and (Test-Path "$p3\$nom.exe") -and (Test-Path "HKLM:\$reg") -and (Test-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')+"\$nom.lnk")))
-# oddiy foydalanuvchi: yozib bo'lmaydigan papkada administrator so'raladi, o'z papkasiga esa so'ralmaydi
-$u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,8)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
-try{$q=Start-Process $ex2 -ArgumentList "/S /D=$env:ProgramFiles\Boshqa" -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$q.WaitForExit();Write-Host "     oddiy foydalanuvchi: $($q.ExitCode)";Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ($q.ExitCode -eq 2)
-}catch{Write-Host "oddiy foydalanuvchi bilan sinab bo'lmadi: $_"}finally{net user $u /delete|Out-Null}
 [void](Jim "$p3\Olib tashlash.exe" '/S');Tek 'Program Files dan olib tashlandi' ((Kutyoq "$p3\$nom.exe") -and (Kutkalit "HKLM:\$reg"))
 }catch{Yiqildi $_}
+
+# 7. Oddiy foydalanuvchi: Program Files uchun administrator so'raladi, o'z papkasi uchun so'ralmaydi
+try{
+$u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,8)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
+function Oddiy($f,$a){$o=@{};if($a){$o.ArgumentList=$a};$q=Start-Process $f @o -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$null=$q.Handle;$q}
+function OddiyJim($f,$a){$q=Oddiy $f $a;$q.WaitForExit();Write-Host "     oddiy foydalanuvchi: $a -> $($q.ExitCode)";$q.ExitCode}
+Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ((OddiyJim $ex2 "/S /D=$env:ProgramFiles\Boshqa") -eq 2)
+$p4="$env:SystemDrive\O'yinlar\$nom";Tek "oddiy foydalanuvchi o'z papkasiga administratorsiz o'rnatadi" ((OddiyJim $ex2 "/S /D=$p4") -eq 0 -and (Test-Path "$p4\$nom.exe"))
+[void](OddiyJim "$p4\Olib tashlash.exe" '/S');Tek "oddiy foydalanuvchi olib tashlaydi" (Kutyoq "$p4\$nom.exe")
+$P=Oddiy $ex2;$w=Oyna "*$nom*";Kut $w 'xush kelibsiz';Bos $w;Kut $w 'Qayerga';$e=[W]::B($w.h)|?{$_.id -eq 1019};[void][W]::SendMessage($e.h,12,[IntPtr]::Zero,"$env:ProgramFiles\$nom");Start-Sleep 1;Bos $w
+$m=$null;for($i=0;$i -lt 50 -and !$m;$i++){Start-Sleep -Milliseconds 200;$m=[W]::T()|?{$_.p -eq $w.p -and $_.h -ne $w.h -and (Yozuv $_) -like '*administrator ruxsati*'}|select -First 1};Tek 'administrator ruxsati so''raladi' ($m -ne $null);if($m){Rasm $m '9-ruxsat'};Stop-Process -Id $w.p -Force
+}catch{Yiqildi $_}finally{net user ndoddiy /delete|Out-Null}
+
 
 # 8. Defender bilan shu kompyuterning o'zida tekshirish. Fayl hech qayerga yuborilmasa bajariladi
 try{
