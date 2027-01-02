@@ -92,6 +92,8 @@ Rasmlar Blender (Cycles) dasturida o'yinning o'z sahnasi va yuqorida sanab o'til
 
 Joylar, taksi, vodiy va do'stlar rasmlari o'yinning o'zidan olingan suratlar. Mashina rasmlari (`m*.webp`) kirish oynasidagi rasmlardan tayyorlangan, ularda faqat CC BY va o'zimiz yasagan modellar bor. Suratlar fonida CC BY-NC-SA model ko'ringan bo'lsa, o'sha surat ham shu litsenziya bilan tarqatiladi. Xarita chiziqlari: (c) OpenStreetMap ishtirokchilari, ODbL.
 
+Videolar muqovasi (`v_*.webp`): Namangan Drive haqidagi videolarning birinchi kadri, muallifi har birining ostida yozilgan. Instagram: @namangandrive.uz, @muzaffarmirzo_uzb, @namcitygames, @byjamshidbek. YouTube: Namangandrive. Videoning o'zi saqlanmaydi, rasmiy pleyerda ochiladi. Tungi manzara (`tepa.*`) o'yin xaritasidan chizilgan (yasa/bosh_tepa.py): binolar va ko'chalar o'rni (c) OpenStreetMap ishtirokchilari, ODbL.
+
 ## Avtoraqam shrifti
 
 Avtoraqam harf va raqamlari shakli: FE-Schrift.svg, Liftarn, Wikimedia Commons, ochiq mulk (public domain): https://commons.wikimedia.org/wiki/File:FE-Schrift.svg
