@@ -289,7 +289,7 @@ Section
   ${EndIf}
   SetOverwrite on
   SetOutPath "$INSTDIR"
-  File /r "${MANBA}/*.*"
+  File /r "${MANBA}\*.*"
   WriteUninstaller "$INSTDIR\${OCHIR}"
   ${If} $STOL == 1
     CreateShortCut "$DESKTOP\${NOM}.lnk" "$INSTDIR\${NOM}.exe"
