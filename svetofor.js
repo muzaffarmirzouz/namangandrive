@@ -41,8 +41,8 @@ export const SVET=[
  {p:[28,12],s:[['q45',1820,-146,1,0],['q44',1847,-103,1,0]]},// Xamrox x Zarqaynar (Zarqaynar ichki ko'cha: ikkinchi faza piyodalarga)
  {p:[26,14],s:[['q187',1502,1682,1,0],['q188',1546,1700.5,1,0],['q189',1534,1670.5,-1,1]]},// Shimoliy aylanma x Go'zal
  {p:[26,12],s:[['q187',1323,1668.5,1,0],['q188',1366,1681.5,1,0],['q190',1324,1707,-1,1]]},// Shimoliy aylanma x Balandarik
- {p:[20,20,11],s:[['A',-2666.5,-624.2,1,0,1],['B',-2711,-669.2,1,1],['q50',-2666,-657,1,2]]},// Islom Karimov x Xotira (Trastbank oldi)
- {p:[20,20,10],s:[['A',-4245.1,-1255.7,1,0,1],['B',-4262.3,-1266.5,1,1],['q321',-4251,-1240.5,-1,2]]},// Islom Karimov, Istiqlol mehmonxonasi oldi
+ {p:[20,19,14],s:[['A',-2666.5,-624.2,1,0,1],['B',-2711,-669.2,1,1],['q50',-2666,-657,1,2]]},// Islom Karimov x Xotira (Trastbank oldi)
+ {p:[20,20,12],s:[['A',-4245.1,-1255.7,1,0,1],['B',-4262.3,-1266.5,1,1],['q321',-4251,-1240.5,-1,2]]},// Islom Karimov, Istiqlol mehmonxonasi oldi
  {p:[28,12],s:[['q52',1722,1416.3,0,0]]}];// shifoxona darvozasi oldidagi o'tish joyi
 export const GR0=12;
 
