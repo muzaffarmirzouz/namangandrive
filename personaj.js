@@ -19,7 +19,7 @@ function kiy(o,m){if(o.userData.ich)return;const i=makePerson({tana:m}),J=i.user
       if(er){t.position.set(.16,.305,.40);t.rotation.set(0,.5,0);return}
       // yuk ko'targan qo'l kam tebranadi va gavdadan biroz chetroq turadi
       A.rotation.set((90-27)*Math.PI/180,0,A.rotation.z*.4);F.quaternion.slerp(q1.identity(),.75);
-      i.updateWorldMatrix(true,false);for(const x of Z)x.updateWorldMatrix(false,false);
+      g.updateWorldMatrix(true,false);for(const x of Z)x.updateWorldMatrix(false,false);
       t.position.set(...m.tut).applyMatrix4(Q.matrixWorld);i.worldToLocal(t.position);t.position.y+=.012;t.position.z+=.03;t.position.x+=.02;t.rotation.set(0,0,A.rotation.z*.3)}}
   J.pose(u.ps||'idle',u.pv||0,1)}
 /** Personaj yasash, old tomoni +x. Ichi yuklanguncha bo'sh turadi. userData: pose(harakat,tezlik,dt), tugun(0|1), uzoq(0|1), tash() */
