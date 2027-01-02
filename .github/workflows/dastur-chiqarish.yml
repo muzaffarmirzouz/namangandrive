@@ -1,13 +1,13 @@
 name: Kompyuter dasturini chiqarish
-# "dastur-v1.0.0" kabi belgi (tag) qo'yilganda ishlaydi: o'rnatgich shu belgidagi fayllardan yig'iladi, Windows'da sinaladi va aynan o'sha sinalgan fayl Releases'ga qo'yiladi.
+# Qo'lda ishga tushiriladi (Actions, Run workflow, main): o'rnatgich main'dagi fayllardan yig'iladi, Windows'da sinaladi va aynan o'sha sinalgan fayl Releases'ga "dastur-v<versiya>" belgisi bilan qo'yiladi.
 # Saytdagi yuklab olish manzili: releases/latest/download/NamanganDrive-ornatish.exe
 on:
-  push:
-    tags: ['dastur-v*']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   chiqarish:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
@@ -22,11 +22,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Belgi va versiya bir xilmi
+      - name: Bu versiya oldin chiqmaganmi
         shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $v=(gc package.json -Raw|ConvertFrom-Json).version
-          if($env:GITHUB_REF_NAME -ne "dastur-v$v"){throw "belgi $env:GITHUB_REF_NAME, versiya esa $v"}
+          $bor=gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq '.[].tagName'
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if($bor -contains "dastur-v$v"){throw "dastur-v$v oldin chiqqan, package.json dagi versiyani oshiring"}
       - run: npm ci
       - run: npm run sinov
       - run: node yig.mjs
@@ -44,5 +48,5 @@ jobs:
           copy "chiqish/NamanganDrive-$v-ornatish.exe" chiqish/NamanganDrive-ornatish.exe
           $h=(Get-FileHash chiqish/NamanganDrive-ornatish.exe -Algorithm SHA256).Hash.ToLower();Write-Host "SHA-256 $h, $((gi chiqish/NamanganDrive-ornatish.exe).Length) bayt"
           $m=(gc ornatgich/CHIQARISH.md -Raw -Encoding UTF8).Replace('{XESH}',$h);[IO.File]::WriteAllText("$PWD\chiqish\izoh.md",$m)
-          gh release create $env:GITHUB_REF_NAME chiqish/NamanganDrive-ornatish.exe --repo $env:GITHUB_REPOSITORY --title "Namangan Drive $v, Windows dasturi" --notes-file chiqish/izoh.md --latest
+          gh release create "dastur-v$v" chiqish/NamanganDrive-ornatish.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Namangan Drive $v, Windows dasturi" --notes-file chiqish/izoh.md --latest
           if($LASTEXITCODE){exit $LASTEXITCODE}

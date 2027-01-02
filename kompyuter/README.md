@@ -40,7 +40,7 @@ O'rnatgich haqiqiy Windows'da `.github/workflows/ornatgich.yml` orqali sinaladi 
 
 ## Hammaga chiqarish
 
-`package.json` dagi versiyani oshirib, main'ga qo'shing va `dastur-v<versiya>` belgisini qo'ying. `.github/workflows/dastur-chiqarish.yml` o'rnatgichni yig'adi, Windows'da sinaydi va sinalgan faylni Releases'ga `NamanganDrive-ornatish.exe` nomi bilan qo'yadi. Saytdagi tugma doim oxirgisini beradi.
+`package.json` dagi versiyani oshirib, main'ga qo'shing va Actions'dagi «Kompyuter dasturini chiqarish» ishini main'da ishga tushiring. U o'rnatgichni yig'adi, Windows'da sinaydi va sinalgan faylni Releases'ga `NamanganDrive-ornatish.exe` nomi bilan qo'yadi. Saytdagi tugma doim oxirgisini beradi.
 
 ## Qoidalar
 
