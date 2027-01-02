@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {HS} from './relyef.js';
 import {NUR} from './chegara.js';
+import {Y3,rasmK} from './yuqori.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function rng(s){const f=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};/** ketma-ketlikdagi joy: o'qish, yoki z joydan n qadam narigi joyga o'tish */f.joy=(z,n=0)=>z===undefined?s:(s=z+Math.imul(0x6D2B79F5,n)|0);return f}
 /* Telefonda xotira tejash: rasm faqat kerak bo'lganda (videokartaga yuborilayotganda) chiziladi, yarim o'lchamda, so'ng darhol bo'shatiladi */
@@ -9,7 +10,7 @@ export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').
 export const TS=(()=>{try{return MOB&&(localStorage.getItem('nd_mt')=='0'||/Android/.test(navigator.userAgent)&&JSON.parse(localStorage.getItem('namangandrive')||'{}').q===0||localStorage.getItem('nd_ochilish')=='1'&&localStorage.getItem('nd_mt')=='1')?0:1}catch{return 1}})();
 // tasvir darajasi: 0 - tejamkor, 1 - telefon uchun yengil, 2 - to'liq
 export const SF=(()=>{let q=MOB?1:2;try{const o=JSON.parse(localStorage.getItem('namangandrive'))||{};if(o.q>=0&&o.q<=2&&(!MOB||o.mq>1))q=o.q}catch{}return q==0||!TS?0:MOB||q==1?1:2})();
-export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB||f&&/ImageData/.test(f+'')?1:w*h>=400000?(TS?.62:.42):w*h>=131072?(TS?.85:.6):1}
+export class Lz{constructor(w,h,f,dep){this.lz=1;this.width=w;this.height=h;this.f=f;this.dep=dep;this.c=null;this.s=!MOB?rasmK(w,h,f):f&&/ImageData/.test(f+'')?1:w*h>=400000?(TS?.62:.42):w*h>=131072?(TS?.85:.6):1}
   getContext(){if(!this.c){const c=this.c=document.createElement('canvas');c.width=Math.max(1,Math.round(this.width*this.s));c.height=Math.max(1,Math.round(this.height*this.s))}const g=this.c.getContext('2d');g.setTransform(c0(this.c.width/this.width),0,0,c0(this.c.height/this.height),0,0);return g}
   real(){if(!this.done){this.done=1;if(this.f){const g=this.getContext();g.save();this.f(g,this.width,this.height);g.restore()}else if(this.dep&&!this.c){const d=this.dep.lz===1?this.dep:this.dep.lzc;if(d){d.done=0;d.real()}}}return this.c||ST1}
   free(){if(this.c){this.c.width=this.c.height=0;this.c=null}this.done=0}}
@@ -19,7 +20,7 @@ export const lcv=(w,h)=>new Lz(w,h);
 // hali videokartaga o'tmagan rasmlar: menyuda birma-bir tayyorlab qo'yiladi (faqat kompyuterda)
 export const LZT=[];
 export function cv(w,h,f){return new Lz(w,h,f)}
-export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.lz){if(o.dep&&!c.f)c.dep=o.dep;Object.defineProperty(t.source,'data',{get(){return c.real()},set(){}});t.lzc=c;LZT.push(t);t.onUpdate=()=>{t._tay=1;c.free()}}t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=MOB&&!TS?4:8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
+export function tex(c,o={}){const t=new T.CanvasTexture(c&&c.lz?ST1:c);if(c&&c.lz){if(o.dep&&!c.f)c.dep=o.dep;Object.defineProperty(t.source,'data',{get(){return c.real()},set(){}});t.lzc=c;LZT.push(t);t.onUpdate=()=>{t._tay=1;c.free()}}t.wrapS=t.wrapT=o.clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.anisotropy=Y3?16:MOB&&!TS?4:8;if(!o.linear)t.colorSpace=T.SRGBColorSpace;if(o.rep)t.repeat.set(o.rep,o.rep);return t}
 
 // bir xil rasmning yana bir nusxasi: takrorlanishi o'ziniki, videokartadagi rasm esa umumiy (qayta chizilmaydi, joy olmaydi)
 export function nusxaTex(o){const t=o.clone(),c=o.lzc;if(c){t.lzc=c;t.nus=1;LZT.push(t);t.onUpdate=()=>{t._tay=1;c.free()}}return t}

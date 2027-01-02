@@ -4,6 +4,7 @@ import * as T from 'three';
 import {std,cv,tex,rng,clamp} from './util.js';
 import {tashlaG} from './siq.js';
 import {conform} from './relyef.js';
+import {Y3} from './yuqori.js';
 // bo'lak (i,j): x=X0+i*TS, y=Y0+j*TS. j manfiy ham bo'ladi (-4 gacha: janubda y=-4800), fayllari b_I_-1.js
 const TS=300,X0=-7200,Y0=-3600,NT=48,JM=-4,PI=Math.PI;
 // ixcham yig'uvchi: koordinatalar bo'lak markaziga nisbatan
@@ -186,7 +187,7 @@ export async function makeShahar({W,scene,near,inJ,at,roads,U,low,touch,hit}){
     for(let i=0;i<I.length;i+=3){const t=[vt(I[i]),vt(I[i+1]),vt(I[i+2])],kx=(t[0][0]+t[1][0]+t[2][0])/3,kz=(t[0][1]+t[1][1]+t[2][1])/3,yo=t.every(v=>H(v[0],v[1])<.01)&&H(kx,kz)<.01;for(const pl of yo||kx<AX||kx>-1440||kz<AZ||kz>350?[t]:kes(kes(kes([t],v=>v[0]-AX),v=>v[1]-AZ),v=>v[0]-AX+v[1]-AZ))for(let k=1;k+1<pl.length;k++)for(const v of[pl[0],pl[k],pl[k+1]]){const h=H(v[0],v[1]);if(h>0)bor=1;o.p.push(v[0]-ox,v[2]+h+(h>.02?.06:0),v[1]-oz);o.n.push(v[8],v[9],v[10],0);o.u.push(v[3],v[4]);o.c.push(v[5],v[6],v[7],255)}}
     if(!bor)return;G.setIndex(null);G.setAttribute('position',new T.BufferAttribute(new Float32Array(o.p),3));G.setAttribute('normal',new T.BufferAttribute(new Int8Array(o.n),4,true));G.setAttribute('uv',new T.BufferAttribute(new Float32Array(o.u),2));G.setAttribute('color',new T.BufferAttribute(new Uint8Array(o.c),4,true));G.computeBoundingSphere();G.computeBoundingBox()}
   const TG=new T.Group;function conformMesh(m,ox,oz){TG.position.set(ox,0,oz);TG.add(m);m.matrixAutoUpdate=true;conform(TG);TG.remove(m);m.matrixAutoUpdate=false;m.updateMatrix()}
-  const FAR=low?250:touch?330:560,DF=low?0:touch?190:330;let kt=0,lx=1e9,lz=1e9;
+  const FAR=low?250:touch?330:Y3?860:560,DF=low?0:touch?190:Y3?560:330;let kt=0,lx=1e9,lz=1e9;
   function rejala(x,z){const i0=tx(x-FAR),i1=tx(x+FAR),j0=ty(z+FAR),j1=ty(z-FAR);t_navbat.length=0;for(let i=Math.max(0,i0);i<=i1;i++)for(let j=Math.max(JM,j0);j<=j1;j++){const cx=X0+(i+.5)*TS,cz=-(Y0+(j+.5)*TS),d=Math.hypot(Math.max(0,Math.abs(x-cx)-TS/2),Math.max(0,Math.abs(z-cz)-TS/2));if(d>FAR)continue;const p=bino(i,j);if(TL.has(tkey(i,j)))continue;if(p&&!p.b){kut=1;continue}t_navbat.push([d,i,j])}t_navbat.sort((a,b)=>a[0]-b[0]);
     for(const[k,t]of TL){const d=Math.hypot(Math.max(0,Math.abs(x-t.x)-TS/2),Math.max(0,Math.abs(z-t.z)-TS/2));t.dn.visible=d<DF;if(d>FAR+140){if(ish&&ish.t==t)ish=null;boshat(t);TL.delete(k)}}}
   const t_navbat=[],och=[];let kut=0;

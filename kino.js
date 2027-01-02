@@ -3,6 +3,7 @@ import * as T from 'three';
 import {FullScreenQuad} from './lib/Pass.js';
 import {HG,HW,HS} from './relyef.js';
 import {U,SF,MOB,clamp} from './util.js';
+import {Y3} from './yuqori.js';
 
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 /* Ho'l sirtlar sahnani chizishda alfa kanaliga "1 - ho'llik" yozadi. Shu joylardagina ekrandagi tasvir bo'ylab nur yuritiladi:
@@ -46,8 +47,8 @@ export function makeKino({ren,cam,comp,W,scene,low}){
   const A=K.A={tR:{value:null},tD2:{value:null},srK:{value:0},atm:{value:0},cm:{value:new T.Matrix4},tn2:{value:new T.Vector2(1,1)},nf2:{value:new T.Vector2(.25,3200)},mC:{value:new T.Color},mS:{value:new T.Color},sW:{value:new T.Vector3(0,1,0)},mD:{value:0}};
   let r1=null,r2=null,W0=4,H0=4;const u={tC:{value:null},tD:A.tD2,tn:A.tn2,nf:A.nf2,cm:A.cm,top:sk.top,mid:sk.mid,hor:sk.hor,hc:HS.hc,time:U.time,yog:{value:0},hT:HS.tx,hOn:{value:1}};
   const Q=(f,un)=>new FullScreenQuad(new T.ShaderMaterial({uniforms:un,vertexShader:VS,fragmentShader:f,depthTest:false,depthWrite:false,blending:T.NoBlending}));
-  const px={value:new T.Vector2},q=[AKS(MOB?16:30),AKS(10)].map(f=>K.bor?Q(f,u):null),qy=K.bor?Q(YOY(0),{t:{value:null},tC:u.tC,px}):null,qx=K.bor?Q(YOY(1),{t:{value:null},tC:u.tC,px}):null;
-  const olcham=()=>{const k=K.daraja?.30:MOB?.42:.5,w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));if(r1){r1.setSize(w,h);r2.setSize(w,h)}px.value.set(1/w,1/h)};
+  const px={value:new T.Vector2},q=[AKS(MOB?16:Y3?56:30),AKS(10)].map(f=>K.bor?Q(f,u):null),qy=K.bor?Q(YOY(0),{t:{value:null},tC:u.tC,px}):null,qx=K.bor?Q(YOY(1),{t:{value:null},tC:u.tC,px}):null;
+  const olcham=()=>{const k=K.daraja?.30:MOB?.42:Y3?.7:.5,w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));if(r1){r1.setSize(w,h);r2.setSize(w,h)}px.value.set(1/w,1/h)};
   K.setSize=(w,h)=>{W0=w;H0=h;olcham()};
   // sekin qurilmada: avval aks soddalashadi, keyin o'chadi (yomg'ir yog'ayotgandagina sinaladi)
   K.kam=()=>{if(!K.bor||K.daraja>1||K.hol<.05)return 0;K.daraja++;if(K.daraja>1)K.tozala();else olcham();return 1};

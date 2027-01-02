@@ -9,6 +9,7 @@ import {yigish,tekshir} from './yig.js';
 import {tashla} from './siq.js';
 import {nafas} from './nafas.js';
 import {uyqu,suyak,suyakKadr,nusxaM,pana} from './tez.js';
+import {Y3} from './yuqori.js';
 
 /* ---- Matritsa faqat o'zgarganda hisoblanadi ---- */
 {const u0=T.Object3D.prototype.updateMatrix;T.Object3D.prototype.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale;let m=this._mc;
@@ -84,7 +85,7 @@ export async function yengilla({scene,cam,sun,skip,people,yurgan,tebrat,touch,te
     const yassi=g=>{g.boundingBox||g.attributes.position?.array&&g.computeBoundingBox();const b=g.boundingBox;return!!b&&Math.min(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)<.02};
     for(const[m,l]of TD){if(l.every(o=>yassi(o.geometry))){m.forceSinglePass=true;continue}const ichi=o=>{for(;o;o=o.parent)if(skip.has(o))return 1;return 0};if(l.some(o=>ichi(o)||o.isInstancedMesh&&o.instanceMatrix.usage!=T.StaticDrawUsage))continue;const A=Object.create(m),B=Object.create(m);A.side=T.BackSide;B.side=T.FrontSide;
       for(const o of l){if(!o.layers.mask)continue;const q=like(o,o.isInstancedMesh?new T.InstancedMesh(qob(o.geometry),B,0):new T.Mesh(qob(o.geometry),B));if(o.isInstancedMesh){q.instanceMatrix=o.instanceMatrix;q.instanceColor=o.instanceColor;q.count=o.count;q.boundingSphere=o.boundingSphere}q.frustumCulled=o.frustumCulled;o.material=A;o.add(q);q.updateMatrixWorld(true);const e=SM.find(x=>x.o==o);if(e)SM.push({...e,o:q})}}}
-  let it=0,ft=0,ft2=0;const YS=[],hid=[],PN=pana(cam,sun),YR=(yurgan||[]).filter(d=>d&&d.o),SKM=[];for(const root of people)root&&root.traverse(o=>{if(o.isSkinnedMesh){suyak(o);SKM.push(o);let q=0;const b=o.skeleton.bones[0];b.traverse(x=>{if(!x.isBone)q=1});if(!q)o._bo=b}});uyqu(scene);
+  let it=0,ft=0,ft2=0;const YS=[],hid=[],PN=pana(cam,sun,Y3?440:88),YR=(yurgan||[]).filter(d=>d&&d.o),SKM=[];for(const root of people)root&&root.traverse(o=>{if(o.isSkinnedMesh){suyak(o);SKM.push(o);let q=0;const b=o.skeleton.bones[0];b.traverse(x=>{if(!x.isBone)q=1});if(!q)o._bo=b}});uyqu(scene);
   const X={st,GR,SM,PL,LOD,on:true,kut:false,
     tick(all){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,fog=2.25/Math.max(1e-5,scene.fog.density),f=X.f=innerHeight*pxr()/2/Math.tan(cam.fov*Math.PI/360);ft++;
       {const g=GR[ft%Math.max(1,GR.length)];if(g&&!g.off&&g.o.visible&&g.o._uy<60&&ft>3){const{B,cheksiz}=sfera(g.o);if(!B.isEmpty()&&!cheksiz)yoz(g,B)}}
