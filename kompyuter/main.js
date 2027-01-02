@@ -7,6 +7,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import {Nusxa} from './nusxa.js';
 import {manba,SAYT} from './manba.js';
+import {Mezbon,mijoz,qidir,kartalar,manzilOqi,PORT} from './tarmoq.js';
 
 const BU=import.meta.dirname,SINOV=!app.isPackaged,MUH=SINOV?process.env:{}; // sinov sozlamalari tayyor dasturda o'qilmaydi
 // Fleshkadagi nusxa: yonida kochma.txt bo'lsa, o'yin xotirasi ham shu papkada turadi va fleshka bilan birga yuradi
@@ -31,10 +32,14 @@ const jurnal=(...a)=>{const s=new Date().toISOString()+' '+a.map(x=>x instanceof
 async function olish(u,{ms,eng}){let r;const c=new AbortController,v=setTimeout(()=>c.abort(),ms);try{try{r=await net.fetch(u,{signal:c.signal,cache:'no-store',credentials:'omit',bypassCustomProtocolHandlers:true})}catch(e){throw Object.assign(new Error('tarmoq: '+e.message),{tarmoq:1})}
     if(!r.ok)throw new Error(`javob ${r.status}: ${u}`);if(+r.headers.get('content-length')>eng)throw new Error('juda katta');const B=[];let n=0;for await(const b of r.body){n+=b.length;if(n>eng)throw new Error('juda katta');B.push(b)}return Buffer.concat(B)}finally{clearTimeout(v)}}
 
+// shrift dastur ichida: internetsiz ham yozuvlar saytdagidek chiqadi. Sayt shriftini o'zgartirsa, yangisi internetdan olinadi
+async function shrift(u){let f='';if(u.hostname=='fonts.googleapis.com'&&/^\?family=Archivo:wdth,wght@75\.\.125,400\.\.900(&display=swap)?$/.test(decodeURIComponent(u.search)))f='archivo.css';else if(u.hostname=='fonts.gstatic.com')f=/^\/nd\/(archivo-latin(?:-ext)?\.woff2)$/.exec(u.pathname)?.[1]||'';
+  return f?new Response(await fsp.readFile(path.join(BU,'shrift',f)),{headers:{'content-type':f.endsWith('css')?TUR.css:TUR.woff2,'access-control-allow-origin':'*','cache-control':'no-cache'}}):null}
+
 let N=null,OYNA=null,ochiqmi=false,yopilmoqda=false;
 /* ---------- Sahifaga fayl berish ---------- */
 async function ber(so){const u=new URL(so.url);
-  if(!XOST.includes(u.hostname)){if(!RUXSAT.includes(u.hostname))return new Response('',{status:403});return net.fetch(so,{bypassCustomProtocolHandlers:true})}
+  if(!XOST.includes(u.hostname)){if(!RUXSAT.includes(u.hostname))return new Response('',{status:403});const sh=await shrift(u);if(sh)return sh;return net.fetch(so,{bypassCustomProtocolHandlers:true}).catch(()=>Response.error())}
   let p;try{p=decodeURIComponent(u.pathname).slice(1)||'index.html'}catch{return new Response('',{status:400})}
   const q=N.fayl(p);if(!q||!['GET','HEAD'].includes(so.method))return new Response('',{status:404,headers:{'content-type':'text/plain'}});
   const h={'content-type':TUR[p.split('.').pop().toLowerCase()]||'application/octet-stream','cache-control':'no-cache','accept-ranges':'bytes','x-content-type-options':'nosniff'};
@@ -53,16 +58,32 @@ function oynaOch(){const w=new BrowserWindow({width:1280,height:760,minWidth:800
   C.on('will-navigate',e=>{if(!bizniki(e.url)){e.preventDefault();tashqi(e.url)}});C.on('will-redirect',e=>{if(!bizniki(e.url))e.preventDefault()});
   C.on('will-attach-webview',e=>e.preventDefault());
   // sahifa qayta ochilganda eng yangi to'liq nusxaga o'tiladi, ochiq turganda esa fayllar almashmaydi
-  C.on('did-start-navigation',d=>{if(!d.isMainFrame||d.isSameDocument||!bizniki(d.url))return;ochiqmi=false;N.tanla();N.ochila();jurnal('sahifa ochilyapti, nusxa',N.faol?.c.slice(0,7))});
+  C.on('did-start-navigation',d=>{if(!d.isMainFrame||d.isSameDocument||!bizniki(d.url))return;ochiqmi=false;tarmoqUz();N.tanla();N.ochila();jurnal('sahifa ochilyapti, nusxa',N.faol?.c.slice(0,7))});
   C.on('before-input-event',(e,i)=>{if(i.type!='keyDown')return;if(i.key=='F11'||i.key=='Enter'&&i.alt){e.preventDefault();ekran()}else if(i.control&&['r','R'].includes(i.key)||i.key=='F5'){e.preventDefault()}else if(i.control&&['+','-','=','0'].includes(i.key))e.preventDefault();else if(SINOV&&i.key=='F12')C.toggleDevTools()});
   C.on('render-process-gone',(_,d)=>{jurnal('sahifa yopildi',d.reason);if(!yopilmoqda&&!['clean-exit','killed'].includes(d.reason))setTimeout(()=>{if(!w.isDestroyed())w.loadURL(MANZIL)},500)});
   C.on('did-fail-load',(_,k,s,u,asosiy)=>{if(asosiy&&k!=-3)jurnal('ochilmadi',k,s,u)});
   w.once('ready-to-show',()=>w.show());
-  w.on('close',e=>{if(yopilmoqda||!bizniki(C.getURL()))return;e.preventDefault();yopilmoqda=true;C.send('yopilish');setTimeout(()=>app.exit(0),3000)});
+  w.on('close',e=>{if(yopilmoqda||!bizniki(C.getURL()))return;e.preventDefault();yopilmoqda=true;C.send('yopilish');setTimeout(mezbonYop,1200);setTimeout(()=>app.exit(0),3000)});
   return w}
 const ekran=()=>{const f=!OYNA.isFullScreen();OYNA.setFullScreen(f);sozYoz({ekran:f?1:0})};
 // xabar faqat o'z oynamizdagi o'yin sahifasidan qabul qilinadi
 const on=(n,f)=>ipcMain.on(n,(e,...a)=>{if(OYNA&&e.sender==OYNA.webContents&&e.senderFrame===OYNA.webContents.mainFrame&&bizniki(e.senderFrame.url))f(...a)});
+
+/* ---------- Bitta tarmoqdagi kompyuterlar (tarmoq.js) ---------- */
+// Port faqat o'yinchi o'zi o'yin ochganida ochiladi. Sahifa tarmoqqa o'zi chiqmaydi: faqat shu yerdagi bir nechta ishni so'raydi
+let MZ=null;const TQ=new Map,tpx=MUH.ND_PORT?+MUH.ND_PORT:PORT;
+const tHol=()=>({ochiq:MZ?{nom:MZ.nom,k:MZ.haqida().k,m:MZ.eng,ip:kartalar().map(k=>k.ip+(MZ.tcp==PORT?'':':'+MZ.tcp))}:null,tarmoq:kartalar().length>0});
+const mezbonYop=()=>{MZ?.yop();MZ=null;powerSaveBlocker.isStarted(tpB)&&powerSaveBlocker.stop(tpB)};let tpB=-1;
+function tarmoqQur(){const ol=(n,f)=>ipcMain.handle(n,(e,...a)=>{if(!OYNA||e.sender!=OYNA.webContents||e.senderFrame!==OYNA.webContents.mainFrame||!bizniki(e.senderFrame.url))throw new Error('ruxsat yo‘q');return f(...a)});
+  ol('t-hol',tHol);ol('t-yop',()=>{mezbonYop();return tHol()});ol('t-qidir',()=>qidir({port:tpx,ozim:MZ?.id||''}));
+  ol('t-och',async nom=>{if(!MZ){const m=new Mezbon({nom,port:tpx,jurnal});try{await m.och();MZ=m;tpB=powerSaveBlocker.start('prevent-app-suspension');jurnal('tarmoqda o‘yin ochildi, port',m.tcp)}catch(e){jurnal('tarmoq:',e);return{...tHol(),xato:1}}}return tHol()});
+  // har ulanish o'z raqami bilan: sahifa qayta ochilsa, hammasi yopiladi
+  on('t-ulan',(id,m)=>{if(!Number.isInteger(id)||TQ.size>3)return;const C=OYNA.webContents,ber=(k,x)=>{if(TQ.has(id)&&!C.isDestroyed())C.send('tq',id,k,x)},yopildi=s=>{ber('yopildi',s??0);TQ.delete(id)},xabar=x=>ber('xabar',Buffer.isBuffer(x)?new Uint8Array(x):JSON.stringify(x));
+    if(m==='ozim'){if(!MZ){TQ.set(id,{yop(){}});return yopildi(3)}let c;TQ.set(id,{yubor:x=>c?.yubor(x),yop:()=>c?.yop()});c=MZ.ichdan(xabar,()=>yopildi(1));ber('ochildi');return}
+    const a=manzilOqi(m);TQ.set(id,{yop(){}});if(!a)return yopildi(3);TQ.set(id,mijoz(a,{ochildi:()=>ber('ochildi'),xabar,yopildi}))});
+  on('t-yubor',(id,x)=>{const q=TQ.get(id);if(!q?.yubor)return;if(typeof x=='string'){if(x.length>8000)return;let m;try{m=JSON.parse(x)}catch{return}q.yubor(m)}else if(x instanceof Uint8Array)q.yubor(Buffer.from(x))});
+  on('t-uz',id=>{TQ.get(id)?.yop();TQ.delete(id)})}
+const tarmoqUz=()=>{for(const q of TQ.values())q.yop();TQ.clear()};
 
 /* ---------- Yangilik ---------- */
 let ochT=0;
@@ -95,5 +116,5 @@ app.whenReady().then(async()=>{
   await N.tozala();jurnal('dastur',app.getVersion(),KOCHMA?'ko‘chma':'','nusxa',N.faol?.c.slice(0,7)||'yo‘q');
   S.protocol.handle('https',q=>ber(q).catch(e=>{jurnal('fayl:',e);return new Response('',{status:502})}));
   const yop=await kutish();OYNA=oynaOch();powerSaveBlocker.start('prevent-display-sleep');
-  on('tayyor',()=>{ochiqmi=true;clearTimeout(ochT);N.ochildi();jurnal('o‘yin ochildi')});on('xato',()=>{N.ochilmadi();jurnal('o‘yin ochilmadi, nusxa',N.faol?.c.slice(0,7))});on('yopil',()=>app.exit(0));on('ekran',ekran);on('chiq',()=>OYNA.close());
+  tarmoqQur();on('tayyor',()=>{ochiqmi=true;clearTimeout(ochT);N.ochildi();jurnal('o‘yin ochildi')});on('xato',()=>{N.ochilmadi();jurnal('o‘yin ochilmadi, nusxa',N.faol?.c.slice(0,7))});on('yopil',()=>app.exit(0));on('ekran',ekran);on('chiq',()=>OYNA.close());
   OYNA.once('show',yop);OYNA.loadURL(MANZIL);setInterval(fonda,MUH.ND_TEZ?+MUH.ND_TEZ:18e5)}).catch(e=>{jurnal('xato',e?.stack||e);app.exit(1)});
