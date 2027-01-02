@@ -64,12 +64,12 @@ export function makeChase(G){
     // ichidan o'tib ketmaydi
     for(const o of CH.D){if(Math.abs(o.x-q.x)>7||Math.abs(o.z-q.z)>7)continue;const r=obb(q.x,q.z,q.h,2.3,.85,o.x,o.z,o.h,o.l,o.w);if(!r||r[2]>1.6)continue;q.x+=r[0]*r[2];q.z+=r[1]*r[2];const k=Math.cos(q.h)*r[0]+Math.sin(q.h)*r[1];if(k<0)q.v*=Math.max(0,1+k)}
     // devorlar
-    for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6||q.oz>0&&b.h<1.1)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
-    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&E.h>.03?E.h:Math.max(.01,W.yo(q.x,q.z))+W.tp(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
+    for(const f of[1.3,-1.3]){const X=q.x+Math.cos(q.h)*f,Z=q.z+Math.sin(q.h)*f;for(const b of W.bNear(X,Z)){if(q.e>1.5&&b.h<q.e+.6||q.e<-2.5&&!b.ost||q.oz>0&&b.h<1.1)continue;const u0=X-b.x,v0=Z-b.z,u=u0*b.c-v0*b.s,v=u0*b.s+v0*b.c,a=b.w+.95-Math.abs(u),k=b.d+.95-Math.abs(v);if(a>0&&k>0){const e=a<k?[Math.sign(u)*a,0]:[0,Math.sign(v)*k];q.x+=e[0]*b.c+e[1]*b.s;q.z+=-e[0]*b.s+e[1]*b.c;q.v*=1-Math.min(.5,dt*3)}}}
+    const E=elev(q.x,q.z,q.e);q.e=E?E.h:0;const gy=E&&Math.abs(E.h)>.03?E.h:Math.max(.01,W.yo(q.x,q.z))+W.tp(q.x,q.z);q.y+=(gy-q.y)*Math.min(1,dt*12);
     // sekin sudralib turib qolgani ham tiqilgan hisoblanadi: past panjara bo'lsa ustidan o'tib ketadi, bo'lmasa boshqa joydan chiqadi
     q.oz=(q.oz||0)-dt;if((q.pt=(q.pt||0)-dt)<0){q.pt=1.2;const u=Math.hypot(q.x-(q.px??1e9),q.z-q.pz);q.px=q.x;q.pz=q.z;q.tq=u<3.4&&D>18&&(vp>3||D>40)&&want>2?(q.tq||0)+1:0;if(q.tq>=2)q.oz=1.6}
     if((q.v<1.4||q.tq>2)&&D>18)q.st+=dt;else q.st=Math.max(0,q.st-dt);if(q.ket){if(q.st>5)q.kd=0}else if(izsiz){if(q.st>5&&D>70){q.st=0;q.mt=0;spawn(q)}}else{q.uz=D>210&&L.length>30||q.st>3.5||D>420?(q.uz||0)+dt:0;if(q.uz>K.kut){q.uz=0;if(!spawn(q))off(q)}}
-    setObj(q.m,q.x,q.y,q.z,q.h);if(E&&E.h>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
+    setObj(q.m,q.x,q.y,q.z,q.h);if(E&&Math.abs(E.h)>.05){q.m.rotation.order='YXZ';q.m.rotation.z=Math.atan(E.g*(c*E.p.dx+s*E.p.dz))}else if(!q.m.userData.qy)q.m.rotation.z=0;
     const R=q.m.userData;if(R.body){R.body.rotation.x=clamp(-q.yw*q.v*.0095,-.08,.08)}R.lights(U.night.value>0,want<q.v-2,0,0);return D}
   CH.bars=(m,ph)=>{const k=(performance.now()/1000*2.6+ph)%1;m.userData.bar?.forEach((b,i)=>b.emissiveIntensity=(k<.5)==(i==0)&&(k*8%1)<.6?14:.2)};
   CH.step=dt=>{if(!CH.on)return null;CH.D=G.dost?.()||[];CH.t+=dt;CH.rb=(CH.rb||0)-dt;const L=CH.L,l=L[L.length-1];if(!CH.yoq&&(!l||Math.hypot(P.x-l[0],P.z-l[1])>2.6)){L.push([P.x,P.z]);if(L.length>420)L.splice(0,60)}
