@@ -3,9 +3,10 @@ import * as T from 'three';
 import {Pass,FullScreenQuad} from './lib/Pass.js';
 import {HW,HS} from './relyef.js';
 import {yumshoq,U,SF,MOB} from './util.js';
+import {Y3} from './yuqori.js';
 
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const N=SF>1?12:8;
+const N=Y3?20:SF>1?12:8;
 /* Chuqurlik rasmidan yarim o'lchamda hisoblanadi. x: soya, y: masofa, z: quyosh nuri */
 export class AO extends Pass{
   constructor(cam){super();this.cam=cam;this.needsSwap=false;this.k=1;

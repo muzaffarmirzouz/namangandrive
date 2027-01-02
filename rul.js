@@ -89,6 +89,8 @@ export function makeRul({$,toast,oyinda,piyoda,tezlik,holat,touch}){
     {const h=[...hozir()].map(x=>{const c=x.lastIndexOf('|');return nomi({k:x.slice(0,c),i:+x.slice(c+1)})+' ('+(+x.slice(c+1)+1)+')'}),s=`Uzatma: ${RL.orqa?'orqaga (R)':'oldinga (D)'}. Tezlik: ${Math.round(Math.abs(tezlik())*3.6)} km/soat. Bosilgan tugma: ${h.join(', ')||'yo‘q'}. Nusxa: ${VER}`;if($('rlv').textContent!=s)$('rlv').textContent=s}
     for(const b of $('rlt').children)b.classList.toggle('bos',bosilgan(tugma(b.dataset.n)));
     $('rlb1').style.transform=`translateX(${RL.l*50}%)`;$('rlb2').style.transform=`scaleX(${RL.g})`;$('rlb3').style.transform=`scaleX(${RL.b})`}
+  // shu qurilma rul sifatida o'rgatilgan yoki MOZA: joystik.js uni o'qimaydi
+  RL.egami=p=>{const k=belgi(p.id);return !S.off&&(!!moza(k)||['st','g','b'].some(n=>S[n]?.k==k))};
   RL.och=()=>{sz=tut=null;kk='';if(!$('ruld').open)$('ruld').showModal();requestAnimationFrame(chiz)};
   $('rls').onclick=()=>{if(sz)sz=null;else boshla(0);ui()};$('rlo').onclick=()=>{S.off=S.off?0:1;saqla();ui()};
   $('rlz').oninput=()=>{S.sez=+$('rlz').value/10;saqla()};$('rlq').onclick=()=>{S={t:{}};sz=tut=null;tayyorT=0;sinT=0;W?.stop();if(W)W.invert=false;try{localStorage.removeItem(KALIT)}catch{}ui()};

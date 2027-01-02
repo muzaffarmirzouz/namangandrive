@@ -1,0 +1,13 @@
+NAMANGAN DRIVE, kompyuter dasturi
+
+Internetsiz ham ochiladi. Internet bo'lsa, o'zi onlaynga qo'shiladi va yangiliklarni o'zi yuklab oladi.
+
+Birinchi ochilishda Windows "Система Windows защитила ваш компьютер" desa:
+"Подробнее" ni, keyin "Выполнить в любом случае" ni bosing. Bu dastur pullik imzolanmagani uchun chiqadi.
+
+Bitta tarmoqda o'ynash: menyudagi "Tarmoq" tugmasi. O'yinni ochgan kompyuterda Windows ruxsat so'rasa,
+"Разрешить доступ" ni bosing, aks holda boshqa kompyuterlar sizni topolmaydi.
+
+To'liq ekran: F11 yoki Alt+Enter.
+
+Dastur bepul, uni sotish mumkin emas. O'yindagi 3D modellar va tovushlar mualliflari: CREDITS.md.

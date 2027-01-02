@@ -39,7 +39,8 @@ const PM=new Map;export const nusxaM=m=>{let k=PM.get(m);if(!k)PM.set(m,k=Object
 
 /* ---- 3. Kamera va soya ko'rmaydigan narsalar ---- */
 const F=new T.Vector3,X1=new T.Vector3,Y1=new T.Vector3,D=new T.Vector3;
-export function pana(cam,sun){let on=false,fx=1,fz=0,sA=0,cA=1,cx=0,cz=0,tx=0,ty=0,tz=0,sx=0,sy=1,sz=0,ct=1,box=88,on2=false;
+/** soyaR - quyosh soyasi xaritasining yarim kengligi (burchagigacha) */
+export function pana(cam,sun,soyaR=88){let on=false,fx=1,fz=0,sA=0,cA=1,cx=0,cz=0,tx=0,ty=0,tz=0,sx=0,sy=1,sz=0,ct=1,box=soyaR,on2=false;
   return{
     kadr(){cam.updateMatrixWorld();cam.getWorldDirection(F);const e=cam.matrixWorld.elements;X1.set(e[0],e[1],e[2]);Y1.set(e[4],e[5],e[6]);const tv=Math.tan(cam.fov*Math.PI/360)*1.06+.05,th=tv*cam.aspect,L=Math.hypot(F.x,F.z);on=L>.3;if(!on)return;fx=F.x/L;fz=F.z/L;let a=0;
       // ko'rish burchagining yotiq kengligi (kamera qiyshaygan bo'lsa ham)
