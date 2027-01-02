@@ -33,7 +33,7 @@ AK.chipta='';AK.chiptaKeldi=()=>{};const chip=c=>{if(typeof c=='string'&&c!=AK.c
 let xarid='';export const store={get:()=>ol(K)||{},set(v){if(muz)return;qoy(K,v);if(A){if(!A.yangi){A.yangi=1;qoy(KA,A)}const x=JSON.stringify([v.own,v.up,v.tun,v.uzb]);if(xarid&&x!=xarid){clearTimeout(tm);tm=setTimeout(yubor,1500)}xarid=x;tm||=setTimeout(yubor,30000)}}};
 class Xato extends Error{constructor(s,kod,j){super(s);this.kod=kod;this.j=j}}
 // Kompyuter dasturi internetsiz ham o'ynaladi. Oxirgi saqlashdan keyin serversiz ishlangani alohida sanab boriladi: {n: jami, m: {manba: [so'm, necha marta]}}. Saqlangach nolga tushadi.
-// OFL_ENG: serversiz ko'pi bilan shuncha yig'iladi, keyin internet ulanguncha pul qo'shilmaydi. Shunda halol o'yinchining puli serverdagi tekshiruvga doim to'g'ri keladi
+// OFL_ENG: serversiz ko'pi bilan shuncha yig'iladi, keyin internet ulanguncha pul qo'shilmaydi
 const DAS=!!window.NDK,KF='nd_ofl',OFL_ENG=2500000;let ofl=DAS&&ol(KF)||{n:0,m:{}},aloqa=0;
 // saqlandi: q - yuborilgan paytdagi hisob, undan keyin ishlangani qoladi
 const oflNus=()=>DAS?JSON.parse(JSON.stringify(ofl)):null,oflNol=q=>{if(!DAS||!ofl.n)return;const m={};let n=0;if(q)for(const[k,[p,c]]of Object.entries(ofl.m)){const o=q.m[k]||[0,0];if(p>o[0]){m[k]=[p-o[0],Math.max(1,c-o[1])];n+=p-o[0]}}ofl={n,m};qoy(KF,n?ofl:null)};
