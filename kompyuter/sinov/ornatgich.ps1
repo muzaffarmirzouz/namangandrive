@@ -26,8 +26,10 @@ function Yozuv($w){([W]::B($w.h)|%{$_.t}|?{$_}) -join ' | '}
 function Kut($w,$matn,$s=300){for($i=0;$i -lt $s*5;$i++){if((Yozuv $w) -like "*$matn*"){Start-Sleep -Milliseconds 400;return};Start-Sleep -Milliseconds 200};throw "sahifa chiqmadi: $matn. Bor: $(Yozuv $w)"}
 function Bos($w,$id=1){$b=[W]::B($w.h)|?{$_.id -eq $id}|select -First 1;if(!$b){throw "tugma yo'q: $id"};for($i=0;$i -lt 50 -and ![W]::IsWindowEnabled($b.h);$i++){Start-Sleep -Milliseconds 200};[void][W]::PostMessage($w.h,0x111,[IntPtr]$id,$b.h)}
 function Rasm($w,$n){[W]::S($w.h,(Join-Path $rasm "$n.png"));Write-Host "--- $n : $(Yozuv $w)"}
-function Jim($f,$a){$p=Start-Process $f -ArgumentList $a -PassThru;$p.WaitForExit();$p.ExitCode}
+function Jim($f,$a){$p=Start-Process $f -ArgumentList $a -PassThru;$p.WaitForExit();Write-Host "     $(Split-Path $f -Leaf) $a -> $($p.ExitCode)";$p.ExitCode}
 function Kutyoq($f){for($i=0;$i -lt 150 -and (Test-Path -LiteralPath $f);$i++){Start-Sleep -Milliseconds 200};!(Test-Path -LiteralPath $f)}
+function OyinYop{for($i=0;$i -lt 20;$i++){$q=Get-Process $nom -ea 0;if(!$q){break};$q|Stop-Process -Force -ea 0;Start-Sleep 1};Write-Host "     o'yin yopildi ($i s)"}
+function Kutkalit($k){for($i=0;$i -lt 100 -and (Test-Path $k);$i++){Start-Sleep -Milliseconds 200};!(Test-Path $k)}
 function Ekran($n){$b=New-Object Drawing.Bitmap ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width),([Windows.Forms.Screen]::PrimaryScreen.Bounds.Height);$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save((Join-Path $rasm "$n.png"))}
 function Yiqildi($e){Tek "$($e.Exception.Message) (qator $($e.InvocationInfo.ScriptLineNumber))" $false;try{Ekran "xato-$xato"}catch{};Get-Process 'NamanganDrive*',$nom,'Un_*','Un.exe' -ea 0|Stop-Process -Force;Start-Sleep 1}
 $stol=[Environment]::GetFolderPath('Desktop')+"\$nom.lnk";$pusk=[Environment]::GetFolderPath('Programs')+"\$nom.lnk";$joy="$env:APPDATA\$nom"
@@ -55,12 +57,12 @@ $r=gp "HKCU:\$reg";Write-Host ($r|select DisplayName,DisplayVersion,Publisher,In
 
 # 3. O'yin ochiladi va xotirasi AppData'da
 try{
-if(!$oyinsiz){$ok=$false;for($i=0;$i -lt 240;$i++){if((Test-Path "$joy\jurnal.txt") -and (gc "$joy\jurnal.txt" -Raw) -match 'yin ochildi'){$ok=$true;break};Start-Sleep 1}
+if(!$oyinsiz){$ok=$false;Start-Sleep 25;Ekran '6-oyin-ochilishi';[Windows.Forms.SendKeys]::SendWait('{TAB}{ENTER}');for($i=0;$i -lt 240;$i++){if((Test-Path "$joy\jurnal.txt") -and (gc "$joy\jurnal.txt" -Raw) -match 'yin ochildi'){$ok=$true;break};Start-Sleep 1}
   Start-Sleep 8;Ekran '6-oyin'
   Write-Host (gc "$joy\jurnal.txt" -Raw -Encoding UTF8 -ea 0);Tek "o'yin tayyor sahifadan ochildi ($i s)" $ok
   # ochiq turganda o'rnatib bo'lmaydi
   Tek "o'yin ochiq bo'lsa o'rnatish to'xtaydi (3)" ((Jim $exe "/S /D=$p1") -eq 3);Tek "o'yin fayllari joyida qoldi" (Test-Path -LiteralPath "$p1\$nom.exe")
-  Get-Process $nom -ea 0|Stop-Process -Force;Start-Sleep 2}
+  OyinYop}
 [void](mkdir "$joy\nusxa" -Force);'x'|sc "$joy\nusxa\eski.txt";'yutuq'|sc "$joy\sinov-yutuq.txt"
 }catch{Yiqildi $_}
 
@@ -74,7 +76,7 @@ Tek "ro'yxatda yangi papka" ((gp "HKCU:\$reg").InstallLocation -eq $p2);'begona'
 # 5. Olib tashlash oynasi: yutuqlar qoladi
 try{
 Start-Process "$p2\Olib tashlash.exe";$w=Oyna '*olib tashlash*';Kut $w 'yutuq va sozlamalar';Rasm $w '7-olib-tashlash';Bos $w;Kut $w 'kompyuteringizdan olib tashlandi';Rasm $w '8-olib-tashlandi';Bos $w;Start-Sleep 2
-Tek 'dastur olib tashlandi' (Kutyoq "$p2\$nom.exe");Tek 'yorliqlar olindi' (!(Test-Path $stol) -and !(Test-Path $pusk));Tek "ro'yxatdan olindi" (!(Test-Path "HKCU:\$reg"));Tek 'yutuqlar qoldi' (Test-Path "$joy\sinov-yutuq.txt");Tek 'yuklangan yangiliklar tozalandi' (!(Test-Path "$joy\nusxa"));Tek "papkadagi o'zganing fayli joyida" (Test-Path "$p2\ozimniki.txt")
+Tek 'dastur olib tashlandi' (Kutyoq "$p2\$nom.exe");Tek 'yorliqlar olindi' (!(Test-Path $stol) -and !(Test-Path $pusk));Tek "ro'yxatdan olindi" (Kutkalit "HKCU:\$reg");Tek 'yutuqlar qoldi' (Test-Path "$joy\sinov-yutuq.txt");Tek 'yuklangan yangiliklar tozalandi' (!(Test-Path "$joy\nusxa"));Tek "papkadagi o'zganing fayli joyida" (Test-Path "$p2\ozimniki.txt")
 Write-Host "papkada qolgani: $((gci "$p2" -Recurse -ea 0).FullName -join ', ')"
 }catch{Yiqildi $_}
 
@@ -89,9 +91,9 @@ try{
 $p3="$env:ProgramFiles\$nom";Tek "Program Files'ga o'rnatish" ((Jim $exe "/admin /S /D=$p3") -eq 0 -and (Test-Path "$p3\$nom.exe") -and (Test-Path "HKLM:\$reg") -and (Test-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')+"\$nom.lnk")))
 # oddiy foydalanuvchi: yozib bo'lmaydigan papkada administrator so'raladi, o'z papkasiga esa so'ralmaydi
 $u='ndoddiy';$pw='Nd-'+[guid]::NewGuid().ToString('N').Substring(0,8)+'!a';net user $u $pw /add|Out-Null;$cr=New-Object Management.Automation.PSCredential($u,(ConvertTo-SecureString $pw -AsPlainText -Force));$ex2="$env:SystemDrive\nd sinov\ornat.exe";cp $exe $ex2
-try{$q=Start-Process $ex2 -ArgumentList "/S /D=$env:ProgramFiles\Boshqa" -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$q.WaitForExit();Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ($q.ExitCode -eq 2)
+try{$q=Start-Process $ex2 -ArgumentList "/S /D=$env:ProgramFiles\Boshqa" -Credential $cr -WorkingDirectory "$env:SystemDrive\" -PassThru -LoadUserProfile;$q.WaitForExit();Write-Host "     oddiy foydalanuvchi: $($q.ExitCode)";Tek "oddiy foydalanuvchi Program Files'ga jim o'rnata olmaydi (2)" ($q.ExitCode -eq 2)
 }catch{Write-Host "oddiy foydalanuvchi bilan sinab bo'lmadi: $_"}finally{net user $u /delete|Out-Null}
-[void](Jim "$p3\Olib tashlash.exe" '/S');Tek 'Program Files dan olib tashlandi' ((Kutyoq "$p3\$nom.exe") -and !(Test-Path "HKLM:\$reg"))
+[void](Jim "$p3\Olib tashlash.exe" '/S');Tek 'Program Files dan olib tashlandi' ((Kutyoq "$p3\$nom.exe") -and (Kutkalit "HKLM:\$reg"))
 }catch{Yiqildi $_}
 
 # 8. Defender bilan shu kompyuterning o'zida tekshirish. Fayl hech qayerga yuborilmasa bajariladi
