@@ -1,8 +1,8 @@
 // Kompyuterdagi bosh sahifa (index.html boshidagi BSH uni ochadi). Telefon, Telegram va kompyuter dasturida bu fayl yuklanmaydi.
-// O'zgartirilsa, index.html dagi bosh.js?1 raqami oshiriladi.
+// O'zgartirilsa, index.html dagi bosh.js?2 raqami oshiriladi.
 // Windows dasturini yuklab olish. YOQISH: ochiq:1 qilinadi (avval GitHub'da reliz chiqarilib, url ochilishi tekshiriladi). Yopiq turganda sahifada dastur haqida hech narsa ko'rinmaydi.
 // url doim eng oxirgi relizdagi shu nomli faylni beradi, shuning uchun yangi versiyada faqat ver va hajm o'zgaradi. imzo:1 - dastur rasmiy imzolangan, Windows ogohlantirishi haqidagi gap olinadi
-const DASTUR={ochiq:0,ver:'1.0.0',hajm:'177 MB',imzo:0,url:'https://github.com/muzaffarmirzouz/namangandrive/releases/latest/download/NamanganDrive-ornatish.exe'};
+const DASTUR={ochiq:1,ver:'1.0.0',hajm:'177 MB',imzo:0,url:'https://github.com/muzaffarmirzouz/namangandrive/releases/latest/download/NamanganDrive-ornatish.exe'};
 import {SERVER} from './sozlama.js';
 const S=document.querySelector('.b0'),B=window.BSH,$=q=>S.querySelector(q),$$=q=>[...S.querySelectorAll(q)],LOK=location.hostname=='localhost';
 

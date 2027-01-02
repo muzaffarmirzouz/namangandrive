@@ -30,7 +30,7 @@ try{if(sessionStorage.getItem('nd_bosh'))return;u=JSON.parse(localStorage.getIte
 var B=window.BSH={kut:new Promise(function(r){y=r}),
 // o'yinga o'tish: videokarta tekshiriladi, keyin yuklash boshlanadi
 och:function(){if(B.ket)return;B.ket=1;try{sessionStorage.setItem('nd_bosh','1');if(zor)history.replaceState(null,'',L.pathname+L.search.replace(/([?&])bosh(=[^&]*)?(&|$)/,'$1').replace(/[?&]$/,'')+L.hash)}catch(e){}D.classList.remove('bosh');scrollTo(0,0);if(B.gpu)B.gpu();dispatchEvent(new Event('resize'));y()}};
-D.classList.add('bosh');var h=document.head,c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='bosh.css?1';j.src='bosh.js?1';j.type='module';
+D.classList.add('bosh');var h=document.head,c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='bosh.css?1';j.src='bosh.js?2';j.type='module';
 // bosh sahifa ochilmay qolsa, o'yin kutib turmaydi
 c.onload=function(){D.classList.add('bosht')};c.onerror=j.onerror=B.och;setTimeout(function(){if(!D.classList.contains('bosht'))B.och()},5000);h.appendChild(c);h.appendChild(j)})();
 </script>
