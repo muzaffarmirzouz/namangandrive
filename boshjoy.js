@@ -2,9 +2,9 @@
 // Shuning uchun yo'llari zich markaz ham, chetdagi dahalar ham teng: hamma butun shaharga bir tekis tarqaladi. Yangi daha qurilsa, nomlari (nomlar.js) orqali o'zi qo'shiladi.
 // Joy tanlangan bo'lsa: o'sha joyning o'zi, band bo'lsa sal nariroq
 import {ichida} from './chegara.js';
-// [kalit, tugmadagi nomi, to'liq nomi, x, z]
+// [kalit, tugmadagi nomi, to'liq nomi, x, z, birinchi halqa: berilsa, avval shu masofada joy qidiriladi]
 const TAN=[['bozor','Yangi bozor','Yangi bozor',-191,47],['fav','Favvora','Favvora maydoni',514,789],['park','Afsonalar','Afsonalar vodiysi',-2216,134],['mas','Masjid','Qosimxon masjidi',-1489,618],['chorsu','Chorsu','Chorsu',3161,476],['sardoba','Sardoba','Sardoba bozori',2247,1677],
-  ['pah','Pahlavon','Pahlavon',-2110,-90],['xam','Xamrox ko‘chasi','Xamrox ko‘chasi',2790,-370],['goz','Go‘zal dahasi','Go‘zal dahasi',1600,-1600],['orom','Oromgoh dahasi','Oromgoh dahasi',-800,-1970],['jahon','Jahon bozori','Jahon bozori',6060,3400]];
+  ['pah','Pahlavon','Pahlavon',-2110,-90],['xam','Xamrox ko‘chasi','Xamrox ko‘chasi',2790,-370],['goz','Go‘zal dahasi','Go‘zal dahasi',1600,-1600],['orom','Oromgoh dahasi','Oromgoh dahasi',-800,-1970],['jahon','Jahon bozori','Jahon bozori',6060,3400],['aero','Namangan aeroporti','Namangan aeroporti',-5516,2503,75]];
 export const JOYN={tas:'Tasodifiy joy',...Object.fromEntries(TAN.map(t=>[t[0],t[1]]))};
 const UZOQ=450,KATAK=400,ORA=14,HALQA=[160,260,UZOQ],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),taxm=L=>L[Math.random()*L.length|0];
 // joylar - shahardagi nomlar, sigadi(x,z,h) - kuzov devorga tegmaydimi
@@ -19,6 +19,6 @@ export function makeBoshjoy({R,at,near,inJ,sigadi,joylar}){let N=null;
   /** k - tanlangan joy yoki 'tas'; band - boshqa o'yinchilar; yon berilsa, faqat uning 500 metrli atrofidan */
   return(k,band=[],yon=null)=>{const{K,T}=nuqtalar(),ich=q=>!yon||Math.hypot(q[2]-yon.x,q[3]-yon.z)<500,ochiq=p=>band.reduce((m,b)=>Math.min(m,Math.hypot(b.x-p.x,b.z-p.z)),1e9);let t=null,m=-1;
     const sina=(ol,marta,yetar)=>{for(let i=0,n=0;i<marta*12&&n<marta;i++){const q=ol();if(!q)return false;const p=aniq(q);if(!p)continue;n++;const d=ochiq(p);if(d>m){m=d;t=p}if(m>=yetar)return true}return false};
-    if(T[k])for(const h of HALQA){const L=T[k].filter(q=>q[5]<h&&ich(q));if(sina(()=>taxm(L),60,ORA))break}
+    const h0=TAN.find(t=>t[0]==k)?.[5];if(T[k])for(const h of h0?[h0,...HALQA]:HALQA){const L=T[k].filter(q=>q[5]<h&&ich(q));if(sina(()=>taxm(L),60,ORA))break}
     else{const L=yon?K.map(C=>C.filter(ich)).filter(C=>C.length):K;sina(()=>L.length?taxm(taxm(L)):null,band.length?10:1,1e9)}
     return t}}
