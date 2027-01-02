@@ -18,6 +18,22 @@ else try{d=JSON.parse(sessionStorage.getItem(K))}catch(e){}
 var ich=window.TelegramWebviewProxy||parent!==window&&/^https:\/\/web[a-z]?\.telegram\.org\//.test(document.referrer);
 if(ich&&d&&d.tgWebAppData){window.TGM={d:d.tgWebAppData,p:String(d.tgWebAppPlatform||''),v:String(d.tgWebAppVersion||'')};document.documentElement.classList.add('tg')}})();
 </script>
+<script>
+// Kompyuterda avval bosh sahifa chiqadi (bosh.css, bosh.js), o'yin fayllari «O'ynash» bosilgach yuklanadi. To'g'ri o'yinga o'tadiganlar: telefon, planshet, Telegram, kompyuter dasturi (NDK),
+// manzilida biror narsasi bor havola (promokod, xona, kod), shu oynada o'yinga bir marta kirgan odam (sahifa qayta yuklanganda) va ro'yxatdan o'tishi yarmida qolgan odam.
+// ?bosh - bosh sahifani baribir ko'rsatish, #oyin - to'g'ri o'yin
+(function(){var L=location,D=document.documentElement,U=navigator.userAgent,zor=/[?&]bosh(&|=|$)/.test(L.search),u,y;
+if(L.hash=='#oyin'){try{history.replaceState(null,'',L.pathname+L.search)}catch(e){}return}
+if(window.TGM||window.NDK||window.TelegramWebviewProxy||parent!==window||!matchMedia('(hover:hover) and (pointer:fine)').matches||/Android|iPhone|iPad|iPod|Mobile|\bTV\b|Tizen|Web0S|PlayStation|Xbox/i.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1)return;
+if(!zor){if(L.hash.length>1||L.search.length>1&&!/^\?((utm_\w+|fbclid|gclid|yclid|ysclid|igsh|igshid|_openstat)(=[^&]*)?(&|$))+$/.test(L.search)||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)return;
+try{if(sessionStorage.getItem('nd_bosh'))return;u=JSON.parse(localStorage.getItem('nd_ulash'));if(u&&Date.now()-u.t<18e5)return}catch(e){}}
+var B=window.BSH={kut:new Promise(function(r){y=r}),
+// o'yinga o'tish: videokarta tekshiriladi, keyin yuklash boshlanadi
+och:function(){if(B.ket)return;B.ket=1;try{sessionStorage.setItem('nd_bosh','1');if(zor)history.replaceState(null,'',L.pathname+L.search.replace(/([?&])bosh(=[^&]*)?(&|$)/,'$1').replace(/[?&]$/,'')+L.hash)}catch(e){}D.classList.remove('bosh');scrollTo(0,0);if(B.gpu)B.gpu();dispatchEvent(new Event('resize'));y()}};
+D.classList.add('bosh');var h=document.head,c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href='bosh.css?1';j.src='bosh.js?1';j.type='module';
+// bosh sahifa ochilmay qolsa, o'yin kutib turmaydi
+c.onload=function(){D.classList.add('bosht')};c.onerror=j.onerror=B.och;setTimeout(function(){if(!D.classList.contains('bosht'))B.och()},5000);h.appendChild(c);h.appendChild(j)})();
+</script>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,6 +59,7 @@ html,body{height:100%;overflow:hidden;background:#0b0e1a;color:var(--ink);font:5
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
+.b0{display:none}html.bosh .b0{display:block}html.bosh:not(.bosht) body{visibility:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #crb{min-height:44px;font-size:14px;text-decoration:underline;color:inherit;background:none}#crd{margin:auto;max-width:min(520px,92vw);max-height:84vh;overflow:auto;border:0;border-radius:18px;padding:22px;background:#f6f1e7;color:#1b1d26;font-size:15px;line-height:1.45}#crd::backdrop{background:rgba(4,6,14,.7)}#crd a{color:#1c3f94}#crd ul{padding-left:18px;margin:12px 0}#crd li{margin:5px 0;overflow-wrap:anywhere}#crd form button{min-height:48px;width:100%;border-radius:12px;background:#1b2a5c;color:#fff;font-weight:700}
@@ -50,6 +67,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
+<!-- Kompyuterdan kirganlar ko'radigan bosh sahifa. Ko'rinishi bosh.css da, ishi bosh.js da. Telefonda ko'rinmaydi va rasmlari yuklanmaydi -->
+<section class="b0">
+<header class="b-tepa"><img src="rasm/logo_yon.svg" alt="Namangan Drive" width="189" height="44"><nav><button type="button" data-kor="garaj">Mashinalar</button><button type="button" data-kor="ish">Shaharda</button><button type="button" data-kor="dost">Do‘stlar</button><button type="button" data-kor="tugma">Boshqarish</button><button type="button" data-kor="dastur" data-d hidden>Windows dasturi</button></nav><span class="b-onl" data-nosnippet hidden></span></header>
+<div class="b-sah"><picture><source srcset="rasm/bosh/fav.avif" type="image/avif"><img class="b-fon" src="rasm/bosh/fav.webp" loading="lazy" decoding="async" alt="Namangan Drive o‘yinidagi favvora maydoni, quyosh botayotgan payt"></picture>
+<div class="b-soz"><h1>Namangan ko‘chalarida mashina haydang</h1><p>Haqiqiy ko‘chalar va tanish binolar, 20 ta mashina, taksi, YPX va do‘stlaringiz. 3D o‘yin brauzerning o‘zida ochiladi.</p>
+<div class="b-tug"><button type="button" class="b-oyna" data-oyna onclick="BSH.och()"><b>O‘ynash</b><small>Bepul, hech narsa o‘rnatilmaydi</small></button><a class="b-yuk" data-w hidden><b>Windows uchun yuklab olish</b><small data-hajm></small></a></div></div>
+<div class="b-past"><p class="b-lavha"><b>Favvora maydoni</b><small>O‘yinning o‘zidan olingan surat</small></p>
+<div class="b-xar" role="group" aria-label="Xaritadan joy tanlang"><span>Xaritadan joy tanlang</span><button type="button" data-r="aero" style="--x:10.5%;--y:85.1%">Aeroport</button><button type="button" data-r="pah" class="b-chap" style="--x:33.5%;--y:40.3%">Uch pahlavon</button><button type="button" data-r="mas" class="b-chap" style="--x:39.3%;--y:52.8%">Qosimxon masjidi</button><button type="button" data-r="boz" style="--x:49.1%;--y:35.9%">Yangi bozor</button><button type="button" data-r="fav" class="b-ost" style="--x:52.7%;--y:53.8%" aria-pressed="true">Favvora maydoni</button><button type="button" data-r="cho" style="--x:72.2%;--y:49.5%">Chorsu</button></div></div></div>
+<div class="adr"></div>
+<section class="b-garaj"><h2>Garajda 20 ta mashina</h2><p>To‘rttasi boshidan sizniki. Qolganini taksi qilib ishlagan o‘yin pulingizga olasiz, rangini va davlat raqamini o‘zingiz tanlaysiz.</p><div class="b-yol" tabindex="0" role="group" aria-label="O‘yindagi mashinalar"></div></section>
+<section class="b-ish"><h2>Shaharda nima qilasiz</h2><div>
+<figure><img src="rasm/bosh/taksi.webp" loading="lazy" width="1440" height="900" alt="Taksi o‘yini: bekatda yo‘lovchi kutmoqda, tepada buyurtma yozuvi"><figcaption><b>Taksi</b> Yo‘lovchini olib, manziliga yetkazasiz va pul ishlaysiz.</figcaption></figure>
+<figure><img src="rasm/haqida_ypx.webp" loading="lazy" width="1200" height="668" alt="YPX mashinasi o‘yinchini quvmoqda"><figcaption><b>YPX</b> Qizil chiroqda o‘tsangiz, jarima yozadi. Qochsangiz, quvadi.</figcaption></figure>
+<figure><img src="rasm/bosh/vodiy.webp" loading="lazy" width="1000" height="625" alt="Chopon kiygan qahramon Afsonalar vodiysida, charxpalak oldida"><figcaption><b>Piyoda sayr</b> Mashinadan tushasiz, odamlar bilan gaplashasiz, Afsonalar vodiysida charxpalakka chiqasiz.</figcaption></figure></div></section>
+<section class="b-dost"><img src="rasm/bosh/dost.webp" loading="lazy" width="1600" height="900" alt="Kechasi ikki mashina Namcity Games yonidan birga ketmoqda"><div><h2>Do‘stlaringiz bilan birga</h2><ul><li><b>Havola yuborasiz.</b> Do‘stingiz ochsa, xaritada va ko‘chada bir-biringizni ko‘rasiz.</li><li><b>Ovoz bilan gaplashasiz.</b> Yoniga yaqinlashsangiz, eshitiladi. Uning mashinasiga o‘tirib ham yurasiz.</li><li><b>Taklif qilsangiz, mukofot bor.</b> Do‘stingiz o‘ynay boshlasa, sizga o‘yin puli tushadi.</li><li data-d hidden><b>Internet bo‘lmasa ham.</b> Windows dasturida bitta tarmoqdagi kompyuterlar o‘zaro o‘ynaydi.</li></ul></div></section>
+<section class="b-tugma"><h2>Klaviatura bilan haydaysiz</h2><div class="b-kl"><p class="b-wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>haydash, strelkalar ham bo‘ladi</span></p><p><kbd class="b-uzun">Bo‘sh joy</kbd><span>qo‘l tormozi</span></p><p><kbd>E</kbd><span>tushish va o‘tirish</span></p><p><kbd>M</kbd><span>xarita</span></p><p><kbd>C</kbd><span>kamera</span></p><p><kbd>H</kbd><span>signal</span></p><p><kbd>N</kbd><span>radio</span></p></div><p>Kompyuterga ulangan o‘yin ruli va pedallari ham ishlaydi.</p></section>
+<section class="b-dastur" data-d hidden><div><h2>Kompyuterga o‘rnatib o‘ynang</h2><p>Namangan Drive’ning Windows dasturi internetsiz ham ochiladi, yangiliklarni o‘zi yuklab oladi. Akkauntingiz, pulingiz va mashinalaringiz o‘sha-o‘sha.</p></div><div><a class="b-oyna" data-w><b>Yuklab olish</b><small data-hajm></small></a><p data-w class="b-ogoh"></p><p data-wyoq hidden>Dastur hozircha faqat Windows 10 va 11 uchun. Bu kompyuterda o‘yinni brauzerda o‘ynaysiz.</p></div></section>
+<footer class="b-oxir"><div class="adr"></div><img src="rasm/logo.svg" loading="lazy" alt="" height="120"><button type="button" class="b-oyna" data-oyna onclick="BSH.och()"><b>O‘ynash</b><small>Bepul, hech narsa o‘rnatilmaydi</small></button><p><a href="haqida.html">O‘yin haqida, savol va javoblar</a><button type="button" data-crd>3D modellar mualliflari</button><a href="https://www.openstreetmap.org/copyright">Xarita: © OpenStreetMap ishtirokchilari</a></p><small>Binolar ko‘rinishi taxminiy. Loyiha avtomobil ishlab chiqaruvchilari bilan bog‘liq emas.</small></footer>
+</section>
 <canvas id="c" tabindex="0" aria-label="Namangan Drive o‘yini"></canvas>
 <div id="load"><picture><source media="(orientation:portrait)" srcset="rasm/yuk_tik.avif" type="image/avif"><source media="(orientation:portrait)" srcset="rasm/yuk_tik.webp" type="image/webp"><source srcset="rasm/yuk_yon.avif" type="image/avif"><img src="rasm/yuk_yon.webp" alt="Namangan Drive" decoding="async" fetchpriority="high"></picture><div><span id="lt" data-nosnippet>Ko‘chalar yig‘ilmoqda…</span><i><u class="adr"></u></i><button type="button" id="lq" hidden>Qayta ochish</button><p id="lh" hidden>Namangan Drive: Namangan ko‘chalarida bepul 3D mashina o‘yini. <a href="haqida.html">O‘yin haqida</a></p></div></div>
 <div id="vk" role="dialog" aria-modal="true" aria-labelledby="vkt" hidden><div><section data-nosnippet>
@@ -334,7 +370,7 @@ $('vko').onclick=()=>{ses('nd_vk_t','1');location.reload()};$('vkb2').onclick=()
 $('vk').addEventListener('keydown',e=>{e.stopPropagation();if(e.key!='Tab')return;const f=[...$('vk').querySelectorAll('button,summary,a')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i==f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
 for(const b of document.querySelectorAll('#vk [data-n]'))b.onclick=async()=>{const c=$(b.dataset.n);let ok=0;try{await navigator.clipboard.writeText(c.textContent);ok=1}catch{const g=getSelection(),d=document.createRange();d.selectNodeContents(c);g.removeAllRanges();g.addRange(d);try{ok=document.execCommand('copy')}catch{}}b.textContent=ok?'Nusxalandi':'Ctrl+C bosing';setTimeout(()=>b.textContent='Nusxalash',2500)}})();
 // Videokartani aniqlash: kuchsiz bo'lsa boshlang'ich sifat pasaytiriladi, umuman o'chiq bo'lsa ko'rsatma chiqadi
-(()=>{window.GPU={n:'',soft:0};if(matchMedia('(pointer:coarse)').matches)return;
+(function gpu(){window.GPU={n:'',soft:0};if(window.BSH&&!BSH.ket){BSH.gpu=gpu;return}if(matchMedia('(pointer:coarse)').matches)return;
 let g=null;try{g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'})}catch{}
 if(!g){GPU.yoq=1;if(!location.hash.includes('test')||location.hash.includes('auto'))vkOyna();return}
 const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();
@@ -369,6 +405,7 @@ q(Array.prototype,'at',at);q(Object.getPrototypeOf(Int8Array.prototype),'at',at)
 q(window.AbortSignal,'timeout',function(ms){var c=new AbortController;setTimeout(function(){c.abort()},ms);return c.signal})})();
 </script>
 <script type="module">
+if(window.BSH)await BSH.kut;
 if(window.ESKI)await new Promise(()=>{});if(window.vkKut)await vkKut;
 // O'yin fayllari oldindan olinadi: internet uzilib, fayl to'xtab qolsa, o'sha fayl qaytadan so'raladi. Keyin import() ularni brauzer xotirasidan oladi.
 // Fayl faqat butun yuklanish ham to'xtaganda (yoki o'zi 45 soniya jim tursa) qayta so'raladi: sekin internetda navbat kutayotgani uzilmaydi.
