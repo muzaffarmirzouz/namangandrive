@@ -24,7 +24,9 @@ jobs:
           node-version: 22
       - name: Belgi va versiya bir xilmi
         shell: powershell
-        run: if($env:GITHUB_REF_NAME -ne "dastur-v$((gc package.json -Raw|ConvertFrom-Json).version)"){throw "belgi: $env:GITHUB_REF_NAME, versiya boshqa"}
+        run: |
+          $v=(gc package.json -Raw|ConvertFrom-Json).version
+          if($env:GITHUB_REF_NAME -ne "dastur-v$v"){throw "belgi $env:GITHUB_REF_NAME, versiya esa $v"}
       - run: npm ci
       - run: npm run sinov
       - run: node yig.mjs
