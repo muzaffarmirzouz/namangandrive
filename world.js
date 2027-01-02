@@ -36,7 +36,7 @@ import {YER,NUR} from './chegara.js';
 import {planNamcity,buildNamcity} from './namcity.js';
 import {buildRadars} from './radar.js';
 import {buildYangiYil} from './yangiyil.js';
-import {buildReklama,reklamaBand} from './reklama.js';
+import {buildReklama,reklamaBand} from './taxta.js';
 import {buildNames} from './nomlar.js';
 import {buildShops,neonNur,SW,SD,KIND} from './dokon.js';
 import {PFIX,REST,buildPahlavon} from './pahlavon.js';

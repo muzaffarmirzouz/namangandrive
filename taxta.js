@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {cv,tex,std} from './util.js';
-import {RJOY} from './reklama_joy.js';
+import {RJOY} from './taxta_joy.js';
 
 // [x, y, burilish]: x sharqqa, y shimolga (metr)
 export const REKLAMA=RJOY.map(([x,y,a])=>({x,z:-y,a,c:Math.cos(a),s:Math.sin(a)}));
