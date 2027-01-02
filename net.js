@@ -80,7 +80,7 @@ export class Net{
     // hech narsa o'zgarmagan bo'lsa (mashina turibdi), yarim soniyada bir marta yetadi
     if(o==this.oxS&&now-this.oxT<480)return;this.oxS=o;this.oxT=now;this.ws.send(o)}
   update(dt,me,night,blink,kl=null){this.ich=!!kl;const jm=!!this.sokin?.();let qt=0;this.mx=me.x;this.mz=me.z;const t=this.ut=performance.now();this.acts=[];this.sir=0;this.yangi=0;this.tgT=(this.tgT||0)-1;
-    for(const p of this.pl.values()){const b=p.b[p.b.length-1],q_=p.yo.ol(t,dt,p.jy??={}),y=q_.y;p.x=q_.x;p.z=q_.z;p.h=q_.h;p.v=q_.v;const d=Math.hypot(p.x-me.x,p.z-me.z);
+    for(const p of this.pl.values()){const b=p.b[p.b.length-1],q_=p.yo.ol(t,dt,p.jy??={});p.x=q_.x;p.z=q_.z;const y=this.past?this.past(p.x,p.z,q_.y):q_.y;/* ko'prik ostida: server balandlikni -1 dan pastga o'tkazmaydi, joyidan aniqlanadi */p.h=q_.h;p.v=q_.v;const d=Math.hypot(p.x-me.x,p.z-me.z);
       // birdaniga ko'p odam kelsa, bir kadrda ko'pi bilan ikkitasining mashinasi yasaladi: o'yin bir lahza to'xtab qolmaydi
       if(jm&&p.g)p.g.gain.value=0;if(this.yangi>1&&!p.car&&!p.man&&!p.kl&&!kl){p.d=d;p.tag.visible=false;continue}
       if(p.py!==undefined&&p.py!=b.foot&&p.car&&!p.kl&&!p.yl&&d<35)this.eshikOch?.(p.car,'FL',1,1.1);p.py=b.foot;

@@ -28,7 +28,7 @@ import {reja,joyi,yolTop,nuqta,UCHI as UCH} from './evak.js';
 import {makeYaqin} from './yaqin.js';
 import {YER,makeCar,makeTow,TOW,dent,undent,makeFleet,door,shut,doorAt,SLIDE} from './car.js';
 import {skuter,velosiped,riderLights} from './gildirak.js';
-import {linkRoutes,parkStreets,makeFlow} from './oqim.js';
+import {linkRoutes,parkStreets,makeFlow} from './oqim.js';import {chuqur} from './ostyol.js';
 import {otishJoylari,otishYoli,otishTugashi,yursa,tezlik,yolkada} from './qoida.js';
 import {chekla,ichida} from './chegara.js';import {OQJ as OQ1} from './oromjahon.js';import {OQO} from './oromgoh.js';const OQJ=[...OQ1,...OQO];
 import {makeVisitors} from './shoxobcha.js';
@@ -423,7 +423,7 @@ let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTim
 await nafas();/* ---------- Yomg'ir ---------- */
 YM=makeYomgir({scene,snd,sun,hemi,W,ao,save,touch,lowQ,toast,qoy:()=>setTime(save.time),gm:faP.material.uniforms.gm.value,yangi:()=>faUI()});
 const yomUI=()=>document.querySelectorAll('#yom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==(save.yomgir||'avto')));$('yom').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.yomgir=b.dataset.y;store.set(save);yomUI()};yomUI();
-const net=new Net({scene,setObj,types:GAR.map(q=>q[0]=='onix'?'cobalt':q[0]),colors:COLORS.map(q=>q[1]),snd,cam,toast:s=>toast(s),ui:()=>netUI()});net.chipta=()=>AK.chipta;AK.chiptaKeldi=()=>net.yoz({t:'ch',c:AK.chipta});net.jim=()=>OF.on||document.body.classList.contains('cine')||performance.now()<(net.jimT||0);net.sokin=()=>SAH();net.eshik=W.ncDoor;net.eshikOch=(o,k,to,h)=>openDoor(o,k,to,h);net.eshikYop=o=>shutAll(o);net.egam=()=>P;
+const net=new Net({scene,setObj,types:GAR.map(q=>q[0]=='onix'?'cobalt':q[0]),colors:COLORS.map(q=>q[1]),snd,cam,toast:s=>toast(s),ui:()=>netUI()});net.chipta=()=>AK.chipta;AK.chiptaKeldi=()=>net.yoz({t:'ch',c:AK.chipta});net.jim=()=>OF.on||document.body.classList.contains('cine')||performance.now()<(net.jimT||0);net.sokin=()=>SAH();net.eshik=W.ncDoor;net.eshikOch=(o,k,to,h)=>openDoor(o,k,to,h);net.eshikYop=o=>shutAll(o);net.egam=()=>P;net.past=(x,z,y)=>x<-3600&&y<-.9?Math.min(y,chuqur(x,z)):y;
 const nick=()=>{net.raqam=save.raqam||'';return save.nick||(save.gid??='Mehmon '+(100+Math.random()*900|0))};
 let ADM=null;function netUI(){if(net.on!=net._o){net._o=net.on;if(net.on)ADM?.ulandi();else if(ADM)ADM.ha=false}ADM?.holat();$('onl').hidden=!net.enabled;$('onl').classList.toggle('uz',!net.on);$('mic').hidden=!net.enabled;$('mic').classList.toggle('uz',!net.on);{const s=net.on?Math.max(net.jon,net.online,1):net.tola?'To‘la':net.jami||'';$('onln').textContent=s;$('onl').setAttribute('aria-label',net.on?`Onlayn o‘yinchilar: ${s}`:net.tola?'Server to‘la, joy kutilmoqda':'Onlayn o‘yinchilar, hali ulanmagan')};$('mic').setAttribute('aria-label',net.live?'Mikrofon yoniq':'Mikrofon');$('mic').setAttribute('aria-pressed',!!net.live);royxat()}
 // onlayn o'yinchilar ro'yxati: xonadagi hamma haqiqiy odam, yaqini tepada
@@ -589,8 +589,8 @@ function urish(){if(mode!='play'||F.on||F.yol||D.st!='off'&&D.st!='pre'){uP=null
   for(const q of cars)if(!q.off&&Math.abs(q.x-P.x)<10)bir(q,0,q.x,q.z,q.h,q.v,q.bus?5.05:q.ud.S.L*.485,q.bus?1.22:Math.min(1.84,q.ud.S.W)*.47,q.bus?9000:MASS[q.t]||1100,q.ud,q.m,q.y);
   for(const L of[VIS.A||[],CH.A,KV.A,[TX]])for(const q of L)if(q.x<9000&&Math.abs(q.x-P.x)<10&&!q.off)bir(q,2,q.x,q.z,q.h,q.v||0,...yarim(q),1400,q.m?.userData,null,q.e);
   for(const q of posts)if(q.mode!='chase'&&Math.abs(q.x-P.x)<10)bir(q,2,q.x,q.z,q.h,0,...yarim(q),1700,null,null,0);
-  /* avto servis oldida boshqa o'yinchilar to'siq emas; u yerdan ustma-ust chiqqanlar ajralguncha ham urilmaydi (tx_) */const sz=WS.b.zona(P.x,P.z);if(net.on&&!net.taksi)for(const q of net.pl.values())if(q.car&&q.car.visible){const c=q.cp||q,S=q.car.userData.S;if(c.x!==undefined&&(sz||WS.b.zona(c.x,c.z)))q.tx_=0;else if(c.x!==undefined)bir(q,1,c.x,c.z,c.h,q.cp?0:q.v||0,S.L*.485,Math.min(1.84,S.W)*.47,q.cp?2600:1200,q.car.userData,q.car,q.car.position.y>1?q.car.position.y:0)}
-  for(const a of sahnaM())if(Math.abs(a.x-P.x)<10)bir(a,3,a.x,a.z,a.h,a.v||0,...(a.k==6?[4.2,1]:yarim(a,2.4,.9)),1900,a.m.userData,null,a.m.position.y>1?a.m.position.y:0);
+  /* avto servis oldida boshqa o'yinchilar to'siq emas; u yerdan ustma-ust chiqqanlar ajralguncha ham urilmaydi (tx_) */const sz=WS.b.zona(P.x,P.z);if(net.on&&!net.taksi)for(const q of net.pl.values())if(q.car&&q.car.visible){const c=q.cp||q,S=q.car.userData.S;if(c.x!==undefined&&(sz||WS.b.zona(c.x,c.z)))q.tx_=0;else if(c.x!==undefined)bir(q,1,c.x,c.z,c.h,q.cp?0:q.v||0,S.L*.485,Math.min(1.84,S.W)*.47,q.cp?2600:1200,q.car.userData,q.car,Math.abs(q.car.position.y)>1?q.car.position.y:0)}
+  for(const a of sahnaM())if(Math.abs(a.x-P.x)<10)bir(a,3,a.x,a.z,a.h,a.v||0,...(a.k==6?[4.2,1]:yarim(a,2.4,.9)),1900,a.m.userData,null,Math.abs(a.m.position.y)>1?a.m.position.y:0);
   odamTos();return n}
 // boshqa o'yinchilar sahnasidagi mashinalar va odamlar (xodim, ushlangan haydovchi, shifokor)
 const sahnaL=o=>{const L=[];if(net.on&&!net.taksi/* taksi serverida birovni quvayotgan YPX ham menga urilmaydi */)for(const p of net.pl.values())if(p.act)for(const a of p.act.values())if(a.m.visible&&!!a.m.userData.pose==o)L.push(a);return L},sahnaM=()=>sahnaL(false),
