@@ -8,6 +8,7 @@ import {buildServis} from './servis.js';
 import {buildNafis} from './nafis.js';
 import {buildPahMetan} from './pahmetan.js';
 import {qurYol} from './shoxyol.js';
+import {buildMts} from './kosonsoy.js';
 import {jarimaBino,YP,YK,YE} from './jarima.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 export function buildServices(W,{rand,bg,scene,asphalt,lowQ}){
@@ -21,9 +22,10 @@ export function buildServices(W,{rand,bg,scene,asphalt,lowQ}){
     add:(geo,m,x,y,z,sh=1)=>{const o=geo.isMesh?geo:new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o},col:(x,z,w,d,h)=>{const p=[s.x+x*c+z*n,s.z-x*n+z*c];col(p[0],p[1],w,d,h,s.a)},floor:(w,d,dz=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),am),u=o.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/8,u.getY(i)*d/8);o.position.set(0,.012,dz);o.receiveShadow=true;g.add(o)}}};
   const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
   const lampAt=(b,x,z,r,c=[1,.93,.8])=>{const p=b.L(x,z);W.lamps.push({x:p[0],z:p[1],c,r,hide:1,y:5})};
-  for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni',mil:'Ichki ishlar bo‘limi',ev:'Elektr quvvatlash',metan:s.nf||s.ro?'METAN':s.af?'Afsona: benzin va metan':'Metan shoxobchasi'}[s.t]});
+  for(const s of W.sites){const b=base(s);W.zones.push({...s,name:{fuel:s.mts?'M.T.S benzin shoxobchasi':'Benzin quyish shoxobchasi',serv:s.gta?'GTA Avtomoyka':'Shahar servis',yard:'Jarima maydoni',mil:'Ichki ishlar bo‘limi',ev:'Elektr quvvatlash',metan:s.nf||s.ro?'METAN':s.af?'Afsona: benzin va metan':'Metan shoxobchasi'}[s.t]});
     qurYol(s,b,am);
-    if(s.t=='fuel'){b.floor(36,28,3);b.add(B(18,.9,11),white,0,5.6,1.5);b.add(B(18.2,.34,11.2),rose,0,5.35,1.5);for(const x of[-6,6])for(const z of[-.95,4.05]){b.add(B(.42,5.2,.42),grey,x,2.6,z);b.col(x,z,.3,.3,5)}
+    if(s.mts){b.floor(42,30,1);buildMts(W,s,b,{lampM,lampAt})}
+    else if(s.t=='fuel'){b.floor(36,28,3);b.add(B(18,.9,11),white,0,5.6,1.5);b.add(B(18.2,.34,11.2),rose,0,5.35,1.5);for(const x of[-6,6])for(const z of[-.95,4.05]){b.add(B(.42,5.2,.42),grey,x,2.6,z);b.col(x,z,.3,.3,5)}
       for(const x of[-5,0,5])for(const z of[-1,3])b.add(B(1.7,.05,.8),lampM,x,5.14,z,0);
       for(const z of[-.95,4.05]){b.add(B(12.6,.2,1),white,0,.1,z);for(const x of[-2.6,3]){b.add(B(.55,1.75,.7),white,x,1.05,z);b.add(B(.57,.42,.72),dark,x,1.5,z);b.add(B(.57,.22,.72),rose,x,.5,z)}b.col(0,z,6.3,.42,2)}
       b.add(B(12,3.6,5),white,0,1.8,-8);b.add(B(12.3,.35,5.3),rose,0,3.7,-8);b.add(B(9.6,2.1,.1),lampM,0,1.6,-5.44,0).material=W.shopGlass??=new T.MeshStandardMaterial({color:0x0d1a22,roughness:.08,emissive:0xffe2b0,emissiveIntensity:.8});b.col(0,-8,6,2.5,4);
